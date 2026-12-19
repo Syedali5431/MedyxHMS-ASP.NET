@@ -22,7 +22,7 @@
                     </div>
                     <div class="col-md-6">
                         <label asp-for="ReportType" class="form-label"></label>
-                        <input asp-for="ReportType" class="form-control" />
+                        <input asp-for="ReportType" class="form-control" readonly />
                     </div>
                     <div class="col-12">
                         <label asp-for="Description" class="form-label"></label>
@@ -30,19 +30,19 @@
                     </div>
                     <div class="col-md-4">
                         <label asp-for="FromDate" class="form-label"></label>
-                        <input asp-for="FromDate" type="date" class="form-control" />
+                        <input asp-for="FromDate" type="date" class="form-control" readonly />
                     </div>
                     <div class="col-md-4">
                         <label asp-for="ToDate" class="form-label"></label>
-                        <input asp-for="ToDate" type="date" class="form-control" />
+                        <input asp-for="ToDate" type="date" class="form-control" readonly />
                     </div>
                     <div class="col-md-4">
                         <label asp-for="DepartmentId" class="form-label"></label>
-                        <input asp-for="DepartmentId" class="form-control" />
+                        <input asp-for="DepartmentId" class="form-control" readonly />
                     </div>
                     <div class="col-md-6">
                         <label asp-for="FileFormat" class="form-label"></label>
-                        <select asp-for="FileFormat" class="form-select">
+                        <select asp-for="FileFormat" disabled class="form-select">
                             <option>PDF</option>
                             <option>Excel</option>
                             <option>HTML</option>

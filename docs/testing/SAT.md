@@ -16,7 +16,7 @@ Verify that all deployed features function correctly in the target environment.
 | 1.01 | Login with valid credentials (superadmin@hospital.com) | Redirect to role selection, then Dashboard | |
 | 1.02 | Login with invalid password | Error: "Invalid login attempt" | |
 | 1.03 | Login with inactive account | Error: account inactive/pending approval | |
-| 1.04 | Login with default password "Medyx147" | Redirect to ForceChangePassword page | |
+| 1.04 | Login with the initial default password | Redirect to ForceChangePassword page | |
 | 1.05 | ForceChangePassword: enter current + new password (8+ chars) | Password changed, redirected to Dashboard | |
 | 1.06 | ForceChangePassword: mismatched confirm password | Error: "Passwords do not match" | |
 | 1.07 | ForceChangePassword: password < 8 chars | Error: "Password must be at least 8 characters" | |

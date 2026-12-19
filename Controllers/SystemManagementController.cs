@@ -13,7 +13,7 @@ using System.Text.Json;
 
 namespace MedyxHMS.Controllers
 {
-    [Authorize(Roles = "SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Radiologist,Staff")]
+    [Authorize(Roles = "SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Pathologist,Radiologist,Staff")]
     public class SystemManagementController : Controller
     {
         private readonly ApplicationDbContext _context;

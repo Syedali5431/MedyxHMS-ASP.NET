@@ -1,6 +1,6 @@
 // The patient portal: every page and link, booking, moving and cancelling an appointment, profile, documents.
 const { base, open, signIn, attempt, check, finish, visit, sql, root } = require('./common');
-const pages = require('../../Help/pages.json').map(p => p.url).filter(u => /^\/PatientPortal/.test(u) && !/\/(Details|Pay)$/.test(u));
+const pages = require('../../Help/pages.json').map(p => p.url).filter(u => /^\/PatientPortal/.test(u) && !/\/(Details|Pay|Reschedule)$/.test(u));
 (async () => {
   const browser = await open(), page = await signIn(browser, 'patient'), tag = 'Synthetic ' + Date.now();
   page.on('response', r => { if (r.status() === 404) console.log('      404 ' + r.url()); });

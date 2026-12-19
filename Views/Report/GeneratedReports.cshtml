@@ -55,6 +55,7 @@
                                     <td>@report.Status</td>
                                     <td>@report.CreatedDate.ToString("yyyy-MM-dd HH:mm")</td>
                                     <td>
+                                        <a asp-action="DownloadReport" asp-route-id="@report.Id" class="btn btn-sm btn-success">Download</a>
                                         <a asp-action="EditReport" asp-route-id="@report.Id" class="btn btn-sm btn-primary">Edit</a>
                                         <form asp-action="DeleteReport" method="post" class="d-inline">
                                             <input type="hidden" name="id" value="@report.Id" />

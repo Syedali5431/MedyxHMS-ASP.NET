@@ -113,6 +113,10 @@ builder.Services.AddScoped<INetworkPrintService, NetworkPrintService>();
 builder.Services.AddScoped<ISecurityPolicyService, SecurityPolicyService>();
 builder.Services.AddScoped<IDatabaseBackupService, DatabaseBackupService>();
 builder.Services.AddHostedService<AuditRetentionHostedService>();
+builder.Services.AddHostedService<LicenseReminderHostedService>();
+builder.Services.AddHostedService<ChatbotDataCleanupHostedService>();
+builder.Services.AddScoped<ScheduledReportRunner>();
+builder.Services.AddHostedService<ScheduledReportHostedService>();
 // Quality management (incidents + CAPA, controlled documents, internal audits, training records).
 builder.Services.AddScoped<QualityService>();
 // Lab traceability (accession numbers, chain of custody, electronic sign-off).

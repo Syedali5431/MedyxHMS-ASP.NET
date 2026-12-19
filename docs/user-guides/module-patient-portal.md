@@ -1,0 +1,196 @@
+# Patient portal
+
+[All guides](INDEX.md) · [Getting started](module-getting-started.md)
+
+## 1. Module overview
+
+The patient's own appointments, results, prescriptions, discharge reports, bills and documents.
+
+## 2. Purpose
+
+Patients do simple things themselves and see their own record.
+
+## 3. Who can access it
+
+Patients with a portal account. Staff use their own pages.
+
+## 4. Required permissions
+
+- An active patient account that is linked to your patient record.
+
+## 5. How to open it
+
+Open the address your hospital gave you, click **Patient sign in** and enter your e-mail and password.
+
+## 6. The main screen
+
+- The dashboard shows the next appointments and open bills.
+- The menu leads to appointments, medical records, bills, documents and settings.
+
+## 7. Step by step
+
+### How do I book an appointment in the patient portal?
+
+1. Open **Appointments** and click **Book New Appointment**.
+2. Choose the hospital, the doctor, and your preferred date and time.
+3. Describe your symptoms, agree to the terms and click **Book Appointment**.
+
+In an emergency do not book: call the emergency number.
+
+### How do I cancel or move my appointment?
+
+Open **Appointments**, find the appointment and click **Reschedule** or **Cancel**. Confirm in the window that opens. A completed or cancelled appointment cannot be changed.
+
+### Where are my test results?
+
+Open **Medical Records** and choose **Pathology**, **Radiology**, **Prescriptions** or **Discharge Reports**. You can filter by date and download a PDF. Your doctor explains what the results mean: this assistant cannot.
+
+### How do I pay my bill?
+
+Open **Bills & Payments**. **View Details** shows the items and **Download** saves the invoice. Click **Pay Bill** to pay online if your hospital offers it. Otherwise pay at the billing desk.
+
+### How do I change my details or password?
+
+Open your **Profile** to change your details, then click **Save changes**. **Change password** is on the same page. Two-step sign-in is under **Settings > Security Settings**.
+
+### How do I send a document to the hospital?
+
+Open **My Documents**, choose a category, enter a title, choose the file (PDF, JPG, PNG or DOCX, at most 10 MB) and click **Upload**.
+
+## 8. Important buttons
+
+| Button | On the page | What it does |
+|---|---|---|
+| **CSV** | Patient Dashboard | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
+| **Excel** | Patient Dashboard | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
+| **PDF** | Patient Dashboard | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
+| **View All Appointments** | Patient Dashboard | Opens the entry. |
+| **View All Bills** | Patient Dashboard | Opens the entry. |
+| **Book Appointment** | Patient Dashboard | Opens the form for a new entry, or saves it when you are already on the form. |
+| **View Medical Records** | Patient Dashboard | Opens the entry. |
+| **Pay Bills** | Patient Dashboard | Saves this step with your name and the time. |
+| **Edit Profile** | Patient Dashboard | Opens the entry so that you can change it, or saves the change. |
+| **Book New Appointment** | My Appointments | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Filter** | My Appointments | Shows only the rows that match your choice. Nothing is changed. |
+| **View Details** | My Appointments | Opens the entry. |
+| **Cancel** | My Appointments | Leaves the page without saving. |
+| **Close** | My Appointments | Leaves the page without saving. |
+| **Cancel Appointment** | My Appointments | Stops the entry. A reason is usually required. |
+| **Back** | Book Appointment | Leaves the page without saving. |
+| **Download PDF Report** | Medical Records | Saves the data as a file on your computer. |
+| **Discharge Reports** | Medical Records | Saves this step with your name and the time. |
+| **Reset** | Medical Records | Removes the filters and shows everything again. |
+| **Download PDF** | Medical Records | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
+| **Download Excel** | Pathology Results | Saves the data as a file on your computer. |
+| **Back to Medical Records** | Pathology Results | Goes to the list. |
+
+## 9. Important form fields
+
+**My Appointments**
+
+| Field | Required | Kind |
+|---|---|---|
+| New Date & Time | Yes | date and time |
+| Filter By Status | No | choose from a list |
+| Reason for Cancellation (Optional) | No | text |
+
+**Book Appointment**
+
+| Field | Required | Kind |
+|---|---|---|
+| Which hospital would you like to visit? | Yes | choose from a list |
+| Preferred Date | Yes | date |
+| Preferred Time | Yes | choose from a list |
+| What are your symptoms? | Yes | text |
+| Additional Notes (Optional) | No | text |
+| Appointment Priority | No | choose from a list |
+| I agree to the appointment terms and conditions | No | tick box |
+
+**My Documents**
+
+| Field | Required | Kind |
+|---|---|---|
+| Title | Yes | text |
+| File (PDF, JPG, PNG, DOCX; max 10 MB) | Yes | file |
+| Category | No | choose from a list |
+| Date on the document | No | date |
+| Description | No | text |
+
+**My Profile**
+
+| Field | Required | Kind |
+|---|---|---|
+| Profile picture (JPG or PNG, at most 2 MB) | Yes | file |
+| First name | Yes | text |
+| Last name | Yes | text |
+| Phone | Yes | text |
+| Date of birth | Yes | date |
+| Gender | Yes | choose from a list |
+| Blood group | No | choose from a list |
+| Marital status | No | choose from a list |
+| Occupation | No | text |
+| Address | No | text |
+| Guardian name | No | text |
+| Guardian phone | No | text |
+| Emergency contact | No | text |
+| Emergency phone | No | text |
+
+The form has 1 more optional or less used fields.
+
+## 10. Example
+
+1. The patient books an appointment for next week.
+2. After the visit the patient opens **Medical Records** and downloads the report.
+3. The patient pays the bill online if offered, or at the desk.
+
+## 11. Screenshots
+
+All pictures come from the running application with invented patients.
+
+![Patient portal: start page](../screenshots/patient-portal-dashboard.png)
+
+*Patient portal: start page. Page `/PatientPortal/Dashboard`, signed in as patient.*
+
+![Booking in the patient portal](../screenshots/patient-portal-booking.png)
+
+*Booking in the patient portal. Page `/PatientPortal/Appointments/Book`, signed in as patient.*
+
+![Medical records in the patient portal](../screenshots/patient-portal-records.png)
+
+*Medical records in the patient portal. Page `/PatientPortal/MedicalRecords`, signed in as patient.*
+
+![Bills in the patient portal](../screenshots/patient-portal-bills.png)
+
+*Bills in the patient portal. Page `/PatientPortal/Bills`, signed in as patient.*
+
+## 12. Common errors
+
+| Message or problem | What to do |
+|---|---|
+| "Please choose a date and time in the future." | Appointments cannot be booked or moved into the past. |
+| "This doctor is already booked at that time. Please choose another time." | Choose another time or another doctor. |
+| No doctor is offered | Choose another hospital. |
+
+## 13. Troubleshooting
+
+- A list is empty or a record is missing: check the hospital at the top of the page and clear the filters.
+- A form does not save: look for red messages, also in folded parts of the form.
+- A page is closed to you: ask an administrator whether your role or the module is missing.
+- Still stuck: click the round **Help** button and ask the assistant (see [Help assistant (AI chatbot)](module-assistant.md)).
+
+## 14. Frequently asked questions
+
+**Can I see the record of my child?**
+
+The portal shows the record of the person whose account it is.
+
+**Who can read my record?**
+
+Only staff whose work needs it. Openings in an emergency are recorded.
+
+> **Safety:** The portal is not for emergencies. Call the emergency number.
+
+## 15. Related modules
+
+- [Appointments](module-appointments.md)
+- [Help assistant (AI chatbot)](module-assistant.md)

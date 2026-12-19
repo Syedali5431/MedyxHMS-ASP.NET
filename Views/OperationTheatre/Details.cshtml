@@ -8,6 +8,7 @@
 }
 
 <div class="container mt-3" style="max-width:1100px">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = Model.PatientId })
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
             <h4 class="mb-0"><i class="fas fa-procedures text-primary me-2"></i>@Model.ProcedureName</h4>

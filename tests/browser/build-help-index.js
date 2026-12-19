@@ -45,7 +45,7 @@ const readPage = () => {
   for (const role of roles) {
     let page; try { page = await signIn(browser, role); } catch (e) { console.log(role, 'not signed in:', e.message.slice(0, 120)); continue; }
     await visit(page, role === 'patient' ? '/PatientPortal/Dashboard' : '/Dashboard');
-    const links = where => page.$eval(where, a => a.map(x => x.getAttribute('href')).filter(h => h && h.startsWith('/')));
+    const links = where => page.$$eval(where, a => a.map(x => x.getAttribute('href')).filter(h => h && h.startsWith('/')));
     const queue = await links('a[href]'), seen = new Set();
     while (queue.length) {
       const href = queue.shift(), route = routeOf(href);
@@ -55,7 +55,8 @@ const readPage = () => {
       if (response.status() !== 200 || !(response.headers()['content-type'] || '').includes('html') || /AccessDenied|FeatureLocked|Login|EmergencyAccess/.test(page.url())) continue;
       if (routeOf(page.url())?.toLowerCase() !== route.toLowerCase()) continue;
       queue.push(...(await links('main a[href]')));
-      const facts = await page.evaluate(readPage), old = pages.get(key);
+      let facts; try { facts = await page.evaluate(readPage); } catch { await page.waitForLoadState(); facts = await page.evaluate(readPage); }
+      const old = pages.get(key);
       if (!old) pages.set(key, { url: key, ...facts });
       else { for (const b of facts.buttons) if (!old.buttons.includes(b)) old.buttons.push(b); for (const f of facts.fields) if (!old.fields.some(x => x.label === f.label)) old.fields.push(f); }
     }

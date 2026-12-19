@@ -190,6 +190,10 @@ namespace MedyxHMS.Controllers.PatientPortal
 
             // The doctor may already be booked at that time (by staff or another patient, in any hospital).
             var requestedTime = TimeSpan.TryParse(viewModel.SelectedTime, out var requested) ? requested : new TimeSpan(9, 0, 0);
+            if (viewModel.SelectedDate.Date.Add(requestedTime) <= DateTime.Now)
+            {
+                ModelState.AddModelError(nameof(viewModel.SelectedDate), "Please choose a date and time in the future.");
+            }
             if (ModelState.IsValid
                 && await _patientPortalService.IsDoctorSlotTakenAsync(viewModel.Appointment.DoctorId, viewModel.SelectedDate.Date, requestedTime))
             {

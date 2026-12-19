@@ -12,7 +12,7 @@
 
 | # | Test | Expected | Pass/Fail |
 |---|------|----------|-----------|
-| SA-01 | Login with superadmin@hospital.com / Medyx147 | Forced password change | |
+| SA-01 | Login with superadmin@hospital.com / the initial password | Forced password change | |
 | SA-02 | Change password (8+ chars) | Redirected to Dashboard | |
 | SA-03 | Toggle sidebar collapse/expand | Sidebar collapses to icons, persists on reload | |
 | SA-04 | Upload profile picture (JPG ≤ 2MB) | Shows in navbar and Profile page | |
@@ -36,7 +36,7 @@
 
 | # | Test | Expected | Pass/Fail |
 |---|------|----------|-----------|
-| AD-01 | Login with admin.uat@hospital.com / Medyx147 | Forced password change | |
+| AD-01 | Login with admin.uat@hospital.com / the initial password | Forced password change | |
 | AD-02 | Dashboard KPIs visible | Patient count, appointments, revenue, pending bills | |
 | AD-03 | View Audit Logs in sidebar | Filterable, color-coded, CSV export | |
 | AD-04 | Create patient record | Patient added successfully | |
@@ -187,7 +187,7 @@
 | CC-02 | Profile picture upload works | JPG/PNG upload on Profile page | |
 | CC-03 | Default avatar shows when no image | SVG placeholder visible | |
 | CC-04 | MFA setup available from Profile | QR code display, OTP validation | |
-| CC-05 | Forced password change on Medyx147 | Redirect + password change flow | |
+| CC-05 | Forced password change on the initial default password | Redirect + password change flow | |
 | CC-06 | Notifications badge updates | AJAX refresh shows unread count | |
 | CC-07 | Chatbot FAB button visible | AI Assistant button on all pages | |
 

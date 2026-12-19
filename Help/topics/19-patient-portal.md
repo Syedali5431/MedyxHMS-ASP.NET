@@ -10,7 +10,7 @@ In an emergency do not book: call the emergency number.
 
 ## How do I cancel or move my appointment?
 > url: /PatientPortal/Appointments | for: Patient | keywords: cancel my appointment, reschedule my appointment, change date
-Open **Appointments**, find the appointment and click **Reschedule** or **Cancel**. Confirm in the window that opens.
+Open **Appointments**, find the appointment and click **Reschedule** or **Cancel**. Confirm in the window that opens. A completed or cancelled appointment cannot be changed.
 
 ## Where are my test results?
 > url: /PatientPortal/MedicalRecords | for: Patient | keywords: my results, blood test result, lab report, x-ray report, medical records, my prescriptions

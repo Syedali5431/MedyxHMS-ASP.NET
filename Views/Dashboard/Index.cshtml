@@ -2,6 +2,9 @@
 @inject MedyxHMS.Services.Interfaces.INavAccessService Nav
 @{
     ViewData["Title"] = "Dashboard";
+    // Figures a person may not see are left out: a zero would look like a real zero.
+    var sees = Model?.UserPermissions ?? new List<string>();
+    bool seesPatients = sees.Contains("ViewPatients"), seesAppointments = sees.Contains("ViewAppointments"), seesBills = sees.Contains("ViewBills");
 }
 
 <div class="container-fluid">
@@ -15,6 +18,8 @@
 
     <!-- Statistics Cards -->
     <div class="row mb-4">
+        @if (seesPatients)
+        {
         <div class="col-xl-3 col-md-6 mb-4">
             <div class="card border-left-primary shadow h-100 py-2">
                 <div class="card-body">
@@ -34,7 +39,10 @@
                 </div>
             </div>
         </div>
+        }
 
+        @if (seesAppointments)
+        {
         <div class="col-xl-3 col-md-6 mb-4">
             <div class="card border-left-success shadow h-100 py-2">
                 <div class="card-body">
@@ -54,7 +62,10 @@
                 </div>
             </div>
         </div>
+        }
 
+        @if (seesBills)
+        {
         <div class="col-xl-3 col-md-6 mb-4">
             <div class="card border-left-info shadow h-100 py-2">
                 <div class="card-body">
@@ -74,7 +85,10 @@
                 </div>
             </div>
         </div>
+        }
 
+        @if (seesBills)
+        {
         <div class="col-xl-3 col-md-6 mb-4">
             <div class="card border-left-warning shadow h-100 py-2">
                 <div class="card-body">
@@ -94,10 +108,13 @@
                 </div>
             </div>
         </div>
+        }
     </div>
 
     <!-- Recent Appointments -->
     <div class="row">
+        @if (seesAppointments)
+        {
         <div class="col-xl-8 col-lg-7">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
@@ -137,6 +154,7 @@
                 </div>
             </div>
         </div>
+        }
 
         <!-- Quick Actions -->
         <div class="col-xl-4 col-lg-5">
@@ -170,6 +188,8 @@
 
     <!-- Charts Row -->
     <div class="row mb-4">
+        @if (seesAppointments)
+        {
         <div class="col-xl-6 col-lg-6 mb-4">
             <div class="card shadow">
                 <div class="card-header py-3">
@@ -180,16 +200,20 @@
                 </div>
             </div>
         </div>
+        }
+        @if (seesBills)
+        {
         <div class="col-xl-6 col-lg-6 mb-4">
             <div class="card shadow">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-success"><i class="fas fa-dollar-sign me-2"></i>Revenue – Last 7 Days</h6>
+                    <h6 class="m-0 font-weight-bold text-success"><i class="fas fa-dollar-sign me-2"></i>Billed – Last 7 Days</h6>
                 </div>
                 <div class="card-body">
                     <canvas id="revenueChart" height="120"></canvas>
                 </div>
             </div>
         </div>
+        }
     </div>
 </div>
 
@@ -200,7 +224,8 @@
             var apptData = @Html.Raw(ViewBag.ApptChartData ?? "[]");
             var revenueData = @Html.Raw(ViewBag.RevenueChartData ?? "[]");
 
-            new Chart(document.getElementById('appointmentsChart'), {
+            const draw = (id, config) => { const canvas = document.getElementById(id); if (canvas) new Chart(canvas, config); };
+            draw('appointmentsChart', {
                 type: 'line',
                 data: {
                     labels: labels,
@@ -218,12 +243,12 @@
                 options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
             });
 
-            new Chart(document.getElementById('revenueChart'), {
+            draw('revenueChart', {
                 type: 'bar',
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'Revenue',
+                        label: 'Billed',
                         data: revenueData,
                         backgroundColor: 'rgba(28,200,138,0.6)',
                         borderColor: '#1cc88a',

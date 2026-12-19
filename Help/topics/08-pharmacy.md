@@ -23,6 +23,8 @@ To change an existing medicine open it, click **Edit**, and then **Save Changes*
 3. Choose the medicine and enter dosage, frequency, duration and quantity.
 4. Click **Create Prescription**.
 
+Doctors and administrators create prescriptions. Pharmacists open them to hand out the medicine and print the receipt.
+
 For a patient on a ward use **Orders** instead, so that the nurses see the medicine on the medication chart.
 
 ## How do I check a medicine order as a pharmacist?

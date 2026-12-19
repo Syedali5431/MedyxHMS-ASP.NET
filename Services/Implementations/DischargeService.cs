@@ -193,6 +193,15 @@ namespace MedyxHMS.Services.Implementations
             return patients.Select(p => new SelectListItem($"{p.FirstName} {p.LastName} ({p.PatientId})", p.Id.ToString(Inv), p.Id == selectedPatientId)).ToList();
         }
 
+        // Allergies from the chart and from the registration form; "nka" and similar entries are not allergies.
+        private string AllergyText(Patient? patient)
+        {
+            if (patient == null) return "None recorded";
+            var all = _db.PatientAllergies.AsNoTracking().Where(a => a.PatientId == patient.Id && a.Status == "Active").OrderBy(a => a.Substance).Select(a => a.Substance).ToList()
+                .Concat(MedyxHMS.Services.Clinical.DecisionSupportService.LegacyAllergies(patient.Allergies)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            return all.Count == 0 ? "None recorded" : string.Join(", ", all);
+        }
+
         public ReportDocument BuildDocument(DischargeSummary s)
         {
             var patient = s.Patient;
@@ -218,7 +227,7 @@ namespace MedyxHMS.Services.Implementations
                 Title = "Patient",
                 Compact = true,
                 Columns = { new("Name", ReportColumnKind.Text, 1.5f), new("Patient ID"), new("Age / gender"), new("Blood group", ReportColumnKind.Text, 0.8f), new("Phone"), new("Allergies", ReportColumnKind.Text, 1.3f) },
-                Rows = { new object?[] { PatientName(patient), patient?.PatientId, AgeGender(patient), patient?.BloodGroup, patient?.Phone, string.IsNullOrWhiteSpace(patient?.Allergies) ? "None recorded" : patient!.Allergies } }
+                Rows = { new object?[] { PatientName(patient), patient?.PatientId, AgeGender(patient), patient?.BloodGroup, patient?.Phone, AllergyText(patient) } }
             });
             doc.Sections.Add(new ReportSection
             {

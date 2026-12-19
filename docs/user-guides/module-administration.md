@@ -1,0 +1,254 @@
+# Administration
+
+[All guides](INDEX.md) · [Getting started](module-getting-started.md)
+
+## 1. Module overview
+
+Hospitals, accounts, passwords, roles, modules, printers, website, audit log, security, backups and licence.
+
+## 2. Purpose
+
+Keep the system safe, correct and available.
+
+## 3. Who can access it
+
+These roles have the pages in their menu. Your hospital can give one person several roles.
+
+| Page | In the menu under | Roles |
+|---|---|---|
+| Hospitals / Branches | Setup / Settings > Hospitals / Branches | SuperAdmin, Admin |
+| Accounts Approval | Setup / Settings > Accounts Approval | SuperAdmin, Admin |
+| Password Management | Setup / Settings > Password Mgmt | SuperAdmin, Admin |
+| User Management | System Management > User Management | SuperAdmin, Admin |
+| Printers | Setup / Settings > Printers | SuperAdmin, Admin |
+| Audit Logs | Audit Logs | SuperAdmin, Admin |
+| CMS Pages | Website CMS > Pages | SuperAdmin, Admin |
+| CMS Notices | Website CMS > Notices | SuperAdmin, Admin |
+| System Modules | Setup / Settings > Module Management | SuperAdmin |
+| Users | Setup / Settings > User Module Access | SuperAdmin |
+| Security & Backups | Setup / Settings > Security & Backups | SuperAdmin |
+| License Management | Setup / Settings > License | SuperAdmin |
+
+## 4. Required permissions
+
+- A role from the table above.
+- The module is switched on for the hospital and for you, and is part of the licence.
+- Access to the hospital whose records you want to see.
+- Modules, security, backups and licence: SuperAdmin.
+- Everything else here: Admin or SuperAdmin.
+- Two-step sign-in is required for administrators.
+
+## 5. How to open it
+
+1. Sign in and look at the menu on the left.
+2. Click **Setup / Settings**, then the page you need (see the table above).
+3. Not in your menu? Then your role does not include it. Ask your administrator.
+
+## 6. The main screen
+
+- **Setup / Settings** holds hospitals, printers, accounts and passwords. SuperAdmins also see modules, security, backups and licence.
+- **Audit Logs** and **User Actions** show who did what.
+
+## 7. Step by step
+
+### How do I change a user's permissions?
+
+What a person can open depends on three things:
+1. **Role.** Open **Human Resource > Staff**, click **Edit Staff** and tick the roles the person needs.
+2. **Modules.** A SuperAdmin opens **Setup / Settings > User Module Access**, chooses the person and turns modules on or off for them.
+3. **Hospitals.** Open **Setup / Settings > Hospitals / Branches** and click **Staff Access** to choose in which hospitals the person works.
+
+The person has to sign in again for a new role to apply. Give people only what they need for their work.
+
+### How do I turn a module on or off?
+
+A SuperAdmin opens **Setup / Settings > Module Management** and switches the module. A module that is off is hidden from everyone except SuperAdmins. Use **User Module Access** to switch it for one person. A module that is not in the hospital's licence cannot be used.
+
+### How do I change the hospital settings?
+
+1. Open **Setup / Settings > Hospitals / Branches** and click **Edit** for the hospital.
+2. Change name, code, address, phone, email or registration number and click **Save**.
+
+Other settings: **Printers** (currency and receipt footer), **App Config** (public website), **Security & Backups** (two-step sign-in, backups; SuperAdmin only).
+
+### How do I add a hospital or branch?
+
+Open **Setup / Settings > Hospitals / Branches** and click **Add Hospital**. Enter name and code and click **Save**. Then give staff access with **Staff Access**. Each hospital sees only its own records.
+
+### How do I make a backup?
+
+A SuperAdmin opens **Setup / Settings > Security & Backups**. The page shows the backups and the settings for them. Test regularly that a backup can be restored, and keep a copy outside the server.
+
+### How do I see who changed what (audit log)?
+
+Open **Audit Logs** or **User Actions**. Filter by date, entity or user. The log shows who created, changed or opened what and when.
+
+### How do I set up receipt and label printers?
+
+Open **Setup / Settings > Printers**. Set currency symbol and footer text and click **Save settings**. Use **Add printer** for a network printer and **Open test receipt** to test it.
+
+### What happens when the licence expires?
+
+Clinical staff keep access to the pages they need to care for patients: charts, orders, medicines, results, emergency, nursing, wards and theatre. A red notice is shown on every page. Administrative pages are closed until the licence is renewed. A SuperAdmin renews it under **Setup / Settings > License**.
+
+### How do I change the public website?
+
+Open **Website CMS**. **Pages** edits pages, **Notices** edits news, **Menu** the navigation and **Site Settings** contact details, texts and colours. Booking requests from the website are listed under **Booking Requests**.
+
+### How do I see what people ask the assistant?
+
+Open **Chatbot Admin**. **Settings** chooses the model and limits and can rebuild the help index. **Analytics** shows numbers and the questions that had no answer. **Escalations** lists requests for a person to help.
+
+### How do I reset another user's password?
+
+1. Open **Setup / Settings > Password Mgmt**.
+2. Search for the person by name, email or employee ID.
+3. Click **Reset Password**, enter the new password twice and click **Update Password**.
+4. Give the password to the person directly, not by email or chat.
+
+### How do I approve a new account?
+
+Open **Setup / Settings > Accounts Approval**. Check who the person is, then approve the request. To reject it you must enter a reason.
+
+## 8. Important buttons
+
+| Button | On the page | What it does |
+|---|---|---|
+| **Add Hospital** | Hospitals / Branches | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Edit** | Hospitals / Branches | Opens the entry so that you can change it, or saves the change. |
+| **Save** | Edit Hospital | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
+| **Cancel** | Edit Hospital | Leaves the page without saving. |
+| **Save Access** | Staff Access | Saves this step with your name and the time. |
+| **Filter** | Accounts Approval | Shows only the rows that match your choice. Nothing is changed. |
+| **Search** | Password Management | Shows only the rows that match your choice. Nothing is changed. |
+| **View Details** | User Management | Opens the entry. |
+| **Close** | User Management | Leaves the page without saving. |
+| **Open test receipt** | Printers | Opens a version for the printer. |
+| **Add printer** | Printers | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Save settings** | Printers | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
+| **CSV** | Audit Logs | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
+| **Apply** | Audit Logs | Shows only the rows that match your choice. Nothing is changed. |
+| **Reset** | Audit Logs | Removes the filters and shows everything again. |
+| **Export CSV** | CMS Pages | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
+| **Export PDF** | CMS Pages | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
+| **Clear** | CMS Pages | Removes the filters and shows everything again. |
+| **View** | CMS Pages | Opens the entry. |
+| **Delete** | CMS Pages | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
+| **Save Verification Key** | License Management | Saves this step with your name and the time. |
+
+## 9. Important form fields
+
+**Edit Hospital**
+
+| Field | Required | Kind |
+|---|---|---|
+| Hospital name | Yes | text |
+| Code | Yes | text |
+| Address | No | text |
+| City | No | text |
+| Phone | No | text |
+| Email | No | e-mail address |
+| Registration / licence no. | No | text |
+| Active | No | tick box |
+| Default hospital | No | tick box |
+
+**Security & Backups**
+
+| Field | Required | Kind |
+|---|---|---|
+| Sign-in timeout (minutes of inactivity) | Yes | choose from a list |
+| Keep audit logs for (days) | Yes | number |
+| Require two-step login for Admin and SuperAdmin | No | tick box |
+| Test accounts without two-step login | No | text |
+| Backup folder (on the database server) | No | text |
+
+**License Management**
+
+| Field | Required | Kind |
+|---|---|---|
+| Signed License File | Yes | file |
+| Public Key Modulus (Hex) | No | text |
+| Public Key Exponent (Hex) | No | text |
+| Verification Key | No | text |
+| Public Key File (.json) (Optional for key rotation) | No | file |
+
+## 10. Example
+
+1. Someone asks for access to a second hospital.
+2. The administrator opens **Hospitals / Branches > Staff Access** and ticks it.
+3. The audit log records the change. The person signs in again.
+
+## 11. Screenshots
+
+All pictures come from the running application with invented patients.
+
+![User management](../screenshots/administration-user-management.png)
+
+*User management. Page `/SystemManagement/UserManagement`, signed in as Admin.*
+
+![Roles of a staff member](../screenshots/roles-and-permissions.png)
+
+*Roles of a staff member. Page `/Staff/Edit/{id}`, signed in as Admin.*
+
+![Hospitals in which a person works](../screenshots/staff-hospital-access.png)
+
+*Hospitals in which a person works. Page `/Hospital/Access/{id}`, signed in as Admin.*
+
+![Switching modules on and off](../screenshots/module-management.png)
+
+*Switching modules on and off. Page `/ModuleManagement`, signed in as SuperAdmin.*
+
+![Modules of one person](../screenshots/user-module-access.png)
+
+*Modules of one person. Page `/ModuleManagement/UserAccess?userId={id}`, signed in as SuperAdmin.*
+
+![Security settings](../screenshots/security-and-backups.png)
+
+*Security settings. Page `/SecuritySettings`, signed in as SuperAdmin.*
+
+![Printers, currency and receipt footer](../screenshots/system-configuration.png)
+
+*Printers, currency and receipt footer. Page `/PrintSettings`, signed in as Admin.*
+
+![Licence status](../screenshots/licence.png)
+
+*Licence status. Page `/License`, signed in as SuperAdmin.*
+
+![Audit log](../screenshots/audit-log.png)
+
+*Audit log. Page `/Audit`, signed in as Admin.*
+
+![Pages of the public website](../screenshots/website-cms.png)
+
+*Pages of the public website. Page `/Cms`, signed in as Admin.*
+
+## 12. Common errors
+
+| Message or problem | What to do |
+|---|---|
+| Access denied on a setup page | Module, security and licence pages are for SuperAdmins. |
+| The licence file is not accepted | Its signature or hospital does not match. Ask the vendor for a new file. |
+
+## 13. Troubleshooting
+
+- A list is empty or a record is missing: check the hospital at the top of the page and clear the filters.
+- A form does not save: look for red messages, also in folded parts of the form.
+- A page is closed to you: ask an administrator whether your role or the module is missing.
+- Still stuck: click the round **Help** button and ask the assistant (see [Help assistant (AI chatbot)](module-assistant.md)).
+
+## 14. Frequently asked questions
+
+**What works when the licence has expired?**
+
+Everything needed to care for patients. Administrative pages are closed until it is renewed.
+
+**Must I use two-step sign-in?**
+
+Yes, administrators must.
+
+> **Safety:** Restore a backup on a test server regularly. A backup that was never restored is not a backup.
+
+## 15. Related modules
+
+- [Staff, roster, attendance and leave](module-staff-roster.md)
+- [Help assistant (AI chatbot)](module-assistant.md)

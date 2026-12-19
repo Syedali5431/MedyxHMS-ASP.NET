@@ -1,0 +1,7 @@
+@model MedyxHMS.Components.PatientBannerModel
+@{ var any = Model.Allergies.Any() || Model.LegacyAllergies.Any(); }
+@if (any)
+{
+    <span class="allergy-strip"><i class="fas fa-triangle-exclamation me-1"></i>ALLERGIES: @string.Join(", ", Model.Allergies.Select(a => a.Substance + (a.Severity == "Unknown" ? "" : $" ({a.Severity.ToLowerInvariant()})")).Concat(Model.LegacyAllergies.Where(l => !Model.Allergies.Any(a => a.Substance.Equals(l, StringComparison.OrdinalIgnoreCase)))))</span>
+}
+else { <span class="allergy-none"><i class="fas fa-circle-info me-1"></i>No allergies recorded – ask the patient</span> }

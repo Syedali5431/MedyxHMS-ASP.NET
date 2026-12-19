@@ -158,12 +158,12 @@ namespace MedyxHMS.Services.Implementations
                 };
             }
 
-            if (!force && snapshot.DaysRemaining != 5)
+            if (!force && snapshot.DaysRemaining > 5)
             {
                 return new ReminderDispatchResult
                 {
                     Status = "Skipped",
-                    ErrorMessage = $"Reminder is sent only 5 days before expiry. Current days remaining: {snapshot.DaysRemaining}."
+                    ErrorMessage = $"The reminder is sent in the last 5 days before expiry. Current days remaining: {snapshot.DaysRemaining}."
                 };
             }
 
@@ -176,8 +176,10 @@ namespace MedyxHMS.Services.Implementations
                 };
             }
 
+            // Only administrators can act on it; patients and other staff are not written to.
+            var administrators = _context.Set<Microsoft.AspNetCore.Identity.IdentityUserRole<string>>().Join(_context.Set<Microsoft.AspNetCore.Identity.IdentityRole>().Where(r => r.Name == "Admin" || r.Name == "SuperAdmin"), ur => ur.RoleId, r => r.Id, (ur, _) => ur.UserId);
             var recipients = await _context.Users
-                .Where(u => u.IsActive && !string.IsNullOrWhiteSpace(u.Email))
+                .Where(u => u.IsActive && !string.IsNullOrWhiteSpace(u.Email) && administrators.Contains(u.Id))
                 .Select(u => u.Email!)
                 .Distinct()
                 .OrderBy(email => email)
@@ -188,7 +190,7 @@ namespace MedyxHMS.Services.Implementations
                 return new ReminderDispatchResult
                 {
                     Status = "Skipped",
-                    ErrorMessage = "No active user emails are available for reminder dispatch."
+                    ErrorMessage = "No administrator e-mail addresses are available for reminder dispatch."
                 };
             }
 

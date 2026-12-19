@@ -156,6 +156,8 @@ namespace MedyxHMS.Services.Implementations
 
         public async Task<decimal> GetTotalRevenueAsync(DateTime startDate, DateTime endDate)
         {
+            // A date without a time means the whole day.
+            if (endDate.TimeOfDay == TimeSpan.Zero) endDate = endDate.AddDays(1).AddTicks(-1);
             return await _context.Payments
                 .Where(p => p.PaymentDate >= startDate && p.PaymentDate <= endDate && p.Status == "Completed")
                 .SumAsync(p => p.Amount);

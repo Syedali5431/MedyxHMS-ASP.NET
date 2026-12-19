@@ -45,6 +45,7 @@
                         <div class="mb-2">
                             <label class="form-label">Email Recipients</label>
                             <input name="EmailRecipients" class="form-control" placeholder="a@x.com,b@y.com" />
+                            <div class="form-text">They get a notice that the report is ready, without figures. The PDF is kept under <a asp-action="GeneratedReports">Generated Reports</a>.</div>
                         </div>
                         <div class="form-check mb-3">
                             <input class="form-check-input" type="checkbox" name="IsActive" value="true" checked />
@@ -70,6 +71,7 @@
                                     <th>Type</th>
                                     <th>Pattern</th>
                                     <th>Next Run</th>
+                                    <th>Last Run</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -83,6 +85,7 @@
                                             <td>@schedule.ReportType</td>
                                             <td>@schedule.RecurrencePattern</td>
                                             <td>@schedule.NextRunDate?.ToString("yyyy-MM-dd HH:mm")</td>
+                                            <td>@(schedule.LastRunDate?.ToString("yyyy-MM-dd HH:mm") ?? "–")</td>
                                             <td>
                                                 <form asp-action="DeleteSchedule" method="post" class="d-inline">
                                                     <input type="hidden" name="id" value="@schedule.Id" />
@@ -95,7 +98,7 @@
                                 else
                                 {
                                     <tr>
-                                        <td colspan="5" class="text-center text-muted">No schedules found.</td>
+                                        <td colspan="6" class="text-center text-muted">No schedules found.</td>
                                     </tr>
                                 }
                             </tbody>

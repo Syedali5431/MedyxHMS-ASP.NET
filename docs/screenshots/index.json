@@ -1,0 +1,592 @@
+{
+ "login": {
+  "caption": "The sign-in page",
+  "page": "/Account/Login",
+  "role": "visitor"
+ },
+ "dashboard-nurse": {
+  "caption": "Dashboard of a nurse: the menu shows only what a nurse may open",
+  "page": "/Dashboard",
+  "role": "nurse"
+ },
+ "profile": {
+  "caption": "My Profile with picture and two-step sign-in",
+  "page": "/Account/Profile",
+  "role": "doctor"
+ },
+ "notifications": {
+  "caption": "Notifications",
+  "page": "/Notifications",
+  "role": "doctor"
+ },
+ "themes": {
+  "caption": "Choosing a theme",
+  "page": "/SystemManagement/ThemeManagement",
+  "role": "doctor"
+ },
+ "patient-list": {
+  "caption": "Patient list with search",
+  "page": "/Patient",
+  "role": "receptionist"
+ },
+ "patient-registration-form": {
+  "caption": "Registering a patient",
+  "page": "/Patient/Create",
+  "role": "receptionist"
+ },
+ "patient-details": {
+  "caption": "Details of a patient",
+  "page": "/Patient/Details/{id}",
+  "role": "doctor"
+ },
+ "birth-records": {
+  "caption": "Birth records",
+  "page": "/BirthDeath",
+  "role": "receptionist"
+ },
+ "appointments": {
+  "caption": "List of appointments",
+  "page": "/Appointment",
+  "role": "receptionist"
+ },
+ "appointment-creation": {
+  "caption": "Booking an appointment",
+  "page": "/Appointment/Create",
+  "role": "receptionist"
+ },
+ "appointment-calendar": {
+  "caption": "Appointment calendar",
+  "page": "/Appointment/Calendar",
+  "role": "receptionist"
+ },
+ "opd-visits": {
+  "caption": "Outpatient visits",
+  "page": "/OPD",
+  "role": "doctor"
+ },
+ "opd-visit-form": {
+  "caption": "Recording an outpatient visit",
+  "page": "/OPD/Create",
+  "role": "doctor"
+ },
+ "referrals": {
+  "caption": "Referrals",
+  "page": "/Referral",
+  "role": "doctor"
+ },
+ "ipd-admissions": {
+  "caption": "Admissions",
+  "page": "/IPD",
+  "role": "doctor"
+ },
+ "ipd-admission-form": {
+  "caption": "Admitting a patient",
+  "page": "/IPD/Create",
+  "role": "doctor"
+ },
+ "bed-overview": {
+  "caption": "Bed overview with the status of every bed",
+  "page": "/BedManagement",
+  "role": "nurse"
+ },
+ "bed-reservations": {
+  "caption": "Bed reservations and history",
+  "page": "/BedFlow",
+  "role": "nurse"
+ },
+ "discharge-reports": {
+  "caption": "Discharge reports",
+  "page": "/Discharge",
+  "role": "doctor"
+ },
+ "emergency-board": {
+  "caption": "Live emergency board",
+  "page": "/Emergency",
+  "role": "nurse"
+ },
+ "emergency-registration": {
+  "caption": "Registering an arrival",
+  "page": "/Emergency/Register",
+  "role": "receptionist"
+ },
+ "emergency-visit": {
+  "caption": "An emergency visit with triage, treatment and decision",
+  "page": "/Emergency/Details/{id}",
+  "role": "doctor"
+ },
+ "emergency-report": {
+  "caption": "Emergency visits and waiting times",
+  "page": "/Emergency/Report",
+  "role": "admin"
+ },
+ "nursing-dashboard": {
+  "caption": "Ward nursing: patients with tasks and doses",
+  "page": "/Nursing",
+  "role": "nurse"
+ },
+ "nursing-patient": {
+  "caption": "Nursing page of one patient",
+  "page": "/Nursing/Patient/{id}",
+  "role": "nurse"
+ },
+ "medicine-round": {
+  "caption": "Medicine round",
+  "page": "/Emar",
+  "role": "nurse"
+ },
+ "medication-chart": {
+  "caption": "Medication chart of a patient",
+  "page": "/Emar/Chart/{id}",
+  "role": "nurse"
+ },
+ "patient-chart": {
+  "caption": "Patient chart: the banner always shows the allergies",
+  "page": "/ClinicalChart/Chart/{id}",
+  "role": "doctor"
+ },
+ "patient-chart-notes": {
+  "caption": "Notes and forms in the chart",
+  "page": "/ClinicalChart/Chart/{id}",
+  "role": "doctor"
+ },
+ "chart-vital-signs": {
+  "caption": "Vital signs in the chart",
+  "page": "/ClinicalChart/Chart/{id}",
+  "role": "doctor"
+ },
+ "clinical-orders": {
+  "caption": "Clinical orders",
+  "page": "/Orders",
+  "role": "doctor"
+ },
+ "clinical-order-form": {
+  "caption": "Writing an order",
+  "page": "/Orders/Create?patientId={id}",
+  "role": "doctor"
+ },
+ "order-details": {
+  "caption": "An order with its history",
+  "page": "/Orders/Details/{id}",
+  "role": "doctor"
+ },
+ "results-review": {
+  "caption": "Results waiting for review",
+  "page": "/Results",
+  "role": "doctor"
+ },
+ "clinical-alerts": {
+  "caption": "Clinical alerts",
+  "page": "/DecisionSupport",
+  "role": "doctor"
+ },
+ "alert-rules": {
+  "caption": "Alert rules of the hospital",
+  "page": "/DecisionSupport/Rules",
+  "role": "doctor"
+ },
+ "pharmacy-medicines": {
+  "caption": "Medicines with stock and expiry",
+  "page": "/Prescription/Medicines",
+  "role": "pharmacist"
+ },
+ "pharmacy-prescriptions": {
+  "caption": "Prescriptions",
+  "page": "/Prescription",
+  "role": "pharmacist"
+ },
+ "pharmacy-medicine-form": {
+  "caption": "Adding a medicine",
+  "page": "/Prescription/CreateMedicine",
+  "role": "pharmacist"
+ },
+ "laboratory-tests": {
+  "caption": "Catalogue of laboratory tests",
+  "page": "/Lab",
+  "role": "lab"
+ },
+ "laboratory-samples": {
+  "caption": "Specimen tracking",
+  "page": "/Lab/Samples",
+  "role": "lab"
+ },
+ "laboratory-results": {
+  "caption": "Laboratory results",
+  "page": "/Lab/Results",
+  "role": "lab"
+ },
+ "laboratory-result-details": {
+  "caption": "A laboratory result",
+  "page": "/Lab/ResultDetails/{id}",
+  "role": "pathologist"
+ },
+ "laboratory-quality-control": {
+  "caption": "Quality control and analyser import",
+  "page": "/LabQuality",
+  "role": "lab"
+ },
+ "radiology-tests": {
+  "caption": "Catalogue of examinations",
+  "page": "/Radiology",
+  "role": "radiologist"
+ },
+ "radiology-results": {
+  "caption": "Radiology results",
+  "page": "/Radiology/Results",
+  "role": "radiologist"
+ },
+ "imaging-worklist": {
+  "caption": "Imaging worklist",
+  "page": "/Imaging",
+  "role": "radiologist"
+ },
+ "imaging-study": {
+  "caption": "One examination with its steps",
+  "page": "/Imaging/Study/{id}",
+  "role": "radiologist"
+ },
+ "operation-theatre-schedule": {
+  "caption": "Operation schedule",
+  "page": "/OperationTheatre",
+  "role": "doctor"
+ },
+ "operation-booking-form": {
+  "caption": "Booking an operation",
+  "page": "/OperationTheatre/Create",
+  "role": "doctor"
+ },
+ "theatre-availability": {
+  "caption": "Free and booked theatre times",
+  "page": "/OperationTheatre/Availability",
+  "role": "doctor"
+ },
+ "theatre-records": {
+  "caption": "Theatre records",
+  "page": "/TheatreRecords",
+  "role": "doctor"
+ },
+ "surgical-safety-checklist": {
+  "caption": "Surgical safety checklist",
+  "page": "/ClinicalChart/Form?key=ot-checklist&patientId={id}&otScheduleId={id}",
+  "role": "doctor"
+ },
+ "blood-bank": {
+  "caption": "Blood stock",
+  "page": "/BloodBank",
+  "role": "nurse"
+ },
+ "blood-issue": {
+  "caption": "Issuing blood",
+  "page": "/BloodBank/Issue",
+  "role": "nurse"
+ },
+ "ambulance-dispatches": {
+  "caption": "Ambulance trips",
+  "page": "/Ambulance/Dispatches",
+  "role": "receptionist"
+ },
+ "billing-list": {
+  "caption": "Bills",
+  "page": "/Billing",
+  "role": "accountant"
+ },
+ "billing-create": {
+  "caption": "Creating a bill",
+  "page": "/Billing/Create",
+  "role": "accountant"
+ },
+ "billing-details": {
+  "caption": "A bill with items and payments",
+  "page": "/Billing/Details/{id}",
+  "role": "accountant"
+ },
+ "financial-report": {
+  "caption": "Financial report",
+  "page": "/Report/FinancialReport",
+  "role": "accountant"
+ },
+ "insurance-claims": {
+  "caption": "Insurance claims by status",
+  "page": "/Claims",
+  "role": "accountant"
+ },
+ "insurance-claim-form": {
+  "caption": "Creating a claim",
+  "page": "/Tpa/CreateClaim",
+  "role": "admin"
+ },
+ "insurance-claim-details": {
+  "caption": "A claim with its history",
+  "page": "/Claims/Details/{id}",
+  "role": "accountant"
+ },
+ "inventory-items": {
+  "caption": "Inventory items",
+  "page": "/Inventory",
+  "role": "admin"
+ },
+ "inventory-low-stock": {
+  "caption": "Items that must be ordered",
+  "page": "/Inventory/LowStock",
+  "role": "admin"
+ },
+ "purchasing": {
+  "caption": "Purchase requests and orders",
+  "page": "/Procurement",
+  "role": "admin"
+ },
+ "purchase-order": {
+  "caption": "A purchase order",
+  "page": "/Procurement/OrderDetails/{id}",
+  "role": "admin"
+ },
+ "expiry-dates": {
+  "caption": "Items and medicines that expire soon",
+  "page": "/Procurement/Expiry?days=365",
+  "role": "pharmacist"
+ },
+ "stock-transfers": {
+  "caption": "Moving stock to another hospital",
+  "page": "/Procurement/Transfers",
+  "role": "admin"
+ },
+ "vendors": {
+  "caption": "Vendors",
+  "page": "/Vendors",
+  "role": "admin"
+ },
+ "hr-staff-list": {
+  "caption": "Staff list",
+  "page": "/Staff",
+  "role": "admin"
+ },
+ "hr-staff-form": {
+  "caption": "Adding a staff member",
+  "page": "/Staff/Create",
+  "role": "admin"
+ },
+ "staff-roster": {
+  "caption": "Staff roster of a week",
+  "page": "/Roster",
+  "role": "admin"
+ },
+ "attendance": {
+  "caption": "Attendance",
+  "page": "/Attendance",
+  "role": "admin"
+ },
+ "leave-requests": {
+  "caption": "Leave requests",
+  "page": "/Leave",
+  "role": "admin"
+ },
+ "payroll": {
+  "caption": "Payroll records",
+  "page": "/Payroll",
+  "role": "admin"
+ },
+ "payroll-generate": {
+  "caption": "Generating payroll",
+  "page": "/Payroll/Generate",
+  "role": "admin"
+ },
+ "reports-workspace": {
+  "caption": "Reports workspace",
+  "page": "/Report",
+  "role": "admin"
+ },
+ "report-example": {
+  "caption": "A report",
+  "page": "/Report?reportKey=R6",
+  "role": "admin"
+ },
+ "messaging": {
+  "caption": "Internal messages",
+  "page": "/Messaging",
+  "role": "nurse"
+ },
+ "front-office": {
+  "caption": "Front office",
+  "page": "/FrontOffice",
+  "role": "receptionist"
+ },
+ "certificates": {
+  "caption": "Certificates and ID cards",
+  "page": "/Certificate",
+  "role": "admin"
+ },
+ "quality-dashboard": {
+  "caption": "Quality dashboard",
+  "page": "/Quality",
+  "role": "admin"
+ },
+ "incident-report-form": {
+  "caption": "Reporting an incident",
+  "page": "/Quality/ReportIncident",
+  "role": "nurse"
+ },
+ "infection-control": {
+  "caption": "Infection control",
+  "page": "/InfectionControl",
+  "role": "nurse"
+ },
+ "quality-indicators": {
+  "caption": "Quality indicators",
+  "page": "/InfectionControl/Indicators",
+  "role": "admin"
+ },
+ "equipment-register": {
+  "caption": "Equipment register",
+  "page": "/Equipment",
+  "role": "admin"
+ },
+ "specialist-services": {
+  "caption": "Specialist services",
+  "page": "/Specialty",
+  "role": "doctor"
+ },
+ "specialist-oncology": {
+  "caption": "Oncology cases",
+  "page": "/Specialty?service=oncology",
+  "role": "doctor"
+ },
+ "specialist-maternity": {
+  "caption": "Maternity cases",
+  "page": "/Specialty?service=maternity",
+  "role": "doctor"
+ },
+ "specialist-case": {
+  "caption": "A specialist case with its forms",
+  "page": "/Specialty/Case/{id}",
+  "role": "doctor"
+ },
+ "telemedicine-sessions": {
+  "caption": "Online consultations",
+  "page": "/LiveConsultation",
+  "role": "doctor"
+ },
+ "telemedicine-schedule": {
+  "caption": "Planning an online consultation",
+  "page": "/LiveConsultation/Schedule",
+  "role": "doctor"
+ },
+ "administration-user-management": {
+  "caption": "User management",
+  "page": "/SystemManagement/UserManagement",
+  "role": "admin"
+ },
+ "roles-and-permissions": {
+  "caption": "Roles of a staff member",
+  "page": "/Staff/Edit/{id}",
+  "role": "admin"
+ },
+ "module-management": {
+  "caption": "Switching modules on and off",
+  "page": "/ModuleManagement",
+  "role": "superadmin"
+ },
+ "user-module-access": {
+  "caption": "Modules of one person",
+  "page": "/ModuleManagement/UserAccess?userId={id}",
+  "role": "superadmin"
+ },
+ "security-and-backups": {
+  "caption": "Security settings",
+  "page": "/SecuritySettings",
+  "role": "superadmin"
+ },
+ "database-backups": {
+  "caption": "Backups",
+  "page": "/SecuritySettings/Backups",
+  "role": "superadmin"
+ },
+ "system-configuration": {
+  "caption": "Printers, currency and receipt footer",
+  "page": "/PrintSettings",
+  "role": "admin"
+ },
+ "licence": {
+  "caption": "Licence status",
+  "page": "/License",
+  "role": "superadmin"
+ },
+ "audit-log": {
+  "caption": "Audit log",
+  "page": "/Audit",
+  "role": "admin"
+ },
+ "website-cms": {
+  "caption": "Pages of the public website",
+  "page": "/Cms",
+  "role": "admin"
+ },
+ "patient-portal-dashboard": {
+  "caption": "Patient portal: start page",
+  "page": "/PatientPortal/Dashboard",
+  "role": "patient"
+ },
+ "patient-portal-booking": {
+  "caption": "Booking in the patient portal",
+  "page": "/PatientPortal/Appointments/Book",
+  "role": "patient"
+ },
+ "ai-chatbot": {
+  "caption": "The assistant with suggestions for the page",
+  "page": "/Nursing",
+  "role": "nurse"
+ },
+ "ai-chatbot-conversation": {
+  "caption": "A conversation with a follow-up question",
+  "page": "/Patient/Create",
+  "role": "receptionist"
+ },
+ "ai-chatbot-refusal": {
+  "caption": "Questions about treatment are not answered",
+  "page": "/Emar",
+  "role": "nurse"
+ },
+ "ai-chatbot-settings": {
+  "caption": "Settings of the assistant",
+  "page": "/ChatbotAdmin/Settings",
+  "role": "admin"
+ },
+ "ai-chatbot-analytics": {
+  "caption": "Use of the assistant and questions without an answer",
+  "page": "/ChatbotAdmin/Analytics",
+  "role": "admin"
+ },
+ "dashboard-admin": {
+  "caption": "Dashboard of an administrator",
+  "page": "/Dashboard",
+  "role": "admin"
+ },
+ "ai-chatbot-page-help": {
+  "caption": "The assistant names the fields that are still empty",
+  "page": "/Patient/Create",
+  "role": "receptionist"
+ },
+ "patient-records": {
+  "caption": "Documents of a patient",
+  "page": "/PatientRecords/Index/{id}",
+  "role": "receptionist"
+ },
+ "pharmacy-prescription-form": {
+  "caption": "Creating a prescription",
+  "page": "/Prescription/Create",
+  "role": "doctor"
+ },
+ "staff-hospital-access": {
+  "caption": "Hospitals in which a person works",
+  "page": "/Hospital/Access/{id}",
+  "role": "admin"
+ },
+ "patient-portal-records": {
+  "caption": "Medical records in the patient portal",
+  "page": "/PatientPortal/MedicalRecords",
+  "role": "patient"
+ },
+ "patient-portal-bills": {
+  "caption": "Bills in the patient portal",
+  "page": "/PatientPortal/Bills",
+  "role": "patient"
+ }
+}

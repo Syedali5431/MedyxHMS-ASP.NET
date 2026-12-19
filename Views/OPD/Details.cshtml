@@ -5,6 +5,7 @@
 }
 
 <div class="container-fluid mt-4">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = Model.Visit.PatientId })
     <div class="row">
         <div class="col-md-12">
             <div class="card">

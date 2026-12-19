@@ -1,6 +1,8 @@
 @model MedyxHMS.Components.PatientBannerModel
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
 @{
     var p = Model.Patient;
+    var chart = await Nav.CanAccessAsync("/ClinicalChart/Chart/1");
     var any = Model.Allergies.Any() || Model.LegacyAllergies.Any();
 }
 <section class="patient-banner @(any ? "has-allergy" : "")" aria-label="Patient">
@@ -13,15 +15,11 @@
         </div>
         <div class="no-print">
             @if (Model.OpenAlerts > 0) { <a class="badge bg-danger text-decoration-none" href="/DecisionSupport">@Model.OpenAlerts open alert(s)</a> }
-            <a class="btn btn-sm btn-outline-primary" href="/ClinicalChart/Chart/@p.Id"><i class="fas fa-notes-medical me-1"></i>Chart</a>
+            @if (chart) { <a class="btn btn-sm btn-outline-primary" href="/ClinicalChart/Chart/@p.Id"><i class="fas fa-notes-medical me-1"></i>Chart</a> }
         </div>
     </div>
     <div class="mt-2">
-        @if (any)
-        {
-            <span class="allergy-strip"><i class="fas fa-triangle-exclamation me-1"></i>ALLERGIES: @string.Join(", ", Model.Allergies.Select(a => a.Substance + (a.Severity == "Unknown" ? "" : $" ({a.Severity.ToLowerInvariant()})")).Concat(Model.LegacyAllergies.Where(l => !Model.Allergies.Any(a => a.Substance.Equals(l, StringComparison.OrdinalIgnoreCase)))))</span>
-        }
-        else { <span class="allergy-none"><i class="fas fa-circle-info me-1"></i>No allergies recorded – ask the patient</span> }
+        <partial name="/Views/Shared/Components/PatientBanner/Allergies.cshtml" model="Model" />
         @if (Model.Admission != null) { <span class="ms-3 small text-muted">Admitted @ClinicalUi.Day(Model.Admission.AdmissionDate) · @(Model.Admission.Bed == null ? "no bed" : $"{Model.Admission.Bed.Ward?.Name}, bed {Model.Admission.Bed.BedNumber}") · Dr @Model.Admission.Doctor?.Name</span> }
     </div>
 </section>

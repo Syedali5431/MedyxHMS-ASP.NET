@@ -1,0 +1,215 @@
+# Laboratory (pathology)
+
+[All guides](INDEX.md) · [Getting started](module-getting-started.md)
+
+## 1. Module overview
+
+Test catalogue, requests, samples with labels, results, sign-off, quality control and analyser import.
+
+## 2. Purpose
+
+From the tube to a signed result, without mixing up samples.
+
+## 3. Who can access it
+
+These roles have the pages in their menu. Your hospital can give one person several roles.
+
+| Page | In the menu under | Roles |
+|---|---|---|
+| Lab Test Catalog | Pathology > Lab Tests | SuperAdmin, Admin, Doctor, Lab Technician, Pathologist |
+| Specimen Tracking | Pathology > Specimen Tracking | SuperAdmin, Admin, Doctor, Lab Technician, Pathologist |
+| Lab Results | Pathology > Results | SuperAdmin, Admin, Doctor, Lab Technician, Pathologist |
+| Laboratory Quality Control | Laboratory Quality > Quality Control and Import | SuperAdmin, Admin, Lab Technician, Pathologist |
+
+## 4. Required permissions
+
+- A role from the table above.
+- The module is switched on for the hospital and for you, and is part of the licence.
+- Access to the hospital whose records you want to see.
+- Signing off a result: pathologists only, with their own password.
+
+## 5. How to open it
+
+1. Sign in and look at the menu on the left.
+2. Click **Pathology**, then the page you need (see the table above).
+3. Not in your menu? Then your role does not include it. Ask your administrator.
+
+## 6. The main screen
+
+- **Lab Tests** is the catalogue.
+- **Specimen Tracking** shows each sample and where it is.
+- **Results** lists requests by status.
+- **Quality Control and Import** shows control runs and the analyser import.
+
+## 7. Step by step
+
+### How do I request a lab test?
+
+Doctors and nurses: open **Patient Charts > Orders**, click **New order** and choose Laboratory. The test is then linked to the patient's chart, and the result comes back to the doctor for review.
+
+In the laboratory:
+1. Open **Pathology > Lab Tests** and click **Order Test**.
+2. Choose the patient and the test.
+3. Click **Place Order**.
+
+### How do I collect and receive a sample?
+
+1. Open **Pathology > Specimen Tracking**.
+2. Click **Print label** and stick the label on the tube.
+3. After taking the sample, choose the sample type and click **Collected**.
+4. When it arrives in the laboratory, scan or type the accession number and mark it as received.
+
+A sample that cannot be used is rejected with a reason, and a new one must be collected.
+
+### How do I enter a lab result?
+
+1. Open **Pathology > Results** and open the result.
+2. Click **Edit Result** and enter the result value and interpretation.
+3. Set the status to Completed and click **Save**.
+
+Values outside the limits your hospital has approved raise a critical alert for the doctor.
+
+### How do I sign off a lab result?
+
+A pathologist opens the result under **Pathology > Results**, ticks the confirmation, enters their password and clicks **Sign off result**. The result is then locked. To correct it, the pathologist first revokes the sign-off with a reason.
+
+### How do I add a lab test to the catalogue?
+
+Open **Pathology > Lab Tests** and click **New Test**. Enter name, code, category, price and preparation time, and the unit and normal range. Click **Create Test**.
+
+### How do I record laboratory quality control?
+
+1. Open **Laboratory Quality > Quality Control and Import**.
+2. Choose the test, level and lot, and enter target mean, standard deviation and the measured value.
+3. Click **Save run**. If the control is rejected you must enter the corrective action.
+
+While the last control of a test is rejected, results of that test cannot be imported from an analyser.
+
+### How do I import results from an analyser?
+
+1. Export the results from the analyser as a CSV file with the columns accession, value and comment.
+2. Open **Laboratory Quality > Quality Control and Import**, choose the file and click **Import**.
+3. The page lists each line that was imported or not, with the reason.
+
+Imported results still have to be checked and signed off.
+
+## 8. Important buttons
+
+| Button | On the page | What it does |
+|---|---|---|
+| **New Test** | Lab Test Catalog | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Order Test** | Lab Test Catalog | Opens the form for a new entry, or saves it when you are already on the form. |
+| **View Results** | Lab Test Catalog | Opens the entry. |
+| **Search** | Lab Test Catalog | Shows only the rows that match your choice. Nothing is changed. |
+| **Clear** | Lab Test Catalog | Removes the filters and shows everything again. |
+| **Back to Results** | Order Lab Test | Goes to the list. |
+| **Cancel** | Order Lab Test | Leaves the page without saving. |
+| **Print label** | Specimen Tracking | Opens a version for the printer. |
+| **Completed** | Lab Results | Saves this step with your name and the time. |
+| **Save** | Edit Lab Result | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
+| **Edit Result** | Lab Result Details | Opens the entry so that you can change it, or saves the change. |
+| **Sign off result** | Lab Result Details | It finishes the document in your name and locks it. Later corrections need a new version, a reopening or a reason, depending on the page. |
+| **Back to Tests** | Create Lab Test | Goes to the list. |
+| **Create Test** | Create Lab Test | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Save run** | Laboratory Quality Control | Saves this step with your name and the time. |
+| **Import** | Laboratory Quality Control | Sends a file to the system. |
+
+## 9. Important form fields
+
+**Order Lab Test**
+
+| Field | Required | Kind |
+|---|---|---|
+| Patient | Yes | choose from a list |
+| Lab Test | Yes | choose from a list |
+| Preparation Time | No | text |
+| Normal Range | No | text |
+| Order Number (Optional) | No | text |
+
+**Create Lab Test**
+
+| Field | Required | Kind |
+|---|---|---|
+| Test Name | Yes | text |
+| Test Code | Yes | text |
+| Category | Yes | choose from a list |
+| Price (PKR) | Yes | number |
+| Preparation Time (Hours) | Yes | number |
+| Unit | No | text |
+| Normal Range | No | text |
+| Description | No | text |
+| Active | No | tick box |
+
+**Laboratory Quality Control**
+
+| Field | Required | Kind |
+|---|---|---|
+| Test | Yes | choose from a list |
+| Level | Yes | text |
+| Lot | Yes | text |
+| Target mean | Yes | number |
+| Standard deviation | Yes | number |
+| Measured | Yes | number |
+| CSV file | Yes | file |
+| Analyser | No | text |
+| Corrective action | No | text |
+
+## 10. Example
+
+1. The doctor's order appears under **Results** as ordered.
+2. The technician prints the label, collects the sample and marks it as received.
+3. The technician runs the control of the day and saves it under **Laboratory Quality**.
+4. The technician enters the result. The pathologist signs it off with their password.
+
+## 11. Screenshots
+
+All pictures come from the running application with invented patients.
+
+![Catalogue of laboratory tests](../screenshots/laboratory-tests.png)
+
+*Catalogue of laboratory tests. Page `/Lab`, signed in as Lab Technician.*
+
+![Specimen tracking](../screenshots/laboratory-samples.png)
+
+*Specimen tracking. Page `/Lab/Samples`, signed in as Lab Technician.*
+
+![Laboratory results](../screenshots/laboratory-results.png)
+
+*Laboratory results. Page `/Lab/Results`, signed in as Lab Technician.*
+
+![A laboratory result](../screenshots/laboratory-result-details.png)
+
+*A laboratory result. Page `/Lab/ResultDetails/{id}`, signed in as Pathologist.*
+
+![Quality control and analyser import](../screenshots/laboratory-quality-control.png)
+
+*Quality control and analyser import. Page `/LabQuality`, signed in as Lab Technician.*
+
+## 12. Common errors
+
+| Message or problem | What to do |
+|---|---|
+| "The last quality control of this test was rejected." | Correct the cause and save a good control run before importing. |
+| "This result has been signed off and is locked." | It is signed off. The pathologist must revoke the sign-off with a reason. |
+| Accession number not found | Read the label again. The sample may belong to another hospital. |
+
+## 13. Troubleshooting
+
+- A list is empty or a record is missing: check the hospital at the top of the page and clear the filters.
+- A form does not save: look for red messages, also in folded parts of the form.
+- A page is closed to you: ask an administrator whether your role or the module is missing.
+- Still stuck: click the round **Help** button and ask the assistant (see [Help assistant (AI chatbot)](module-assistant.md)).
+
+## 14. Frequently asked questions
+
+**Which files can be imported?**
+
+CSV with the columns accession, value and comment. A direct analyser connection is not included.
+
+> **Safety:** Critical limits apply only after a doctor has validated them. Report critical values by telephone as your laboratory policy requires.
+
+## 15. Related modules
+
+- [Orders, results and clinical alerts](module-orders-results.md)
+- [Billing and finance](module-billing.md)
+- [Quality, safety and infection control](module-quality-safety.md)

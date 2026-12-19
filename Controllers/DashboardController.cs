@@ -1,9 +1,11 @@
 ﻿using MedyxHMS.Controllers;
+using MedyxHMS.Data;
 using MedyxHMS.Extensions;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 // Purpose: Contains application code for DashboardController and its related runtime behavior.
@@ -13,8 +15,7 @@ namespace MedyxHMS.Controllers
     public partial class DashboardController : Controller
     {
         private readonly ISettingService _settingService;
-        private readonly IPatientService _patientService;
-        private readonly IAppointmentService _appointmentService;
+        private readonly ApplicationDbContext _db;
         private readonly IBillingService _billingService;
         private readonly IModuleService _moduleService;
         private readonly ILicenseService _licenseService;
@@ -22,16 +23,14 @@ namespace MedyxHMS.Controllers
 
         public DashboardController(
             ISettingService settingService,
-            IPatientService patientService,
-            IAppointmentService appointmentService,
+            ApplicationDbContext db,
             IBillingService billingService,
             IModuleService moduleService,
             ILicenseService licenseService,
             MedyxHMS.Services.Interfaces.IAuthorizationService authorizationService)
         {
             _settingService = settingService;
-            _patientService = patientService;
-            _appointmentService = appointmentService;
+            _db = db;
             _billingService = billingService;
             _moduleService = moduleService;
             _licenseService = licenseService;
@@ -69,16 +68,17 @@ namespace MedyxHMS.Controllers
                 // Load statistics based on permissions
                 if (permissions.Contains("ViewPatients"))
                 {
-                    dashboardViewModel.TotalPatients = (await _patientService.GetAllPatientsAsync()).Count();
+                    dashboardViewModel.TotalPatients = await _db.Patients.CountAsync(p => p.IsActive);
                 }
 
                 if (permissions.Contains("ViewAppointments"))
                 {
-                    dashboardViewModel.TodayAppointments = (await _appointmentService.GetAppointmentsByDateAsync(DateTime.Today)).Count();
-                    dashboardViewModel.RecentAppointments = (await _appointmentService.GetAllAppointmentsAsync())
+                    dashboardViewModel.TodayAppointments = await _db.Appointments.CountAsync(a => a.AppointmentDate >= DateTime.Today && a.AppointmentDate < DateTime.Today.AddDays(1));
+                    dashboardViewModel.RecentAppointments = await _db.Appointments.AsNoTracking()
+                        .Include(a => a.Patient).Include(a => a.Doctor)
                         .OrderByDescending(a => a.CreatedDate)
                         .Take(5)
-                        .ToList();
+                        .ToListAsync();
                 }
 
                 if (permissions.Contains("ViewBills"))
@@ -88,8 +88,7 @@ namespace MedyxHMS.Controllers
                     dashboardViewModel.MonthlyRevenue = await _billingService.GetTotalRevenueAsync(startOfMonth, DateTime.Today);
 
                     // Get pending bills
-                    var allBills = await _billingService.GetAllBillsAsync();
-                    dashboardViewModel.PendingBills = allBills.Count(b => b.Status == "Unpaid" || b.Status == "Partially Paid");
+                    dashboardViewModel.PendingBills = await _db.Bills.CountAsync(b => b.Status == "Unpaid" || b.Status == "Partially Paid");
                 }
             }
             catch (Exception)
@@ -98,35 +97,35 @@ namespace MedyxHMS.Controllers
                 ViewBag.Error = "Some dashboard data could not be loaded. Please check database connection.";
             }
 
-            // Build chart data: last 7 days
+            // Charts: the last 7 days, today included.
+            string labelJson = "[]", appointmentJson = "[]", revenueJson = "[]";
             try
             {
-                var today = DateTime.Today;
-                var labels = Enumerable.Range(6, 7).Select(i => today.AddDays(-(6 - i))).ToList();
-                var labelStrings = labels.Select(d => d.ToString("ddd dd MMM")).ToArray();
+                var days = Enumerable.Range(0, 7).Select(i => DateTime.Today.AddDays(i - 6)).ToList();
+                DateTime from = days[0], until = DateTime.Today.AddDays(1);
+                labelJson = System.Text.Json.JsonSerializer.Serialize(days.Select(d => d.ToString("ddd dd MMM")));
 
-                // Appointments per day
-                var allAppts = await _appointmentService.GetAllAppointmentsAsync();
-                var apptByDay = allAppts.GroupBy(a => a.AppointmentDate.Date)
-                    .ToDictionary(g => g.Key, g => g.Count());
-                var apptCounts = labels.Select(d => apptByDay.TryGetValue(d, out var c) ? c : 0).ToArray();
+                if (permissions.Contains("ViewAppointments"))
+                {
+                    var perDay = await _db.Appointments.Where(a => a.AppointmentDate >= from && a.AppointmentDate < until)
+                        .GroupBy(a => a.AppointmentDate.Date).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count);
+                    appointmentJson = System.Text.Json.JsonSerializer.Serialize(days.Select(d => perDay.GetValueOrDefault(d)));
+                }
 
-                // Revenue per day
-                var allBillsList = await _billingService.GetAllBillsAsync();
-                var revenueByDay = allBillsList.GroupBy(b => b.BillDate.Date)
-                    .ToDictionary(g => g.Key, g => (double)g.Sum(b => b.TotalAmount));
-                var revenueCounts = labels.Select(d => revenueByDay.TryGetValue(d, out var r) ? r : 0.0).ToArray();
-
-                ViewBag.ChartLabels = System.Text.Json.JsonSerializer.Serialize(labelStrings);
-                ViewBag.ApptChartData = System.Text.Json.JsonSerializer.Serialize(apptCounts);
-                ViewBag.RevenueChartData = System.Text.Json.JsonSerializer.Serialize(revenueCounts);
+                if (permissions.Contains("ViewBills"))
+                {
+                    var perDay = await _db.Bills.Where(b => b.BillDate >= from && b.BillDate < until)
+                        .GroupBy(b => b.BillDate.Date).Select(g => new { g.Key, Total = g.Sum(b => b.TotalAmount) }).ToDictionaryAsync(g => g.Key, g => g.Total);
+                    revenueJson = System.Text.Json.JsonSerializer.Serialize(days.Select(d => perDay.GetValueOrDefault(d)));
+                }
             }
-            catch
+            catch (Exception)
             {
-                ViewBag.ChartLabels = "[]";
-                ViewBag.ApptChartData = "[]";
-                ViewBag.RevenueChartData = "[]";
+                ViewBag.Error = "The charts could not be loaded. Try again in a moment.";
             }
+            ViewBag.ChartLabels = labelJson;
+            ViewBag.ApptChartData = appointmentJson;
+            ViewBag.RevenueChartData = revenueJson;
 
             return View(dashboardViewModel);
         }

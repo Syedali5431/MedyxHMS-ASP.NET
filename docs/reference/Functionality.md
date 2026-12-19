@@ -780,7 +780,7 @@
 - Audit logged as `MFA_RECOVERY_CODE_USED`
 
 ### Forced Password Change
-- Login with default password "Medyx147" triggers redirect to `/Account/ForceChangePassword`
+- Login with the initial default password triggers redirect to `/Account/ForceChangePassword`
 - Requires: current password, new password (8+ chars), confirm new password
 - On success: signed in, audit logged (`PASSWORD_CHANGED_FORCED`), redirected to intended destination
 

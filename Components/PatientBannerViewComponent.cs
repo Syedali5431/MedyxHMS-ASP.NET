@@ -14,11 +14,11 @@ namespace MedyxHMS.Components
         private readonly ApplicationDbContext _db;
         public PatientBannerViewComponent(ApplicationDbContext db) => _db = db;
 
-        public async Task<IViewComponentResult> InvokeAsync(int patientId)
+        public async Task<IViewComponentResult> InvokeAsync(int patientId, bool allergiesOnly = false)
         {
             var patient = await _db.Patients.AsNoTracking().FirstOrDefaultAsync(p => p.Id == patientId);
             if (patient == null) return Content("");
-            return View(new PatientBannerModel(patient,
+            return View(allergiesOnly ? "Allergies" : "Default", new PatientBannerModel(patient,
                 await _db.PatientAllergies.AsNoTracking().Where(a => a.PatientId == patientId && a.Status == "Active").OrderBy(a => a.Substance).ToListAsync(),
                 MedyxHMS.Services.Clinical.DecisionSupportService.LegacyAllergies(patient.Allergies).ToList(),
                 await _db.PatientRestrictions.AnyAsync(r => r.PatientId == patientId && r.IsActive),

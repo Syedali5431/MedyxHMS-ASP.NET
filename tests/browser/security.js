@@ -76,6 +76,18 @@ const shut = page => /AccessDenied|FeatureLocked|Account\/Login/.test(page.url()
     await visit(doctor, '/Patient?searchTerm=' + encodeURIComponent('"><img src=x id=injected onerror=1>')); if (await doctor.locator('#injected').count()) throw new Error('HTML was rendered');
   });
 
+  // ── What a page tells ──
+  await attempt('allergies of the chart are on the patient, visit and admission pages', async () => {
+    for (const [url, from] of [['/Patient/Details/', 'PatientAllergies a'], ['/IPD/Details/', 'IPDAdmissions i JOIN PatientAllergies a ON a.PatientId=i.PatientId']]) {
+      const [id, substance] = one(`SELECT TOP 1 CONCAT(${from.startsWith('IPD') ? 'i.Id' : 'a.PatientId'},'|',a.Substance) FROM ${from} JOIN Patients p ON p.Id=a.PatientId WHERE a.Status='Active' AND ${from.startsWith('IPD') ? 'i.HospitalId=' + home : '1=1'} ORDER BY a.Id DESC`).split('|');
+      await visit(doctor, url + id); const text = await doctor.locator('main').innerText(); if (!text.includes(substance) || /No known allergies/.test(text)) throw new Error(url + id + ' does not show ' + substance);
+    }
+  });
+  await attempt('the dashboard shows money only to people who may see bills', async () => {
+    const nurse = await signIn(browser, 'nurse'); await visit(nurse, '/Dashboard'); if (/Monthly Revenue|Billed –|Pending Bills/i.test(await nurse.locator('main').innerText())) throw new Error('nurse sees revenue'); await nurse.context().close();
+    await visit(accountant, '/Dashboard'); if (!/Monthly Revenue/i.test(await accountant.locator('main').innerText())) throw new Error('accountant does not');
+  });
+
   // ── Beds ──
   await attempt('a reserved bed cannot be changed past the reservation', async () => {
     const bed = one(`SELECT TOP 1 b.Id FROM Beds b JOIN Wards w ON w.Id=b.WardId WHERE w.HospitalId=${home} AND b.Status='Available' AND b.IsActive=1`);

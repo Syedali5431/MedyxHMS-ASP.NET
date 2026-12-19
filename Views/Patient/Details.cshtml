@@ -181,17 +181,8 @@
                         </div>
                         <div class="col-md-6">
                             <h6 class="text-danger">Allergies</h6>
-                            @if (!string.IsNullOrEmpty(Model.Patient.Allergies))
-                            {
-                                <div class="alert alert-danger">
-                                    <i class="fas fa-exclamation-triangle"></i>
-                                    @Model.Patient.Allergies
-                                </div>
-                            }
-                            else
-                            {
-                                <p class="text-muted">No known allergies</p>
-                            }
+                            @* The chart holds the checked allergies; the registration form only free text. Both are in the strip. *@
+                            @await Component.InvokeAsync("PatientBanner", new { patientId = Model.Patient.Id, allergiesOnly = true })
                         </div>
                     </div>
                 </div>

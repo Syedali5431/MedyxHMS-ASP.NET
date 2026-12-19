@@ -31,3 +31,11 @@ Open **Certificates** and choose **Generate Certificate** or **Patient / Staff I
 ## How do I record visitors, complaints or post?
 > url: /FrontOffice | keywords: reception, visitor, complaint, front desk, letter, parcel, dispatch
 Open **Front Office** and choose **Visitors**, **Complaints** or **Dispatch/Receive**. Fill in the line at the top and click **Add**.
+
+## How do I get a report automatically every week or month?
+> url: /Report/ScheduleReport | keywords: schedule report, automatic report, weekly report, monthly report, recurring, report archive, generated reports
+1. An administrator opens **Reports > Report Scheduler**.
+2. Enter a name and choose the report, how often it is needed and the time. Click **Create Schedule**.
+3. When it is ready you get a notification. Open **Generated Reports** and click **Download**.
+
+The report covers the last completed day, week, month, quarter or year of your hospital. People listed under **Email Recipients** only get a notice, without figures.
