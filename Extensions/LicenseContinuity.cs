@@ -22,7 +22,7 @@ namespace MedyxHMS.Extensions
         private static readonly string[] CommonPaths =
         {
             "/Notifications", "/Account/Logout", "/Account/ChangePassword", "/Account/ForceChangePassword", "/Account/VerifyMFA", "/Account/AccessDenied",
-            "/Account/Login", "/License/Expired", "/License/FeatureLocked", "/Home/Error", "/Hospital/Switch"
+            "/Account/Login", "/License/Expired", "/License/FeatureLocked", "/Home/Error", "/Hospital/Switch", "/SystemManagement/ThemeStylesheet"
         };
 
         public static bool IsCareRole(string? role) => CareRoles.Contains(role, StringComparer.OrdinalIgnoreCase);

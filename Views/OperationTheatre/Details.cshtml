@@ -16,6 +16,10 @@
         <div class="d-flex gap-2 align-items-center">
             @if (Model.IsEmergency) { <span class="badge bg-danger fs-6">Emergency</span> }
             <span class="badge fs-6 @badge">@Model.Status</span>
+            @if (await Nav.CanAccessAsync("/TheatreRecords/Operation"))
+            {
+                <a asp-controller="TheatreRecords" asp-action="Operation" asp-route-id="@Model.Id" class="btn btn-primary btn-sm"><i class="fas fa-clipboard-check me-1"></i>Checklist and theatre records</a>
+            }
             <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>OT schedule</a>
         </div>
     </div>

@@ -176,6 +176,11 @@ namespace MedyxHMS.Controllers
             var bed = await _context.Beds.FindAsync(bedId);
             if (bed == null) return NotFound();
 
+            if (bed.Status == "Reserved")
+            {
+                TempData["ErrorMessage"] = ReservedMessage;
+                return RedirectToAction(nameof(Index));
+            }
             if (bed.Status == "Occupied" && status != "Available")
             {
                 TempData["ErrorMessage"] = "Cannot change status of an occupied bed. Release the bed first.";
@@ -220,6 +225,9 @@ namespace MedyxHMS.Controllers
             var old = bed.Status;
             if (string.Equals(old, status, StringComparison.OrdinalIgnoreCase))
                 return Ok(BedStatusResult(bed, $"Bed {bed.BedNumber} is already {StatusLabel(status)}."));
+
+            if (old == "Reserved")
+                return BadRequest(new { success = false, error = ReservedMessage });
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (status == "Occupied")
@@ -269,6 +277,8 @@ namespace MedyxHMS.Controllers
             await _audit.LogActivityAsync(userId, "STATUS_CHANGE", "Bed", bedId.ToString(), old, status);
             return Ok(BedStatusResult(bed, $"Bed {bed.BedNumber} marked {StatusLabel(status)}."));
         }
+
+        private const string ReservedMessage = "The bed is reserved for a patient. Admit that patient, or cancel the reservation under Bed Flow first.";
 
         /// <summary>Message when an IPD admission still holds the bed (null when none).</summary>
         private async Task<string?> ActiveAdmissionMessageAsync(int bedId)
@@ -410,6 +420,8 @@ namespace MedyxHMS.Controllers
             if (bed == null)
                 return NotFound(new { success = false, error = "Bed not found." });
 
+            if (bed.Status == "Reserved")
+                return BadRequest(new { success = false, error = ReservedMessage });
             if (bed.Status == "Occupied" && request.Status != "Available")
                 return BadRequest(new { success = false, error = "Cannot change status of an occupied bed. Release the bed first." });
             if (bed.Status == "Occupied" && await ActiveAdmissionMessageAsync(request.BedId) is { } admittedMessage)

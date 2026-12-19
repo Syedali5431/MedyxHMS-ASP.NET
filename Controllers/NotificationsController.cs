@@ -27,6 +27,27 @@ namespace MedyxHMS.Controllers
             return View(notifications);
         }
 
+        /// <summary>The page a notification is about, or null when it has none.</summary>
+        public static string? LinkFor(Models.SystemNotification n, bool isPatient)
+        {
+            var id = n.RelatedEntityId;
+            if (string.IsNullOrEmpty(id) || !id.All(char.IsLetterOrDigit)) return null;
+            if (isPatient) return n.RelatedEntityType == "Appointment" ? "/PatientPortal/Appointments/Details/" + id : null;
+            return n.RelatedEntityType switch
+            {
+                "ClinicalOrder" => "/Orders/Details/" + id,
+                "ResultReview" => "/Results",
+                "ClinicalAlert" when n.PatientId != null => "/ClinicalChart/Chart/" + n.PatientId,
+                "EmergencyAccess" => "/ClinicalChart/AccessReview",
+                "EmergencyVisit" => "/Emergency/Details/" + id,
+                "PurchaseRequest" => "/Procurement",
+                "Appointment" => "/Appointment/Details/" + id,
+                "LabResult" => "/Lab/ResultDetails/" + id,
+                "RadiologyResult" => "/Radiology/ResultDetails/" + id,
+                _ => null
+            };
+        }
+
         [HttpGet]
         public async Task<IActionResult> UnreadCount()
         {

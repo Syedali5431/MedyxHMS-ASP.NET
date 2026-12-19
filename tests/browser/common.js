@@ -113,6 +113,13 @@ async function pick(page, scope, text) {
 }
 const has = (text, part) => { if (!text.includes(part)) throw new Error(`expected "${part}", got "${text.slice(0, 260)}"`); };
 
+// Looks up or prepares rows in the test copy. Never in the real database.
+const database = process.env.MEDYX_DB || 'MedyxHMS_Upgrade';
+function sql(query) {
+  if (database.toLowerCase() === 'medyxhms') throw new Error('MEDYX_DB must name a test copy.');
+  return require('child_process').execFileSync('sqlcmd', ['-S', process.env.MEDYX_SQL || '.\\SQLEXPRESS', '-E', '-C', '-I', '-d', database, '-h', '-1', '-W', '-b', '-Q', 'SET NOCOUNT ON; ' + query], { encoding: 'utf8' }).trim();
+}
+
 const open = (browser) => chromium.launch({ channel: process.env.MEDYX_BROWSER || 'chrome', headless: true });
 const message = async page => (await page.locator('.alert:visible').allTextContents()).map(t => t.trim().replace(/\s+/g, ' ')).join(' | ');
-module.exports = { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root };
+module.exports = { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root, sql };

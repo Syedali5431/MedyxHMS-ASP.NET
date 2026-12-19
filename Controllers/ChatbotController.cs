@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Mvc;
 // full page use the same JSON actions. Signed-in people agree to the terms first.
 namespace MedyxHMS.Controllers
 {
-    [AllowAnonymous]
     public class ChatbotController : Controller
     {
         private readonly IChatbotService _chatbot;
@@ -28,11 +27,13 @@ namespace MedyxHMS.Controllers
         private bool IsSignedIn => User.Identity?.IsAuthenticated == true;
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> Index(string? sessionId = null) =>
             await _chatbot.IsChatbotEnabledForUserAsync(User) ? View(new ChatbotPageViewModel { SessionId = sessionId }) : Forbid();
 
         /// <summary>What the window needs when it is opened: terms if they were not accepted yet, languages and first questions.</summary>
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> State(string? path = null)
         {
             if (!await _chatbot.IsChatbotEnabledForUserAsync(User)) return StatusCode(403, new { error = "The assistant is turned off for your role." });
@@ -60,6 +61,7 @@ namespace MedyxHMS.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [AllowAnonymous]
         public async Task<IActionResult> AskJson([FromForm] ChatbotAskRequestViewModel vm)
         {
             if (!ModelState.IsValid || string.IsNullOrWhiteSpace(vm.Prompt)) return BadRequest(new { error = "Please enter a question of at most 1000 characters." });

@@ -7,7 +7,7 @@
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @{
     var signedIn = User.Identity?.IsAuthenticated == true;
-    var show = (Model || ViewData["HideAssistant"] == null) && await Chatbot.IsChatbotEnabledForUserAsync(User)
+    var show = (Model || ViewData["HideAssistant"] == null) && !Context.Items.ContainsKey("LicenseContinuity") && await Chatbot.IsChatbotEnabledForUserAsync(User)
         && (!signedIn || await Modules.IsModuleEnabledForUserAsync("Chatbot", User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "", User.IsInRole("SuperAdmin")));
     string To(string action) => Url.Action(action, "Chatbot", new { area = "" }) ?? "";
 }

@@ -328,6 +328,7 @@ app.UseWhen(
 // Enhanced Security Middleware (STEP 5.5 - Enhanced Security)
 app.UseEnhancedSecurity();
 
+app.UseMiddleware<ProtectedFilesMiddleware>();
 app.UseStaticFiles();
 
 app.UseRouting();
