@@ -183,9 +183,8 @@ Module business services:
 - [Services/Implementations/ReportTemplateService.cs](../../Services/Implementations/ReportTemplateService.cs): Custom report template CRUD and execution.
 
 Chatbot services:
-- [Services/Implementations/OpenAiChatbotService.cs](../../Services/Implementations/OpenAiChatbotService.cs): Chat orchestration and model invocation.
+- [Services/Implementations/ChatbotService.cs](../../Services/Implementations/ChatbotService.cs): One question to the help assistant from start to end.
 - [Services/Implementations/ChatbotModerationService.cs](../../Services/Implementations/ChatbotModerationService.cs): Input/output moderation.
-- [Services/Implementations/ChatbotPromptBuilder.cs](../../Services/Implementations/ChatbotPromptBuilder.cs): System prompt composition by context.
 - [Services/Implementations/ChatbotKnowledgeService.cs](../../Services/Implementations/ChatbotKnowledgeService.cs): Knowledge retrieval and context building.
 - [Services/Implementations/ChatbotPiiRedactionService.cs](../../Services/Implementations/ChatbotPiiRedactionService.cs): Sensitive-data redaction in logs/events.
 - [Services/Implementations/ChatbotConsentService.cs](../../Services/Implementations/ChatbotConsentService.cs): Consent lifecycle and audit.
@@ -281,7 +280,6 @@ Framework/default controllers:
 - [ViewModels/BillingViewModels.cs](../../ViewModels/BillingViewModels.cs): Billing form/list/payment/receipt models.
 - [ViewModels/LabViewModels.cs](../../ViewModels/LabViewModels.cs): Lab test/result UI model structures.
 - [ViewModels/RadiologyViewModels.cs](../../ViewModels/RadiologyViewModels.cs): Radiology test/result UI model structures.
-- [ViewModels/PrescriptionViewModels.cs](../../ViewModels/PrescriptionViewModels.cs): Prescription/pharmacy UI model structures.
 - [ViewModels/AttendanceViewModels.cs](../../ViewModels/AttendanceViewModels.cs): Attendance screens and summaries.
 - [ViewModels/LeaveViewModels.cs](../../ViewModels/LeaveViewModels.cs): Leave request/approval/list model structures.
 - [ViewModels/PayrollViewModels.cs](../../ViewModels/PayrollViewModels.cs): Payroll generation and list/detail models.
@@ -321,7 +319,7 @@ Important shell files:
 - [Views/Shared/_PublicLayout.cshtml](../../Views/Shared/_PublicLayout.cshtml): Public-site layout shell.
 - [Views/Shared/Error.cshtml](../../Views/Shared/Error.cshtml): Error display page.
 
-Patient portal views are under [Views/PatientPortal](../../Views/PatientPortal), separated into Account, Appointments, Bills, Dashboard, MedicalRecords, Settings.
+Patient portal views are under [Areas/PatientPortal/Views](../../Areas/PatientPortal/Views), separated into Account, Appointments, Bills, Dashboard, MedicalRecords, Settings.
 
 ## 4.12 Static Assets
 
@@ -402,7 +400,7 @@ High-value references:
 1. Implement service behavior in [Services/Implementations/PatientPortalService.cs](../../Services/Implementations/PatientPortalService.cs).
 2. Expose action in [Controllers/PatientPortal](../../Controllers/PatientPortal).
 3. Add portal-specific view models in [ViewModels/PatientPortalViewModels.cs](../../ViewModels/PatientPortalViewModels.cs).
-4. Add views in [Views/PatientPortal](../../Views/PatientPortal).
+4. Add views in [Areas/PatientPortal/Views](../../Areas/PatientPortal/Views).
 5. Ensure role restrictions remain Patient-only.
 
 ## 6.4 Add Notification Event

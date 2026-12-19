@@ -181,6 +181,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | Where can I download forms and files? | [Reports, messages and files](module-reports.md) |
 | How do I print certificates and ID cards? | [Reports, messages and files](module-reports.md) |
 | How do I record visitors, complaints or post? | [Reports, messages and files](module-reports.md) |
+| How do I get a report automatically every week or month? | [Reports, messages and files](module-reports.md) |
 | How do I book an appointment in the patient portal? | [Patient portal](module-patient-portal.md) |
 | How do I cancel or move my appointment? | [Patient portal](module-patient-portal.md) |
 | Where are my test results? | [Patient portal](module-patient-portal.md) |

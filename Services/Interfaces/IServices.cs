@@ -128,7 +128,6 @@ namespace MedyxHMS.Services.Interfaces
         Task<MedicalRecord?> GetMedicalRecordDetailsAsync(string recordId);
         Task<IEnumerable<TestResult>> GetPatientTestResultsAsync(string patientId, DateTime? startDate = null, DateTime? endDate = null);
         Task<TestResult?> GetTestResultDetailsAsync(string testResultId);
-        Task<byte[]> DownloadTestReportAsync(string testResultId);
         
         // Patient Bills and Payments
         Task<IEnumerable<Bill>> GetPatientBillsAsync(string patientId, string filter = "all");

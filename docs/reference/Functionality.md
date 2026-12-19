@@ -1,6 +1,6 @@
 # MedyxHMS — Functionality Reference
 
-> **Date**: 2026-06-24 | **Architecture**: Controllers → Services → Data (EF Core)
+> **Date**: 2026-12-20 | **Architecture**: Controllers → Services → Data (EF Core). Step-by-step instructions: [user guides](../user-guides/INDEX.md). Open points: [PRD, section 30](PRD.md#30-known-limitations).
 
 ---
 
@@ -12,7 +12,7 @@
 - ASP.NET Core Identity with `ApplicationUser : IdentityUser`
 - Password policy: 8+ chars, requires digit, lowercase, uppercase
 - Email-based login with optional Employee ID lookup
-- Role-based authorization with 11 roles: SuperAdmin, Admin, Doctor, Nurse, Staff, Accountant, Receptionist, Pharmacist, LabTechnician, Radiologist, Patient
+- Role-based authorization with 12 roles: SuperAdmin, Admin, Doctor, Nurse, Staff, Accountant, Receptionist, Pharmacist, LabTechnician, Pathologist, Radiologist, Patient
 
 ### Login Flow
 **File:** `Controllers/AccountController.cs`
@@ -57,7 +57,8 @@
 ### Main Dashboard
 - Role-aware KPI cards (patients, appointments, revenue, occupancy)
 - Module navigator with quick links
-- Charts: appointment trends, revenue by department, bed occupancy
+- Charts of the last seven days: appointments and amounts billed
+- Figures about patients, appointments and money appear only with the matching right
 - Role-based dashboard views: Admin, Patient, Appointment, Billing
 
 ---
@@ -173,6 +174,7 @@
 - Export bills to CSV/PDF
 
 ### Payment Gateway Configuration
+- A payment is booked only when the proof of the provider was checked, and once per transaction. Paytm, Instamojo, Walkingm and EasyPaisa are recorded by hand
 - Gateway name, public key, private key, webhook secret
 - Per-gateway currency and active status
 
@@ -548,34 +550,16 @@
 
 ---
 
-## 34. Chatbot (AI Assistant)
-**Files:** `Controllers/ChatbotController.cs`, `Services/Implementations/OpenAiChatbotService.cs`
+## 34. Help assistant (AI chatbot)
+**Files:** `Controllers/ChatbotController.cs`, `Services/Implementations/ChatbotService.cs`, `Services/Assistant/`, `Help/`. Design: [CHATBOT-DESIGN.md](../design/CHATBOT-DESIGN.md)
 
-### Chat Interface
-- OpenAI-powered conversational interface
-- Session history
-- Context-aware responses via `IChatbotPromptBuilder`
-
-### Content Safety
-- Input/output moderation via `IChatbotModerationService`
-- PII redaction via `IChatbotPiiRedactionService`
-- GDPR consent management via `IChatbotConsentService`
-
-### Escalation
-- Escalate to human support
-- Escalation queue management (Admin)
-- Resolve with handoff notes
-
-### Feedback
-- User feedback on chatbot responses
-- Helpful/unhelpful ratings
-
-### Admin Controls
-- Model selection, token limits, temperature
-- PII detection settings
-- Consent settings
-- Analytics dashboard
-- Data cleanup (background job)
+- Answers how-to questions from the help texts and the description of the pages, with the source
+- Knows the page the person is on: explains fields and buttons, and why a form does not save
+- Tells why a page is closed and which roles may open it; gives no other details
+- Local language model (Ollama) for wording and other languages; without it the help text is shown as written
+- Refuses medical advice, requests for patient data and manipulation; shows emergency advice
+- Removes personal data before storing; consent, hourly limit, deletion after a set time (daily job)
+- Feedback and hand-over to the help desk; settings, analytics and escalations for administrators
 
 ---
 
@@ -653,8 +637,10 @@
 - Standard ASP.NET Core health check endpoints
 
 ### Background Jobs
-- `LicenseReminderHostedService`: periodic license expiry reminders
-- `ChatbotDataCleanupHostedService`: periodic chatbot data cleanup
+- `LicenseReminderHostedService`: once a day; mails administrators in the last 5 days of the licence
+- `ChatbotDataCleanupHostedService`: once a day; deletes old conversations
+- `AuditRetentionHostedService`: once a day; deletes audit entries older than the set time
+- `ScheduledReportHostedService`: every minute; produces reports that are due and keeps them in the archive
 
 ---
 
@@ -803,3 +789,65 @@
 - Color-coded action badges: FAILED=red, SUCCESS=green, LOGIN=blue
 - Failed actions highlighted with `table-danger` row
 - CSV export button added
+
+---
+
+## 44. Patient chart
+**Files:** `Controllers/Clinical/`, `Services/Clinical/ChartService.cs`
+
+- Banner with allergies, age, ward and warnings on chart, visit, admission, theatre and patient pages
+- Allergies, problems, history, vaccinations, vital signs with course, forms, consents, restrictions
+- Notes: draft, signature, later changes as a new version with reason
+- Confidential charts: named people only; emergency access with reason, logged and reviewed
+
+## 45. Orders, results and alerts
+**Files:** `OrderService.cs`, `ResultReviewService.cs`, `DecisionSupportService.cs`
+
+- Orders for laboratory, imaging, medicine and nursing; a nurse's order waits for a doctor
+- Every result is answered by a doctor; unanswered critical results are escalated
+- Built-in checks: recorded allergy, same medicine twice. Everything else comes from rules the hospital enters with a source and a clinician approves
+- Continuing in spite of a critical alert needs a reason
+
+## 46. Emergency department
+**File:** `EmergencyService.cs`
+
+- Arrival (also unknown patients), triage with the hospital's categories, live board with target times
+- Treatment, observation, bed, disposition to ward, home or another hospital; waiting-time report
+
+## 47. Nursing and medicine rounds
+**Files:** `NursingService.cs`, `MedicationAdministrationService.cs`
+
+- Assignments, tasks, care plans, fluid balance, handover that must be accepted
+- Doses due, wristband and medicine label check, given or not given with reason, second person where required
+
+## 48. Beds, theatre, laboratory quality, imaging, claims, infection control
+**File:** `OperationsService.cs`
+
+- Bed reservations, cleaning, closing and history; theatre team and records
+- Control runs with limits; a failed run is shown; import of analyser files, results still need a signature
+- Imaging steps from request to authorised report; link to the image archive
+- Claims move only along allowed steps, with amounts and history
+- Infection cases with isolation and notice to the care team
+
+## 49. Purchasing and roster
+**File:** `SupplyAndRosterService.cs`
+
+- Request → approval → order → receipt into stock; nobody approves an own request; transfers between hospitals
+- Shifts, roster, swaps with approval, warning when a person is already planned
+
+## 50. Specialist services
+**Files:** `ClinicalFormCatalog.cs`, `Views/Specialty`
+
+- Nine programmes with cases, review dates and forms. The forms record findings; they calculate nothing and advise nothing
+
+## 51. Scheduled reports
+**File:** `ScheduledReportRunner.cs`
+
+- Daily, weekly, monthly, quarterly or yearly report about the last completed period, for the hospital of the owner
+- Archive with download for the owner and SuperAdmins; a notice without figures by mail
+
+## 52. When the licence expires
+**File:** `Extensions/LicenseContinuity.cs`
+
+- Pages needed for patients stay open for people who treat or register patients, with a red notice
+- Administration, finance, reports and settings close until renewal. A SuperAdmin can always renew

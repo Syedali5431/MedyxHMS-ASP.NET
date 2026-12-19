@@ -439,13 +439,6 @@ namespace MedyxHMS.Services.Implementations
                 .FirstOrDefaultAsync(t => t.Id.ToString() == testResultId);
         }
 
-        public Task<byte[]> DownloadTestReportAsync(string testResultId)
-        {
-            // Implementation would depend on how reports are stored
-            // This is a placeholder for future implementation
-            throw new NotImplementedException("Test report download functionality not yet implemented");
-        }
-
         // Patient Bills and Payments
         public async Task<IEnumerable<Bill>> GetPatientBillsAsync(string patientId, string filter = "all")
         {

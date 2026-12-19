@@ -18,7 +18,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 |---|---|---|
 | Dashboard | Dashboard | All staff |
 | Notifications | Notifications | All staff |
-| Theme Management | System Management > Theme Management | SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, Lab Technician, Radiologist |
+| Theme Management | System Management > Theme Management | All staff |
 
 ## 4. Required permissions
 

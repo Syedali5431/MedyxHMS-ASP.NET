@@ -17,7 +17,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 | Page | In the menu under | Roles |
 |---|---|---|
 | Reports Workspace | Reports > Reports Workspace | SuperAdmin, Admin, Doctor, Nurse, Accountant |
-| System Management | Reports > Report Details | SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, Lab Technician, Radiologist |
+| System Management | Reports > Report Details | All staff |
 | Inbox | Messaging > Inbox | All staff |
 | Compose Message | Messaging > Compose | All staff |
 | Download Center | Download Center > Files | All staff |
@@ -78,6 +78,14 @@ Open **Certificates** and choose **Generate Certificate** or **Patient / Staff I
 ### How do I record visitors, complaints or post?
 
 Open **Front Office** and choose **Visitors**, **Complaints** or **Dispatch/Receive**. Fill in the line at the top and click **Add**.
+
+### How do I get a report automatically every week or month?
+
+1. An administrator opens **Reports > Report Scheduler**.
+2. Enter a name and choose the report, how often it is needed and the time. Click **Create Schedule**.
+3. When it is ready you get a notification. Open **Generated Reports** and click **Download**.
+
+The report covers the last completed day, week, month, quarter or year of your hospital. People listed under **Email Recipients** only get a notice, without figures.
 
 ## 8. Important buttons
 

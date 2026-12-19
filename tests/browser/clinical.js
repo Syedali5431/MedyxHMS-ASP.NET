@@ -1,5 +1,5 @@
 // One patient's journey through the clinical modules, with the real pages and different people signed in.
-const { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local } = require('./common');
+const { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, sql } = require('./common');
 const stamp = Date.now().toString().slice(-6);
 (async () => {
   const browser = await open();
@@ -7,6 +7,10 @@ const stamp = Date.now().toString().slice(-6);
   const pharmacist = await signIn(browser, 'pharmacist'), lab = await signIn(browser, 'lab'), admin = await signIn(browser, 'admin');
   const everyone = { reception, nurse, doctor, doctor2, pharmacist, lab, admin };
   let patientId, visitId, admission, hospitalNo, medicineOrderUrl;
+
+  // The patients of earlier runs go home, or the ward would soon be full.
+  sql(`DECLARE @old TABLE (Id int, BedId int); INSERT @old SELECT a.Id, a.BedId FROM IPDAdmissions a JOIN Patients p ON p.Id = a.PatientId WHERE a.Status = 'Admitted' AND p.FirstName = 'Synthetic' AND p.LastName LIKE 'Journey%';
+    UPDATE IPDAdmissions SET Status = 'Discharged', DischargeDate = GETDATE() WHERE Id IN (SELECT Id FROM @old); UPDATE Beds SET Status = 'Available', PatientId = NULL WHERE Id IN (SELECT BedId FROM @old);`);
 
   await attempt('reception registers a patient', async () => {
     await visit(reception, base + '/Patient/Create');

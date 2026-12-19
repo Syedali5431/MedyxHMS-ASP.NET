@@ -15,6 +15,8 @@ dashes or accents correctly – no `-f 65001` switch is needed. Keep that encodi
 
 ## 🚀 New installation
 
+With a recent `sqlcmd` (ODBC driver 18) add `-C` when the server has no trusted certificate.
+
 Run these **in order** (SQL Server 2017 or later; `-b` stops at the first error):
 
 | # | Script | Command | What it does |

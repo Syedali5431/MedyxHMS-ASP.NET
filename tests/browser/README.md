@@ -1,0 +1,41 @@
+# Browser tests
+
+They open the running program in Chrome, sign in as each role and work like a person. They **create records**: run them only against a copy of the database. `common.js` refuses other computers and port 5000.
+
+## Once
+
+```
+npm install --no-save playwright        (in a folder outside the repository, then set NODE_PATH to its node_modules)
+sqlcmd ... RESTORE DATABASE [MedyxHMS_Upgrade] ...   (a copy made with BACKUP ... WITH COPY_ONLY)
+scripts\Start-TestCopy.ps1              (starts the program on http://localhost:5600)
+```
+
+The test accounts are the ones of `Seeding:UatAccounts`. Administrators need two-step sign-in: the tests set it up and keep the key in `results/`, which is not in git. `superadmin-account.sql` adds a test SuperAdmin to the copy.
+
+## Suites
+
+Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
+
+| File | Checks |
+|---|---|
+| `clinical.js` | Registration to discharge: emergency, chart, orders, alerts, medicine round, handover. Creates the patient the others use |
+| `operations.js` | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, specialist cases |
+| `pages.js` | Every page of every role opens without errors |
+| `security.js` | Closed pages, other people's records, files, uploads, forged forms and payments, lockout |
+| `portal.js` | Patient portal |
+| `reports.js` | Scheduled reports and their archive |
+| `superadmin.js` | Pages of the SuperAdmin |
+| `assistant.js` | Questions of `tests/assistant/questions.json`, rights, safety |
+| `assistant-offline.js` | Assistant without the model (start with `Assistant__BaseUrl=http://localhost:9`). With `ONLINE=1`: Spanish and French |
+| `licence-expired.js` | What stays open after expiry. Set the licence of the copy to expired first, and back afterwards |
+
+## Tools
+
+| File | Makes |
+|---|---|
+| `build-help-index.js` | `Help/pages.json`, the assistant's knowledge of the pages |
+| `screenshots.js` | `docs/screenshots` and `guides/access.json` (menu per role) |
+| `guides/build.js` | `docs/user-guides` |
+| `guides/reference.js` | Function list, menu and page directory |
+
+After changing a page run the four tools in this order. Restart the program after `build-help-index.js`.

@@ -1,495 +1,323 @@
-# Product Requirements Document (PRD)
-## Medyx Hospital Management System — ASP.NET Core Edition
-
-**Version:** 1.0  
-**Date:** 2026-06-24  
-**Status:** Live / Post-Stabilization  
-**Platform:** ASP.NET Core 8 MVC + SQL Server  
-
----
-
-## 1. Product Overview
-
-### 1.1 Product Summary
-Medyx HMS is a full-featured, multi-role Hospital Management System built on ASP.NET Core 8. It replaces a legacy PHP/CodeIgniter application and provides a modern, secure, and extensible platform for managing hospital operations — including patient care, clinical workflows, billing, HR, licensing, and AI-assisted support.
-
-### 1.2 Goals
-- Provide a single unified platform for all hospital operational workflows.
-- Enforce strict role-based access control (RBAC) across all modules and portals.
-- Deliver a secure, GDPR-aware system with full audit trails.
-- Support self-service patients via a dedicated Patient Portal.
-- Enable AI-assisted guidance through an integrated chatbot with full governance and safety controls.
-- Support licensing, multi-role governance, and subscription lifecycle management.
-
-### 1.3 Target Users
-
-| User Group      | Role(s)              | Portal / Area                 |
-|-----------------|----------------------|-------------------------------|
-| System Owner    | SuperAdmin           | Staff Portal — all modules    |
-| Hospital Admin  | Admin                | Staff Portal — operational    |
-| Clinical Staff  | Doctor, Nurse        | Staff Portal — OPD, IPD, OT   |
-| Diagnostics     | LabTechnician, Radiologist | Staff Portal — Lab, Radiology |
-| Pharmacy        | Pharmacist           | Staff Portal — Prescriptions  |
-| Finance         | Accountant           | Staff Portal — Billing        |
-| Reception       | Receptionist         | Staff Portal — Front Office   |
-| Patient         | Patient              | Patient Portal                |
-| General Public  | Unauthenticated      | Public CMS Site               |
-
----
-
-## 2. System Architecture
-
-### 2.1 Technology Stack
-| Layer            | Technology                              |
-|------------------|-----------------------------------------|
-| Framework        | ASP.NET Core 8 MVC                      |
-| ORM              | Entity Framework Core (SQL Server)      |
-| Database         | SQL Server (LocalDB dev / full prod)    |
-| Identity         | ASP.NET Core Identity (custom user)     |
-| Background Jobs  | Quartz.NET                              |
-| PDF Generation   | QuestPDF                                |
-| AI / Chatbot     | OpenAI API (backend-only, server-side)  |
-| Logging          | Serilog (file + console)                |
-| Testing          | xUnit, integration test project         |
-| Email            | SMTP (configurable, with retry)         |
-| SMS              | Twilio + Africa's Talking (pluggable)   |
-
-### 2.2 Portals
-| Portal              | URL Prefix        | Description                              |
-|---------------------|-------------------|------------------------------------------|
-| Staff / Admin Portal | `/`              | Main operational portal for all staff    |
-| Patient Portal      | `/PatientPortal/` | Self-service portal for patients         |
-| Public CMS Site     | `/Site/`          | Public-facing website managed via CMS    |
-
-### 2.3 Architecture Principles
-- **Layered architecture**: Controllers → Services → Data (EF Core DbContext)
-- **RBAC enforcement**: Every protected route uses `[Authorize(Roles = "...")]`; no client-side authorization
-- **Explicit routing**: No ambiguous `RedirectToAction` across controller namespaces — all cross-namespace redirects use `LocalRedirect("/explicit-path")`
-- **Audit-first**: Every sensitive operation (login, billing, patient data, license changes) writes to an audit trail
-- **Security headers**: CSRF tokens, rate limiting, security response headers, CORS policy tightening
-- **Configuration-driven**: All secrets, API keys, SMTP/SMS credentials stored in `appsettings.json` / environment config; never hardcoded
-
----
-
-## 3. Modules & Features
-
-### 3.1 Authentication & Identity (MD1 Foundation)
-- ASP.NET Core Identity with custom `ApplicationUser`
-- Two-step login: credentials → role select → session-bound `ActiveRole`
-- PHP bcrypt password migration support (lazy rehash on first login)
-- Unique `user_name` policy enforced at signup, patient registration, and admin-created users
-- Numeric user ID assignment policy for newly created users
-- Role-based redirect on login (SuperAdmin/Admin → `/Dashboard`, Patient → `/PatientPortal/Dashboard`, etc.)
-- Concurrent session management service
-- Password reset with role-based governance (Admin cannot reset SuperAdmin passwords)
-- Account approval workflow for new staff registrations (Admin/SuperAdmin only)
-
-### 3.2 Dashboard (MD1)
-**Controller:** `DashboardController`  
-- SuperAdmin/Admin dashboard with system-wide KPIs
-- Module enablement governance panel (SuperAdmin-only section toggles)
-- Quick-access cards for active modules
-- Recent activity summary
-
-### 3.3 Patient Management (MD2)
-**Controller:** `PatientController`  
-- Patient registration with full demographics, contact, and insurance details
-- Unique patient ID generation
-- Search, filter, paginate patient records
-- Patient profile view with linked appointments, bills, prescriptions, and lab/radiology results
-- Custom fields support
-
-### 3.4 Appointments (MD3)
-**Controller:** `AppointmentController`  
-- Create, edit, reschedule, and cancel appointments
-- Doctor-patient-time slot management
-- Approval/rejection workflow with notifications
-- Public online appointment booking via `/Site/` with honeypot + captcha spam protection
-- Duplicate booking prevention (same phone, doctor, date, time)
-- Admin duplicate review tools with notes capture
-- Confirmation notifications (email + SMS) on approval
-- Notification delivery audit logging
-
-### 3.5 Outpatient Department — OPD (MD4)
-**Controller:** `OPDController`  
-- OPD encounter creation and check-in
-- Consultation notes: symptoms, diagnosis, treatment plan, prescriptions, notes
-- OPD-to-billing linkage (auto consultation bill generation)
-- OPD encounter list/details/edit views
-
-### 3.6 Inpatient Department — IPD (MD5)
-**Controller:** `IPDController`  
-- Patient admission management with ward/bed assignment
-- Daily charge accumulation
-- Discharge process with auto bill creation/update
-- IPD encounter history and reporting
-
-### 3.7 Billing & Finance (MD6)
-**Controller:** `BillingController`  
-- Create bills linked to appointments, OPD, IPD, lab, radiology, pharmacy, OT, and blood bank
-- Multiple payment methods: Cash, Card, Cheque, Online, Insurance
-- Payment reconciliation with bill status tracking
-- Invoice, receipt, and bill PDF generation (QuestPDF)
-- Financial reports: revenue by department, daily transactions, all transactions
-- TPA (Third Party Administration) integration
-- Export: CSV and PDF for billing lists
-
-### 3.8 Pharmacy & Prescriptions (MD7)
-**Controller:** `PrescriptionController`  
-- Medicine/drug catalogue and stock management
-- Prescription creation by doctors; dispensing by pharmacists
-- Pharmacy billing integration
-- Low-stock and expiry notifications
-- Pharmacy balance and expiry medicine reports
-
-### 3.9 Laboratory / Pathology (MD8)
-**Controller:** `LabController`  
-- Pathology order placement from OPD/IPD
-- Test result entry workflow
-- Result viewing in Patient Portal
-- Pathology patient reports; PDF download
-
-### 3.10 Radiology (MD9)
-**Controller:** `RadiologyController`  
-- Radiology order placement
-- Image/result management workflow
-- Result viewing in Patient Portal
-- Radiology patient reports; PDF download
-
-### 3.11 Blood Bank (MD10)
-**Controller:** `BloodBankController`  
-- Blood inventory management
-- Blood issue workflow with donor tracking
-- Component issue tracking
-- Blood bank billing
-- Blood issue, component issue, and donor reports
-
-### 3.12 Operation Theatre (MD11)
-**Controller:** `OperationTheatreController`  
-- OT scheduling and booking
-- OT-to-billing linkage
-- OT utilization reports
-
-### 3.13 Front Office (MD12)
-**Controller:** `FrontOfficeController`  
-- Visitor registration and tracking
-- Complaints management
-- Dispatch/receive tracking
-- Birth and death record management
-- Ambulance/transport management
-
-### 3.14 Attendance (MD13)
-**Controller:** `AttendanceController`  
-- Staff check-in and check-out
-- Attendance history and reporting
-
-### 3.15 Leave Management (MD14)
-**Controller:** `LeaveController`  
-- Leave type configuration
-- Leave request and approval workflow
-- Leave balance tracking
-
-### 3.16 Payroll (MD15)
-**Controller:** `PayrollController`  
-- Salary structure and calculation
-- Payroll processing and payslip generation
-- Payroll reports (monthly and summary)
-
-### 3.17 Certificates & ID Cards (MD16)
-**Controller:** `CertificateController`  
-- Certificate generation (configurable types)
-- Patient ID card generation (auto-numbered)
-- Staff ID card generation
-
-### 3.18 Referrals (MD17)
-**Controller:** `ReferralController`  
-- Internal and external referral workflow
-- Referral commission tracking
-- TPA referral integration
-- Referral reports
-
-### 3.19 Reports (MD18)
-**Controller:** `ReportController`  
-Built-in report types:
-- Department Report (analytics)
-- Financial Report (revenue by department)
-- Occupancy Report (bed/ward utilization)
-- Staff Report (attendance analytics)
-- Payroll Report
-- Report Builder with customizable templates (create, design, clone, delete)
-- Report Scheduler (automated report generation)
-- Generated Reports Archive
-- Legacy PHP Report Import
-- Report Preview
-
-See [Functionality.md](Functionality.md) Section 28 for report types and capabilities.
-
-### 3.20 Patient Portal (MD19)
-**Controllers:** `PatientPortal/*`  
-- Dedicated portal at `/PatientPortal/` — restricted to `Patient` role only
-- Patient dashboard with stats and quick actions
-- Appointment viewing, booking, reschedule, and cancel
-- Medical records viewing (OPD, IPD, Lab, Radiology)
-- Bill viewing and payment interface
-- Prescription viewing and PDF download
-- Profile and settings management
-- Export: Bills list (CSV/PDF), medical records PDF
-
-### 3.21 CMS / Public Website (MD22)
-**Controllers:** `CmsController`, `PublicSiteAdminController`, `SiteController`  
-- Page management (CmsPage CRUD)
-- Menu/navigation management (CmsMenuItem model)
-- News/notice display (CmsNotice model)
-- Online appointment booking form (public, with anti-spam)
-- Admin content editing with style controls and responsive live preview
-- Notification template management (email subject/body + SMS body)
-- Notification delivery audit log with filter and pagination
-- SMTP health check in notification settings
-- SMS test send action and last-test status panel
-
-### 3.22 Notifications (MD24)
-**Controller:** `NotificationsController`  
-- Email notifications via configurable SMTP provider
-- SMTP retry strategy (configurable retry count + backoff)
-- SMS notifications via Twilio and Africa's Talking (pluggable adapter)
-- Runtime provider routing based on configuration
-- Recipient-level email and SMS opt-out enforcement
-- CMS-managed opt-out lists
-- Appointment confirmation email/SMS templates with token placeholders
-- Delivery audit logging per provider
-
-### 3.23 Audit Trail (MD25)
-**Controller:** `AuditController`  
-- All sensitive operations recorded (login, billing, patient data, license, chatbot)
-- Audit log viewer with date/entity/user filtering and search
-- User action log viewer with status badges
-
-### 3.24 Staff & User Management (MD26)
-**Controller:** `StaffController`, `AccountsApprovalController`  
-- Staff registration and profile management
-- Role assignment and permission management
-- Accounts approval workflow (Admin/SuperAdmin approve/reject with mandatory reject reason)
-- Audit trail for all approval actions
-
-### 3.25 Module Management (MD27)
-**Controller:** `ModuleManagementController`  
-- SuperAdmin-only global module enable/disable
-- Per-user module access configuration
-- Role-based access override (effective status = global + user override)
-
-### 3.26 Licensing (MD23)
-**Controller:** `LicenseController`  
-- SuperAdmin-only license management screen
-- Displays expiry date, status, renewal history, and reminder status
-- Renewal actions limited to 1-year, 2-year, or 3-year extensions only
-- License expiry enforcement (blocks staff/admin modules; bypasses SuperAdmin and Patient users)
-- Expired-license information screen for restricted users
-- Pre-expiry email reminders (5 days before expiry)
-- Background job: daily license expiry evaluation (Quartz.NET)
-- Configurable reminder template; reminder duplication prevention
-- Full audit trail for all renewal and reminder events
-
-### 3.27 AI Chatbot (MD21)
-**Controllers:** `ChatbotController`, `ChatbotAdminController`  
-See [Functionality.md](Functionality.md) Section 34 for chatbot feature details.
-
-**End-user features:**
-- Natural-language query interface for patients and staff
-- Role-aware responses (patient/staff/admin/SuperAdmin contexts)
-- Guided appointment, billing, and navigation help flows
-- Consent gating with explicit accept/reject before first interaction
-- Feedback submission (per response)
-- Support escalation workflow with admin-managed escalation queue
-- Async chat UI with typing state, retry, and error handling
-- Session-bound conversation history
-
-**Safety & governance:**
-- All OpenAI API calls routed through backend-only services (no client-side keys)
-- PHI/PII redaction before transmission to OpenAI
-- Rate limiting, abuse controls, and output moderation
-- Prompt injection blocking
-- Transcript retention policy and automated cleanup job
-- Feature-flag-based phased enablement
-
-**Admin controls:**
-- Enable/disable chatbot by role group
-- Model, temperature, system prompt, and token/usage-limit configuration
-- Chatbot analytics dashboard (usage, satisfaction, escalation rates)
-- Escalation management queue with resolve action
-
-### 3.28 Mobile API Compatibility (MD20 / AppController)
-**Controller:** `AppController`  
-- Backward-compatible endpoint: `POST /App/Index` (legacy)
-- RESTful API: `POST /api/v1/app`
-- Configuration API: `GET/POST /api/v2/app/config`
-
----
-
-## 4. Data Export & Document Generation
-
-| Export Type      | Formats     | Where Available                               |
-|------------------|-------------|-----------------------------------------------|
-| Patient List     | CSV, PDF    | Patient Management                            |
-| Appointment List | CSV, PDF    | Appointments                                  |
-| Billing List     | CSV, PDF    | Billing module                                |
-| CMS Delivery Log | CSV, PDF    | CMS Notification settings                     |
-| CMS Pages        | CSV, PDF    | CMS admin                                     |
-| CMS Notices      | CSV, PDF    | CMS admin                                     |
-| CMS Menus        | CSV, PDF    | CMS admin                                     |
-| Appointment Requests | CSV, PDF | CMS public booking admin                     |
-| Duplicate Review | CSV, PDF    | CMS duplicate booking admin                   |
-| Portal Bills     | CSV, PDF    | Patient Portal                                |
-| Portal Dashboard | CSV, PDF    | Patient Portal                                |
-| Billing Receipt  | PDF only    | Billing (receipt download)                    |
-| Medical Records  | PDF only    | Patient Portal                                |
-| Prescription     | PDF only    | Patient Portal                                |
-| Pathology Report | PDF only    | Patient Portal / Lab                          |
-| Radiology Report | PDF only    | Patient Portal / Radiology                    |
-
----
-
-## 5. Security Requirements
-
-| Requirement                          | Implementation                                       |
-|--------------------------------------|------------------------------------------------------|
-| Authentication                       | ASP.NET Core Identity + session-bound ActiveRole     |
-| Authorization                        | `[Authorize(Roles = "...")]` on all protected routes |
-| CSRF Protection                      | Anti-forgery tokens on all forms                     |
-| SQL Injection Prevention             | EF Core parameterized queries                        |
-| Password Security                    | ASP.NET Identity bcrypt + legacy PHP bcrypt migration|
-| Secret Management                    | appsettings.json / environment variables only        |
-| Rate Limiting                        | Sensitive endpoints + chatbot endpoints              |
-| Audit Trail                          | All sensitive operations logged                      |
-| PHI/PII Protection (AI)              | Redaction before OpenAI transmission                 |
-| Unique Username Policy               | Enforced at all user creation paths                  |
-| Role Boundary Enforcement            | Server-side only; privileged ops checked per request |
-| License Bypass for SuperAdmin        | Enforced at middleware level                         |
-| Security Headers                     | CORS tightening, response headers                    |
-| Input Validation                     | Data annotations + service-layer validation          |
-
----
-
-## 6. Non-Functional Requirements
-
-| Category         | Requirement                                                           |
-|------------------|-----------------------------------------------------------------------|
-| Availability     | Target 99.5% uptime; health check endpoint exposed                    |
-| Performance      | Dashboard page < 2s; report generation < 5s for standard reports      |
-| Scalability      | Stateless MVC design; session via distributed cache when scaled        |
-| Maintainability  | Serilog structured logging; layered architecture; no hardcoded secrets |
-| Testability      | xUnit unit + integration tests; smoke check CI pipeline               |
-| Localization     | Top 3–5 languages for Phase 1; additional languages incremental        |
-| Browser Support  | Modern evergreen browsers (Chrome, Edge, Firefox, Safari)             |
-| Mobile           | Bootstrap 5 responsive layout; mobile API compatibility layer          |
-
----
-
-## 7. Deployment Requirements
-
-- **Build gate**: Project must compile with zero errors before deployment
-- **Smoke tests**: Automated public-route and protected-redirect validation must pass
-- **Database**: SQL Server with schema applied via `New-Database.sql` / `New-Database-Empty.sql`; identity constraints required
-- **Migrations**: EF Core migrations for schema changes; repeatable SQL validation script for data integrity
-- **CI/CD**: GitHub Actions pipeline — restore → build → test on push and PRs to `main`; coverage collection and artifact publishing
-- **Secrets**: All credentials in environment config; never committed to source control
-- **Rollback plan**: Documented in `DEPLOYMENT-RUNBOOK.md`
-
----
-
-## 8. Implementation History
-
-All 5 UI/UX enhancement phases completed (2026-06-24):
-
-| Phase | Feature | Status |
-|-------|---------|--------|
-| 1 | Sidebar Toggle | ✅ Complete |
-| 2 | Visual Design Polish | ✅ Complete |
-| 3 | Profile Pictures | ✅ Complete |
-| 4 | Multi-Factor Authentication | ✅ Complete |
-| 5 | Audit Log Menu & Viewer | ✅ Complete |
-
-Additional features: MFA recovery codes, forced password change on default password.
-See [../planning/UI-ENHANCEMENT-ROADMAP.md](../planning/UI-ENHANCEMENT-ROADMAP.md) for full phase details.
-
----
-
-## 9. Linked Documents
-
-| Document | Purpose |
-|----------|---------|
-| [Function_List.md](Function_List.md) | Complete function inventory |
-| [Functionality.md](Functionality.md) | Detailed functionality reference |
-| [Modules.md](Modules.md) | Module registry (30 modules) |
-| [Sidebar.md](Sidebar.md) | Sidebar menu reference (32 items) |
-| [DEPLOYMENT-RUNBOOK.md](DEPLOYMENT-RUNBOOK.md) | Step-by-step deployment procedures |
-| [ADMIN-GUIDE.md](ADMIN-GUIDE.md) | Admin user guide |
-| [USER-GUIDE.md](USER-GUIDE.md) | End-user documentation |
-| [../planning/UI-ENHANCEMENT-ROADMAP.md](../planning/UI-ENHANCEMENT-ROADMAP.md) | 5-phase UI/UX roadmap |
-| [../design/LICENSING-DESIGN.md](../design/LICENSING-DESIGN.md) | License domain design |
-| [../design/OPENAI-CHATBOT-DESIGN.md](../design/OPENAI-CHATBOT-DESIGN.md) | Chatbot architecture and safety |
-| [../design/SECURITY-PERFORMANCE-VALIDATION.md](../design/SECURITY-PERFORMANCE-VALIDATION.md) | Security and performance checklists |
-| [../testing/SAT.md](../testing/SAT.md) | Site Acceptance Test |
-| [../testing/UAT.md](../testing/UAT.md) | User Acceptance Test |
-| [../training/TRAINING-SUPPORT-PLAN.md](../training/TRAINING-SUPPORT-PLAN.md) | Training and support plan |
-
----
-
-*PRD maintained by the Medyx HMS project team. Last updated: 2026-06-24.*
-
----
-
-## 9. UI/UX Features (Phase 1: Sidebar Toggle)
-
-### 9.1 Sidebar Toggle
-**Implemented:** 2026-06-24
-
-The sidebar supports collapsing to an icon-only view on desktop (≥992px). State is persisted via localStorage across page reloads.
-
-- **Toggle button:** Located in the top navbar, visible on all screen sizes
-- **Desktop behavior:** Collapses sidebar from 250px → 56px, showing only icons
-- **Mobile behavior:** Overlay toggle (existing behavior, unchanged)
-- **Persistence:** Sidebar state saved to `localStorage` key `medyx-sidebar-collapsed`
-- **Files:** `wwwroot/js/sidebar-toggle.js`, `wwwroot/css/site.css` (sidebar toggle section), `Views/Shared/_Layout.cshtml`
-
-### 9.2 Visual Design Polish
-**Implemented:** 2026-06-24
-
-- **Dashboard cards:** Stat cards now feature colored icon backgrounds (rounded circles with `bg-opacity-10`) replacing faint `text-gray-300` icons
-- **Quick actions:** Dashboard buttons now include Font Awesome icons (`fa-user-plus`, `fa-calendar-plus`, `fa-file-invoice`)
-- **Table styling:** Global `.table` CSS polish — rounded borders, uppercase headers with letter-spacing, hover highlight
-- **Form enhancements:** Floating label focus color, form container max-width, last-child margin removal
-- **Sidebar polish:** Smooth hover transitions, active link backgrounds, border-radius on links
-- **Files:** `wwwroot/css/site.css` (Visual Polish section), `Views/Dashboard/Index.cshtml`
-
-### 9.3 Profile Pictures
-**Implemented:** 2026-06-24
-
-- **Upload:** Users can upload JPG/PNG profile pictures (max 2MB) via Profile page
-- **Storage:** Files saved to `/wwwroot/uploads/profile/` with GUID-based filenames
-- **Display:** Profile image shown in navbar (32px circle) and Profile page (140px)
-- **Default:** SVG avatar placeholder when no image set
-- **Security:** Extension whitelist, size validation, old file cleanup on replace
-- **Audit:** Upload and delete actions logged via `IAuditService`
-- **Files:** `Services/Interfaces/IProfileImageService.cs`, `Services/Implementations/ProfileImageService.cs`, `Components/ProfileImageViewComponent.cs`, `Views/Account/Profile.cshtml`
-
-### 9.4 Multi-Factor Authentication
-**Implemented:** 2026-06-24
-- TOTP-based MFA with Google Authenticator, Microsoft Authenticator, Authy
-- QR code setup via EnableMFA page, OTP verification before activation
-- Login flow: conditional redirect to VerifyMFA only when MFAEnabled
-- Recovery codes: 8 one-time-use codes generated on setup, validated via SHA256 hashes
-- Disable requires password verification; audit-logged
-- **Files:** `Services/Interfaces/IMFAService.cs`, `Services/Implementations/MFAService.cs`, `Views/Account/EnableMFA.cshtml`, `Views/Account/VerifyMFA.cshtml`
-
-### 9.6 Forced Password Change
-**Implemented:** 2026-06-24
-- Users logging in with the initial default password are redirected to forced password change
-- Requires current password, new password (8+ chars), and confirmation
-- Audit logged as `PASSWORD_CHANGED_FORCED`
-- **Files:** `Controllers/AccountController.cs` (ForceChangePassword), `Views/Account/ForceChangePassword.cshtml`
-
-### 9.5 Audit Log Menu & Viewer
-**Implemented:** 2026-06-24
-- Sidebar items: Audit Logs + User Actions (Admin/SuperAdmin only)
-- Color-coded action badges, CSV export, meta-audit logging
-- **Files:** `Controllers/AuditController.cs`, `Views/Audit/Index.cshtml`, `Views/Shared/Components/SidebarNav/Default.cshtml`
+# MedyxHMS: product requirements
+
+**Version:** 2.0 · **Date:** 2026-12-20 · **Platform:** ASP.NET Core 8 MVC, SQL Server
+
+This document says what MedyxHMS must do and what it does today. A requirement counts as implemented only when it works in the running program and was tested ([COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md)). The codes MD1 to MD27 are those of version 1.0; MD28 onwards are new.
+
+## 1. Product overview
+
+MedyxHMS is a hospital management system for one hospital or a group. Staff use one web application for patient care, departments, finance, staff and quality. Patients have their own portal. The hospital has a public website. A help assistant explains how to use the program. It replaced an older PHP application.
+
+| Part | Address | For |
+|---|---|---|
+| Staff application | `/` | All staff |
+| Patient portal | `/PatientPortal` | Patients |
+| Public website | `/Site` | Everybody |
+| Mobile start-up data | `/api/v1/app`, `/api/v2/app/config` | Mobile apps (off by default) |
+
+## 2. Business objectives
+
+1. One record per patient, used by every department.
+2. Nothing gets lost: every order, result, critical value, bed and claim has an owner and a status.
+3. Safer care: recorded allergies, duplicate medicines and the hospital's own approved rules raise an alert before an action.
+4. Each person sees only what the role needs, and important actions can be traced.
+5. The hospital keeps its data. No patient data goes to an outside AI service.
+6. Care continues when a contract or a service fails: an expired licence never closes the pages needed for patients.
+
+## 3. Target users
+
+| Group | Roles | Main work |
+|---|---|---|
+| System owner | SuperAdmin | Licence, modules, all hospitals, security |
+| Administration | Admin | Users, settings, staff, reports |
+| Clinical staff | Doctor, Nurse | Charts, orders, wards, emergency, theatre |
+| Diagnostics | LabTechnician, Pathologist, Radiologist | Samples, results, sign-off, imaging |
+| Pharmacy | Pharmacist | Medicines, stock, dispensing |
+| Finance | Accountant | Bills, payments, claims |
+| Front desk | Receptionist | Registration, appointments, visitors |
+| Other staff | Staff | Depends on the rights given |
+| Patients | Patient | Own data in the portal |
+| Visitors | none | Website, appointment request |
+
+## 4. System architecture
+
+One web application in layers:
+
+```
+Browser ── HTTPS ── ASP.NET Core 8 MVC
+                      Middleware: security headers, request limits, protected files, sign-in,
+                                  hospital of the person, two-step rule, licence, module switches
+                      Controllers (79) ── Services ── EF Core ── SQL Server
+                      Background jobs: audit clean-up, licence reminder, assistant clean-up, scheduled reports
+                      Local only: Ollama (language model, optional)
+                      Optional outside services: mail, SMS, payment provider, video service, image archive
+```
+
+- Controllers handle pages, services hold the rules. Clinical rules are in `Services/Clinical`, the assistant in `Services/Assistant`.
+- Background jobs are hosted services inside the application. There is no separate scheduler.
+- Designed for one application server. Two servers would need a shared session store, shared `App_Data` and a lock for background jobs and online payments.
+
+## 5. Technology stack
+
+| Area | Used |
+|---|---|
+| Framework | .NET 8, ASP.NET Core MVC, Razor |
+| Data | Entity Framework Core 8, SQL Server 2017 or later (Express is enough for small sites) |
+| Sign-in | ASP.NET Core Identity, authenticator app codes (TOTP) |
+| Screens | Bootstrap 5, jQuery, Chart.js, Font Awesome (loaded from public CDNs) |
+| PDF / Excel | QuestPDF, ClosedXML |
+| Log | Serilog, files per day |
+| Language model | Ollama with `qwen2.5:7b` on the hospital's server, optional |
+| Tests | xUnit, Playwright with Chrome |
+| Build check | GitHub Actions (`.github/workflows/dotnet-ci.yml`) |
+
+Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
+
+## 6. Database architecture
+
+- About 150 tables. The older part comes from `scripts/New-Database.sql`. The 39 clinical tables are created by the program at start (`Services/Clinical/ClinicalSchema.cs`). It only adds missing tables and never changes or deletes data.
+- There are no EF Core migrations; version 1.0 said so wrongly.
+- Records that belong to a hospital carry its number. A filter in `ApplicationDbContext` limits every query to the hospital of the person. Patients are shared by the group.
+- Signed notes and clinical forms are not overwritten; a change makes a new version. Order, claim, bed and sample histories are separate tables.
+- Files: patient documents and generated reports in `App_Data`, outside the web folder; pictures and download files in `wwwroot/uploads`, protected by `ProtectedFilesMiddleware` where they are not public.
+
+## 7. Authentication
+
+| Requirement | State |
+|---|---|
+| Sign in with e-mail, user name or employee number (MD1) | Implemented |
+| Password of 8 or more characters with capital, small letter and digit | Implemented |
+| Account locked for 5 minutes after 5 wrong passwords | Implemented |
+| Two-step sign-in with authenticator app and 8 recovery codes; can be required for administrators | Implemented |
+| Change of the initial default password is forced | Implemented |
+| Sign-out after inactivity (30 minutes by default, can be changed) | Implemented |
+| New staff and portal accounts need approval | Implemented |
+| Reset link by e-mail in the patient portal | Implemented, needs a mail server |
+| Single sign-on (SAML, OpenID Connect, Active Directory) | Not implemented |
+
+## 8. Authorization
+
+Access needs all of these: the role allows the page, finer rights allow the action (for example viewing bills), the module is switched on for the hospital and person, the licence covers it, and the record belongs to a hospital of the person. The menu and the assistant use the same rules as the pages (`INavAccessService`).
+
+- **Confidential chart:** only the named people open it. Other clinical staff can open it in an emergency with a reason; this is logged and reviewed.
+- **Only a doctor** authorises orders and answers results. A nurse's order waits for a doctor.
+- **Only a pathologist** signs laboratory results.
+- **Patients** see only their own records.
+
+## 9. User roles
+
+SuperAdmin, Admin, Doctor, Nurse, Staff, Accountant, Receptionist, Pharmacist, LabTechnician, Pathologist, Radiologist, Patient. What each sees: [Sidebar.md](Sidebar.md). What each does: [user guides](../user-guides/INDEX.md). One person can have several roles and several hospitals.
+
+## 10. Complete module inventory
+
+37 modules: [Modules.md](Modules.md). All 269 pages: [COMPLETE-PAGE-DIRECTORY.md](../COMPLETE-PAGE-DIRECTORY.md). All functions: [Function_List.md](Function_List.md).
+
+## 11. Functional requirements
+
+State: **I** implemented, **P** partly (see section 29).
+
+| Code | Requirement | State |
+|---|---|---|
+| MD1 | Sign-in, dashboard with figures and shortcuts according to rights | I |
+| MD2 | Patient registration with unique number, insurance, documents, search, export | I |
+| MD3 | Appointments: booking, calendar, conflicts, status, slips, website requests with approval | I |
+| MD4 | Outpatient visits: symptoms, diagnosis, treatment, fee, bill | I |
+| MD5 | Admissions, transfers, daily charges, discharge report | I |
+| MD6 | Bills, payments, receipts, balances, lists as CSV and PDF | I |
+| MD7 | Prescriptions, medicines, stock per hospital, expiry, dispensing | I |
+| MD8 | Laboratory: tests, orders, samples, results, signature, report | I |
+| MD9 | Radiology: tests, orders, report, images | I |
+| MD10 | Blood stock and issue | I |
+| MD11 | Theatre schedule with conflict check | I |
+| MD12 | Visitors, complaints, post, births and deaths, ambulance | I |
+| MD13–MD15 | Attendance, leave, payroll | I |
+| MD16 | Certificates and identity cards | I |
+| MD17 | Referrals | I |
+| MD18 | Reports, own templates, schedule, archive | I |
+| MD19 | Patient portal: appointments, records, bills, prescriptions, settings | I; online payment P |
+| MD20 | Mobile start-up interface | P |
+| MD21 | Help assistant | I |
+| MD22 | Website and its content, message templates, delivery log | I |
+| MD23 | Licence: signed file, status, entitlements, reminder | I |
+| MD24 | Messages in the program, mail and SMS | I; outside delivery needs credentials |
+| MD25 | Audit log and user actions | I |
+| MD26 | Staff, accounts, approvals | I |
+| MD27 | Module switches for hospital and person | I |
+| MD28 | Several hospitals in one installation | I |
+| MD29 | Patient chart: allergies, problems, history, vital signs, vaccinations, signed notes with versions, consents, restrictions | I |
+| MD30 | Orders for laboratory, imaging, medicine, nursing, with history | I |
+| MD31 | Result review: each result answered by a doctor, critical ones escalated | I |
+| MD32 | Clinical alerts: allergy, duplicate medicine, the hospital's own rules, vital sign limits | I; rule content P |
+| MD33 | Emergency: arrival, triage, live board, observation, bed, disposition, waiting times | I; triage scale P |
+| MD34 | Nursing: assignments, tasks, care plans, fluid balance, handover | I |
+| MD35 | Medicine rounds with wristband and label check, reasons for doses not given | I |
+| MD36 | Bed plan: reservation, cleaning, closing, isolation, history | I |
+| MD37 | Theatre team, safety checklist, procedure with implants, anaesthesia and recovery records | I |
+| MD38 | Laboratory quality control and import of analyser files | I; direct connection P |
+| MD39 | Imaging worklist, authorisation, link to the image archive | I; archive itself P |
+| MD40 | Claims: allowed steps, amounts, history, rejection and new submission | I; electronic sending P |
+| MD41 | Purchase requests, orders, receiving, transfers between hospitals | I |
+| MD42 | Shift roster and swaps | I |
+| MD43 | Incidents, corrective actions, controlled documents, audits, training, infection control | I |
+| MD44 | Specialist programmes: oncology, maternity, mental health, chronic disease, cardiology, dialysis, rehabilitation, physiotherapy, specialist outpatients | I; content needs approval |
+| MD45 | Telemedicine planning | P |
+| MD46 | Patient care continues after licence expiry | I |
+
+## 12. Nonfunctional requirements
+
+| Area | Requirement | State |
+|---|---|---|
+| Availability | Health address `/health`; care pages stay open when the licence or the model fails | Checked |
+| Speed | Pages in under 2 seconds on a hospital network | Aim. Not measured under load |
+| Growth | Several hospitals in one database | Implemented. No load test |
+| Traceability | Who did what and when for important actions | Implemented |
+| Language | English screens; assistant can answer in other languages with the model | Partly |
+| Devices | Current Chrome, Edge, Firefox, Safari; phone layout | Tested with Chrome only |
+| Maintenance | Rules in services, automatic tests, generated reference lists | Implemented |
+
+## 13. Clinical workflows
+
+1. **Emergency:** arrival → triage → treatment and observation → orders → result → bed and admission, or discharge.
+2. **Ward:** admission → nurse assigned → orders → medicine rounds, vital signs, fluids, tasks → handover → discharge report.
+3. **Order to result:** doctor orders → sample with number → result → pathologist signs → doctor answers. An unanswered critical result goes to more people.
+4. **Medicine:** order with allergy and duplicate check → authorisation → dose due → wristband and label → given, or not given with reason.
+5. **Operation:** booking without conflicts → team → safety checks → operation → recovery.
+6. **Specialist programme:** case opened → forms → review date → closed with summary.
+
+The program informs; the clinician decides. It contains no medical rules, doses or interaction data of its own.
+
+## 14. Administrative workflows
+
+Account request → approval → role, hospital and modules. Leave request → approval → balance. Roster → own shifts → swap → approval. Shortage → purchase request → approval → order → receipt → stock. Incident → investigation → corrective action → check. Website request → approval → appointment → confirmation.
+
+## 15. Financial workflows
+
+1. Service → bill → payment (cash, card, cheque, online, insurance) → receipt → daily report.
+2. Admission → charges during the stay → final bill at discharge.
+3. Claim → sent to the insurer (outside the program) → question or decision → settlement, or rejection and a corrected new submission.
+4. Online payment: the bill is marked as paid only when the provider's proof was checked, and each transaction counts once. Paytm, Instamojo, Walkingm and EasyPaisa must be recorded by hand.
+5. Payroll per month → payment marked → payslip.
+
+## 16. AI chatbot architecture
+
+The assistant explains the program. It cannot read or change patient records and gives no medical advice. Order of work: switches and limits → safety → is this person allowed on that page → help text → optional wording or translation by the local model, which is thrown away if it changes names or numbers → answer with source. Details: [CHATBOT-DESIGN.md](../design/CHATBOT-DESIGN.md).
+
+## 17. AI model configuration
+
+`appsettings.json`, section `Assistant`: `Enabled`, `BaseUrl`, `Model`, `TimeoutSeconds`. Default is `qwen2.5:7b` through Ollama on the same server. Roles, hourly limit, languages, consent and storage time are set on **Chatbot > Settings**. Without a model the help texts are shown as written.
+
+## 18. RAG knowledge architecture
+
+- **Sources:** help topics written by people (`Help/topics`) and a description of every page recorded from the running program (`Help/pages.json`). No patient data.
+- **Finding:** word matching with synonyms and the current page. No vector database is needed for this amount of text.
+- **Access:** the rights are checked before the answer is written.
+- **Improving:** add or correct a topic. The model is not trained.
+
+## 19. Security
+
+| Requirement | How |
+|---|---|
+| Server-side rights on every page | Role, right, module, licence, hospital |
+| Forms protected against forged requests | Checked for every form post |
+| Headers, request limits (100 a minute per person or address; small counters 600) | `SecurityHeadersMiddleware` |
+| Files with patient data not public | `App_Data`, `ProtectedFilesMiddleware` |
+| Queries with parameters | EF Core |
+| Uploads: type, size and content checked | Document and file services |
+| Payment confirmations checked with the provider's secret | `PaymentGatewayService` |
+| No secrets in the source | Settings by environment variable or on the settings pages |
+| Audit log, kept for a set number of days | `AuditService`, daily clean-up |
+
+Remaining points: section 30.
+
+## 20. Privacy
+
+- Least access per role; confidential charts; emergency access is logged and reviewed.
+- The assistant removes personal data before storing a question. Consent is asked once and can be withdrawn. Old conversations are deleted every day.
+- Mails about reports contain no figures. Message texts are kept in the delivery log; password links are removed from it.
+- The hospital decides how long records are kept and answers requests of patients. The program has no automatic deletion or full export of one person's data.
+
+## 21. Integration
+
+| Link | State |
+|---|---|
+| Mail (SMTP), SMS (Twilio, Africa's Talking) | Ready, needs credentials. Not tested with real accounts |
+| Payment providers (17) | Ready for 13, by hand for 4. Not tested with real accounts |
+| Analysers | CSV file import. No HL7 or ASTM connection |
+| Image archive (PACS) | Opens the hospital's web viewer. No DICOM transfer |
+| Video | The link of the hospital's service is stored |
+| Insurers | No electronic exchange |
+| HL7 FHIR | Not implemented |
+| Receipt printers | Browser, network printer port 9100, shared Windows printers |
+
+## 22. Reporting
+
+44 built-in reports (finance, clinical, pharmacy, diagnostics, staff, registers, management), each with filter, PDF and Excel. Own templates with the report editor. Administrators decide which roles see a report. Five management reports can run every day, week, month, quarter or year; the file stays in the archive and only its owner and SuperAdmins open it.
+
+## 23. Testing
+
+xUnit tests for rules, and browser tests with Chrome that work as each role against a copy of the database. Numbers, results and gaps: [COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md). How to run: [tests/browser/README.md](../../tests/browser/README.md).
+
+## 24. Deployment
+
+Windows Server with IIS, or any system with .NET 8; SQL Server. Publish with `dotnet publish -c Release`, set connection and secrets by environment variables, use HTTPS. Steps, upgrade and way back: [DEPLOYMENT-RUNBOOK.md](DEPLOYMENT-RUNBOOK.md).
+
+## 25. Backup and recovery
+
+**Security & Backups** makes a checked copy of the database on demand. A daily plan, a copy on another machine and a practised restore are the task of the hospital. `App_Data` and `wwwroot/uploads` belong to the backup.
+
+## 26. Performance
+
+Lists are paged, the dashboard counts in the database, and report queries have their own indexes (`scripts/CreateIndexes.sql`). Some older lists load all rows before paging (for example bills). Speed with many users or years of data was **not** measured; do that before a large installation.
+
+## 27. Accessibility
+
+Labels on fields, keyboard use of the assistant, readable colours in each theme (tested automatically), layout for phones. A full check against WCAG 2.2 with screen readers has **not** been done.
+
+## 28. Implemented features
+
+Everything marked **I** in section 11, with guides and pictures in [user-guides](../user-guides/INDEX.md). New in version 2.0: MD28 to MD46 except where marked, the local assistant, and the repairs listed in [FINAL_IMPLEMENTATION_REPORT.md](../FINAL_IMPLEMENTATION_REPORT.md).
+
+## 29. Partially implemented
+
+| Feature | Works | Missing |
+|---|---|---|
+| Interaction and dose checks | Entering, approving and applying own rules | Licensed medicine data |
+| Triage | Own categories with target times | The official scale must be entered and approved by the hospital |
+| Analysers | File import | Direct connection |
+| Imaging | Worklist, report, link to viewer | Receiving images |
+| Telemedicine | Planning, link, notes | Video inside the program |
+| Claims | Full tracking | Electronic sending |
+| Online payment | Checked booking for staff bills | Payment in the patient portal; tests with real providers |
+| Mobile interface | Start-up data | Interface for clinical or patient data |
+| Languages | Assistant | Screens |
+
+## 30. Known limitations
+
+1. **Not for use with patients before clinical approval.** Qualified staff must approve triage categories, alert rules, forms and procedures.
+2. No interaction, dose or allergy database is supplied. Allergies are compared by name only: a medicine of the same group is not recognised without a rule.
+3. Outside services (mail, SMS, payment, video, image archive) were not tested with real accounts.
+4. No load test, no outside security test, no certification as a medical device or under a health record standard.
+5. Screens load styles and scripts from public CDNs. Without internet access the pages work but look plain. For a closed network, host these files locally.
+6. Backups are not scheduled by the program.
+7. Website content written by administrators is shown as HTML. Give that right only to trusted people.
+8. Passwords of mail, SMS and payment providers entered on the settings pages are stored readable in the database. Limit access to the database and its backups.
+9. Designed for one application server.
+10. Existing patient text fields for allergies are shown, but should be entered again as structured allergies.
+
+## 31. Future roadmap
+
+Proposals, not promises, in this order:
+
+1. Clinical approval and a trial on one ward.
+2. Host styles and scripts locally; store provider secrets encrypted.
+3. Licensed medicine data.
+4. HL7 v2 or ASTM for analysers, DICOM worklist for imaging.
+5. HL7 FHIR interface for exchange with other systems.
+6. Payment in the patient portal with one tested provider.
+7. Single sign-on.
+8. Load test, outside security test, accessibility check.
+9. Screens in further languages.
+
+## Related documents
+
+[All documents](INDEX.md) · [Gap analysis](../MEDYX_EPIC_GAP_ANALYSIS.md) · [Test report](../COMPLETE_TEST_REPORT.md) · [Final report](../FINAL_IMPLEMENTATION_REPORT.md)

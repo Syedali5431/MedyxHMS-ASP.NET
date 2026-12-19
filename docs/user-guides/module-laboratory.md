@@ -108,6 +108,7 @@ Imported results still have to be checked and signed off.
 | **Completed** | Lab Results | Saves this step with your name and the time. |
 | **Save** | Edit Lab Result | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **Edit Result** | Lab Result Details | Opens the entry so that you can change it, or saves the change. |
+| **Reject** | Lab Result Details | Stops the entry. A reason is usually required. |
 | **Sign off result** | Lab Result Details | It finishes the document in your name and locks it. Later corrections need a new version, a reopening or a reason, depending on the page. |
 | **Back to Tests** | Create Lab Test | Goes to the list. |
 | **Create Test** | Create Lab Test | Opens the form for a new entry, or saves it when you are already on the form. |

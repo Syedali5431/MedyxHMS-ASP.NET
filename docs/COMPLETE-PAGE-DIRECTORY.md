@@ -946,8 +946,8 @@
 
 - **Address:** `/Lab/ResultDetails`
 - **In the menu of:** opened from another page
-- **Fields:** I have reviewed this result and authorise its release. My password counts as my signature., Your password
-- **Buttons:** Print Label, Edit Result, Back to Results, Sign off result
+- **Fields:** Rejection reason, I have reviewed this result and authorise its release. My password counts as my signature., Your password
+- **Buttons:** Print Label, Edit Result, Back to Results, Reject, Sign off result
 
 ### Lab Results
 
@@ -1945,7 +1945,7 @@
 ### System Management
 
 - **Address:** `/SystemManagement/ReportManagement`
-- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist
+- **In the menu of:** All staff
 - **Fields:** Search report by key, name, or purpose, Accountant, Admin, Doctor, LabTechnician, Nurse, Pathologist, Patient, Pharmacist, Radiologist, Receptionist, Staff, SuperAdmin
 - **Buttons:** Create Report, Edit Report, User Management, Download Report, Theme Management, Search, Reset, Save Roles, Save Status
 - **Table columns:** SR#, REPORT NAME, PURPOSE, ROLES, STATUS
@@ -1953,7 +1953,7 @@
 ### Theme Management
 
 - **Address:** `/SystemManagement/ThemeManagement`
-- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist
+- **In the menu of:** All staff
 - **Buttons:** Apply This Theme, Currently Applied
 
 ### User Management

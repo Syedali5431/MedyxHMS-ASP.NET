@@ -159,6 +159,7 @@ async function chat(page, ...questions) {
     }));
   }
   if (!only.length) fs.writeFileSync(path.join(__dirname, 'guides/access.json'), JSON.stringify(access, null, 1) + '\n');
+  if (process.env.MENUS === '1') { await browser.close(); return; } // only the menus, no pictures
   for (const [name, role, url, caption, before, size] of shots) {
     if (only.length && !only.includes(name)) continue;
     let page = pages[role], own;

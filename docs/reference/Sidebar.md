@@ -217,7 +217,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Entry | Address | Roles |
 |---|---|---|
 | Reports Workspace | `/Report` | SuperAdmin, Admin, Doctor, Nurse, Accountant |
-| Report Details | `/SystemManagement/ReportManagement` | SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist |
+| Report Details | `/SystemManagement/ReportManagement` | All staff |
 | R1 - Daily Transaction Report | `/Report?reportKey=R1` | SuperAdmin, Admin, Accountant |
 | R2 - All Transaction Report | `/Report?reportKey=R2` | SuperAdmin, Admin, Accountant |
 | R6 - OPD Balance Report | `/Report?reportKey=R6` | SuperAdmin, Admin, Accountant |
@@ -372,12 +372,12 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 
 | Entry | Address | Roles |
 |---|---|---|
-| Report List | `/SystemManagement/ReportManagement` | SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist |
+| Report List | `/SystemManagement/ReportManagement` | All staff |
 | Create Report | `/SystemManagement/CreateReport` | SuperAdmin, Admin |
 | Edit Report | `/SystemManagement/EditReport` | SuperAdmin, Admin |
-| Download Report | `/SystemManagement/DownloadReport` | SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist |
+| Download Report | `/SystemManagement/DownloadReport` | All staff |
 | User Management | `/SystemManagement/UserManagement` | SuperAdmin, Admin |
-| Theme Management | `/SystemManagement/ThemeManagement` | SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist |
+| Theme Management | `/SystemManagement/ThemeManagement` | All staff |
 
 ## Appointments
 

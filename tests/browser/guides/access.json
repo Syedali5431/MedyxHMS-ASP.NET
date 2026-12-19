@@ -3157,6 +3157,10 @@
    "url": "/BirthDeath/CreateDeath"
   },
   {
+   "menu": "Reports > Report Details",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
    "menu": "Notifications",
    "url": "/Notifications"
   },
@@ -3227,6 +3231,18 @@
   {
    "menu": "Quality & Compliance > Equipment Register",
    "url": "/Equipment"
+  },
+  {
+   "menu": "System Management > Report List",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "System Management > Download Report",
+   "url": "/SystemManagement/DownloadReport"
+  },
+  {
+   "menu": "System Management > Theme Management",
+   "url": "/SystemManagement/ThemeManagement"
   }
  ],
  "radiologist": [

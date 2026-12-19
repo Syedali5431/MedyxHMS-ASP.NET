@@ -14,7 +14,8 @@ const words = n => n.replace(/Async$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2'
 
 // ── Functions ──
 const listFile = 'docs/reference/Function_List.md', kept = {};
-{ let section = ''; for (const line of read(listFile).split('\n')) { const h = /^#+ `?(\w+Controller)/.exec(line); if (h) section = h[1]; const f = /^\| `(\w+)(?:\([^`]*)?`(?: \[(GET|POST)\])? \| (.+) \|$/.exec(line); if (f) kept[section + '.' + f[1] + '.' + (f[2] || '')] ??= f[3]; const s = /^\| `(I\w+)` \| `(\w+)` \|.*\| ([^|]+) \|$/.exec(line); if (s) kept['service.' + s[2]] ??= s[3].trim(); } }
+{ let section = ''; for (const line of read(listFile).split('\n')) { const h = /^#+ `?(\w+Controller)/.exec(line); if (h) section = h[1]; const own = /^\| `(\w+)` \| (GET|POST) \| [^|]* \| (.+) \|$/.exec(line), old = !own && /^\| `(\w+)\([^`]*`(?: \[(GET|POST)\])? \| (.+) \|$/.exec(line), f = own || old; if (f && !/^(Shows|Saves): /.test(f[3])) kept[section + '.' + f[1] + '.' + (f[2] || '')] ??= f[3];
+  const s = /^\| `I\w+` \| `(\w+)` \|.*\| ([^|]+) \|$/.exec(line) || /^\| `(\w+)` \| [^|]* \| `(?:Services|Extensions)\/[^|]*` \| ([^|]+) \|$/.exec(line); if (s && !/^[a-z ]+$/.test(s[2])) kept['service.' + s[1]] ??= s[2].trim(); } }
 const files = dir => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? files(dir + '/' + e.name) : e.name.endsWith('.cs') ? [dir + '/' + e.name] : []);
 const clean = t => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const firstSentence = t => (/^.*?[.!?](?= |$)/.exec(t) || [t])[0];
