@@ -833,7 +833,7 @@
 **File:** `SupplyAndRosterService.cs`
 
 - Request → approval → order → receipt into stock; nobody approves an own request; transfers between hospitals
-- Shifts, roster, swaps with approval, warning when a person is already planned
+- Shifts and roster; a person who is already planned is left out and named; staff see their own shifts
 
 ## 50. Specialist services
 **Files:** `ClinicalFormCatalog.cs`, `Views/Specialty`

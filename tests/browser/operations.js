@@ -1,7 +1,7 @@
 // Operations and specialist modules: laboratory to result review, imaging, theatre, beds, roster, purchasing, claims,
 // infection control and specialist cases. Needs the patient created by clinical.js.
 const fs = require('fs'), path = require('path');
-const { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local } = require('./common');
+const { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, sql } = require('./common');
 const stamp = Date.now().toString().slice(-6);
 const day = n => local(new Date(Date.now() + n * 864e5)).slice(0, 10);
 const { patientId } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results', 'journey.json')));
@@ -150,6 +150,20 @@ const { patientId } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results',
       await doctor.locator('form', { has: doctor.locator('textarea[name=summary]') }).evaluate(f => { f.closest('details').open = true; f.querySelector('textarea').value = 'Synthetic end'; });
       await Promise.all([doctor.waitForNavigation(), doctor.locator('button', { hasText: 'Close case' }).click()]); has(await message(doctor), 'Case closed');
     });
+
+  // ── The way home: the last step of the journey of clinical.js ──
+  await attempt('doctor discharges the patient; the report names the allergy and the bed is free again', async () => {
+    const { admission } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results', 'journey.json'))), bed = sql(`SELECT BedId FROM IPDAdmissions WHERE Id=${admission}`);
+    const allergy = sql(`SELECT TOP 1 Substance FROM PatientAllergies WHERE PatientId=${patientId}`);
+    await visit(doctor, '/Discharge/Patient?admissionId=' + admission);
+    await doctor.selectOption('[name=ConditionAtDischarge]', { index: 1 });
+    for (const [k, v] of Object.entries({ FinalDiagnosis: 'Synthetic diagnosis', HospitalCourse: 'Synthetic course', DischargeMedications: 'None', AdviceOnDischarge: 'Synthetic advice' })) await doctor.fill(`[name=${k}]`, v);
+    doctor.once('dialog', d => d.accept());
+    await Promise.all([doctor.waitForNavigation(), doctor.locator('button.btn-success[type=submit]').last().click()]);
+    has(await doctor.locator('main').innerText(), allergy);
+    if (sql(`SELECT Status FROM IPDAdmissions WHERE Id=${admission}`) !== 'Discharged') throw new Error('still admitted');
+    const state = sql(`SELECT Status FROM Beds WHERE Id=${bed}`); if (state === 'Occupied') throw new Error('the bed is still occupied');
+  });
 
   for (const [n, p] of Object.entries(people)) check(`no script or server errors for ${n}`, !p.problems.length, [...new Set(p.problems)].join('; '));
   await browser.close(); finish('operations');

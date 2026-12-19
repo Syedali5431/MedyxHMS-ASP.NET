@@ -94,15 +94,15 @@ All 27. No known fault was left open on purpose; limits of the program are in se
 
 ## 10. Tests executed and 11. Test results
 
-**247 rule tests and 391 browser checks passed, 0 failed, 0 skipped** on the final code of 2026-12-20.
+**247 rule tests and 392 browser checks passed, 0 failed, 0 skipped** on the final code of 2026-12-20.
 
 | Area | Test | Passed | Failed | What it checks |
 |---|---|---|---|---|
 | Rules (xUnit) | `MedyxHMS.BedManagement.Tests` | 138 | 0 | Beds, clinical safety, payments, schedules, licence, hospitals, portal routes |
 | Assistant (xUnit) | `MedyxHMS.Chatbot.Security.Tests` | 106 | 0 | Safety, rights, sources, translation |
 | Mobile (xUnit) | `MedyxHMS.MobileApi.Tests` | 3 | 0 | Start-up data |
-| Patient journey | `clinical.js` | 55 | 0 | Arrival to discharge, orders, alerts, medicine round, handover |
-| Operations | `operations.js` | 46 | 0 | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, 9 specialist programmes |
+| Patient journey | `clinical.js` | 55 | 0 | Arrival, admission, orders, alerts, medicine round, handover |
+| Operations | `operations.js` | 47 | 0 | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, 9 specialist programmes, discharge |
 | All menu pages | `pages.js` | 9 | 0 | 9 checks, one per role; together 645 page openings (Admin 176, Accountant 91, Doctor 82, Nurse 69, Receptionist 52, Pharmacist 46, Laboratory 45, Radiologist 43, Pathologist 41) |
 | SuperAdmin | `superadmin.js` | 13 | 0 | All pages of the role, modules, security, licence |
 | Security | `security.js` | 72 | 0 | Closed pages, other people's records, files, uploads, forged forms and payments, lockout |

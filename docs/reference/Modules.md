@@ -49,8 +49,8 @@ A module decides whether its menu entries and pages are available. A SuperAdmin 
 |---|---|---|---|---|---|---|
 | 25 | `Attendance` | Attendance | Check-in, check-out, history | `/Attendance` | itself | [open](../user-guides/module-staff-roster.md) |
 | 26 | `Leave` | Leave Management | Requests, approval, balances, types | `/Leave` | itself | [open](../user-guides/module-staff-roster.md) |
-| 27 | `Payroll` | Payroll | Monthly salaries and payslips | `/Payroll` | itself | [open](../user-guides/module-payroll.md) |
-| 28 | `Roster` | Staff Roster | Shifts, swaps, own roster | `/Roster` | `Attendance` | [open](../user-guides/module-staff-roster.md) |
+| 27 | `Payroll` | Payroll | Monthly salaries and payment status | `/Payroll` | itself | [open](../user-guides/module-payroll.md) |
+| 28 | `Roster` | Staff Roster | Shifts, planning, own roster | `/Roster` | `Attendance` | [open](../user-guides/module-staff-roster.md) |
 
 ## Operations
 

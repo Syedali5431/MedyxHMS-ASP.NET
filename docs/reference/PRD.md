@@ -157,7 +157,7 @@ State: **I** implemented, **P** partly (see section 29).
 | MD39 | Imaging worklist, authorisation, link to the image archive | I; archive itself P |
 | MD40 | Claims: allowed steps, amounts, history, rejection and new submission | I; electronic sending P |
 | MD41 | Purchase requests, orders, receiving, transfers between hospitals | I |
-| MD42 | Shift roster and swaps | I |
+| MD42 | Shift roster, own shifts, overlap check | I |
 | MD43 | Incidents, corrective actions, controlled documents, audits, training, infection control | I |
 | MD44 | Specialist programmes: oncology, maternity, mental health, chronic disease, cardiology, dialysis, rehabilitation, physiotherapy, specialist outpatients | I; content needs approval |
 | MD45 | Telemedicine planning | P |
@@ -188,7 +188,7 @@ The program informs; the clinician decides. It contains no medical rules, doses 
 
 ## 14. Administrative workflows
 
-Account request → approval → role, hospital and modules. Leave request → approval → balance. Roster → own shifts → swap → approval. Shortage → purchase request → approval → order → receipt → stock. Incident → investigation → corrective action → check. Website request → approval → appointment → confirmation.
+Account request → approval → role, hospital and modules. Leave request → approval → balance. Roster → overlap check → own shifts. Shortage → purchase request → approval → order → receipt → stock. Incident → investigation → corrective action → check. Website request → approval → appointment → confirmation.
 
 ## 15. Financial workflows
 
@@ -196,7 +196,7 @@ Account request → approval → role, hospital and modules. Leave request → a
 2. Admission → charges during the stay → final bill at discharge.
 3. Claim → sent to the insurer (outside the program) → question or decision → settlement, or rejection and a corrected new submission.
 4. Online payment: the bill is marked as paid only when the provider's proof was checked, and each transaction counts once. Paytm, Instamojo, Walkingm and EasyPaisa must be recorded by hand.
-5. Payroll per month → payment marked → payslip.
+5. Payroll per month → payment marked. A printed payslip is not available.
 
 ## 16. AI chatbot architecture
 

@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-20 · **Branch:** `feature/clinical-modules-and-local-ai`
 
-**247 rule tests and 391 browser checks passed, 0 failed, 0 skipped** on the final code of 2026-12-20.
+**247 rule tests and 392 browser checks passed, 0 failed, 0 skipped** on the final code of 2026-12-20.
 
 ## 1. How it was tested
 
@@ -18,8 +18,8 @@
 | Rules (xUnit) | `MedyxHMS.BedManagement.Tests` | 138 | 0 | Beds, clinical safety, payments, schedules, licence, hospitals, portal routes |
 | Assistant (xUnit) | `MedyxHMS.Chatbot.Security.Tests` | 106 | 0 | Safety, rights, sources, translation |
 | Mobile (xUnit) | `MedyxHMS.MobileApi.Tests` | 3 | 0 | Start-up data |
-| Patient journey | `clinical.js` | 55 | 0 | Arrival to discharge, orders, alerts, medicine round, handover |
-| Operations | `operations.js` | 46 | 0 | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, 9 specialist programmes |
+| Patient journey | `clinical.js` | 55 | 0 | Arrival, admission, orders, alerts, medicine round, handover |
+| Operations | `operations.js` | 47 | 0 | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, 9 specialist programmes, discharge |
 | All menu pages | `pages.js` | 9 | 0 | 9 checks, one per role; together 645 page openings (Admin 176, Accountant 91, Doctor 82, Nurse 69, Receptionist 52, Pharmacist 46, Laboratory 45, Radiologist 43, Pathologist 41) |
 | SuperAdmin | `superadmin.js` | 13 | 0 | All pages of the role, modules, security, licence |
 | Security | `security.js` | 72 | 0 | Closed pages, other people's records, files, uploads, forged forms and payments, lockout |
@@ -49,10 +49,10 @@ Other checks:
 | Register → emergency → triage → admit → orders → medicine round → handover → discharge | Passed |
 | Order → sample → result → signature → critical result answered by the doctor | Passed |
 | Imaging request → report → authorised → answered | Passed |
-| Booking → theatre → checklist → recovery | Passed |
-| Purchase request → other person approves → order → receipt → stock | Passed |
-| Claim: allowed steps only, rejection, new submission | Passed |
-| Roster → swap → approval | Passed |
+| Operation: team and safety checklist (the recovery form was not filled in) | Passed |
+| Purchase request → approval → order → draft purchase bill; nurses refused | Passed |
+| Claim: allowed steps only, never above the claimed amount (a new submission after rejection was not tried) | Passed |
+| Roster: planning, overlap left out, own shifts | Passed |
 | Portal: book → move → cancel | Passed |
 
 ## 4. Failures during the work

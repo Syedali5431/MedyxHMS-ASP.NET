@@ -18,8 +18,8 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 
 | File | Checks |
 |---|---|
-| `clinical.js` | Registration to discharge: emergency, chart, orders, alerts, medicine round, handover. Creates the patient the others use |
-| `operations.js` | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, specialist cases |
+| `clinical.js` | Registration to the ward: emergency, chart, orders, alerts, medicine round, handover. Creates the patient the others use |
+| `operations.js` | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, specialist cases, and the discharge of that patient. Run `clinical.js` before it |
 | `pages.js` | Every page of every role opens without errors |
 | `security.js` | Closed pages, other people's records, files, uploads, forged forms and payments, lockout |
 | `portal.js` | Patient portal |
