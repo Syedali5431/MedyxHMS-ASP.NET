@@ -1,0 +1,15 @@
+@model List<MedyxHMS.Services.Clinical.DoseSlot>
+@{ ViewData["Title"] = "Medicine Round"; var verify = (List<MedicationOrder>)ViewBag.ToVerify; }
+<div class="container-fluid mt-3">
+    <h1 class="h4"><i class="fas fa-pills text-primary me-2"></i>Medicine round</h1>
+    <p class="text-muted">Doses that are due now or late, for all patients. Open the chart to record a dose.</p>
+    <div class="card shadow-sm table-responsive mb-4"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Due</th><th>Patient</th><th>Medicine</th><th>Dose</th><th>State</th><th></th></tr></thead><tbody>
+        @foreach (var s in Model.OrderBy(s => s.DueAt)) { <tr class="dose-row @s.State"><td>@s.DueAt.ToString("dd-MMM HH:mm")</td><td>@s.Order.Patient.FirstName @s.Order.Patient.LastName <span class="small text-muted">@s.Order.Patient.PatientId</span></td><td>@s.Order.MedicineName</td><td>@s.Order.Dose @s.Order.Route.ToLowerInvariant()</td><td>@ClinicalUi.Badge(s.State)</td><td><a class="btn btn-sm btn-primary" href="/Emar/Chart/@s.Order.PatientId?day=@s.DueAt.ToString("yyyy-MM-dd")">Open chart</a></td></tr> }
+        @if (!Model.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">No doses are due.</td></tr> }
+    </tbody></table></div>
+    <h2 class="h5">Orders for the pharmacist to check</h2>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Patient</th><th>Medicine</th><th>Dose and schedule</th><th>Prescriber</th><th></th></tr></thead><tbody>
+        @foreach (var o in verify) { <tr><td><a href="/Emar/Chart/@o.PatientId">@o.Patient.FirstName @o.Patient.LastName</a></td><td>@o.MedicineName</td><td>@o.Dose @o.Route.ToLowerInvariant(), @o.Frequency @o.ScheduleTimes</td><td>@o.PrescriberName</td><td>@if (User.IsInRole("Pharmacist")) { <form method="post" asp-action="Verify"><input type="hidden" name="id" value="@o.Id" /><button class="btn btn-sm btn-success" type="submit">Checked</button></form> } else { <span class="small text-muted">Waiting for the pharmacist</span> }</td></tr> }
+        @if (!verify.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">All orders are checked.</td></tr> }
+    </tbody></table></div>
+</div>

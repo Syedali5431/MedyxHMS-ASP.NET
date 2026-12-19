@@ -321,6 +321,8 @@ namespace MedyxHMS.Services.Interfaces
         Task<ReminderDispatchResult> SendReminderAsync(bool force, string? performedByUserId = null, string? ipAddress = null);
         Task<bool> ShouldRestrictAccessAsync(ClaimsPrincipal user, string requestPath);
         Task<bool> IsModuleLicensedForCurrentLicenseAsync(string moduleKey);
+        /// <summary>The module is named in the hospital's last licence, whether or not that licence is still running. For continuity of care only.</summary>
+        Task<bool> IsModuleCoveredIgnoringExpiryAsync(string moduleKey);
     }
 
     public interface ILicenseFileService

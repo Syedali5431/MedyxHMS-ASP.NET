@@ -263,7 +263,16 @@ namespace MedyxHMS.Controllers
                     CreatedBy = User.Identity.Name
                 };
 
-                await _ipdService.CreateIPDAdmissionAsync(admission);
+                try
+                {
+                    await _ipdService.CreateIPDAdmissionAsync(admission);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    // The bed was taken meanwhile, or the patient is already admitted.
+                    TempData["ErrorMessage"] = ex.Message;
+                    return RedirectToAction(nameof(Create), new { patientId = model.Admission.PatientId });
+                }
 
                 // Log activity
                 await _auditService.LogActivityAsync(
@@ -377,7 +386,15 @@ namespace MedyxHMS.Controllers
                     existingAdmission.DischargeDate = model.Admission.DischargeDate;
                 }
 
-                await _ipdService.UpdateIPDAdmissionAsync(existingAdmission);
+                try
+                {
+                    await _ipdService.UpdateIPDAdmissionAsync(existingAdmission);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    TempData["ErrorMessage"] = ex.Message;
+                    return RedirectToAction(nameof(Edit), new { id = model.AdmissionId });
+                }
 
                 // Log activity
                 await _auditService.LogActivityAsync(

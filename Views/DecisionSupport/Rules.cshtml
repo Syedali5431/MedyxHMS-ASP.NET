@@ -1,0 +1,30 @@
+@model List<ClinicalRule>
+@{ ViewData["Title"] = "Decision Support Rules"; var editor = User.IsInRole("Doctor") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin"); }
+<div class="container-fluid mt-3">
+    <h1 class="h4">Decision support rules</h1>
+    <div class="alert alert-info">The system contains no medical knowledge of its own. Allergy and double-order checks compare names already in the record. Everything else comes from the rules below: each names its source and takes effect only after a second doctor has validated it.</div>
+    <div class="card shadow-sm table-responsive mb-4"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Rule</th><th>Checks</th><th>Severity</th><th>Message and source</th><th>State</th></tr></thead><tbody>
+        @foreach (var r in Model) { <tr><td><strong>@r.Name</strong><div class="small text-muted">@r.RuleType</div></td><td>@(r.LabTest?.TestName ?? r.TermA) @(r.TermB == "" ? "" : "with " + r.TermB) @(r.LowLimit.HasValue ? $"below {r.LowLimit:0.##}" : "") @(r.HighLimit.HasValue ? $"above {r.HighLimit:0.##}" : "")</td><td>@ClinicalUi.Badge(r.Severity)</td><td>@r.Message<div class="small text-muted">Source: @r.SourceReference</div></td>
+            <td>@if (r.IsActive) { @ClinicalUi.Badge("Active")<div class="small text-muted">Validated by @r.ValidatedBy, @ClinicalUi.Day(r.ValidatedAt)</div> if (editor) { <form method="post" asp-action="SwitchOffRule"><input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-outline-danger" type="submit">Switch off</button></form> } } else { <span class="badge bg-secondary">Not in force</span><div class="small text-muted">Written by @r.CreatedBy</div> if (User.IsInRole("Doctor")) { <form method="post" asp-action="ValidateRule"><input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-success" type="submit">Validate</button></form> } }</td></tr> }
+        @if (!Model.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">No rules yet.</td></tr> }
+    </tbody></table></div>
+    @if (editor)
+    {
+        <h2 class="h5">Add a rule</h2>
+        <form method="post" asp-action="AddRule" class="card shadow-sm"><div class="card-body row g-3">
+            <div class="col-md-4"><label class="form-label" for="rtp">Type</label><select id="rtp" name="RuleType" class="form-select" data-shows="rule">@foreach (var t in ClinicalRule.Types) { <option>@t</option> }</select></div>
+            <div class="col-md-5"><label class="form-label" for="rn">Name</label><input id="rn" name="Name" required maxlength="150" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label" for="rs">Severity</label><select id="rs" name="Severity" class="form-select"><option>Information</option><option selected>Warning</option><option>Critical</option></select></div>
+            <div class="col-md-6" data-when-rule="@ClinicalRule.Interaction"><label class="form-label">First medicine</label><input name="TermA" required maxlength="200" class="form-control" /></div>
+            <div class="col-md-6" data-when-rule="@ClinicalRule.Interaction"><label class="form-label">Second medicine</label><input name="TermB" required maxlength="200" class="form-control" /></div>
+            <div class="col-12" data-when-rule="@ClinicalRule.DuplicateTherapy"><label class="form-label">Medicines of the group, separated by commas</label><input name="TermA" required maxlength="500" class="form-control" /></div>
+            <div class="col-md-6" data-when-rule="@ClinicalRule.VitalLimit"><label class="form-label">Vital sign</label><select name="TermA" class="form-select">@foreach (var v in ClinicalRule.VitalNames) { <option>@v</option> }</select></div>
+            <div class="col-md-6" data-when-rule="@ClinicalRule.CriticalResult"><label class="form-label">Laboratory test</label><select name="LabTestId" required class="form-select"><option value="">Choose…</option>@foreach (var t in (List<LabTest>)ViewBag.LabTests) { <option value="@t.Id">@t.TestName</option> }</select></div>
+            <div class="col-md-3" data-when-rule="@(ClinicalRule.VitalLimit)|@(ClinicalRule.CriticalResult)"><label class="form-label">Alert below</label><input type="number" step="any" name="LowLimit" class="form-control" /></div>
+            <div class="col-md-3" data-when-rule="@(ClinicalRule.VitalLimit)|@(ClinicalRule.CriticalResult)"><label class="form-label">Alert above</label><input type="number" step="any" name="HighLimit" class="form-control" /></div>
+            <div class="col-md-6"><label class="form-label" for="rm">Message shown to the clinician</label><input id="rm" name="Message" required maxlength="1000" class="form-control" /></div>
+            <div class="col-md-6"><label class="form-label" for="rr">Source (guideline, formulary, policy)</label><input id="rr" name="SourceReference" required maxlength="500" class="form-control" /></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">Save for validation</button></div>
+        </div></form>
+    }
+</div>

@@ -1,0 +1,32 @@
+@model List<MedicationOrder>
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Medication Chart"; int patientId = ViewBag.PatientId; DateTime day = ViewBag.Day; var slots = (List<DoseSlot>)ViewBag.Slots;
+    var clinician = User.IsInRole("Nurse") || User.IsInRole("Doctor"); var doctor = User.IsInRole("Doctor");
+    var active = Model.Where(o => o.Status == MedicationOrder.Active).ToList();
+    var history = Model.SelectMany(o => o.Administrations.Select(a => (Order: o, Dose: a))).OrderByDescending(x => x.Dose.AdministeredAt).Take(60).ToList();
+}
+<div class="container-fluid mt-3">
+    @await Component.InvokeAsync("PatientBanner", new { patientId })
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h1 class="h4 mb-0">Medication chart, @day.ToString("dddd dd-MMM-yyyy")</h1>
+        <div class="d-flex gap-2 no-print"><a class="btn btn-sm btn-outline-secondary" href="?day=@day.AddDays(-1).ToString("yyyy-MM-dd")">Previous day</a><a class="btn btn-sm btn-outline-secondary" href="?">Today</a><a class="btn btn-sm btn-outline-secondary" href="?day=@day.AddDays(1).ToString("yyyy-MM-dd")">Next day</a><a class="btn btn-sm btn-outline-primary" href="/Emar/Labels/@patientId">Labels</a>@if (clinician) { <a class="btn btn-sm btn-primary" href="/Orders/Create?patientId=@patientId&orderType=Medication">Order medicine</a> }</div></div>
+    <div class="card shadow-sm mb-4"><div class="card-header bg-light fw-semibold">Scheduled doses</div><div class="table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Time</th><th>Medicine</th><th>State</th><th style="min-width:320px">Record</th></tr></thead><tbody>
+        @foreach (var s in slots.OrderBy(s => s.DueAt))
+        {
+            <tr class="dose-row @s.State"><td class="fs-5">@s.DueAt.ToString("HH:mm")</td><td><strong>@s.Order.MedicineName</strong> @s.Order.Dose, @s.Order.Route.ToLowerInvariant()<div class="small text-muted">@s.Order.Instructions</div></td>
+                <td>@ClinicalUi.Badge(s.Record?.Outcome ?? s.State)@if (s.Record != null) { <div class="small text-muted">@ClinicalUi.When(s.Record.AdministeredAt), @s.Record.NurseName @(s.Record.VerificationMethod == "" ? "" : $"({s.Record.VerificationMethod.ToLowerInvariant()} check)") @s.Record.Reason</div> }</td>
+                <td>@if (clinician && s.Record == null) { <details><summary class="btn btn-sm @(s.State == "Upcoming" ? "btn-outline-secondary" : "btn-primary")">Record dose</summary>@await Html.PartialAsync("_DoseForm", (s.Order, (DateTime?)s.DueAt))</details> }</td></tr>
+        }
+        @if (!slots.Any()) { <tr><td colspan="4" class="text-center text-muted py-4">No scheduled doses on this day.</td></tr> }
+    </tbody></table></div></div>
+    <div class="card shadow-sm mb-4"><div class="card-header bg-light fw-semibold">Medicine orders</div><div class="table-responsive"><table class="table align-middle mb-0"><tbody>
+        @foreach (var o in Model)
+        {
+            <tr><td><strong>@o.MedicineName</strong> @o.Dose, @o.Route.ToLowerInvariant()<div class="small">@o.Frequency @o.ScheduleTimes @(o.IsPrn ? "as needed" : "") · from @ClinicalUi.When(o.StartAt)@(o.EndAt.HasValue ? " to " + ClinicalUi.When(o.EndAt) : "")</div><div class="small text-muted">Prescribed by @o.PrescriberName · @(o.PharmacistVerifiedAt == null ? "not yet checked by a pharmacist" : $"checked by {o.PharmacistName}")</div></td><td>@ClinicalUi.Badge(o.Status)<div class="small">@o.StopReason</div></td>
+                <td>@if (clinician && o.IsPrn && o.Status == MedicationOrder.Active) { <details class="mb-1"><summary class="btn btn-sm btn-primary">Record as-needed dose</summary>@await Html.PartialAsync("_DoseForm", (o, (DateTime?)null))</details> }
+                    @if (doctor && o.Status == MedicationOrder.Active) { <form method="post" asp-action="Stop" class="d-flex gap-1"><input type="hidden" name="id" value="@o.Id" /><input name="reason" required maxlength="300" class="form-control form-control-sm" placeholder="Reason" aria-label="Reason for stopping" /><button class="btn btn-sm btn-outline-danger" type="submit">Stop</button></form> }</td></tr>
+        }
+        @if (!Model.Any()) { <tr><td class="text-center text-muted py-4">No medicines are ordered.</td></tr> }
+    </tbody></table></div></div>
+    <div class="card shadow-sm"><div class="card-header bg-light fw-semibold">Last recorded doses</div><div class="table-responsive"><table class="table table-sm mb-0"><tbody>@foreach (var (o, a) in history) { <tr><td>@ClinicalUi.When(a.AdministeredAt)</td><td>@o.MedicineName @a.DoseGiven</td><td>@ClinicalUi.Badge(a.Outcome)</td><td class="small">@a.Reason</td><td class="small text-muted">@a.NurseName@(a.WitnessName == "" ? "" : $", witness {a.WitnessName}")</td></tr> }@if (!history.Any()) { <tr><td class="text-muted text-center">None.</td></tr> }</tbody></table></div></div>
+</div>

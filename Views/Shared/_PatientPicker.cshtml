@@ -1,0 +1,10 @@
+@* Model: name of the posted field (default patientId). ViewData["PickerGo"]: address opened as soon as a patient is chosen. *@
+@model string
+@{
+    var field = string.IsNullOrEmpty(Model) ? "patientId" : Model;
+    var go = ViewData["PickerGo"] as string;
+}
+<div class="picker" data-patient-picker @(go == null ? "data-required" : "") data-go="@go">
+    <input type="text" class="form-control" placeholder="Type a name, patient number or phone" autocomplete="off" role="combobox" aria-expanded="false" aria-label="Find a patient" />
+    <input type="hidden" name="@field" />
+</div>

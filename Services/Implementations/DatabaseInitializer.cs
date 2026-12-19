@@ -65,6 +65,12 @@ namespace MedyxHMS.Services.Implementations
             await EnsureProfileAndDischargeSchemaAsync();
             await EnsureReportStoredProceduresAsync();
 
+            // Clinical upgrade: create missing tables from the EF model and the starting values they need.
+            var created = await MedyxHMS.Services.Clinical.ClinicalSchema.EnsureAsync(_context);
+            if (created.Count > 0)
+                _logger.LogInformation("Clinical tables created: {Tables}", string.Join(", ", created));
+            await MedyxHMS.Services.Clinical.ClinicalSchema.SeedAsync(_context);
+
             // Seed initial public website and booking data for Step 4.2
             await SeedStep42DefaultsAsync();
             await SeedLicenseDefaultsAsync();
@@ -1057,6 +1063,13 @@ END");
             ("DownloadCenter",     "Download Center",            "Staff document downloads",              "fas fa-download",          28),
             ("LiveConsultation",   "Live Consultation",          "Video consultation sessions",           "fas fa-video",             29),
             ("BedManagement",      "Bed Management",             "Hospital bed tracking and assignment",  "fas fa-procedures",        30),
+            ("Emergency", "Emergency Department", "Triage, tracking board and disposition", "fas fa-truck-medical", 31),
+            ("Nursing", "Nursing", "Ward worklist, care plans, handovers and eMAR", "fas fa-user-nurse", 32),
+            ("ClinicalChart", "Electronic Health Record", "Patient chart, orders, results and decision support", "fas fa-notes-medical", 33),
+            ("Roster", "Staff Roster", "Shift planning", "fas fa-calendar-days", 34),
+            ("Procurement", "Procurement", "Purchase requests, orders and stock transfers", "fas fa-cart-flatbed", 35),
+            ("Specialty", "Specialist Services", "Specialist programmes and forms", "fas fa-ribbon", 36),
+            ("Quality", "Quality and Safety", "Incidents, audits, infection surveillance and indicators", "fas fa-shield-heart", 37),
         };
 
         private async Task SeedSystemModulesAsync()
@@ -3274,7 +3287,13 @@ END");
                 new { Email = "doctor.uat@hospital.com", UserName = "doctor.uat", EmployeeId = "UAT-DOC-001", FirstName = "Uat", LastName = "Doctor", Role = "Doctor", Designation = "Doctor", Department = "General Medicine" },
                 new { Email = "nurse.uat@hospital.com", UserName = "nurse.uat", EmployeeId = "UAT-NUR-001", FirstName = "Uat", LastName = "Nurse", Role = "Nurse", Designation = "Nurse", Department = "General Medicine" },
                 new { Email = "accountant.uat@hospital.com", UserName = "accountant.uat", EmployeeId = "UAT-ACC-001", FirstName = "Uat", LastName = "Accountant", Role = "Accountant", Designation = "Accountant", Department = "Finance" },
-                new { Email = "receptionist.uat@hospital.com", UserName = "receptionist.uat", EmployeeId = "UAT-REC-001", FirstName = "Uat", LastName = "Receptionist", Role = "Receptionist", Designation = "Receptionist", Department = "Front Office" }
+                new { Email = "receptionist.uat@hospital.com", UserName = "receptionist.uat", EmployeeId = "UAT-REC-001", FirstName = "Uat", LastName = "Receptionist", Role = "Receptionist", Designation = "Receptionist", Department = "Front Office" },
+                new { Email = "pharmacist.uat@hospital.com", UserName = "pharmacist.uat", EmployeeId = "UAT-PHA-001", FirstName = "Uat", LastName = "Pharmacist", Role = "Pharmacist", Designation = "Pharmacist", Department = "Diagnostics" },
+                new { Email = "lab.uat@hospital.com", UserName = "lab.uat", EmployeeId = "UAT-LAB-001", FirstName = "Uat", LastName = "Laboratory", Role = "LabTechnician", Designation = "Laboratory", Department = "Diagnostics" },
+                new { Email = "pathologist.uat@hospital.com", UserName = "pathologist.uat", EmployeeId = "UAT-PTH-001", FirstName = "Uat", LastName = "Pathologist", Role = "Pathologist", Designation = "Pathologist", Department = "Diagnostics" },
+                new { Email = "radiologist.uat@hospital.com", UserName = "radiologist.uat", EmployeeId = "UAT-RAD-001", FirstName = "Uat", LastName = "Radiologist", Role = "Radiologist", Designation = "Radiologist", Department = "Diagnostics" },
+                new { Email = "doctor2.uat@hospital.com", UserName = "doctor2.uat", EmployeeId = "UAT-DOC2-001", FirstName = "Uat", LastName = "Doctor Two", Role = "Doctor", Designation = "Doctor Two", Department = "Diagnostics" },
+                new { Email = "nurse2.uat@hospital.com", UserName = "nurse2.uat", EmployeeId = "UAT-NUR2-001", FirstName = "Uat", LastName = "Nurse Two", Role = "Nurse", Designation = "Nurse Two", Department = "Diagnostics" }
             };
 
             foreach (var seed in roleUsers)

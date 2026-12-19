@@ -1,0 +1,18 @@
+@model List<EmergencyVisit>
+@{
+    ViewData["Title"] = "Emergency Visits Report";
+    DateTime from = ViewBag.From, to = ViewBag.To;
+    var seen = Model.Where(v => v.SeenAt != null).ToList(); var triaged = Model.Where(v => v.TriagedAt != null).ToList();
+    string Mean(IEnumerable<double> m) => m.Any() ? $"{m.Average():0} min" : "–";
+}
+<div class="container-fluid mt-3">
+    <h1 class="h4">Emergency visits</h1>
+    <form class="row g-2 mb-3 no-print"><div class="col-auto"><label class="form-label small">From</label><input type="date" name="from" value="@from.ToString("yyyy-MM-dd")" class="form-control" /></div><div class="col-auto"><label class="form-label small">To</label><input type="date" name="to" value="@to.ToString("yyyy-MM-dd")" class="form-control" /></div><div class="col-auto d-flex align-items-end gap-2"><button class="btn btn-primary">Show</button><button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print</button></div></form>
+    <div class="row g-2 mb-3">
+        @foreach (var t in new[] { ("Arrivals", Model.Count.ToString()), ("Average time to triage", Mean(triaged.Select(v => (v.TriagedAt!.Value - v.ArrivedAt).TotalMinutes))), ("Average time to doctor", Mean(seen.Select(v => (v.SeenAt!.Value - v.ArrivedAt).TotalMinutes))), ("Admitted", Model.Count(v => v.Status == EmergencyVisit.Admitted).ToString()), ("Left before treatment", Model.Count(v => v.Status == EmergencyVisit.LeftBeforeTreatment).ToString()) }) { <div class="col-6 col-md"><div class="stat-tile"><div class="value">@t.Item2</div><div class="small text-muted">@t.Item1</div></div></div> }
+    </div>
+    <div class="card shadow-sm table-responsive"><table class="table table-sm align-middle mb-0"><thead class="table-light"><tr><th>Visit</th><th>Patient</th><th>Arrived</th><th>Category</th><th>Problem</th><th>Seen after</th><th>Outcome</th></tr></thead><tbody>
+        @foreach (var v in Model) { <tr><td><a href="/Emergency/Details/@v.Id">@v.VisitNumber</a></td><td>@v.Patient.FirstName @v.Patient.LastName</td><td>@ClinicalUi.When(v.ArrivedAt)</td><td>@v.TriageCategory?.Name</td><td>@v.PresentingComplaint</td><td>@(v.SeenAt == null ? "–" : $"{(v.SeenAt.Value - v.ArrivedAt).TotalMinutes:0} min")</td><td>@ClinicalUi.Badge(v.Status)</td></tr> }
+        @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">No visits in this period.</td></tr> }
+    </tbody></table></div>
+</div>

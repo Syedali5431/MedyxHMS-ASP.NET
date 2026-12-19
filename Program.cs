@@ -174,6 +174,9 @@ builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IReportTemplateService, ReportTemplateService>();
 builder.Services.AddScoped<IReportCatalogVisibilityService, ReportCatalogVisibilityService>();
 
+// Chart, orders, eMAR, results, emergency, nursing, operations and the safety monitor
+MedyxHMS.Services.Clinical.ClinicalRegistration.AddClinicalServices(builder.Services);
+
 builder.Services.AddScoped<DatabaseInitializer>();
 builder.Services.AddScoped<DemoDataSeeder>();
 builder.Services.AddScoped<Year2026SampleDataSeeder>();

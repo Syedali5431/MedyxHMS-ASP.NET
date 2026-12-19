@@ -1,0 +1,91 @@
+using System.Data;
+using System.Text.RegularExpressions;
+using MedyxHMS.Data;
+using MedyxHMS.Models;
+using Microsoft.EntityFrameworkCore;
+
+// Purpose: Brings an existing database up to the clinical model. Tables are created from EF Core's own script, so the
+// code model is the only definition. Only missing tables are created; existing tables and data are never changed.
+namespace MedyxHMS.Services.Clinical
+{
+    public static class ClinicalSchema
+    {
+        private static readonly Regex BatchSeparator = new(@"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex Target = new(@"^\s*(?:CREATE TABLE|CREATE (?:UNIQUE )?INDEX \[[^\]]+\] ON)\s+(?:\[dbo\]\.)?\[(?<table>[^\]]+)\]", RegexOptions.Compiled);
+
+        /// <summary>Creates the missing clinical tables and returns their names. Everything or nothing is created.</summary>
+        public static async Task<List<string>> EnsureAsync(ApplicationDbContext db)
+        {
+            var wanted = ApplicationDbContext.ClinicalEntities
+                .Select(t => db.Model.FindEntityType(t)!.GetTableName()!)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var existing = await db.Database.SqlQueryRaw<string>("SELECT name AS [Value] FROM sys.tables WHERE schema_id = SCHEMA_ID(N'dbo')").ToListAsync();
+            var missing = wanted.Except(existing, StringComparer.OrdinalIgnoreCase).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (missing.Count == 0)
+            {
+                return new List<string>();
+            }
+
+            var statements = BatchSeparator.Split(db.Database.GenerateCreateScript())
+                .Where(s => Target.Match(s) is { Success: true } m && missing.Contains(m.Groups["table"].Value))
+                .ToList();
+
+            await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            foreach (var statement in statements)
+            {
+                // A command is used directly: braces in the script must not be read as parameters.
+                await using var command = db.Database.GetDbConnection().CreateCommand();
+                command.Transaction = Microsoft.EntityFrameworkCore.Storage.DbContextTransactionExtensions.GetDbTransaction(transaction);
+                command.CommandText = statement;
+                await command.ExecuteNonQueryAsync();
+            }
+            await transaction.CommitAsync();
+            return missing.OrderBy(n => n).ToList();
+        }
+
+        /// <summary>Starting values a new installation needs. Nothing is overwritten once the hospital has its own.</summary>
+        public static async Task SeedAsync(ApplicationDbContext db)
+        {
+            if (!await db.TriageCategories.AnyAsync())
+            {
+                const string note = "Starting value. To be reviewed by the hospital's clinical lead before use.";
+                db.TriageCategories.AddRange(
+                    new TriageCategory { Level = 1, Name = "Immediate", Colour = "#c0392b", TargetMinutes = 0, Description = note },
+                    new TriageCategory { Level = 2, Name = "Very urgent", Colour = "#d35400", TargetMinutes = 10, Description = note },
+                    new TriageCategory { Level = 3, Name = "Urgent", Colour = "#b7950b", TargetMinutes = 60, Description = note },
+                    new TriageCategory { Level = 4, Name = "Standard", Colour = "#1e8449", TargetMinutes = 120, Description = note },
+                    new TriageCategory { Level = 5, Name = "Non-urgent", Colour = "#2471a3", TargetMinutes = 240, Description = note });
+            }
+
+            if (!await db.RosterShifts.AnyAsync())
+            {
+                db.RosterShifts.AddRange(
+                    new RosterShift { Name = "Morning", StartTime = new TimeSpan(7, 0, 0), EndTime = new TimeSpan(15, 0, 0) },
+                    new RosterShift { Name = "Evening", StartTime = new TimeSpan(15, 0, 0), EndTime = new TimeSpan(23, 0, 0) },
+                    new RosterShift { Name = "Night", StartTime = new TimeSpan(23, 0, 0), EndTime = new TimeSpan(7, 0, 0) });
+            }
+
+            var settings = new (string Key, string Value, string Type, string Category, string Description)[]
+            {
+                ("Clinical:CriticalResultEscalationMinutes", "30", "int", "Clinical", "Minutes after which an unanswered critical result is escalated again."),
+                ("Clinical:ResultReviewDays", "30", "int", "Clinical", "Results completed in this many past days are placed in the review list."),
+                ("Clinical:DoseWindowMinutes", "60", "int", "Clinical", "Minutes after the due time at which a dose is shown as late."),
+                ("Clinical:EmergencyAccessMinutes", "60", "int", "Clinical", "How long emergency access to a confidential chart lasts."),
+                ("Emergency:VisitFee", "0", "decimal", "Clinical", "Emergency attendance charge added to the bill at disposition (0 = no charge)."),
+                ("Pacs:Enabled", "false", "bool", "Imaging", "Connect to a PACS through DICOMweb (QIDO-RS)."),
+                ("Pacs:DicomWebUrl", "", "string", "Imaging", "DICOMweb base address, for example https://pacs.example/dicom-web"),
+                ("Pacs:ViewerUrlTemplate", "", "string", "Imaging", "Web viewer address with {StudyUid}, for example https://viewer.example/viewer?StudyInstanceUIDs={StudyUid}"),
+            };
+            var known = await db.Settings.Select(s => s.Key).ToListAsync();
+            foreach (var s in settings.Where(s => !known.Contains(s.Key)))
+            {
+                db.Settings.Add(new Setting
+                {
+                    Key = s.Key, Value = s.Value, Type = s.Type, Category = s.Category, Description = s.Description,
+                    IsSystem = true, CreatedDate = DateTime.Now, ModifiedBy = "System"
+                });
+            }
+            await db.SaveChangesAsync();
+        }
+    }
+}

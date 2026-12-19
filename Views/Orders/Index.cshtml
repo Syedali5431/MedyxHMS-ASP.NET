@@ -1,0 +1,13 @@
+@model List<ClinicalOrder>
+@{ ViewData["Title"] = "Clinical Orders"; string status = ViewBag.Status; string? type = ViewBag.Type; int waiting = ViewBag.Waiting; var clinician = User.IsInRole("Doctor") || User.IsInRole("Nurse"); }
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3"><h1 class="h4 mb-0"><i class="fas fa-clipboard-list text-primary me-2"></i>Clinical orders</h1>@if (clinician) { <a class="btn btn-primary" href="/Orders/Create"><i class="fas fa-plus me-1"></i>New order</a> }</div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @foreach (var s in new[] { ("open", "Open"), ("waiting", $"To authorise ({waiting})"), ("closed", "Finished") }) { <a class="btn btn-sm @(status == s.Item1 ? "btn-primary" : "btn-outline-primary")" href="?status=@s.Item1&type=@type">@s.Item2</a> }
+        <span class="vr"></span><a class="btn btn-sm @(string.IsNullOrEmpty(type) ? "btn-secondary" : "btn-outline-secondary")" href="?status=@status">All types</a>@foreach (var t in ClinicalOrder.Types) { <a class="btn btn-sm @(type == t ? "btn-secondary" : "btn-outline-secondary")" href="?status=@status&type=@t">@t</a> }
+    </div>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Order</th><th>Patient</th><th>What</th><th>Priority</th><th>Status</th><th>Ordered</th><th></th></tr></thead><tbody>
+        @foreach (var o in Model) { <tr><td><a href="/Orders/Details/@o.Id">@o.OrderNumber</a></td><td>@o.Patient.FirstName @o.Patient.LastName</td><td>@o.Description <span class="small text-muted">@o.OrderType</span></td><td>@ClinicalUi.Badge(o.Priority)</td><td>@ClinicalUi.Badge(o.Status)</td><td class="small">@ClinicalUi.When(o.OrderedAt)<br />@o.OrderedBy</td><td>@if (User.IsInRole("Doctor") && o.Status == ClinicalOrder.AwaitingAuthorisation) { <form method="post" asp-action="Authorise"><input type="hidden" name="id" value="@o.Id" /><button class="btn btn-sm btn-success" type="submit">Authorise</button></form> }</td></tr> }
+        @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">No orders here.</td></tr> }
+    </tbody></table></div>
+</div>

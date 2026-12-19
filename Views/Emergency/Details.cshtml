@@ -1,0 +1,72 @@
+@model EmergencyVisit
+@{
+    ViewData["Title"] = "Emergency Visit " + Model.VisitNumber;
+    var open = EmergencyVisit.OpenStatuses.Contains(Model.Status);
+    var doctor = User.IsInRole("Doctor"); var clinician = doctor || User.IsInRole("Nurse"); bool clinical = ViewBag.Clinical;
+    var scope = (Model.PatientId, EncounterTypes.Emergency, (int?)Model.Id);
+    var doctors = (List<Doctor>)ViewBag.Doctors; var beds = (List<Bed>)ViewBag.Beds;
+}
+<div class="container-fluid mt-3">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = Model.PatientId })
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+        <div><h1 class="h4 mb-0">Emergency visit @Model.VisitNumber @ClinicalUi.Badge(Model.Status)</h1><span class="text-muted">Arrived @ClinicalUi.When(Model.ArrivedAt) (@Model.ArrivalMode.ToLowerInvariant())@(Model.AccompaniedBy == "" ? "" : ", with " + Model.AccompaniedBy)</span></div>
+        <a class="btn btn-outline-secondary btn-sm align-self-start" href="/Emergency">Back to the board</a>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold">Triage</div><div class="card-body">
+                <p><strong>Problem:</strong> @Model.PresentingComplaint</p>
+                @if (Model.TriageCategory != null) { <p><span class="badge" style="background:@Model.TriageCategory.Colour;outline:1px solid #0003">&nbsp;&nbsp;</span> <strong>@Model.TriageCategory.Level – @Model.TriageCategory.Name</strong> by @Model.TriagedBy, @ClinicalUi.When(Model.TriagedAt). @(Model.SeenAt == null ? $"To be seen by {Model.SeenDueAt:HH:mm}." : $"Seen at {Model.SeenAt:HH:mm}.")<br />@Model.TriageNotes</p> }
+                @if (open && clinician)
+                {
+                    <details open="@(Model.TriageCategoryId == null)"><summary class="btn btn-sm btn-outline-primary mb-2">@(Model.TriageCategoryId == null ? "Triage the patient" : "Change the category")</summary>
+                        <form method="post" asp-action="Triage" asp-route-id="@Model.Id" class="row g-2">
+                            <div class="col-md-5"><label class="form-label small">Category</label><select name="categoryId" required class="form-select"><option value="">Choose…</option>@foreach (var c in (List<TriageCategory>)ViewBag.Categories) { <option value="@c.Id" selected="@(c.Id == Model.TriageCategoryId)">@c.Level – @c.Name (within @c.TargetMinutes min)</option> }</select></div>
+                            <div class="col-md-5"><label class="form-label small">Triage notes</label><input name="notes" maxlength="1000" class="form-control" /></div>
+                            <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit">Save</button></div>
+                        </form></details>
+                }
+            </div></div>
+            @if (clinical)
+            {
+                <div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold">Observations</div><div class="card-body">
+                    @if (open && clinician) { <details class="mb-3"><summary class="btn btn-sm btn-outline-primary mb-2">Record observations</summary><partial name="_VitalsForm" model="scope" /></details> }
+                    <partial name="_VitalsTable" model="(List<VitalSign>)ViewBag.Vitals" /></div></div>
+                <div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold d-flex justify-content-between"><span>Orders</span>@if (open && clinician) { <a class="btn btn-sm btn-primary" href="/Orders/Create?patientId=@Model.PatientId&encounterType=ED&encounterId=@Model.Id">New order</a> }</div><partial name="_OrderList" model="(List<ClinicalOrder>)ViewBag.Orders" /></div>
+                <div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold">Notes</div><div class="card-body">
+                    @if (clinician) { <details class="mb-3"><summary class="btn btn-sm btn-outline-primary mb-2">Write a note</summary><partial name="_NoteForm" model="scope" /></details> }
+                    <partial name="_NoteList" model="(List<ClinicalNote>)ViewBag.Notes" /></div></div>
+            }
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold">Next step</div><div class="card-body">
+                @if (!open)
+                {
+                    <p><strong>@Model.Status</strong> on @ClinicalUi.When(Model.DispositionAt) by @Model.DispositionBy</p>
+                    <dl class="mb-0"><dt>Diagnosis</dt><dd>@Model.Diagnosis</dd>@if (Model.TransferredTo != "") { <dt>Transferred to</dt><dd>@Model.TransferredTo</dd> }@if (Model.DispositionNotes != "") { <dt>Notes and instructions</dt><dd class="note-body">@Model.DispositionNotes</dd> }</dl>
+                    @if (Model.IPDAdmissionId.HasValue && clinical) { <a href="/Nursing/Patient/@Model.IPDAdmissionId">Open the ward stay</a> }
+                }
+                else
+                {
+                    if (clinician)
+                    {
+                        if (Model.SeenAt == null) { <form method="post" asp-action="StartTreatment" asp-route-id="@Model.Id" class="mb-3"><label class="form-label small">Doctor taking over</label><div class="input-group"><select name="doctorId" required class="form-select"><option value="">Choose…</option>@foreach (var d in doctors) { <option value="@d.Id">@d.Name</option> }</select><button class="btn btn-primary" type="submit">Start treatment</button></div></form> }
+                        else { <p>Dr @Model.Doctor?.Name since @Model.SeenAt.Value.ToString("HH:mm")</p><form method="post" asp-action="Observe" asp-route-id="@Model.Id" class="mb-3"><input type="hidden" name="observe" value="@(Model.Status == EmergencyVisit.Observation ? "false" : "true")" /><button class="btn btn-outline-primary w-100" type="submit">@(Model.Status == EmergencyVisit.Observation ? "End observation" : "Keep under observation")</button></form> }
+                        <form method="post" asp-action="AssignBed" asp-route-id="@Model.Id" class="mb-3"><label class="form-label small">Bed: @(Model.Bed == null ? "none" : $"{Model.Bed.Ward?.Name} {Model.Bed.BedNumber}")</label><div class="input-group"><select name="bedId" required class="form-select"><option value="">Choose a free bed…</option>@foreach (var b in beds) { <option value="@b.Id">@b.Ward?.Name – @b.BedNumber</option> }</select><button class="btn btn-outline-primary" type="submit">Assign</button></div></form>
+                    }
+                    if (doctor)
+                    {
+                        <details class="border rounded p-2 mb-2"><summary>Admit to a ward</summary><form method="post" asp-action="Admit" asp-route-id="@Model.Id" class="mt-2">
+                            <label class="form-label small">Doctor responsible</label><select name="doctorId" required class="form-select mb-2"><option value="">Choose…</option>@foreach (var d in doctors) { <option value="@d.Id" selected="@(d.Id == Model.DoctorId)">@d.Name</option> }</select>
+                            <label class="form-label small">Bed</label><select name="bedId" required class="form-select mb-2"><option value="">Choose a free bed…</option>@if (Model.Bed != null) { <option value="@Model.BedId" selected>@Model.Bed.Ward?.Name – @Model.Bed.BedNumber (current)</option> }@foreach (var b in beds) { <option value="@b.Id">@b.Ward?.Name – @b.BedNumber</option> }</select>
+                            <label class="form-label small">Diagnosis</label><input name="diagnosis" required maxlength="500" class="form-control mb-2" /><label class="form-label small">Notes</label><textarea name="notes" maxlength="2000" class="form-control mb-2"></textarea><button class="btn btn-primary w-100" type="submit">Admit</button></form></details>
+                        <details class="border rounded p-2 mb-2"><summary>Discharge home</summary><form method="post" asp-action="Discharge" asp-route-id="@Model.Id" class="mt-2"><label class="form-label small">Diagnosis</label><input name="diagnosis" required maxlength="500" class="form-control mb-2" /><label class="form-label small">Instructions for the patient</label><textarea name="notes" required maxlength="2000" class="form-control mb-2"></textarea><button class="btn btn-success w-100" type="submit">Discharge</button></form></details>
+                        <details class="border rounded p-2 mb-2"><summary>Transfer to another facility</summary><form method="post" asp-action="Transfer" asp-route-id="@Model.Id" class="mt-2"><label class="form-label small">Destination</label><input name="destination" required maxlength="200" class="form-control mb-2" /><label class="form-label small">Diagnosis</label><input name="diagnosis" required maxlength="500" class="form-control mb-2" /><label class="form-label small">Reason and handover</label><textarea name="notes" required maxlength="2000" class="form-control mb-2"></textarea><button class="btn btn-warning w-100" type="submit">Transfer</button></form></details>
+                    }
+                    <details class="border rounded p-2"><summary>Left before treatment</summary><form method="post" asp-action="Left" asp-route-id="@Model.Id" class="mt-2"><label class="form-label small">What is known</label><input name="notes" required maxlength="2000" class="form-control mb-2" /><button class="btn btn-outline-secondary w-100" type="submit">Record</button></form></details>
+                }
+            </div></div>
+            <div class="card shadow-sm"><div class="card-header bg-light fw-semibold">Earlier emergency visits</div><ul class="list-group list-group-flush">@foreach (var v in (List<EmergencyVisit>)ViewBag.Earlier) { <li class="list-group-item"><a href="/Emergency/Details/@v.Id">@ClinicalUi.Day(v.ArrivedAt)</a> @v.PresentingComplaint <span class="small text-muted">@v.Status</span></li> }@if (!((List<EmergencyVisit>)ViewBag.Earlier).Any()) { <li class="list-group-item text-muted">None.</li> }</ul></div>
+        </div>
+    </div>
+</div>

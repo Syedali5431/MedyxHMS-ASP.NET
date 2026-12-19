@@ -1,0 +1,10 @@
+@model IEnumerable<ClinicalOrder>
+<div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+        <thead class="table-light"><tr><th>Order</th><th>What</th><th>Priority</th><th>Status</th><th>Ordered</th></tr></thead>
+        <tbody>
+            @foreach (var o in Model) { <tr><td><a href="/Orders/Details/@o.Id">@o.OrderNumber</a></td><td>@o.Description <span class="small text-muted">(@o.OrderType.ToLowerInvariant())</span></td><td>@ClinicalUi.Badge(o.Priority)</td><td>@ClinicalUi.Badge(o.Status)</td><td class="small">@ClinicalUi.When(o.OrderedAt)<br /><span class="text-muted">@o.OrderedBy</span></td></tr> }
+            @if (!Model.Any()) { <tr><td colspan="5" class="text-center text-muted py-3">No orders.</td></tr> }
+        </tbody>
+    </table>
+</div>

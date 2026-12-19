@@ -274,7 +274,10 @@ namespace MedyxHMS.Services.Implementations
                 return false;
 
             var snapshot = await GetCurrentSnapshotAsync();
-            return snapshot.State == LicenseState.Expired || !snapshot.License.IsSignatureValid;
+            if (snapshot.State != LicenseState.Expired && snapshot.License.IsSignatureValid)
+                return false;
+            // An installation that was never licensed has no continuity: there must have been a licence.
+            return snapshot.License.Id <= 0 || !MedyxHMS.Extensions.LicenseContinuity.Allows(user, requestPath);
         }
 
         public async Task<bool> IsModuleLicensedForCurrentLicenseAsync(string moduleKey)
@@ -286,17 +289,19 @@ namespace MedyxHMS.Services.Implementations
             if (license == null || !license.IsActive || !license.IsSignatureValid || license.ExpiresAtUtc < DateTime.UtcNow)
                 return false;
 
-            var raw = license.LicensedModulesCsv ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(raw))
-                return true; // Backward-compatible: old licenses without module list are treated as full access.
-
-            var allowed = raw
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(x => x.ToUpperInvariant())
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-            return allowed.Contains(moduleKey.Trim());
+            return Covers(license, moduleKey);
         }
+
+        public async Task<bool> IsModuleCoveredIgnoringExpiryAsync(string moduleKey)
+        {
+            var license = await GetActiveLicenseAsync();
+            return license != null && !string.IsNullOrWhiteSpace(moduleKey) && Covers(license, moduleKey);
+        }
+
+        // Old licences without a module list are treated as full access.
+        private static bool Covers(LicenseRecord license, string moduleKey) =>
+            string.IsNullOrWhiteSpace(license.LicensedModulesCsv)
+            || license.LicensedModulesCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Contains(moduleKey.Trim(), StringComparer.OrdinalIgnoreCase);
 
         private async Task<LicenseRecord?> GetActiveLicenseAsync()
         {

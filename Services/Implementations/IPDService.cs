@@ -48,15 +48,10 @@ namespace MedyxHMS.Services.Implementations
             admission.Status = "Admitted";
 
             // Update bed status if bed is assigned
+            if (await _context.IPDAdmissions.IgnoreQueryFilters().AnyAsync(a => a.PatientId == admission.PatientId && a.Status == "Admitted"))
+                throw new InvalidOperationException("This patient is already admitted. Discharge or transfer the open admission first.");
             if (admission.BedId.HasValue)
-            {
-                var bed = await _context.Beds.FindAsync(admission.BedId.Value);
-                if (bed != null)
-                {
-                    bed.Status = "Occupied";
-                    _context.Beds.Update(bed);
-                }
-            }
+                await OccupyBedAsync(admission.BedId.Value, admission.PatientId);
 
             _context.IPDAdmissions.Add(admission);
             await _context.SaveChangesAsync();
@@ -67,8 +62,8 @@ namespace MedyxHMS.Services.Implementations
         public async Task<IPDAdmission> UpdateIPDAdmissionAsync(IPDAdmission admission)
         {
             // Handle bed status changes
-            var existingAdmission = await _context.IPDAdmissions
-                .Include(a => a.Bed)
+            // Read without tracking: the edited admission is usually the tracked one, and comparing it with itself hides a bed change.
+            var existingAdmission = await _context.IPDAdmissions.AsNoTracking()
                 .FirstOrDefaultAsync(a => a.Id == admission.Id);
 
             if (existingAdmission != null)
@@ -76,41 +71,17 @@ namespace MedyxHMS.Services.Implementations
                 // If bed changed, update bed statuses
                 if (existingAdmission.BedId != admission.BedId)
                 {
-                    // Free up old bed
                     if (existingAdmission.BedId.HasValue)
-                    {
-                        var oldBed = await _context.Beds.FindAsync(existingAdmission.BedId.Value);
-                        if (oldBed != null && oldBed.Status == "Occupied")
-                        {
-                            oldBed.Status = "Available";
-                            _context.Beds.Update(oldBed);
-                        }
-                    }
-
-                    // Occupy new bed
-                    if (admission.BedId.HasValue)
-                    {
-                        var newBed = await _context.Beds.FindAsync(admission.BedId.Value);
-                        if (newBed != null)
-                        {
-                            newBed.Status = "Occupied";
-                            _context.Beds.Update(newBed);
-                        }
-                    }
+                        await VacateBedAsync(existingAdmission.BedId.Value);
+                    if (admission.BedId.HasValue && admission.Status == "Admitted")
+                        await OccupyBedAsync(admission.BedId.Value, admission.PatientId);
                 }
 
                 // If discharging patient, free up bed
                 if (admission.Status == "Discharged" && existingAdmission.Status != "Discharged")
                 {
                     if (admission.BedId.HasValue)
-                    {
-                        var bed = await _context.Beds.FindAsync(admission.BedId.Value);
-                        if (bed != null)
-                        {
-                            bed.Status = "Available";
-                            _context.Beds.Update(bed);
-                        }
-                    }
+                        await VacateBedAsync(admission.BedId.Value);
                 }
             }
 
@@ -120,6 +91,35 @@ namespace MedyxHMS.Services.Implementations
             return admission;
         }
 
+        /// <summary>Puts the patient in the bed. A bed is taken when it is free, reserved for this patient or already theirs.</summary>
+        private async Task OccupyBedAsync(int bedId, int patientId)
+        {
+            var bed = await _context.Beds.FindAsync(bedId) ?? throw new InvalidOperationException("The chosen bed was not found.");
+            if (bed.Status == "Reserved")
+            {
+                var reservation = await _context.BedReservations.FirstOrDefaultAsync(r => r.BedId == bedId && r.Status == "Active" && r.PatientId == patientId)
+                    ?? throw new InvalidOperationException($"Bed {bed.BedNumber} is reserved for another patient. Choose another bed.");
+                reservation.Status = "Used";
+            }
+            else if (bed.Status != "Available" && !(bed.Status == "Occupied" && bed.PatientId == patientId))
+            {
+                throw new InvalidOperationException($"Bed {bed.BedNumber} is no longer free (it is {bed.Status.ToLowerInvariant()}). Choose another bed.");
+            }
+            bed.Status = "Occupied";
+            bed.PatientId = patientId;
+            bed.LastUpdated = DateTime.Now;
+        }
+
+        /// <summary>The patient leaves the bed: it must be cleaned before the next patient can be placed in it.</summary>
+        private async Task VacateBedAsync(int bedId)
+        {
+            var bed = await _context.Beds.FindAsync(bedId);
+            if (bed == null || bed.Status != "Occupied") return;
+            bed.Status = "Cleaning";
+            bed.PatientId = null;
+            bed.LastUpdated = DateTime.Now;
+        }
+
         public async Task<bool> DeleteIPDAdmissionAsync(int id)
         {
             var admission = await _context.IPDAdmissions.FindAsync(id);
@@ -127,15 +127,8 @@ namespace MedyxHMS.Services.Implementations
                 return false;
 
             // Free up bed if occupied
-            if (admission.BedId.HasValue)
-            {
-                var bed = await _context.Beds.FindAsync(admission.BedId.Value);
-                if (bed != null && bed.Status == "Occupied")
-                {
-                    bed.Status = "Available";
-                    _context.Beds.Update(bed);
-                }
-            }
+            if (admission.BedId.HasValue && admission.Status == "Admitted")
+                await VacateBedAsync(admission.BedId.Value);
 
             _context.IPDAdmissions.Remove(admission);
             await _records.RemoveForSourceAsync(MedicalRecordService.IpdSource, id);
@@ -207,14 +200,7 @@ namespace MedyxHMS.Services.Implementations
 
             // Free up bed
             if (admission.BedId.HasValue)
-            {
-                var bed = await _context.Beds.FindAsync(admission.BedId.Value);
-                if (bed != null)
-                {
-                    bed.Status = "Available";
-                    _context.Beds.Update(bed);
-                }
-            }
+                await VacateBedAsync(admission.BedId.Value);
 
             await _context.SaveChangesAsync();
             await _records.SyncIpdAdmissionAsync(admission.Id);

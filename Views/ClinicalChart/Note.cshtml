@@ -1,0 +1,29 @@
+@model List<ClinicalNote>
+@inject MedyxHMS.Services.Clinical.ClinicalUser Me
+@{
+    var n = Model.First();
+    ViewData["Title"] = "Clinical Note";
+}
+<div class="container-fluid mt-3" style="max-width:1000px">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = n.PatientId })
+    <div class="card shadow-sm mb-3"><div class="card-body">
+        <h1 class="h5">@n.Title</h1>
+        <p class="small text-muted">@n.NoteType · @n.AuthorName (@n.AuthorRole) · @ClinicalUi.When(n.WrittenAt) · version @n.Version@(n.AmendReason == "" ? "" : $" · changed because: {n.AmendReason}")</p>
+        <div class="note-body">@n.Body</div>
+    </div></div>
+    @if (n.AuthorUserId == Me.Id)
+    {
+        <details class="card shadow-sm mb-3"><summary class="card-header fw-semibold">Amend this note</summary><div class="card-body">
+            <form method="post" asp-action="AmendNote" asp-route-id="@n.Id">
+                <label class="form-label small">Title</label><input name="title" value="@n.Title" required maxlength="200" class="form-control mb-2" />
+                <label class="form-label small">Note</label><textarea name="body" rows="8" required maxlength="20000" class="form-control mb-2">@n.Body</textarea>
+                <label class="form-label small">Why are you changing it?</label><input name="reason" required maxlength="300" class="form-control mb-3" />
+                <button class="btn btn-primary" type="submit">Save new version</button>
+            </form></div></details>
+    }
+    @if (Model.Count > 1)
+    {
+        <h2 class="h6">Earlier versions</h2>
+        @foreach (var old in Model.Skip(1)) { <div class="border rounded p-2 mb-2"><div class="small text-muted">Version @old.Version · @ClinicalUi.When(old.WrittenAt)</div><strong>@old.Title</strong><div class="note-body">@old.Body</div></div> }
+    }
+</div>

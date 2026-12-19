@@ -1,0 +1,18 @@
+@model List<TriageCategory>
+@{ ViewData["Title"] = "Triage Categories"; }
+<div class="container-fluid mt-3">
+    <h1 class="h4">Triage categories</h1>
+    <div class="alert alert-warning">These categories and target times are starting values. The hospital's clinical lead must check and approve them before they are used for patients.</div>
+    @foreach (var c in Model.Append(new TriageCategory { Colour = "#6c757d", IsActive = true, Level = Model.Count + 1, TargetMinutes = 60 }))
+    {
+        <form method="post" asp-action="SaveCategory" class="card shadow-sm mb-2"><div class="card-body row g-2 align-items-end"><input type="hidden" name="id" value="@c.Id" />
+            <div class="col-md-1"><label class="form-label small">Level</label><input type="number" min="1" max="10" name="level" value="@c.Level" required class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label small">Name</label><input name="name" value="@c.Name" required maxlength="50" class="form-control" placeholder="@(c.Id == 0 ? "New category" : "")" /></div>
+            <div class="col-md-1"><label class="form-label small">Colour</label><input type="color" name="colour" value="@c.Colour" class="form-control form-control-color w-100" /></div>
+            <div class="col-md-2"><label class="form-label small">See within (min)</label><input type="number" min="0" max="1440" name="targetMinutes" value="@c.TargetMinutes" required class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label small">Description</label><input name="description" value="@c.Description" maxlength="500" class="form-control" /></div>
+            <div class="col-md-1"><select name="isActive" class="form-select" aria-label="In use"><option value="true" selected="@c.IsActive">In use</option><option value="false" selected="@(!c.IsActive)">Off</option></select></div>
+            <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">@(c.Id == 0 ? "Add" : "Save")</button></div>
+        </div></form>
+    }
+</div>

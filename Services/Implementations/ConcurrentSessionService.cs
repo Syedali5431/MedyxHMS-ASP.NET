@@ -58,7 +58,9 @@ namespace MedyxHMS.Services.Implementations
                     .OrderByDescending(l => l.CreatedAtUtc)
                     .FirstOrDefaultAsync();
 
-                if (license == null || !license.IsSignatureValid || license.ExpiresAtUtc < now)
+                // A lapsed licence does not keep care staff out; the number of users it allowed still applies.
+                var continuity = license != null && MedyxHMS.Extensions.LicenseContinuity.IsCareRole(role);
+                if (license == null || (!continuity && (!license.IsSignatureValid || license.ExpiresAtUtc < now)))
                 {
                     await tx.RollbackAsync();
                     return new ConcurrentLoginDecision

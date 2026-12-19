@@ -28,6 +28,7 @@ namespace MedyxHMS.Extensions
 
         public async Task InvokeAsync(HttpContext context, IHospitalContext hospitalContext, ApplicationDbContext db, IMemoryCache cache)
         {
+            db.ActingUserName = context.User.Identity?.Name ?? "System";
             if (hospitalContext is HospitalContext holder && !IsStaticFile(context.Request.Path))
             {
                 await FillAsync(context, holder, db, cache);

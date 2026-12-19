@@ -1,0 +1,27 @@
+@model List<RosterEntry>
+@{
+    ViewData["Title"] = "Staff Roster"; DateTime monday = ViewBag.Monday; string? department = ViewBag.Department;
+    var shifts = (List<RosterShift>)ViewBag.Shifts; var staff = (List<Staff>)ViewBag.Staff; var manager = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3"><h1 class="h4 mb-0"><i class="fas fa-calendar-week text-primary me-2"></i>Staff roster</h1>
+        <div class="d-flex gap-2 no-print"><a class="btn btn-sm btn-outline-secondary" href="?week=@monday.AddDays(-7).ToString("yyyy-MM-dd")&department=@department">Previous week</a><a class="btn btn-sm btn-outline-secondary" href="?week=@monday.AddDays(7).ToString("yyyy-MM-dd")&department=@department">Next week</a><a class="btn btn-sm btn-outline-primary" href="/Roster/Mine">My shifts</a><button class="btn btn-sm btn-outline-secondary" onclick="window.print()">Print</button></div></div>
+    <form class="d-flex gap-2 mb-3 no-print"><input type="hidden" name="week" value="@monday.ToString("yyyy-MM-dd")" /><select name="department" class="form-select w-auto" aria-label="Department"><option value="">All departments</option>@foreach (var d in (List<string>)ViewBag.Departments) { <option selected="@(d == department)">@d</option> }</select><button class="btn btn-primary">Show</button></form>
+    <div class="card shadow-sm table-responsive mb-4"><table class="table table-bordered roster-table mb-0"><thead class="table-light"><tr><th>Shift</th>@for (var i = 0; i < 7; i++) { <th class="@(monday.AddDays(i) == DateTime.Today ? "table-primary" : "")">@monday.AddDays(i).ToString("ddd dd-MMM")</th> }</tr></thead><tbody>
+        @foreach (var s in shifts.Where(s => s.IsActive || Model.Any(e => e.RosterShiftId == s.Id)))
+        {
+            <tr><th>@s.Name<div class="small text-muted fw-normal">@s.StartTime.ToString(@"hh\:mm")–@s.EndTime.ToString(@"hh\:mm")</div></th>
+                @for (var i = 0; i < 7; i++) { var day = monday.AddDays(i); <td>@foreach (var e in Model.Where(e => e.RosterShiftId == s.Id && e.ShiftDate.Date == day)) { <div class="d-flex justify-content-between border rounded px-2 py-1 mb-1"><span>@e.StaffName<br /><span class="small text-muted">@e.Department</span></span>@if (manager) { <form method="post" asp-action="Remove" class="no-print"><input type="hidden" name="id" value="@e.Id" /><button class="btn btn-sm btn-link text-danger p-0" type="submit" aria-label="Remove @e.StaffName">&times;</button></form> }</div> }</td> }</tr>
+        }
+    </tbody></table></div>
+    @if (manager)
+    {
+        <div class="card shadow-sm mb-4 no-print"><div class="card-header bg-light fw-semibold">Plan shifts</div><form method="post" asp-action="Plan" class="card-body row g-2 align-items-end">
+            <div class="col-md-3"><label class="form-label small">Staff member</label><select name="staffId" required class="form-select"><option value="">Choose…</option>@foreach (var p in staff) { <option value="@p.Id">@p.FirstName @p.LastName – @p.Designation</option> }</select></div>
+            <div class="col-md-2"><label class="form-label small">Shift</label><select name="shiftId" class="form-select">@foreach (var s in shifts.Where(s => s.IsActive)) { <option value="@s.Id">@s.Name</option> }</select></div>
+            <div class="col-md-2"><label class="form-label small">From</label><input type="date" name="from" value="@monday.ToString("yyyy-MM-dd")" required class="form-control" /></div><div class="col-md-2"><label class="form-label small">To</label><input type="date" name="to" value="@monday.AddDays(4).ToString("yyyy-MM-dd")" required class="form-control" /></div>
+            <div class="col-md-2"><label class="form-label small">Department</label><input name="department" maxlength="100" class="form-control" placeholder="Own department" /></div><div class="col-md-1"><button class="btn btn-primary w-100" type="submit">Plan</button></div>
+            <div class="col-12 form-text">Days on approved leave and shifts that overlap are left out and listed.</div></form></div>
+        <details class="card shadow-sm no-print"><summary class="card-header fw-semibold">Shift times</summary><div class="card-body">@foreach (var s in shifts.Append(new RosterShift { IsActive = true })) { <form method="post" asp-action="SaveShift" class="row g-2 mb-2"><input type="hidden" name="id" value="@s.Id" /><div class="col-md-4"><input name="name" value="@s.Name" required maxlength="50" class="form-control" placeholder="New shift" aria-label="Name" /></div><div class="col-md-2"><input type="time" name="startTime" value="@s.StartTime.ToString(@"hh\:mm")" required class="form-control" aria-label="Start" /></div><div class="col-md-2"><input type="time" name="endTime" value="@s.EndTime.ToString(@"hh\:mm")" required class="form-control" aria-label="End" /></div><div class="col-md-2"><select name="isActive" class="form-select" aria-label="In use"><option value="true">In use</option><option value="false" selected="@(!s.IsActive)">Off</option></select></div><div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">@(s.Id == 0 ? "Add" : "Save")</button></div></form> }</div></details>
+    }
+</div>

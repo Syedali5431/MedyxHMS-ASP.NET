@@ -114,7 +114,10 @@ namespace MedyxHMS.Services.Implementations
             if (bed == null)
                 return (false, "Bed not found.");
 
-            if (bed.Status != "Available")
+            var reservation = bed.Status == "Reserved"
+                ? await _context.BedReservations.FirstOrDefaultAsync(r => r.BedId == bedId && r.PatientId == patientId && r.Status == "Active")
+                : null;
+            if (bed.Status != "Available" && reservation == null)
                 return (false, $"Bed {bed.BedNumber} is not available (current status: {bed.Status}).");
 
             // ICU beds require Admin/SuperAdmin approval
@@ -125,6 +128,8 @@ namespace MedyxHMS.Services.Implementations
                 return (false, "ICU bed assignment requires Admin approval. Please contact an Admin.");
             }
 
+            if (reservation != null)
+                reservation.Status = "Used";
             bed.PatientId = patientId;
             bed.Status = "Occupied";
             bed.LastUpdated = DateTime.Now;

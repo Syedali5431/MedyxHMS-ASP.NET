@@ -1,0 +1,30 @@
+@model List<MedyxHMS.Services.Clinical.WardPatient>
+@{
+    ViewData["Title"] = "Ward Nursing";
+    var (shiftName, shiftDate) = ((string, DateTime))ViewBag.Shift; bool mine = ViewBag.Mine; int? wardId = ViewBag.WardId;
+    var nurses = (List<(string Id, string Name)>)ViewBag.Nurses; var shifts = (List<RosterShift>)ViewBag.Shifts;
+    var assign = User.IsInRole("Nurse") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+}
+<div class="container-fluid mt-3">
+    <h1 class="h4 mb-0"><i class="fas fa-user-nurse text-primary me-2"></i>Ward nursing</h1>
+    <p class="text-muted">Current shift: <strong>@shiftName</strong>, @shiftDate.ToString("dd-MMM-yyyy"). Work that is late comes first on each row.</p>
+    <div class="row g-2 mb-3">
+        @foreach (var t in new[] { ("Patients", Model.Count, false), ("Late tasks", Model.Sum(p => p.OverdueTasks), true), ("Doses due", Model.Sum(p => p.DueDoses), false), ("Late doses", Model.Sum(p => p.OverdueDoses), true), ("Open alerts", Model.Sum(p => p.OpenAlerts), true), ("Handovers to accept", Model.Count(p => p.HandoverWaiting), true) }) { <div class="col-6 col-md"><div class="stat-tile @(t.Item3 && t.Item2 > 0 ? "alerting" : "")"><div class="value">@t.Item2</div><div class="small text-muted">@t.Item1</div></div></div> }
+    </div>
+    <form class="d-flex flex-wrap gap-2 mb-3"><select name="wardId" class="form-select w-auto" aria-label="Ward"><option value="">All wards</option>@foreach (var w in (List<Ward>)ViewBag.Wards) { <option value="@w.Id" selected="@(w.Id == wardId)">@w.Name</option> }</select>
+        <select name="mine" class="form-select w-auto" aria-label="Patients"><option value="false">All patients</option><option value="true" selected="@mine">My patients this shift</option></select><button class="btn btn-primary">Show</button><a class="btn btn-outline-primary" href="/Emar">Medicine round</a></form>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Bed</th><th>Patient</th><th>Last observations</th><th>Tasks</th><th>Medicines</th><th>Alerts</th><th>Nurse this shift</th></tr></thead><tbody>
+        @foreach (var p in Model)
+        {
+            <tr><td class="text-nowrap">@p.Admission.Bed?.Ward?.Name<br /><strong>@p.Admission.Bed?.BedNumber</strong></td>
+                <td><a href="/Nursing/Patient/@p.Admission.Id">@p.Admission.Patient.FirstName @p.Admission.Patient.LastName</a> @if (p.HandoverWaiting) { <span class="badge bg-info text-dark">Handover to accept</span> }<div class="small text-muted">@p.Admission.Diagnosis</div></td>
+                <td class="small">@(p.LastVitals == null ? "None" : ClinicalUi.Vitals(p.LastVitals))@if (p.LastVitals != null) { <br /><span class="text-muted">@ClinicalUi.Waited(p.LastVitals.RecordedAt) ago</span> }</td>
+                <td>@if (p.OverdueTasks > 0) { <span class="badge bg-danger">@p.OverdueTasks late</span> } @(p.OpenTasks) open</td>
+                <td><a href="/Emar/Chart/@p.Admission.PatientId">@if (p.OverdueDoses > 0) { <span class="badge bg-danger">@p.OverdueDoses late</span> } @if (p.DueDoses > 0) { <span class="badge bg-warning text-dark">@p.DueDoses due</span> } @if (p.OverdueDoses + p.DueDoses == 0) { <span>Chart</span> }</a></td>
+                <td>@if (p.OpenAlerts > 0) { <a class="badge bg-danger" href="/DecisionSupport">@p.OpenAlerts</a> } else { <span class="text-muted">–</span> }</td>
+                <td>@(string.IsNullOrEmpty(p.NurseName) ? "Not assigned" : p.NurseName)
+                    @if (assign) { <details><summary class="small text-primary">Assign</summary><form method="post" asp-action="Assign" class="d-grid gap-1 mt-1"><input type="hidden" name="admissionId" value="@p.Admission.Id" /><select name="nurseUserId" required class="form-select form-select-sm" aria-label="Nurse"><option value="">Nurse…</option>@foreach (var n in nurses) { <option value="@n.Id">@n.Name</option> }</select><input type="date" name="shiftDate" value="@shiftDate.ToString("yyyy-MM-dd")" required class="form-control form-control-sm" aria-label="Date" /><select name="shiftName" class="form-select form-select-sm" aria-label="Shift">@foreach (var s in shifts) { <option selected="@(s.Name == shiftName)">@s.Name</option> }</select><button class="btn btn-sm btn-primary" type="submit">Assign</button></form></details> }</td></tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">@(mine ? "No patients are assigned to you for this shift." : "No patients are admitted.")</td></tr> }
+    </tbody></table></div>
+</div>
