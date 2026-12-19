@@ -8,5 +8,8 @@ namespace MedyxHMS.Services.Interfaces
 
         /// <summary>True when the current user may open at least one of the given URLs.</summary>
         Task<bool> CanAccessAnyAsync(params string[] urls);
+
+        /// <summary>The roles that may open a page, as far as it is decided by roles. Empty otherwise.</summary>
+        IReadOnlyList<string> RolesFor(string url);
     }
 }

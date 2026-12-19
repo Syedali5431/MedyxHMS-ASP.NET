@@ -1,53 +1,55 @@
-﻿using System.Net.Http.Headers;
-using System.Security.Claims;
-using System.Text;
-using System.Text.Json;
+﻿using System.Security.Claims;
 using MedyxHMS.Data;
 using MedyxHMS.Models;
+using MedyxHMS.Services.Assistant;
 using MedyxHMS.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-// Purpose: Contains application code for OpenAiChatbotService and its related runtime behavior.
+// Purpose: One question to the assistant from start to end: switches and limits, safety, what the person may see,
+// the answer (AssistantBrain, optionally worded by the local model), and the record of the conversation.
 namespace MedyxHMS.Services.Implementations
 {
-    public class OpenAiChatbotService : IChatbotService
+    public class ChatbotService : IChatbotService
     {
         private readonly ApplicationDbContext _context;
-        private readonly IHttpClientFactory _httpClientFactory;
-        private readonly IConfiguration _configuration;
         private readonly ISettingService _settingService;
         private readonly IChatbotModerationService _moderationService;
         private readonly IChatbotPiiRedactionService _piiRedactionService;
-        private readonly IChatbotPromptBuilder _promptBuilder;
+        private readonly AssistantBrain _brain;
+        private readonly IAssistantModel _model;
+        private readonly INavAccessService _nav;
+        private readonly IModuleService _modules;
         private readonly IChatbotKnowledgeService _knowledgeService;
         private readonly IAuditService _auditService;
-        private readonly ILogger<OpenAiChatbotService> _logger;
+        private readonly ILogger<ChatbotService> _logger;
 
-        public OpenAiChatbotService(
+        public ChatbotService(
             ApplicationDbContext context,
-            IHttpClientFactory httpClientFactory,
-            IConfiguration configuration,
             ISettingService settingService,
             IChatbotModerationService moderationService,
             IChatbotPiiRedactionService piiRedactionService,
-            IChatbotPromptBuilder promptBuilder,
+            AssistantBrain brain,
+            IAssistantModel model,
+            INavAccessService nav,
+            IModuleService modules,
             IChatbotKnowledgeService knowledgeService,
             IAuditService auditService,
-            ILogger<OpenAiChatbotService> logger)
+            ILogger<ChatbotService> logger)
         {
             _context = context;
-            _httpClientFactory = httpClientFactory;
-            _configuration = configuration;
             _settingService = settingService;
             _moderationService = moderationService;
             _piiRedactionService = piiRedactionService;
-            _promptBuilder = promptBuilder;
+            _brain = brain;
+            _model = model;
+            _nav = nav;
+            _modules = modules;
             _knowledgeService = knowledgeService;
             _auditService = auditService;
             _logger = logger;
         }
 
-        public async Task<ChatbotAskResponse> AskAsync(ClaimsPrincipal user, string message, string? sessionId = null, string? languageCode = null)
+        public async Task<ChatbotAskResponse> AskAsync(ClaimsPrincipal user, string message, string? sessionId = null, string? languageCode = null, PageContext? page = null)
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -67,7 +69,9 @@ namespace MedyxHMS.Services.Implementations
             var moderation = _moderationService.Evaluate(message);
             var role = ResolveRole(user);
             var session = await GetOrCreateSessionAsync(sessionId, userId, role);
-            session.PreferredLanguage = NormalizeLanguage(languageCode);
+            session.PreferredLanguage = await GetBoolSettingAsync("ChatbotEnableMultilingual", false) ? NormalizeLanguage(languageCode) : "en";
+            // Numbers, emails and phone numbers are taken out before the question is stored or given to the model.
+            if (await GetBoolSettingAsync("ChatbotEnablePiiRedaction", true)) message = _piiRedactionService.RedactEventDetails(message, "Question", "Standard");
             await _context.SaveChangesAsync();
 
             var (isRateLimited, usageCount, usageLimit) = await CheckHourlyUsageLimitAsync(userId);
@@ -92,10 +96,7 @@ namespace MedyxHMS.Services.Implementations
                 };
             }
 
-            var category = DetectCategory(message);
-
-            await AddMessageAsync(session.Id, "User", message, moderation.IsBlocked ? "Blocked" : "Allowed", 0, category);
-            await AddEventAsync(session.Id, null, "QuestionCategorized", "Info", $"Category={category}");
+            var question = await AddMessageAsync(session.Id, "User", message, moderation.IsBlocked ? "Blocked" : "Allowed", 0, "General");
 
             if (moderation.IsBlocked)
             {
@@ -111,75 +112,150 @@ namespace MedyxHMS.Services.Implementations
                     ConfidenceScore = 0.10m,
                     Reason = moderation.Reason,
                     ProviderModel = "SafetyGuardrails",
-                    DetectedCategory = category,
+                    DetectedCategory = "Safety",
                     DetectedLanguage = session.PreferredLanguage
                 };
             }
 
-            var knowledgeContext = await _knowledgeService.RetrieveContextAsync(user, message, session.PreferredLanguage);
-            var answer = await AskProviderAsync(user, message, knowledgeContext);
-            answer = EnsureSourceLine(answer, knowledgeContext.Sources);
-            var confidence = ComputeConfidence(answer, knowledgeContext.Sources.Count);
-            var outputModeration = _moderationService.EvaluateOutput(answer, knowledgeContext.Sources.Count, confidence);
-            if (outputModeration.IsBlocked)
-            {
-                await AddMessageAsync(session.Id, "Assistant", outputModeration.SafeResponse, "BlockedOutput", 0, "Safety");
-                await AddEventAsync(session.Id, null, "OutputModerationBlocked", "Warning", outputModeration.Reason);
-                await LogUsageAuditAsync(userId, "CHATBOT_OUTPUT_BLOCKED", session.Id, outputModeration.Reason);
+            var person = Person(user, role);
+            var previous = await _context.ChatMessages.AsNoTracking()
+                .Where(m => m.SessionId == session.Id && m.SenderType == "User" && m.ModerationStatus == "Allowed")
+                .OrderByDescending(m => m.Id).Skip(1).Select(m => m.Content).FirstOrDefaultAsync();
+            var search = message;
+            if (session.PreferredLanguage != "en") search = await ToEnglishAsync(message) ?? message;
+            var plan = await _brain.PlanAsync(search, previous, person, page, (double)await GetDecimalSettingAsync("ChatbotUnresolvedThreshold", 0.45m));
 
-                return new ChatbotAskResponse
-                {
-                    SessionId = session.Id,
-                    Answer = outputModeration.SafeResponse,
-                    IsBlocked = true,
-                    EscalationSuggested = true,
-                    ConfidenceScore = 0.10m,
-                    Reason = outputModeration.Reason,
-                    ProviderModel = "OutputSafetyGuardrails",
-                    DetectedCategory = knowledgeContext.DetectedCategory,
-                    DetectedLanguage = knowledgeContext.LanguageCode,
-                    Sources = knowledgeContext.Sources
-                };
+            var answer = plan.Answer;
+            var answeredBy = "Help text";
+            if (plan.Kind == "Unknown" && await _knowledgeService.FindPublicAsync(search) is { } news)
+            {
+                answer = news.Answer;
+                plan = new AssistantPlan { Kind = "Website", Confidence = 0.6m, Answer = news.Answer, Sections = { new HelpSection(news.Title, "", news.Url, "") } };
+            }
+            else if (plan.UseModel || (session.PreferredLanguage != "en" && !plan.Unanswered && plan.Sections.Count > 0))
+            {
+                var worded = await AskModelAsync(plan, person, AssistantBrain.LooksLikeFollowUp(message) && previous != null ? $"(My question before: {previous})\n{message}" : message, session.PreferredLanguage);
+                if (worded != null) { answer = worded; answeredBy = _model.Name; }
+            }
+            if (person.IsPatient && await _knowledgeService.OwnSummaryAsync(userId, search) is { } own)
+            {
+                answer = plan.Unanswered ? own : own + "\n\n" + answer;
+                if (plan.Unanswered) plan = new AssistantPlan { Kind = "OwnData", Confidence = 1, Answer = own };
             }
 
-            var threshold = await GetDecimalSettingAsync("ChatbotUnresolvedThreshold", 0.45m);
-
-            long? escalationId = null;
-            var escalationEnabled = await GetBoolSettingAsync("ChatbotEnableEscalation", true);
-            if (escalationEnabled && confidence <= threshold)
+            var confidence = plan.Confidence;
+            var check = _moderationService.EvaluateOutput(answer, 1, Math.Max(confidence, 0.40m));
+            if (check.IsBlocked)
             {
-                var escalation = await EscalateAsync(user, session.Id, null, "Low confidence response auto-escalation.");
-                escalationId = escalation?.Id;
+                await AddEventAsync(session.Id, null, "OutputModerationBlocked", "Warning", check.Reason);
+                // The checked help text is safe: it takes the place of what the model wrote.
+                answer = answeredBy == "Help text" ? check.SafeResponse : plan.Answer;
+                answeredBy = "Help text";
             }
 
-            await AddMessageAsync(session.Id, "Assistant", answer, "Allowed", EstimateTokenCount(answer), knowledgeContext.DetectedCategory);
-
-            if (confidence <= threshold)
+            var category = plan.Sections.Select(s => s.Module).FirstOrDefault(m => m.Length > 0) ?? plan.Kind;
+            if (category.Length > 30) category = category[..30].TrimEnd(); // the column is short
+            question.Category = category;
+            var stored = await AddMessageAsync(session.Id, "Assistant", answer, "Allowed", EstimateTokenCount(answer), category);
+            if (plan.Unanswered)
             {
                 session.IsUnresolved = true;
                 await _context.SaveChangesAsync();
-                await AddEventAsync(session.Id, null, "UnresolvedConversation", "Warning", $"Confidence={confidence:0.00}");
+                await AddEventAsync(session.Id, stored.Id, "UnansweredQuestion", "Warning", message);
             }
-
-            var providerModel = _configuration["OpenAI:Model"] ?? "FallbackTemplate";
-            await LogUsageAuditAsync(
-                userId,
-                "CHATBOT_RESPONSE_SERVED",
-                session.Id,
-                $"Category={knowledgeContext.DetectedCategory}; Confidence={confidence:0.00}; Sources={knowledgeContext.Sources.Count}; HourlyCount={usageCount}; HourlyLimit={usageLimit}; Provider={providerModel}");
+            await LogUsageAuditAsync(userId, "CHATBOT_RESPONSE_SERVED", session.Id, $"Kind={plan.Kind}; Category={category}; Confidence={confidence:0.00}; HourlyCount={usageCount}; HourlyLimit={usageLimit}; AnsweredBy={answeredBy}");
 
             return new ChatbotAskResponse
             {
                 SessionId = session.Id,
+                MessageId = stored.Id,
                 Answer = answer,
-                EscalationSuggested = confidence <= threshold,
+                EscalationSuggested = plan.Unanswered && userId != null && await GetBoolSettingAsync("ChatbotEnableEscalation", true),
                 ConfidenceScore = confidence,
-                Sources = knowledgeContext.Sources,
-                ProviderModel = providerModel,
-                DetectedCategory = knowledgeContext.DetectedCategory,
-                DetectedLanguage = knowledgeContext.LanguageCode,
-                EscalationId = escalationId
+                Reason = plan.Kind,
+                Sources = plan.Sections.Select(s => new ChatKnowledgeSource { SourceType = s.Body.Length > 0 ? "Help" : "Page", SourceName = s.Title, SourcePath = s.IsGeneral ? "" : s.OpenUrl }).DistinctBy(s => s.SourceName).ToList(),
+                Suggestions = (await _brain.SuggestAsync(person, page?.Path, plan.Sections, 3)).ToList(),
+                ProviderModel = answeredBy,
+                DetectedCategory = category,
+                DetectedLanguage = session.PreferredLanguage
             };
+        }
+
+        public async Task<IReadOnlyList<string>> SuggestAsync(ClaimsPrincipal user, string? path) => await _brain.SuggestAsync(Person(user, ResolveRole(user)), path);
+
+        /// <summary>The person with the same access rules as the menu: role, permissions and module switches.</summary>
+        private AssistantPerson Person(ClaimsPrincipal user, string role)
+        {
+            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+            return new AssistantPerson
+            {
+                IsSignedIn = user.Identity?.IsAuthenticated == true,
+                IsPatient = role == "Patient",
+                Role = user.Identity?.IsAuthenticated == true ? role : "Guest",
+                Access = async url =>
+                {
+                    var path = url.Split('?')[0];
+                    if (!await _nav.CanAccessAsync(path)) return new PageAccess(false, "role", _nav.RolesFor(path));
+                    if (Extensions.ModuleEntitlementMiddleware.TryResolveModuleKey(path, out var module) && !await _modules.IsModuleEnabledForUserAsync(module, userId, role == "SuperAdmin")) return new PageAccess(false, "module");
+                    return new PageAccess(true);
+                }
+            };
+        }
+
+        private async Task<string?> AskModelAsync(AssistantPlan plan, AssistantPerson person, string message, string language)
+        {
+            var started = DateTime.UtcNow;
+            var answer = await _model.CompleteAsync(
+                new[] { new ChatTurn("system", AssistantBrain.Prompt(plan, person, language)), new ChatTurn("user", message) },
+                await ChosenModelAsync(), (double)await GetDecimalSettingAsync("ChatbotTemperature", 0.2m), await GetIntSettingAsync("ChatbotMaxTokens", 350));
+            if (answer == null) return null;
+            if (AssistantBrain.IsGrounded(answer, plan)) return answer;
+            _logger.LogInformation("The model's wording was not used: it named something that is not in the help text ({Seconds:0.0} s).", (DateTime.UtcNow - started).TotalSeconds);
+            return null;
+        }
+
+        /// <summary>The help text is in English, so a question in another language is translated to find it.</summary>
+        private async Task<string?> ToEnglishAsync(string message) => await _model.CompleteAsync(
+            new[] { new ChatTurn("system", "Translate the user's question about a hospital software into English. Reply with the translation only."), new ChatTurn("user", message) }, await ChosenModelAsync(), 0, 120);
+
+        /// <summary>The model chosen on the settings page, or null for the one of the configuration.</summary>
+        private async Task<string?> ChosenModelAsync()
+        {
+            var name = await GetStringSettingAsync("ChatbotModel", "");
+            return name.Length == 0 || name.StartsWith("gpt-", StringComparison.OrdinalIgnoreCase) ? null : name;
+        }
+
+        public async Task<IReadOnlyList<ChatSession>> GetRecentSessionsAsync(ClaimsPrincipal user, int take = 10)
+        {
+            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId)) return Array.Empty<ChatSession>();
+            return await _context.ChatSessions.AsNoTracking().Where(s => s.UserId == userId && s.Messages.Any(m => m.SenderType == "User"))
+                .Include(s => s.Messages.Where(m => m.SenderType == "User").OrderBy(m => m.Id).Take(1)).OrderByDescending(s => s.StartedAtUtc).Take(take).ToListAsync();
+        }
+
+        /// <summary>Deletes the person's own conversations.</summary>
+        public async Task<int> DeleteOwnSessionsAsync(ClaimsPrincipal user)
+        {
+            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId)) return 0;
+            var ids = await _context.ChatSessions.Where(s => s.UserId == userId).Select(s => s.Id).ToListAsync();
+            // A question passed on to a person stays until it is dealt with.
+            var open = await _context.ChatEscalations.Where(e => ids.Contains(e.SessionId) && e.Status == "Pending").Select(e => e.SessionId).ToListAsync();
+            ids = ids.Except(open).ToList();
+            await _context.ChatFeedback.Where(x => ids.Contains(x.SessionId)).ExecuteDeleteAsync();
+            await _context.ChatEscalations.Where(x => ids.Contains(x.SessionId)).ExecuteDeleteAsync();
+            await _context.ChatbotEventLogs.Where(x => x.SessionId != null && ids.Contains(x.SessionId)).ExecuteDeleteAsync();
+            await _context.ChatMessages.Where(x => ids.Contains(x.SessionId)).ExecuteDeleteAsync();
+            await _context.ChatSessions.Where(x => ids.Contains(x.Id)).ExecuteDeleteAsync();
+            await LogUsageAuditAsync(userId, "CHATBOT_HISTORY_DELETED", "", $"Conversations={ids.Count}");
+            return ids.Count;
+        }
+
+        /// <summary>Questions the help text had no answer for, most recent first. They show which topics to write next.</summary>
+        public async Task<IReadOnlyList<ChatbotEventLog>> GetUnansweredAsync(int days = 30, int take = 50)
+        {
+            var from = DateTime.UtcNow.AddDays(-Math.Max(1, days));
+            return await _context.ChatbotEventLogs.AsNoTracking().Where(e => e.EventType == "UnansweredQuestion" && e.CreatedAtUtc >= from).OrderByDescending(e => e.Id).Take(take).ToListAsync();
         }
 
         public async Task<IReadOnlyList<ChatMessage>> GetSessionMessagesAsync(string sessionId, ClaimsPrincipal user, int take = 30)
@@ -293,26 +369,6 @@ namespace MedyxHMS.Services.Implementations
             return escalation;
         }
 
-        public async Task<bool> MarkSessionUnresolvedAsync(ClaimsPrincipal user, string sessionId, string reason)
-        {
-            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrWhiteSpace(userId))
-            {
-                return false;
-            }
-
-            var session = await _context.ChatSessions.FirstOrDefaultAsync(s => s.Id == sessionId && s.UserId == userId);
-            if (session == null)
-            {
-                return false;
-            }
-
-            session.IsUnresolved = true;
-            await _context.SaveChangesAsync();
-            await AddEventAsync(sessionId, null, "UnresolvedMarkedByUser", "Warning", reason);
-            return true;
-        }
-
         public async Task<IReadOnlyList<ChatEscalation>> GetEscalationsAsync(string status = "Pending", int take = 100)
         {
             var query = _context.ChatEscalations.AsNoTracking();
@@ -399,13 +455,11 @@ namespace MedyxHMS.Services.Implementations
             {
                 Enabled = ParseBool(settings, "ChatbotEnabled", true),
                 EnableEscalation = ParseBool(settings, "ChatbotEnableEscalation", true),
-                EnableAppointmentGuidance = ParseBool(settings, "ChatbotEnableAppointmentGuidance", true),
-                EnableBillingGuidance = ParseBool(settings, "ChatbotEnableBillingGuidance", true),
                 EnableMultilingual = ParseBool(settings, "ChatbotEnableMultilingual", false),
                 EnabledForPatients = ParseBool(settings, "ChatbotEnabledForPatients", true),
                 EnabledForStaff = ParseBool(settings, "ChatbotEnabledForStaff", true),
                 EnabledForAdmins = ParseBool(settings, "ChatbotEnabledForAdmins", true),
-                Model = settings.GetValueOrDefault("ChatbotModel", "gpt-4o-mini"),
+                Model = settings.GetValueOrDefault("ChatbotModel", ""),
                 Temperature = ParseDecimal(settings, "ChatbotTemperature", 0.2m),
                 MaxTokens = ParseInt(settings, "ChatbotMaxTokens", 350),
                 UnresolvedThreshold = ParseDecimal(settings, "ChatbotUnresolvedThreshold", 0.45m),
@@ -426,8 +480,6 @@ namespace MedyxHMS.Services.Implementations
             {
                 ["ChatbotEnabled"] = settings.Enabled.ToString().ToLowerInvariant(),
                 ["ChatbotEnableEscalation"] = settings.EnableEscalation.ToString().ToLowerInvariant(),
-                ["ChatbotEnableAppointmentGuidance"] = settings.EnableAppointmentGuidance.ToString().ToLowerInvariant(),
-                ["ChatbotEnableBillingGuidance"] = settings.EnableBillingGuidance.ToString().ToLowerInvariant(),
                 ["ChatbotEnableMultilingual"] = settings.EnableMultilingual.ToString().ToLowerInvariant(),
                 ["ChatbotEnabledForPatients"] = settings.EnabledForPatients.ToString().ToLowerInvariant(),
                 ["ChatbotEnabledForStaff"] = settings.EnabledForStaff.ToString().ToLowerInvariant(),
@@ -476,80 +528,10 @@ namespace MedyxHMS.Services.Implementations
             return true;
         }
 
-        private async Task<string> AskProviderAsync(ClaimsPrincipal user, string userInput, ChatKnowledgeContext context)
-        {
-            var enabled = bool.TryParse(_configuration["OpenAI:Enabled"], out var parsedEnabled) && parsedEnabled;
-            var apiKey = _configuration["OpenAI:ApiKey"];
-            var baseUrl = _configuration["OpenAI:BaseUrl"] ?? "https://api.openai.com";
-            var model = _configuration["OpenAI:Model"] ?? "gpt-4o-mini";
-
-            if (!enabled || string.IsNullOrWhiteSpace(apiKey))
-            {
-                return BuildFallbackAnswer(context);
-            }
-
-            var payload = new
-            {
-                model,
-                messages = new object[]
-                {
-                    new { role = "system", content = _promptBuilder.BuildSystemPrompt(user, context) },
-                    new { role = "user", content = userInput }
-                },
-                temperature = await GetDecimalSettingAsync("ChatbotTemperature", 0.2m),
-                max_tokens = await GetIntSettingAsync("ChatbotMaxTokens", 350)
-            };
-
-            try
-            {
-                var client = _httpClientFactory.CreateClient();
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-
-                var url = $"{baseUrl.TrimEnd('/')}/v1/chat/completions";
-                var requestBody = JsonSerializer.Serialize(payload);
-                using var response = await client.PostAsync(url, new StringContent(requestBody, Encoding.UTF8, "application/json"));
-                var responseBody = await response.Content.ReadAsStringAsync();
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    _logger.LogWarning("OpenAI request failed with status {StatusCode}: {Body}", (int)response.StatusCode, responseBody);
-                    await AddEventAsync(null, null, "ProviderError", "Warning", $"Status={(int)response.StatusCode}");
-                    return BuildFallbackAnswer(context);
-                }
-
-                using var document = JsonDocument.Parse(responseBody);
-                var content = document.RootElement
-                    .GetProperty("choices")[0]
-                    .GetProperty("message")
-                    .GetProperty("content")
-                    .GetString();
-
-                return string.IsNullOrWhiteSpace(content) ? BuildFallbackAnswer(context) : content.Trim();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "OpenAI chat call failed. Falling back to safe local guidance.");
-                await AddEventAsync(null, null, "ProviderException", "Warning", ex.Message);
-                return BuildFallbackAnswer(context);
-            }
-        }
-
-        private static string BuildFallbackAnswer(ChatKnowledgeContext context)
-        {
-            var topSources = context.Sources
-                .Take(3)
-                .Select(s => s.SourceName)
-                .DefaultIfEmpty("General Support Guidance");
-
-            return "I can help with MedyxHMS navigation, appointment guidance, billing guidance, and support contacts. "
-                + "The live AI provider is not configured right now, so this is a safe fallback response. "
-                + "Please ask module-oriented questions such as: where to book appointments, where to view billing, or where to find reports. "
-                + $"Sources: {string.Join("; ", topSources)}.";
-        }
-
         private async Task<ChatSession> GetOrCreateSessionAsync(string? sessionId, string? userId, string role)
         {
-            if (!string.IsNullOrWhiteSpace(sessionId) && !string.IsNullOrWhiteSpace(userId))
+            // A visitor without an account has only the random number of the conversation.
+            if (!string.IsNullOrWhiteSpace(sessionId))
             {
                 var existing = await _context.ChatSessions
                     .FirstOrDefaultAsync(s => s.Id == sessionId && s.UserId == userId && s.Status == "Active");
@@ -572,9 +554,9 @@ namespace MedyxHMS.Services.Implementations
             return session;
         }
 
-        private async Task AddMessageAsync(string sessionId, string senderType, string content, string moderationStatus, int tokenCount, string category)
+        private async Task<ChatMessage> AddMessageAsync(string sessionId, string senderType, string content, string moderationStatus, int tokenCount, string category)
         {
-            _context.ChatMessages.Add(new ChatMessage
+            var added = new ChatMessage
             {
                 SessionId = sessionId,
                 SenderType = senderType,
@@ -583,8 +565,10 @@ namespace MedyxHMS.Services.Implementations
                 TokenCount = tokenCount,
                 Category = category,
                 CreatedAtUtc = DateTime.UtcNow
-            });
+            };
+            _context.ChatMessages.Add(added);
             await _context.SaveChangesAsync();
+            return added;
         }
 
         private async Task AddEventAsync(string? sessionId, long? messageId, string eventType, string severity, string details)
@@ -614,64 +598,15 @@ namespace MedyxHMS.Services.Implementations
             return Math.Max(1, text.Length / 4);
         }
 
-        private static string EnsureSourceLine(string answer, IReadOnlyList<ChatKnowledgeSource> sources)
-        {
-            if (string.IsNullOrWhiteSpace(answer))
-            {
-                return answer;
-            }
-
-            if (answer.Contains("Sources:", StringComparison.OrdinalIgnoreCase))
-            {
-                return answer;
-            }
-
-            var sourceLine = sources.Count == 0
-                ? "Sources: General Support Guidance"
-                : $"Sources: {string.Join("; ", sources.Take(4).Select(s => s.SourceName))}";
-
-            return $"{answer.Trim()}\n\n{sourceLine}";
-        }
-
-        private static decimal ComputeConfidence(string answer, int sourceCount)
-        {
-            if (string.IsNullOrWhiteSpace(answer))
-            {
-                return 0.15m;
-            }
-
-            var lowSignal = answer.Contains("not enough verified", StringComparison.OrdinalIgnoreCase)
-                || answer.Contains("do not have enough", StringComparison.OrdinalIgnoreCase)
-                || answer.Contains("fallback", StringComparison.OrdinalIgnoreCase);
-
-            if (lowSignal)
-            {
-                return sourceCount > 0 ? 0.40m : 0.25m;
-            }
-
-            if (sourceCount >= 4) return 0.82m;
-            if (sourceCount >= 2) return 0.72m;
-            if (sourceCount == 1) return 0.58m;
-            return 0.42m;
-        }
-
         private static string ResolveRole(ClaimsPrincipal user)
         {
             if (user.IsInRole("SuperAdmin")) return "SuperAdmin";
             if (user.IsInRole("Admin")) return "Admin";
             if (user.IsInRole("Doctor")) return "Doctor";
             if (user.IsInRole("Nurse")) return "Nurse";
-            if (user.IsInRole("Patient")) return "Patient";
+            foreach (var role in new[] { "Pharmacist", "Pathologist", "LabTechnician", "Radiologist", "Accountant", "Receptionist", "Patient" })
+                if (user.IsInRole(role)) return role;
             return "Staff";
-        }
-
-        private static string DetectCategory(string message)
-        {
-            var lower = message.ToLowerInvariant();
-            if (lower.Contains("appointment") || lower.Contains("book") || lower.Contains("schedule")) return "Appointment";
-            if (lower.Contains("bill") || lower.Contains("invoice") || lower.Contains("payment")) return "Billing";
-            if (lower.Contains("support") || lower.Contains("contact") || lower.Contains("handoff")) return "Support";
-            return "Navigation";
         }
 
         private static string NormalizeLanguage(string? languageCode)

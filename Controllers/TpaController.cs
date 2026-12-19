@@ -13,11 +13,13 @@ namespace MedyxHMS.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly IAuditService _audit;
+        private readonly MedyxHMS.Services.Clinical.OperationsService _operations;
 
-        public TpaController(ApplicationDbContext context, IAuditService audit)
+        public TpaController(ApplicationDbContext context, IAuditService audit, MedyxHMS.Services.Clinical.OperationsService operations)
         {
             _context = context;
             _audit = audit;
+            _operations = operations;
         }
 
         // ── TPA Providers ─────────────────────────────────────────
@@ -115,18 +117,16 @@ namespace MedyxHMS.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateClaimStatus(int id, string status, decimal? approvedAmount, decimal? settledAmount)
         {
-            var claim = await _context.TpaClaims.FindAsync(id);
-            if (claim == null) return NotFound();
-
-            claim.Status = status;
-            if (approvedAmount.HasValue) claim.ApprovedAmount = approvedAmount;
-            if (settledAmount.HasValue)
+            // The same steps and amount limits as on the claim page: Pending, Submitted, Approved, Settled.
+            try
             {
-                claim.SettledAmount = settledAmount;
-                claim.SettlementDate = DateTime.Now;
+                await _operations.MoveClaimAsync(id, status, status == "Settled" ? settledAmount : approvedAmount, "Changed on the claims list");
+                TempData["SuccessMessage"] = "Claim status updated.";
             }
-            await _context.SaveChangesAsync();
-            TempData["SuccessMessage"] = "Claim status updated.";
+            catch (MedyxHMS.Services.Clinical.ClinicalException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
             return RedirectToAction(nameof(Claims));
         }
     }

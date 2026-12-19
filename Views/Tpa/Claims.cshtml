@@ -1,7 +1,9 @@
 @model IEnumerable<MedyxHMS.Models.TpaClaim>
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
 @inject MedyxHMS.Services.Interfaces.IHospitalContext HospitalContext
 @{
     ViewData["Title"] = "TPA Claims";
+    var canOpen = await Nav.CanAccessAsync("/Claims/Details");
 }
 
 <div class="container-fluid mt-3">
@@ -59,19 +61,7 @@
                             <td class="text-end">@(c.SettledAmount.HasValue ? c.SettledAmount.Value.ToString("N2") : "-")</td>
                             <td><span class="badge @statusBadge">@c.Status</span></td>
                             <td>
-                                <form asp-action="UpdateClaimStatus" method="post" class="d-flex gap-1 align-items-center">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@c.Id" />
-                                    <select name="status" class="form-select form-select-sm" style="width:120px">
-                                        <option value="Pending" selected="@(c.Status=="Pending")">Pending</option>
-                                        <option value="Approved" selected="@(c.Status=="Approved")">Approved</option>
-                                        <option value="Rejected" selected="@(c.Status=="Rejected")">Rejected</option>
-                                        <option value="Settled" selected="@(c.Status=="Settled")">Settled</option>
-                                    </select>
-                                    <input name="approvedAmount" type="number" step="0.01" class="form-control form-control-sm" style="width:110px" value="@c.ApprovedAmount" placeholder="Approved" />
-                                    <input name="settledAmount" type="number" step="0.01" class="form-control form-control-sm" style="width:110px" value="@c.SettledAmount" placeholder="Settled" />
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
-                                </form>
+                                @if (canOpen) { <a class="btn btn-sm btn-outline-primary" href="/Claims/Details/@c.Id">Open</a> }
                             </td>
                         </tr>
                     }

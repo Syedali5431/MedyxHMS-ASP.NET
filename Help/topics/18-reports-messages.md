@@ -1,0 +1,33 @@
+# Reports, messages and files
+
+## How do I run a report?
+> url: /Report | keywords: reports, generate report, export excel, pdf report, statistics, print report
+1. Open **Reports > Reports Workspace** and choose the report.
+2. Choose the period or filters and generate it.
+3. Save it as PDF or Excel, or print it.
+
+You see only the reports your role may open.
+
+## How do I make my own report?
+> url: /Report/Builder | keywords: report builder, custom report, report template, design report
+An administrator opens **Reports & Audit > Generate Report** at the top of the page. Enter a template name and report type and click **Create**. Click **Design** to choose the fields, then **Preview**.
+
+## How do I export a list?
+> url: /Dashboard | keywords: export, csv, excel, download list, save list
+Many lists have **Export CSV** and **Export PDF** buttons above the table. The file contains the rows that match your filter. Exported patient data is confidential: keep it safe and delete it when you no longer need it.
+
+## How do I send a message to a colleague?
+> url: /Messaging/Compose | keywords: message, internal mail, send message, contact colleague, inbox, broadcast
+Open **Messaging > Compose**, choose the person, enter subject and message and click **Send**. **Broadcast** sends a message to everyone. Replies arrive in the **Inbox**.
+
+## Where can I download forms and files?
+> url: /DownloadCenter | keywords: download center, forms, documents, files, templates
+Open **Download Center > Files**. Those who may share files use **Upload**.
+
+## How do I print certificates and ID cards?
+> url: /Certificate | keywords: id card, staff card, experience certificate, certificate for staff
+Open **Certificates** and choose **Generate Certificate** or **Patient / Staff ID Card**. Fill in the form and generate it. The list then offers printing.
+
+## How do I record visitors, complaints or post?
+> url: /FrontOffice | keywords: reception, visitor, complaint, front desk, letter, parcel, dispatch
+Open **Front Office** and choose **Visitors**, **Complaints** or **Dispatch/Receive**. Fill in the line at the top and click **Add**.

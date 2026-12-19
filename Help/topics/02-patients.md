@@ -1,0 +1,43 @@
+# Patients
+
+## How do I register a patient?
+> url: /Patient/Create | keywords: add patient, new patient, create patient, registration, register, enrol
+1. Open **Patients > Add Patient**, or click **Add New Patient** on the patient list.
+2. Enter first name, last name, email, phone, date of birth and gender. These are required.
+3. Add address, blood group, allergies, medical history and the emergency contact if you know them.
+4. Click **Create Patient**.
+
+The system gives the patient an ID. Search the patient list first, so that nobody is registered twice. For someone who arrives in an emergency, use **Emergency > Register Arrival** instead.
+
+## How do I find a patient?
+> url: /Patient | keywords: search patient, look up, patient list, patient id, phone
+1. Open **Patients > Patient List**.
+2. Type a name, email, phone number or patient ID in the search box and click **Search**.
+3. Click **View Details** to open the patient.
+
+## How do I change a patient's details?
+> url: /Patient/Edit | open: /Patient | keywords: edit patient, update patient, correct, address, phone number, deactivate patient
+1. Find the patient under **Patients > Patient List**.
+2. Click **Edit Patient**.
+3. Change the details and click **Update Patient**.
+
+Untick **Active Patient** to stop using a record without deleting it.
+
+## How do I add a patient's insurance?
+> url: /Patient/InsuranceList | open: /Patient | keywords: insurance policy, policy number, insurer, cover, add insurance
+1. Open the patient and click **Insurance**.
+2. Click **Add Insurance**.
+3. Enter provider, policy number, plan, holder and the dates, then click **Save**.
+
+## How do I add a document to a patient's record?
+> url: /PatientRecords | open: /Patient | keywords: upload, scan, file, document, attachment, pdf, records
+1. Open the patient and click **Records & Documents**.
+2. Choose the category, enter a title and choose the file (PDF, JPG, PNG or DOCX, at most 10 MB).
+3. Tick **Show to the patient in the portal** only if the patient may see it.
+4. Click **Upload**.
+
+## How do I record a birth or a death?
+> url: /BirthDeath | keywords: birth record, death record, newborn, birth certificate, death certificate, deceased
+1. Open **Birth / Death** and choose **New Birth** or **New Death**.
+2. Fill in the required fields. Tick the certificate box if a certificate is needed.
+3. Click **Save Birth Record** or **Save Death Record**. Open the record to print it.

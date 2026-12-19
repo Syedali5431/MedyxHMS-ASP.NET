@@ -1,0 +1,53 @@
+@* The help assistant: the button and window at the lower right of every page, or the whole page (model: true). *@
+@model bool
+@using System.Security.Claims
+@using MedyxHMS.Services.Interfaces
+@inject IChatbotService Chatbot
+@inject IModuleService Modules
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var show = (Model || ViewData["HideAssistant"] == null) && await Chatbot.IsChatbotEnabledForUserAsync(User)
+        && (!signedIn || await Modules.IsModuleEnabledForUserAsync("Chatbot", User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "", User.IsInRole("SuperAdmin")));
+    string To(string action) => Url.Action(action, "Chatbot", new { area = "" }) ?? "";
+}
+@if (show)
+{
+    <link rel="stylesheet" href="~/css/assistant.css" asp-append-version="true" />
+    @if (!Model)
+    {
+        <button type="button" class="ma-open" id="medyxAssistantOpen" aria-expanded="false" aria-controls="medyxAssistant" aria-label="Open the help assistant"><i class="fas fa-circle-question" aria-hidden="true"></i><span>Help</span></button>
+    }
+    <section id="medyxAssistant" class="ma-window @(Model ? "ma-full" : "")" hidden="@(!Model)" role="@(Model ? "region" : "dialog")" aria-labelledby="medyxAssistantTitle"
+             data-full="@(Model ? "true" : "false")" data-token="@Antiforgery.GetAndStoreTokens(Context).RequestToken" data-session="@ViewData["AssistantSession"]"
+             data-ask="@To("AskJson")" data-state="@To("State")" data-history="@To("History")" data-sessions="@To("Sessions")" data-feedback="@To("SubmitFeedback")" data-escalate="@To("Escalate")" data-accept="@To("AcceptConsent")" data-forget="@To("Forget")">
+        <div class="ma-head">
+            <h2 id="medyxAssistantTitle">Help assistant</h2>
+            <button type="button" class="ma-new" title="New conversation" aria-label="New conversation"><i class="fas fa-plus" aria-hidden="true"></i></button>
+            <button type="button" class="ma-history" title="Earlier conversations" aria-label="Earlier conversations" hidden><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></button>
+            <button type="button" class="ma-delete" title="Delete my conversations" aria-label="Delete my conversations" hidden><i class="fas fa-trash" aria-hidden="true"></i></button>
+            @if (!Model)
+            {
+                <button type="button" class="ma-size" title="Larger window" aria-label="Larger window" aria-pressed="false"><i class="fas fa-up-right-and-down-left-from-center" aria-hidden="true"></i></button>
+                <button type="button" class="ma-close" title="Close" aria-label="Close the assistant"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            }
+        </div>
+        <div class="ma-log" role="log" aria-live="polite" aria-label="Conversation" tabindex="0"></div>
+        <div class="ma-typing" role="status" hidden><i></i><i></i><i></i><span>Looking it up…</span></div>
+        <form class="ma-ask">
+            <label class="visually-hidden" for="medyxAssistantQuestion">Your question</label>
+            <textarea id="medyxAssistantQuestion" rows="1" maxlength="1000" placeholder="Type your question" autocomplete="off"></textarea>
+            <button type="submit" class="ma-send" aria-label="Send"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+        </form>
+        <div class="ma-below">
+            @if (!Model)
+            {
+                <button type="button" class="ma-point">Point at something</button>
+            }
+            <label class="visually-hidden" for="medyxAssistantLanguage">Language of the answer</label>
+            <select id="medyxAssistantLanguage" class="ma-language" hidden></select>
+        </div>
+    </section>
+    <noscript><p class="container text-muted">The help assistant needs JavaScript.</p></noscript>
+    <script src="~/js/assistant.js" asp-append-version="true" defer></script>
+}

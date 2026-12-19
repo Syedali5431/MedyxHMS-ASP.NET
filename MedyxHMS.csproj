@@ -34,6 +34,10 @@
     <Content Remove="MedyxHMS-Lic\**\*" />
     <!-- Files users upload at run time (profile pictures, Download Center) are data: never part of a build or a published copy. -->
     <Content Remove="wwwroot\uploads\**" />
+    <!-- The help assistant reads these files while it runs. -->
+    <Content Remove="Help\**" />
+    <None Remove="Help\**" />
+    <Content Include="Help\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

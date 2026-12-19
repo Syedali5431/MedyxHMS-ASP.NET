@@ -1,115 +1,12 @@
 @model MedyxHMS.ViewModels.ChatbotPageViewModel
 @{
-    ViewData["Title"] = "AI Assistant";
+    ViewData["Title"] = "Help Assistant";
+    ViewData["HideAssistant"] = true;
+    ViewData["AssistantSession"] = Model.SessionId;
 }
 
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <div class="card border-0 shadow-sm mb-3">
-                <div class="card-body">
-                    <h2 class="h4 mb-1">Medyx AI Assistant</h2>
-                    <p class="text-muted mb-0">
-                        Use this assistant for application navigation, appointment guidance, billing guidance, policy/helpdesk, and support contact details.
-                        It cannot provide diagnosis or treatment advice.
-                    </p>
-                    <div class="alert alert-info mt-3 mb-0 py-2 px-3 small" role="alert">
-                        <strong>AI Disclosure:</strong> Powered by OpenAI GPT models. Responses are guidance-only and should not replace clinical judgment.
-                        Review <a href="@Url.Action("Privacy", "Home")" class="alert-link">Privacy Policy</a> before sharing sensitive details.
-                    </div>
-                </div>
-            </div>
-
-            <form id="chatbotAskForm" asp-action="Ask" method="post" class="card border-0 shadow-sm mb-3" data-ask-url="@Url.Action("AskJson", "Chatbot")" data-feedback-url="@Url.Action("SubmitFeedback", "Chatbot")" data-escalate-url="@Url.Action("Escalate", "Chatbot")" data-unresolved-url="@Url.Action("MarkUnresolved", "Chatbot")">
-                @Html.AntiForgeryToken()
-                <input type="hidden" asp-for="SessionId" id="chatSessionId" />
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label class="form-label" for="chatLanguage">Response language</label>
-                        <select id="chatLanguage" class="form-select">
-                            <option value="en" selected="@(Model.LanguageCode == "en")">English</option>
-                            <option value="es" selected="@(Model.LanguageCode == "es")">Spanish</option>
-                            <option value="fr" selected="@(Model.LanguageCode == "fr")">French</option>
-                            <option value="ar" selected="@(Model.LanguageCode == "ar")">Arabic</option>
-                        </select>
-                    </div>
-                    <label asp-for="Prompt" class="form-label">Ask a question</label>
-                    <textarea asp-for="Prompt" id="chatPrompt" class="form-control" rows="4" placeholder="Example: Where can I review pending bills?" required></textarea>
-                    <div id="chatbotError" class="alert alert-danger mt-3 d-none" role="alert"></div>
-                    <div id="chatbotTyping" class="small text-muted mt-3 d-none">Assistant is preparing a grounded answer...</div>
-                </div>
-                <div class="card-footer bg-white d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                    <button type="button" id="chatRetry" class="btn btn-outline-secondary btn-sm" disabled>Retry Last Request</button>
-                    <button type="button" id="chatMarkUnresolved" class="btn btn-outline-warning btn-sm" disabled>Mark Unresolved</button>
-                    <button type="submit" id="chatSubmit" class="btn btn-primary">Ask Assistant</button>
-                </div>
-            </form>
-
-            <div class="card border-0 shadow-sm mb-3 d-none" id="escalationCard">
-                <div class="card-body d-flex justify-content-between align-items-center gap-3 flex-wrap">
-                    <div>
-                        <h6 class="mb-1">Need direct support handoff?</h6>
-                        <p class="small text-muted mb-0">Use escalation when the assistant confidence is low or your issue remains unresolved.</p>
-                    </div>
-                    <button type="button" class="btn btn-warning" id="chatEscalate">Escalate to Support</button>
-                </div>
-            </div>
-
-            @if (!string.IsNullOrWhiteSpace(Model.LastAnswer))
-            {
-                <div class="alert @(Model.EscalationSuggested ? "alert-warning" : "alert-info")" id="lastAnswerContainer">
-                    <div id="lastAnswerText">@Model.LastAnswer</div>
-                    <div class="small mt-2" id="lastAnswerMeta">Confidence: @Model.ConfidenceScore.ToString("0.00") | Category: @Model.DetectedCategory</div>
-                </div>
-            }
-            else
-            {
-                <div class="alert alert-light d-none" id="lastAnswerContainer">
-                    <div id="lastAnswerText"></div>
-                    <div class="small mt-2" id="lastAnswerMeta"></div>
-                </div>
-            }
-
-            <div class="card border-0 shadow-sm mb-3 d-none" id="sourceCard">
-                <div class="card-body">
-                    <h6 class="mb-3">Grounding Sources</h6>
-                    <div id="sourceList" class="d-flex flex-column gap-2"></div>
-                </div>
-            </div>
-
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <h5 class="mb-3">Conversation</h5>
-                    <div id="chatHistory">
-                    @if (Model.History.Count == 0)
-                    {
-                        <p class="text-muted mb-0">No messages yet in this session.</p>
-                    }
-                    else
-                    {
-                        @foreach (var message in Model.History)
-                        {
-                            var isUser = string.Equals(message.SenderType, "User", StringComparison.OrdinalIgnoreCase);
-                            <div class="mb-3 p-3 rounded @(isUser ? "bg-light" : "bg-primary-subtle")">
-                                <div class="small text-muted mb-1">@message.SenderType | @message.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</div>
-                                <div>@message.Content</div>
-                                @if (!isUser)
-                                {
-                                    <div class="mt-2 d-flex gap-2">
-                                        <button type="button" class="btn btn-sm btn-outline-success chat-feedback" data-feedback="Helpful" data-message-id="@message.Id">Helpful</button>
-                                        <button type="button" class="btn btn-sm btn-outline-danger chat-feedback" data-feedback="NotHelpful" data-message-id="@message.Id">Not Helpful</button>
-                                    </div>
-                                }
-                            </div>
-                        }
-                    }
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+<div class="container py-3">
+    <h1 class="h4 mb-1">Help Assistant</h1>
+    <p class="text-muted">Ask how something is done in MedyxHMS. Answers come from the checked help text for the pages your role may open. No medical advice.</p>
+    <partial name="_Assistant" model="true" />
 </div>
-
-@section Scripts {
-    <script src="~/js/chatbot-ui.js" asp-append-version="true"></script>
-}

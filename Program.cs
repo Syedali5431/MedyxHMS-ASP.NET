@@ -134,9 +134,11 @@ builder.Services.AddScoped<IConcurrentSessionService, ConcurrentSessionService>(
 builder.Services.AddScoped<IModuleService, ModuleService>();
 builder.Services.AddScoped<IChatbotModerationService, ChatbotModerationService>();
 builder.Services.AddScoped<IChatbotPiiRedactionService, ChatbotPiiRedactionService>();
-builder.Services.AddScoped<IChatbotPromptBuilder, ChatbotPromptBuilder>();
+builder.Services.AddSingleton(sp => new MedyxHMS.Services.Assistant.HelpIndex(Path.Combine(builder.Environment.ContentRootPath, "Help"), sp.GetRequiredService<ILogger<MedyxHMS.Services.Assistant.HelpIndex>>()));
+builder.Services.AddSingleton<MedyxHMS.Services.Assistant.AssistantBrain>();
+builder.Services.AddSingleton<MedyxHMS.Services.Assistant.IAssistantModel, MedyxHMS.Services.Assistant.AssistantModel>();
 builder.Services.AddScoped<IChatbotKnowledgeService, ChatbotKnowledgeService>();
-builder.Services.AddScoped<IChatbotService, OpenAiChatbotService>();
+builder.Services.AddScoped<IChatbotService, ChatbotService>();
 builder.Services.AddScoped<IChatbotConsentService, ChatbotConsentService>();
 builder.Services.AddScoped<IChatbotDataCleanupService, ChatbotDataCleanupService>();
 builder.Services.AddScoped<ISmtpHealthService, SmtpHealthService>();

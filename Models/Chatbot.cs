@@ -176,6 +176,12 @@ namespace MedyxHMS.Models
 
         public long? EscalationId { get; set; }
 
+        /// <summary>The stored answer, for feedback.</summary>
+        public long? MessageId { get; set; }
+
+        /// <summary>Questions to ask next.</summary>
+        public List<string> Suggestions { get; set; } = new();
+
         public List<ChatKnowledgeSource> Sources { get; set; } = new List<ChatKnowledgeSource>();
     }
 
@@ -183,13 +189,11 @@ namespace MedyxHMS.Models
     {
         public bool Enabled { get; set; }
         public bool EnableEscalation { get; set; }
-        public bool EnableAppointmentGuidance { get; set; }
-        public bool EnableBillingGuidance { get; set; }
         public bool EnableMultilingual { get; set; }
         public bool EnabledForPatients { get; set; }
         public bool EnabledForStaff { get; set; }
         public bool EnabledForAdmins { get; set; }
-        public string Model { get; set; } = "gpt-4o-mini";
+        public string Model { get; set; } = "";
         public decimal Temperature { get; set; } = 0.2m;
         public int MaxTokens { get; set; } = 350;
         public decimal UnresolvedThreshold { get; set; } = 0.45m;
@@ -214,16 +218,8 @@ namespace MedyxHMS.Models
         public Dictionary<string, int> CategoryCounts { get; set; } = new Dictionary<string, int>();
     }
 
-    public class ChatKnowledgeContext
-    {
-        public string SystemContext { get; set; } = string.Empty;
-
-        public string DetectedCategory { get; set; } = "General";
-
-        public string LanguageCode { get; set; } = "en";
-
-        public List<ChatKnowledgeSource> Sources { get; set; } = new List<ChatKnowledgeSource>();
-    }
+    /// <summary>Text the hospital has published on its own website.</summary>
+    public record PublicInformation(string Title, string Url, string Answer);
 
     public class ChatKnowledgeSource
     {

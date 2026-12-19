@@ -1,0 +1,77 @@
+/* The help assistant's window. Uses the colours of the chosen theme, with light colours where a page has no theme. */
+.ma-window, .ma-open, .ma-hint {
+    --ma-bg: var(--hms-card-bg, #fff); --ma-text: var(--hms-text, #1f2937); --ma-muted: var(--hms-text-muted, #566170);
+    --ma-line: var(--hms-border, #d5dbe3); --ma-soft: var(--hms-surface-muted, #f1f5fa);
+    --ma-main: var(--hms-btn-primary-bg, var(--hms-primary, #0b5ed7)); --ma-on: var(--hms-on-primary, #fff); --ma-link: var(--hms-primary-text, #0a55c2); --ma-bad: var(--hms-danger-text, #b02a37);
+}
+.ma-open { position: fixed; right: 1rem; bottom: 1rem; z-index: 1040; display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.1rem; border: 0; border-radius: 999px; background: var(--ma-main); color: var(--ma-on); font-weight: 600; box-shadow: 0 8px 24px rgba(15, 23, 42, .3); }
+.ma-open[hidden], .ma-window[hidden], .ma-window [hidden] { display: none !important; }
+.ma-open:focus-visible, .ma-window :is(button, a, textarea, select, .ma-log):focus-visible { outline: 3px solid var(--ma-link); outline-offset: 2px; }
+
+.ma-window { position: fixed; right: 1rem; bottom: 1rem; z-index: 1045; display: flex; flex-direction: column; width: min(25rem, calc(100vw - 2rem)); height: min(38rem, calc(100vh - 2rem)); background: var(--ma-bg); color: var(--ma-text); border: 1px solid var(--ma-line); border-radius: .8rem; box-shadow: 0 16px 48px rgba(15, 23, 42, .35); font-size: .95rem; overflow: hidden; }
+.ma-window.ma-large { width: min(52rem, calc(100vw - 2rem)); height: calc(100vh - 2rem); }
+.ma-window.ma-full { position: static; width: 100%; height: calc(100vh - 13rem); min-height: 28rem; box-shadow: none; }
+
+.ma-head { display: flex; align-items: center; gap: .25rem; padding: .5rem .5rem .5rem .9rem; background: var(--ma-main); color: var(--ma-on); }
+.ma-head h2 { flex: 1; margin: 0; font-size: 1.02rem; font-weight: 600; color: inherit; white-space: nowrap; }
+.ma-head button { border: 0; background: transparent; color: inherit; padding: .35rem .5rem; border-radius: .4rem; line-height: 1; min-width: 2.1rem; min-height: 2.1rem; }
+.ma-head button:hover, .ma-head button[aria-pressed=true] { background: rgba(127, 127, 127, .35); }
+.ma-window .ma-head button:focus-visible { outline-color: currentColor; outline-offset: -3px; }
+
+.ma-log { flex: 1; overflow-y: auto; padding: .9rem; display: flex; flex-direction: column; gap: .7rem; overscroll-behavior: contain; }
+.ma-window .ma-log:focus-visible { outline-offset: -3px; }
+.ma-log h3 { font-size: 1rem; margin: 0; color: inherit; }
+.ma-message { max-width: 94%; padding: .6rem .8rem; border-radius: .7rem; overflow-wrap: anywhere; }
+.ma-user { align-self: flex-end; background: var(--ma-main); color: var(--ma-on); }
+.ma-assistant { align-self: flex-start; background: var(--ma-soft); border: 1px solid var(--ma-line); }
+.ma-text p { margin: 0 0 .5rem; }
+.ma-text ol, .ma-text ul { margin: 0 0 .5rem; padding-inline-start: 1.4rem; }
+.ma-text li { margin-bottom: .2rem; }
+.ma-text > :last-child { margin-bottom: 0; }
+.ma-sources, .ma-note { margin: .5rem 0 0; font-size: .82rem; color: var(--ma-muted); }
+.ma-links { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin-top: .4rem; }
+.ma-links a { color: var(--ma-link); font-weight: 600; }
+.ma-tools { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin-top: .55rem; font-size: .84rem; }
+.ma-tools button, .ma-person button, .ma-chip { border: 1px solid var(--ma-line); background: var(--ma-bg); color: var(--ma-text); border-radius: .45rem; padding: .3rem .6rem; }
+.ma-tools button:hover, .ma-chip:hover { border-color: var(--ma-link); }
+.ma-window .ma-strong { background: var(--ma-main); color: var(--ma-on); border-color: var(--ma-main); }
+.ma-chips { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; margin-top: .5rem; }
+.ma-window .ma-chip { text-align: start; color: var(--ma-link); }
+.ma-person { display: grid; gap: .4rem; margin-top: .6rem; }
+.ma-person button { justify-self: start; }
+.ma-person textarea { width: 100%; }
+.ma-window textarea, .ma-window select { background: var(--hms-input-bg, #fff); color: var(--hms-input-text, #1f2937); border: 1px solid var(--ma-line); border-radius: .5rem; padding: .45rem .6rem; }
+.ma-check { display: block; margin-top: .5rem; }
+.ma-error { color: var(--ma-bad); margin: 0; }
+
+.ma-typing { padding: 0 .9rem .5rem; color: var(--ma-muted); font-size: .88rem; }
+.ma-typing i { display: inline-block; width: .4rem; height: .4rem; margin-inline-end: .2rem; border-radius: 50%; background: currentColor; animation: ma-dot 1.2s infinite; }
+.ma-typing i:nth-child(2) { animation-delay: .2s; }
+.ma-typing i:nth-child(3) { animation-delay: .4s; margin-inline-end: .5rem; }
+@keyframes ma-dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+
+.ma-ask { display: flex; gap: .5rem; align-items: flex-end; padding: .6rem; border-top: 1px solid var(--ma-line); }
+.ma-ask textarea { flex: 1; resize: none; min-height: 2.6rem; }
+.ma-ask button { min-height: 2.6rem; border: 0; border-radius: .5rem; padding: 0 .9rem; background: var(--ma-main); color: var(--ma-on); }
+.ma-ask button:disabled { opacity: .55; }
+.ma-below { display: flex; gap: .5rem; align-items: center; justify-content: space-between; padding: 0 .6rem .55rem; font-size: .82rem; }
+.ma-below button { border: 0; background: transparent; color: var(--ma-link); padding: .2rem; text-decoration: underline; }
+.ma-window .ma-below select { padding: .15rem .4rem; }
+
+.ma-hint { position: fixed; inset: 1rem 1rem auto; z-index: 1060; margin: auto; max-width: 30rem; padding: .7rem 1rem; text-align: center; background: var(--ma-main); color: var(--ma-on); border-radius: .6rem; }
+.ma-pointing, .ma-pointing * { cursor: help !important; }
+.ma-pointing :is(button, a, input, select, textarea):hover { outline: 3px solid var(--hms-accent, #20c997); }
+
+@media (max-width: 575.98px) {
+    .ma-window:not(.ma-full) { inset: 0; width: 100%; height: 100%; border-radius: 0; border: 0; }
+    .ma-open span { display: none; }
+}
+/* Phones show the signed-in pages 1280 px wide: the window must be larger to be readable there. */
+@media (hover: none) and (pointer: coarse) {
+    .desktop-view .ma-window:not(.ma-full) { width: 44rem; height: min(70rem, 85vh); font-size: 1.5rem; }
+    .desktop-view .ma-open { font-size: 1.5rem; }
+    .desktop-view .ma-head h2 { font-size: 1.6rem; }
+    .desktop-view :is(.ma-tools, .ma-below, .ma-sources, .ma-note) { font-size: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { .ma-typing i { animation: none; opacity: .7; } }
+@media print { .ma-window, .ma-open { display: none !important; } }

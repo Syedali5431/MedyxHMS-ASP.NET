@@ -1,258 +1,70 @@
-﻿using System.Security.Claims;
-using System.Text;
+using System.Net;
+using System.Text.RegularExpressions;
 using MedyxHMS.Data;
 using MedyxHMS.Models;
+using MedyxHMS.Services.Assistant;
 using MedyxHMS.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-// Purpose: Contains application code for ChatbotKnowledgeService and its related runtime behavior.
+// Purpose: What the assistant may use besides the help text: pages and notices the hospital has published on its own
+// website, and for a patient the number of their own appointments and open bills. No other record is read.
 namespace MedyxHMS.Services.Implementations
 {
     public class ChatbotKnowledgeService : IChatbotKnowledgeService
     {
+        private static readonly Regex OwnAppointments = new(@"\b(my|next)\b.{0,25}\bappointments?\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex OwnBills = new(@"\bmy\b.{0,25}\b(bills?|invoices?|balance|payments?)\b|\b(do i owe|owe you)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private readonly ApplicationDbContext _context;
-        private readonly ISettingService _settingService;
 
-        public ChatbotKnowledgeService(ApplicationDbContext context, ISettingService settingService)
+        public ChatbotKnowledgeService(ApplicationDbContext context) => _context = context;
+
+        public async Task<PublicInformation?> FindPublicAsync(string question)
         {
-            _context = context;
-            _settingService = settingService;
+            var words = HelpIndex.Terms(question).Distinct().ToList();
+            if (words.Count == 0) return null;
+            var now = DateTime.Now;
+            var pages = await _context.CmsPages.AsNoTracking().Where(p => p.Status == "Published")
+                .OrderByDescending(p => p.UpdatedAt ?? p.CreatedAt).Take(60).Select(p => new { p.Title, Url = "/site/page/" + p.Slug, Text = p.Content ?? p.MetaDescription }).ToListAsync();
+            var notices = await _context.CmsNotices.AsNoTracking().Where(n => n.IsActive && (n.PublishedAt == null || n.PublishedAt <= now))
+                .OrderByDescending(n => n.PublishedAt ?? n.CreatedAt).Take(60).Select(n => new { n.Title, Url = "/site/notice/" + n.Slug, Text = n.Summary ?? n.Content }).ToListAsync();
+            var best = pages.Concat(notices)
+                .Select(x => (x.Title, x.Url, Text: Plain(x.Text), InTitle: HelpIndex.Terms(x.Title).ToHashSet()))
+                .Select(x => { var all = HelpIndex.Terms(x.Text).Concat(x.InTitle).ToHashSet(); return (x.Title, x.Url, x.Text, Titled: words.Count(x.InTitle.Contains), Found: words.Count(all.Contains)); })
+                // Most of the question must be there, and part of it in the title: otherwise it is another subject.
+                .Where(x => x.Titled > 0 && x.Found >= Math.Ceiling(words.Count * 0.6) && x.Text.Length > 0)
+                .OrderByDescending(x => x.Found).ThenByDescending(x => x.Titled).FirstOrDefault();
+            if (best.Title == null) return null;
+            var text = best.Text.Length <= 420 ? best.Text : best.Text[..Math.Max(300, best.Text.LastIndexOf(' ', 420))] + " …";
+            return new PublicInformation(best.Title, best.Url, $"From the hospital's website, **{best.Title.Replace("*", "")}**:\n\n{text}");
         }
 
-        public async Task<ChatKnowledgeContext> RetrieveContextAsync(ClaimsPrincipal user, string message, string? languageCode = null)
+        public async Task<string?> OwnSummaryAsync(string? userId, string question)
         {
-            var tokens = Tokenize(message);
-            var context = new ChatKnowledgeContext();
-            var builder = new StringBuilder();
-            var normalizedLanguage = NormalizeLanguage(languageCode);
-            context.LanguageCode = normalizedLanguage;
-            context.DetectedCategory = DetectCategory(message);
+            if (string.IsNullOrEmpty(userId)) return null;
+            var appointments = OwnAppointments.IsMatch(question);
+            var bills = OwnBills.IsMatch(question);
+            if (!appointments && !bills) return null;
+            var patientId = await _context.Patients.AsNoTracking().Where(p => p.UserId == userId).Select(p => (int?)p.Id).FirstOrDefaultAsync();
+            if (patientId == null) return null;
 
-            var role = ResolveRole(user);
-            builder.AppendLine($"Role Context: {role}");
-
-            var hospital = await _settingService.GetHospitalSettingsAsync();
-            builder.AppendLine($"Hospital: {hospital.Name}");
-
-            var supportEmail = await _settingService.GetSettingValueAsync("LicenseSuperAdminContact") ?? "superadmin@hospital.com";
-            var supportContact = await _settingService.GetSettingValueAsync("ChatbotSupportContact") ?? supportEmail;
-            context.Sources.Add(new ChatKnowledgeSource
+            var lines = new List<string>();
+            if (appointments)
             {
-                SourceType = "Contact",
-                SourceName = "Support Contact",
-                SourcePath = "Settings:LicenseSuperAdminContact",
-                Excerpt = supportContact
-            });
-
-            var publishedPages = await _context.CmsPages.AsNoTracking()
-                .Where(p => p.Status == "Published")
-                .OrderByDescending(p => p.UpdatedAt ?? p.CreatedAt)
-                .Take(60)
-                .ToListAsync();
-
-            var matchedPages = publishedPages
-                .Where(p => tokens.Count == 0 || MatchesAnyToken(tokens, p.Title, p.Slug, p.Content, p.MetaDescription))
-                .Take(3)
-                .ToList();
-
-            foreach (var page in matchedPages)
-            {
-                context.Sources.Add(new ChatKnowledgeSource
-                {
-                    SourceType = "CMS Page",
-                    SourceName = page.Title,
-                    SourcePath = $"/Cms/Page/{page.Slug}",
-                    Excerpt = Truncate(page.Content ?? page.MetaDescription ?? string.Empty, 220)
-                });
+                var today = DateTime.Now.Date;
+                var next = await _context.Appointments.AsNoTracking().Where(a => a.PatientId == patientId && a.AppointmentDate >= today && a.Status != "Cancelled")
+                    .OrderBy(a => a.AppointmentDate).Select(a => a.AppointmentDate).ToListAsync();
+                lines.Add(next.Count == 0 ? "You have no coming appointment." : $"You have {next.Count} coming appointment{(next.Count == 1 ? "" : "s")}. The next one is on **{next[0]:dd MMM yyyy}**.");
             }
-
-            var activeNotices = await _context.CmsNotices.AsNoTracking()
-                .Where(n => n.IsActive)
-                .OrderByDescending(n => n.PublishedAt ?? n.CreatedAt)
-                .Take(60)
-                .ToListAsync();
-
-            var matchedNotices = activeNotices
-                .Where(n => tokens.Count == 0 || MatchesAnyToken(tokens, n.Title, n.Slug, n.Summary, n.Content))
-                .Take(3)
-                .ToList();
-
-            foreach (var notice in matchedNotices)
+            if (bills)
             {
-                context.Sources.Add(new ChatKnowledgeSource
-                {
-                    SourceType = "CMS Notice",
-                    SourceName = notice.Title,
-                    SourcePath = $"/Cms/Notice/{notice.Slug}",
-                    Excerpt = Truncate(notice.Summary ?? notice.Content ?? string.Empty, 220)
-                });
+                var open = await _context.Bills.AsNoTracking().Where(b => b.PatientId == patientId && b.PendingAmount > 0 && b.Status != "Cancelled").Select(b => b.PendingAmount).ToListAsync();
+                lines.Add(open.Count == 0 ? "You have no open bill." : $"You have {open.Count} open bill{(open.Count == 1 ? "" : "s")}, together **{open.Sum():N2}**.");
             }
-
-            var lower = message.ToLowerInvariant();
-            if (lower.Contains("appointment") || lower.Contains("book"))
-            {
-                var appointmentGuidance = await GetLocalizedSettingAsync("ChatbotAppointmentGuidance", normalizedLanguage,
-                    "Use the appointment module to create, reschedule, or cancel bookings.");
-
-                context.Sources.Add(new ChatKnowledgeSource
-                {
-                    SourceType = "Workflow",
-                    SourceName = "Appointment Guidance",
-                    SourcePath = role == "Patient" ? "/PatientPortal/Appointment" : "/Appointment",
-                    Excerpt = appointmentGuidance
-                });
-            }
-
-            if (lower.Contains("bill") || lower.Contains("payment") || lower.Contains("invoice"))
-            {
-                var billingGuidance = await GetLocalizedSettingAsync("ChatbotBillingGuidance", normalizedLanguage,
-                    "Use the billing module to review invoices, payment status, and outstanding balances.");
-
-                context.Sources.Add(new ChatKnowledgeSource
-                {
-                    SourceType = "Workflow",
-                    SourceName = "Billing Guidance",
-                    SourcePath = role == "Patient" ? "/PatientPortal/Billing" : "/Billing",
-                    Excerpt = billingGuidance
-                });
-            }
-
-            if (role == "Patient")
-            {
-                var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
-                if (!string.IsNullOrWhiteSpace(userId))
-                {
-                    var patient = await _context.Patients.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == userId);
-                    if (patient != null)
-                    {
-                        var upcomingAppointments = await _context.Appointments.AsNoTracking()
-                            .Where(a => a.PatientId == patient.Id && a.AppointmentDate.Date >= DateTime.Now.Date)
-                            .OrderBy(a => a.AppointmentDate)
-                            .Take(3)
-                            .Select(a => new { a.AppointmentDate, a.Status })
-                            .ToListAsync();
-
-                        var pendingBills = await _context.Bills.AsNoTracking()
-                            .Where(b => b.PatientId == patient.Id && b.Status != "Paid")
-                            .Select(b => new { b.PendingAmount })
-                            .ToListAsync();
-
-                        var outstanding = pendingBills.Sum(b => b.PendingAmount);
-                        builder.AppendLine($"Patient Context: UpcomingAppointments={upcomingAppointments.Count}, PendingBills={pendingBills.Count}, Outstanding={outstanding:0.##}");
-
-                        if (upcomingAppointments.Count > 0)
-                        {
-                            builder.AppendLine($"Nearest Appointment Date: {upcomingAppointments[0].AppointmentDate:yyyy-MM-dd}");
-                        }
-
-                        context.Sources.Add(new ChatKnowledgeSource
-                        {
-                            SourceType = "Patient Data",
-                            SourceName = "Patient Appointment Summary",
-                            SourcePath = "/PatientPortal/Appointment",
-                            Excerpt = $"Upcoming appointments: {upcomingAppointments.Count}"
-                        });
-
-                        context.Sources.Add(new ChatKnowledgeSource
-                        {
-                            SourceType = "Patient Data",
-                            SourceName = "Patient Billing Summary",
-                            SourcePath = "/PatientPortal/Billing",
-                            Excerpt = $"Pending bills: {pendingBills.Count}, Outstanding: {outstanding:0.##}"
-                        });
-                    }
-                }
-            }
-
-            if (context.Sources.Count == 0)
-            {
-                context.Sources.Add(new ChatKnowledgeSource
-                {
-                    SourceType = "Fallback",
-                    SourceName = "General Support Guidance",
-                    SourcePath = "/Dashboard",
-                    Excerpt = "No specific knowledge source matched this query. Use module navigation and support contacts."
-                });
-            }
-
-            builder.AppendLine("Grounding Sources:");
-            foreach (var source in context.Sources.Take(8))
-            {
-                builder.AppendLine($"- [{source.SourceType}] {source.SourceName}: {source.Excerpt} (Path: {source.SourcePath})");
-            }
-
-            context.SystemContext = builder.ToString();
-            return context;
+            return string.Join('\n', lines);
         }
 
-        private async Task<string> GetLocalizedSettingAsync(string baseKey, string languageCode, string fallback)
-        {
-            var langSpecific = await _settingService.GetSettingValueAsync($"{baseKey}.{languageCode}");
-            if (!string.IsNullOrWhiteSpace(langSpecific))
-            {
-                return langSpecific;
-            }
-
-            var defaultValue = await _settingService.GetSettingValueAsync($"{baseKey}.en");
-            return string.IsNullOrWhiteSpace(defaultValue) ? fallback : defaultValue;
-        }
-
-        private static HashSet<string> Tokenize(string message)
-        {
-            var chars = message.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : ' ').ToArray();
-            return chars
-                .AsSpan()
-                .ToString()
-                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                .Where(t => t.Length >= 3)
-                .Take(12)
-                .ToHashSet();
-        }
-
-        private static string ResolveRole(ClaimsPrincipal user)
-        {
-            if (user.IsInRole("Patient")) return "Patient";
-            if (user.IsInRole("SuperAdmin")) return "SuperAdmin";
-            if (user.IsInRole("Admin")) return "Admin";
-            if (user.IsInRole("Doctor")) return "Doctor";
-            if (user.IsInRole("Nurse")) return "Nurse";
-            return "Staff";
-        }
-
-        private static string DetectCategory(string message)
-        {
-            var lower = message.ToLowerInvariant();
-            if (lower.Contains("appointment") || lower.Contains("book") || lower.Contains("schedule")) return "Appointment";
-            if (lower.Contains("bill") || lower.Contains("invoice") || lower.Contains("payment")) return "Billing";
-            if (lower.Contains("help") || lower.Contains("support") || lower.Contains("contact")) return "Support";
-            return "Navigation";
-        }
-
-        private static string NormalizeLanguage(string? languageCode)
-        {
-            if (string.IsNullOrWhiteSpace(languageCode))
-            {
-                return "en";
-            }
-
-            var normalized = languageCode.Trim().ToLowerInvariant();
-            return normalized.Length <= 5 ? normalized : "en";
-        }
-
-        private static bool MatchesAnyToken(IEnumerable<string> tokens, params string?[] values)
-        {
-            var haystack = string.Join(' ', values.Where(v => !string.IsNullOrWhiteSpace(v))).ToLowerInvariant();
-            return tokens.Any(t => haystack.Contains(t));
-        }
-
-        private static string Truncate(string input, int max)
-        {
-            if (string.IsNullOrWhiteSpace(input)) return string.Empty;
-            // CMS pages are stored as HTML: show (and send to the model) plain text, not tags.
-            input = System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Replace(input, "<[^>]+>", " "));
-            input = System.Text.RegularExpressions.Regex.Replace(input, @"\s+", " ").Trim();
-            if (input.Length <= max) return input;
-            return input[..max] + "...";
-        }
+        /// <summary>Website pages are stored as HTML: only their text is used.</summary>
+        private static string Plain(string? html) => string.IsNullOrWhiteSpace(html) ? ""
+            : Regex.Replace(WebUtility.HtmlDecode(Regex.Replace(Regex.Replace(html, @"<(script|style)\b.*?</\1>", " ", RegexOptions.Singleline | RegexOptions.IgnoreCase), "<[^>]+>", " ")), @"\s+", " ").Trim();
     }
 }

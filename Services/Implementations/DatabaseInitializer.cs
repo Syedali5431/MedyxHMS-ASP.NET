@@ -870,12 +870,10 @@ END");
             await EnsureSystemSettingAsync("ChatbotEnabledForStaff", "true", "bool", "Chatbot", "Allow chatbot access for staff users.");
             await EnsureSystemSettingAsync("ChatbotEnabledForAdmins", "true", "bool", "Chatbot", "Allow chatbot access for admin and superadmin users.");
             await EnsureSystemSettingAsync("ChatbotEnableEscalation", "true", "bool", "Chatbot", "Allow escalation handoff workflow.");
-            await EnsureSystemSettingAsync("ChatbotEnableAppointmentGuidance", "true", "bool", "Chatbot", "Enable appointment guided assistance.");
-            await EnsureSystemSettingAsync("ChatbotEnableBillingGuidance", "true", "bool", "Chatbot", "Enable billing/payment guided assistance.");
             await EnsureSystemSettingAsync("ChatbotEnableMultilingual", "false", "bool", "Chatbot", "Enable multilingual strategy in chatbot responses.");
             await EnsureSystemSettingAsync("ChatbotSupportedLanguages", "en,es,fr,ar", "string", "Chatbot", "Supported language codes for chatbot usage.");
             await EnsureSystemSettingAsync("ChatbotDefaultLanguage", "en", "string", "Chatbot", "Default chatbot language.");
-            await EnsureSystemSettingAsync("ChatbotModel", "gpt-4o-mini", "string", "Chatbot", "Configured provider model for chatbot responses.");
+            await EnsureSystemSettingAsync("ChatbotModel", "", "string", "Chatbot", "Model of the help assistant. Empty: the one in the server configuration.");
             await EnsureSystemSettingAsync("ChatbotTemperature", "0.2", "decimal", "Chatbot", "Configured model temperature for chatbot responses.");
             await EnsureSystemSettingAsync("ChatbotMaxTokens", "350", "int", "Chatbot", "Configured max token target for chatbot responses.");
             await EnsureSystemSettingAsync("ChatbotHourlyUsageLimit", "100", "int", "Chatbot", "Per-user per-hour chatbot request cap.");
@@ -886,8 +884,6 @@ END");
             await EnsureSystemSettingAsync("ChatbotEnablePiiRedaction", "true", "bool", "Chatbot", "Enable PII redaction for chatbot event log details.");
             await EnsureSystemSettingAsync("ChatbotRedactionLevel", "Standard", "string", "Chatbot", "PII redaction level: Minimal, Standard, Strict.");
             await EnsureSystemSettingAsync("ChatbotDeleteUnconsentedData", "true", "bool", "Chatbot", "Delete retained chat data when data-retention consent is revoked.");
-            await EnsureSystemSettingAsync("ChatbotAppointmentGuidance.en", "To book: open Appointment module, choose doctor, date, and confirm slot.", "string", "Chatbot", "English appointment guidance template.");
-            await EnsureSystemSettingAsync("ChatbotBillingGuidance.en", "To pay bills: open Billing module, review invoice, choose method, and submit payment.", "string", "Chatbot", "English billing guidance template.");
         }
 
         private async Task SeedLicenseDefaultsAsync()

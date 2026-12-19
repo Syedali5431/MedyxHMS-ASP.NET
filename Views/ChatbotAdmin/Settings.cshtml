@@ -1,10 +1,10 @@
 @model MedyxHMS.ViewModels.ChatbotAdminSettingsViewModel
 @{
-    ViewData["Title"] = "Chatbot Settings";
+    ViewData["Title"] = "Help Assistant Settings";
 }
 
 <div class="container py-4">
-    <h2 class="h4 mb-3">Chatbot Settings</h2>
+    <h2 class="h4 mb-3">Help Assistant Settings</h2>
 
     @if (TempData["SuccessMessage"] != null)
     {
@@ -15,30 +15,55 @@
         <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
     }
 
-    <form method="post" class="card border-0 shadow-sm">
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <h2 class="h6">Language model</h2>
+                    @if (!Model.IsLocal)
+                    {
+                        <p class="text-danger mb-1"><strong>External:</strong> questions leave the hospital's network.</p>
+                    }
+                    @if (Model.InstalledModels == null)
+                    {
+                        <p class="mb-0"><span class="badge text-bg-warning">Not reachable</span> Answers show the checked help text word for word.</p>
+                    }
+                    else
+                    {
+                        <p class="mb-0"><span class="badge text-bg-success">Running</span> @(Model.IsLocal ? "On the hospital's own server." : "") It puts several help topics into one answer.</p>
+                    }
+                </div>
+                <div class="col-md-5">
+                    <h2 class="h6">Help text</h2>
+                    <p class="mb-0">@Model.HelpTopics topics and the fields of @Model.HelpPages pages. Last changed @Model.HelpChanged.ToLocalTime().ToString("dd MMM yyyy HH:mm").</p>
+                    @foreach (var problem in Model.HelpProblems)
+                    {
+                        <p class="text-danger mb-0">@problem</p>
+                    }
+                </div>
+                <div class="col-md-2 text-md-end">
+                    <form method="post" asp-action="RefreshHelp"><button class="btn btn-outline-primary" type="submit">Read help again</button></form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" asp-action="Settings" class="card border-0 shadow-sm">
         @Html.AntiForgeryToken()
         <div class="card-body row g-3">
             <div class="col-md-4 form-check">
                 <input asp-for="Enabled" class="form-check-input" />
-                <label asp-for="Enabled" class="form-check-label">Enable Chatbot</label>
+                <label asp-for="Enabled" class="form-check-label">Assistant is on</label>
             </div>
             <div class="col-md-4 form-check">
                 <input asp-for="EnableEscalation" class="form-check-input" />
-                <label asp-for="EnableEscalation" class="form-check-label">Enable Escalation</label>
+                <label asp-for="EnableEscalation" class="form-check-label">Offer "Ask a person"</label>
             </div>
             <div class="col-md-4 form-check">
                 <input asp-for="EnableMultilingual" class="form-check-input" />
-                <label asp-for="EnableMultilingual" class="form-check-label">Enable Multilingual Strategy</label>
+                <label asp-for="EnableMultilingual" class="form-check-label">Answer in other languages (needs the model)</label>
             </div>
 
-            <div class="col-md-4 form-check">
-                <input asp-for="EnableAppointmentGuidance" class="form-check-input" />
-                <label asp-for="EnableAppointmentGuidance" class="form-check-label">Appointment Guidance</label>
-            </div>
-            <div class="col-md-4 form-check">
-                <input asp-for="EnableBillingGuidance" class="form-check-input" />
-                <label asp-for="EnableBillingGuidance" class="form-check-label">Billing Guidance</label>
-            </div>
 
             <div class="col-md-4 form-check">
                 <input asp-for="EnabledForPatients" class="form-check-input" />
@@ -55,7 +80,13 @@
 
             <div class="col-md-4">
                 <label asp-for="Model" class="form-label">Model</label>
-                <input asp-for="Model" class="form-control" />
+                <select asp-for="Model" class="form-select">
+                    <option value="">Server configuration (@(Model.ConfiguredModel.Length > 0 ? Model.ConfiguredModel : "no model"))</option>
+                    @foreach (var name in (Model.InstalledModels ?? Array.Empty<string>()).Append(Model.Model ?? "").Where(n => n.Length > 0).Distinct())
+                    {
+                        <option value="@name">@name</option>
+                    }
+                </select>
             </div>
             <div class="col-md-2">
                 <label asp-for="Temperature" class="form-label">Temperature</label>
@@ -66,7 +97,7 @@
                 <input asp-for="MaxTokens" class="form-control" />
             </div>
             <div class="col-md-2">
-                <label asp-for="UnresolvedThreshold" class="form-label">Unresolved Threshold</label>
+                <label asp-for="UnresolvedThreshold" class="form-label">Certainty needed (0 to 1)</label>
                 <input asp-for="UnresolvedThreshold" class="form-control" step="0.01" />
             </div>
             <div class="col-md-2">
@@ -75,7 +106,7 @@
             </div>
 
             <div class="col-md-6">
-                <label asp-for="SupportedLanguagesCsv" class="form-label">Supported Languages (CSV)</label>
+                <label asp-for="SupportedLanguagesCsv" class="form-label">Languages (codes, with commas)</label>
                 <input asp-for="SupportedLanguagesCsv" class="form-control" />
             </div>
             <div class="col-md-3">
@@ -93,7 +124,7 @@
             </div>
             <div class="col-md-4 form-check">
                 <input asp-for="EnablePiiRedaction" class="form-check-input" />
-                <label asp-for="EnablePiiRedaction" class="form-check-label">Enable PII Redaction</label>
+                <label asp-for="EnablePiiRedaction" class="form-check-label">Remove numbers, emails and phone numbers</label>
             </div>
             <div class="col-md-2">
                 <label asp-for="RedactionLevel" class="form-label">Redaction Level</label>

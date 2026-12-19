@@ -16,12 +16,15 @@ namespace MedyxHMS.Services.Implementations
         private readonly ApplicationDbContext _dbContext;
         private readonly ILogger<ChatbotConsentService> _logger;
 
-        // Current consent version - increment when terms change
-        private const string CURRENT_CONSENT_VERSION = "1.0";
+        private readonly Assistant.IAssistantModel _model;
 
-        public ChatbotConsentService(ApplicationDbContext dbContext, ILogger<ChatbotConsentService> logger)
+        /// <summary>Raise the number when the terms change. Local and external processing need separate consent.</summary>
+        public string CurrentVersion => _model.IsLocal ? "2.0" : "2.0-ext";
+
+        public ChatbotConsentService(ApplicationDbContext dbContext, Assistant.IAssistantModel model, ILogger<ChatbotConsentService> logger)
         {
             _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
+            _model = model;
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
@@ -61,6 +64,9 @@ namespace MedyxHMS.Services.Implementations
             {
                 return false;
             }
+
+            // Older terms, or terms for the other kind of processing, do not count.
+            if (consent.ConsentVersion != CurrentVersion) return false;
 
             // For additional safety: if user never explicitly accepted AI processing, deny
             if (!consent.ConsentedToAiProcessing)
@@ -246,7 +252,7 @@ namespace MedyxHMS.Services.Implementations
         {
             // Use AcceptConsentAsync with current version - it handles superseding previous consent
             return await AcceptConsentAsync(userId, aiProcessing, dataRetention, thirdPartyProcessing,
-                CURRENT_CONSENT_VERSION, ipAddress, userAgent);
+                CurrentVersion, ipAddress, userAgent);
         }
 
         /// <summary>
@@ -273,44 +279,17 @@ namespace MedyxHMS.Services.Implementations
         /// </summary>
         public async Task<string> GetConsentTermsAsync(string version)
         {
-            // For now, return hardcoded terms. In production, store in database or external file.
-            var terms = version switch
-            {
-                "1.0" => @"
-# MedyxHMS Chatbot - Consent & Privacy Terms (v1.0)
-
-## What is the MedyxHMS Chatbot?
-The MedyxHMS Chatbot is an AI-powered assistant that helps you navigate the hospital's services, find information about appointments, billing, policies, and connect with support.
-
-## AI Processing & OpenAI
-This chatbot is powered by **OpenAI's GPT model**. When you ask a question:
-- Your message is sent to OpenAI's servers for processing
-- OpenAI may retain your data according to their Privacy Policy: https://openai.com/privacy
-- We retain conversation history for compliance and improvement purposes
-
-## Important Limitations
-âš ï¸ **The chatbot cannot provide medical advice, diagnosis, or treatment recommendations.**
-- Emergency issues are escalated to hospital staff
-- For medical concerns, please contact a licensed clinician
-
-## Your Data & Privacy
-- âœ“ Your consent is stored securely
-- âœ“ You can request your transcript history
-- âœ“ You can revoke consent at any time
-- âœ“ We comply with healthcare privacy regulations
-
-## By accepting, you agree to:
-1. **AI Processing**: Your messages will be processed by OpenAI's models
-2. **Data Retention**: We keep transcripts for up to 30 days for history and compliance
-3. **Third-Party Processing**: OpenAI processes your data per their Privacy Policy
-
----
-Last Updated: April 2026
-",
-                _ => "Unknown consent version"
-            };
-
-            return await Task.FromResult(terms);
+            var stored = await _dbContext.Settings.AsNoTracking().Where(x => x.Key == "ChatbotRetentionDays").Select(x => x.Value).FirstOrDefaultAsync();
+            var days = int.TryParse(stored, out var value) ? value : 90;
+            return "**Before you start**\n"
+                + "- This assistant explains how MedyxHMS is used. It gives no medical advice, and its answers can be wrong.\n"
+                + (version.EndsWith("-ext")
+                    ? $"- Your questions are sent to an external provider (model {_model.Name}) and processed there under that provider's terms.\n"
+                    : "- Your questions are processed on the hospital's own server. They are not sent to another company.\n")
+                + "- It cannot see patient records. Do not enter names or details of patients. Numbers, emails and phone numbers that look personal are removed before a question is stored.\n"
+                + "- The assistant is told which page you have open and which fields a form refuses, but never what you typed into it.\n"
+                + $"- Conversations are kept for {days} days. Administrators see questions that had no answer, so that the help can be improved.\n"
+                + "- You can delete your conversations and withdraw this consent at any time with the bin symbol at the top.";
         }
 
         /// <summary>
@@ -338,7 +317,7 @@ Last Updated: April 2026
                 return true;
             }
 
-            if (currentConsent.ConsentVersion != CURRENT_CONSENT_VERSION)
+            if (currentConsent.ConsentVersion != CurrentVersion)
             {
                 // Terms have been updated - requires renewal
                 return true;
