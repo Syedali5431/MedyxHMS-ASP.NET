@@ -27,7 +27,7 @@ namespace MedyxHMS.Controllers.PatientPortal
 
         private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
 
-        [HttpGet]
+        [HttpGet, HttpGet("/PatientPortal/DischargeReports")]
         public async Task<IActionResult> Index()
         {
             var patientId = await ResolveCurrentPatientIdAsync();

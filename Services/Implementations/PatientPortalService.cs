@@ -306,7 +306,7 @@ namespace MedyxHMS.Services.Implementations
         public async Task<bool> RescheduleAppointmentAsync(string appointmentId, DateTime newDate, TimeSpan newTime)
         {
             var appointment = await _context.Appointments.FirstOrDefaultAsync(a => a.Id.ToString() == appointmentId);
-            if (appointment == null || (appointment.Status != "Pending" && appointment.Status != "Confirmed"))
+            if (appointment == null || !Appointment.IsOpenStatus(appointment.Status))
                 return false;
 
             appointment.AppointmentDate = newDate.Add(newTime);
@@ -328,11 +328,12 @@ namespace MedyxHMS.Services.Implementations
         public async Task<bool> CancelAppointmentAsync(string appointmentId, string cancelReason)
         {
             var appointment = await _context.Appointments.FirstOrDefaultAsync(a => a.Id.ToString() == appointmentId);
-            if (appointment == null || (appointment.Status != "Pending" && appointment.Status != "Confirmed"))
+            if (appointment == null || !Appointment.IsOpenStatus(appointment.Status))
                 return false;
 
             appointment.Status = "Cancelled";
-            appointment.Notes = $"Cancelled by patient. Reason: {cancelReason}";
+            // The earlier notes stay: staff may have written something important there.
+            appointment.Notes = $"{appointment.Notes}\nCancelled by patient. Reason: {(string.IsNullOrWhiteSpace(cancelReason) ? "not given" : cancelReason.Trim())}".Trim();
 
             _context.Appointments.Update(appointment);
             await _context.SaveChangesAsync();

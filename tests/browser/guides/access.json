@@ -1,0 +1,3418 @@
+{
+ "superadmin": [
+  {
+   "menu": "Dashboard",
+   "url": "/Dashboard"
+  },
+  {
+   "menu": "Patient Charts > Charts",
+   "url": "/ClinicalChart"
+  },
+  {
+   "menu": "Patient Charts > Orders",
+   "url": "/Orders"
+  },
+  {
+   "menu": "Patient Charts > Results to Review",
+   "url": "/Results"
+  },
+  {
+   "menu": "Patient Charts > Clinical Alerts",
+   "url": "/DecisionSupport"
+  },
+  {
+   "menu": "Patient Charts > Alert Rules",
+   "url": "/DecisionSupport/Rules"
+  },
+  {
+   "menu": "Patient Charts > Emergency Access Review",
+   "url": "/ClinicalChart/AccessReview"
+  },
+  {
+   "menu": "Emergency > Emergency Board",
+   "url": "/Emergency"
+  },
+  {
+   "menu": "Emergency > Register Arrival",
+   "url": "/Emergency/Register"
+  },
+  {
+   "menu": "Emergency > Visits and Report",
+   "url": "/Emergency/Report"
+  },
+  {
+   "menu": "Emergency > Triage Categories",
+   "url": "/Emergency/Categories"
+  },
+  {
+   "menu": "Nursing > Ward Nursing",
+   "url": "/Nursing"
+  },
+  {
+   "menu": "Nursing > Medicine Round",
+   "url": "/Emar"
+  },
+  {
+   "menu": "Specialist Services > Specialist Services",
+   "url": "/Specialty"
+  },
+  {
+   "menu": "Bed Flow > Reservations and History",
+   "url": "/BedFlow"
+  },
+  {
+   "menu": "Laboratory Quality > Quality Control and Import",
+   "url": "/LabQuality"
+  },
+  {
+   "menu": "Imaging Worklist > Imaging Worklist",
+   "url": "/Imaging"
+  },
+  {
+   "menu": "Theatre Records > Theatre Records",
+   "url": "/TheatreRecords"
+  },
+  {
+   "menu": "Infection and Quality > Infection Control",
+   "url": "/InfectionControl"
+  },
+  {
+   "menu": "Infection and Quality > Quality Indicators",
+   "url": "/InfectionControl/Indicators"
+  },
+  {
+   "menu": "OPD > OPD Visits",
+   "url": "/OPD"
+  },
+  {
+   "menu": "OPD > New OPD Visit",
+   "url": "/OPD/Create"
+  },
+  {
+   "menu": "IPD > Admissions",
+   "url": "/IPD"
+  },
+  {
+   "menu": "IPD > New Admission",
+   "url": "/IPD/Create"
+  },
+  {
+   "menu": "IPD > Discharge Reports",
+   "url": "/Discharge"
+  },
+  {
+   "menu": "Pharmacy > Prescriptions",
+   "url": "/Prescription"
+  },
+  {
+   "menu": "Pharmacy > Medicines",
+   "url": "/Prescription/Medicines"
+  },
+  {
+   "menu": "Pathology > Lab Tests",
+   "url": "/Lab"
+  },
+  {
+   "menu": "Pathology > Results",
+   "url": "/Lab/Results"
+  },
+  {
+   "menu": "Pathology > Specimen Tracking",
+   "url": "/Lab/Samples"
+  },
+  {
+   "menu": "Radiology > Tests",
+   "url": "/Radiology"
+  },
+  {
+   "menu": "Radiology > Results",
+   "url": "/Radiology/Results"
+  },
+  {
+   "menu": "Blood Bank > Inventory",
+   "url": "/BloodBank"
+  },
+  {
+   "menu": "Blood Bank > Issue Blood",
+   "url": "/BloodBank/Issue"
+  },
+  {
+   "menu": "Ambulance > Vehicles",
+   "url": "/Ambulance"
+  },
+  {
+   "menu": "Ambulance > Dispatch Log",
+   "url": "/Ambulance/Dispatches"
+  },
+  {
+   "menu": "Ambulance > New Dispatch",
+   "url": "/Ambulance/Dispatch"
+  },
+  {
+   "menu": "Operation Theatre > OT Schedule",
+   "url": "/OperationTheatre"
+  },
+  {
+   "menu": "Operation Theatre > Add OT Case",
+   "url": "/OperationTheatre/Create"
+  },
+  {
+   "menu": "Operation Theatre > Theatre Availability",
+   "url": "/OperationTheatre/Availability"
+  },
+  {
+   "menu": "Operation Theatre > Theatres",
+   "url": "/OperationTheatre/Theatres"
+  },
+  {
+   "menu": "Staff Roster > Roster",
+   "url": "/Roster"
+  },
+  {
+   "menu": "Staff Roster > My Shifts",
+   "url": "/Roster/Mine"
+  },
+  {
+   "menu": "Purchasing > Requests and Orders",
+   "url": "/Procurement"
+  },
+  {
+   "menu": "Purchasing > Expiry Dates",
+   "url": "/Procurement/Expiry"
+  },
+  {
+   "menu": "Purchasing > Stock Transfers",
+   "url": "/Procurement/Transfers"
+  },
+  {
+   "menu": "Insurance Claims > Claims",
+   "url": "/Claims"
+  },
+  {
+   "menu": "Billing > Bills",
+   "url": "/Billing"
+  },
+  {
+   "menu": "Billing > New Bill",
+   "url": "/Billing/Create"
+  },
+  {
+   "menu": "Front Office > Overview",
+   "url": "/FrontOffice"
+  },
+  {
+   "menu": "Front Office > Visitors",
+   "url": "/FrontOffice/Visitors"
+  },
+  {
+   "menu": "Front Office > Complaints",
+   "url": "/FrontOffice/Complaints"
+  },
+  {
+   "menu": "Referral > Referrals",
+   "url": "/Referral"
+  },
+  {
+   "menu": "Referral > Create Referral",
+   "url": "/Referral/Create"
+  },
+  {
+   "menu": "Birth / Death > Birth Records",
+   "url": "/BirthDeath"
+  },
+  {
+   "menu": "Birth / Death > Death Records",
+   "url": "/BirthDeath/Deaths"
+  },
+  {
+   "menu": "Birth / Death > New Birth",
+   "url": "/BirthDeath/CreateBirth"
+  },
+  {
+   "menu": "Birth / Death > New Death",
+   "url": "/BirthDeath/CreateDeath"
+  },
+  {
+   "menu": "Human Resource > Attendance",
+   "url": "/Attendance"
+  },
+  {
+   "menu": "Human Resource > Leave",
+   "url": "/Leave"
+  },
+  {
+   "menu": "Human Resource > Leave Types",
+   "url": "/Leave/Types"
+  },
+  {
+   "menu": "Human Resource > Balances",
+   "url": "/Leave/Balances"
+  },
+  {
+   "menu": "Human Resource > Payroll",
+   "url": "/Payroll"
+  },
+  {
+   "menu": "Human Resource > Generate Payroll",
+   "url": "/Payroll/Generate"
+  },
+  {
+   "menu": "Finance",
+   "url": "/Report/FinancialReport"
+  },
+  {
+   "menu": "Certificates > Overview",
+   "url": "/Certificate"
+  },
+  {
+   "menu": "Certificates > Birth Certificate",
+   "url": "/Certificate/Birth"
+  },
+  {
+   "menu": "Certificates > Death Certificate",
+   "url": "/Certificate/Death"
+  },
+  {
+   "menu": "Certificates > Generate Certificate",
+   "url": "/Certificate/GenerateCertificate"
+  },
+  {
+   "menu": "Certificates > Patient / Staff ID Card",
+   "url": "/Certificate/GenerateIdCard"
+  },
+  {
+   "menu": "Reports > Reports Workspace",
+   "url": "/Report"
+  },
+  {
+   "menu": "Reports > Report Details",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "Reports > R1 - Daily Transaction Report",
+   "url": "/Report?reportKey=R1"
+  },
+  {
+   "menu": "Reports > R2 - All Transaction Report",
+   "url": "/Report?reportKey=R2"
+  },
+  {
+   "menu": "Reports > R6 - OPD Balance Report",
+   "url": "/Report?reportKey=R6"
+  },
+  {
+   "menu": "Reports > R7 - IPD Balance Report",
+   "url": "/Report?reportKey=R7"
+  },
+  {
+   "menu": "Reports > R20 - TPA Report",
+   "url": "/Report?reportKey=R20"
+  },
+  {
+   "menu": "Reports > R21 - Income Report",
+   "url": "/Report?reportKey=R21"
+  },
+  {
+   "menu": "Reports > R22 - Income Group Report",
+   "url": "/Report?reportKey=R22"
+  },
+  {
+   "menu": "Reports > R23 - Expense Report",
+   "url": "/Report?reportKey=R23"
+  },
+  {
+   "menu": "Reports > R24 - Expense Group Report",
+   "url": "/Report?reportKey=R24"
+  },
+  {
+   "menu": "Reports > R39 - Patient Bill Report",
+   "url": "/Report?reportKey=R39"
+  },
+  {
+   "menu": "Reports > R41 - Department Report",
+   "url": "/Report?reportKey=R41"
+  },
+  {
+   "menu": "Reports > R42 - Financial Report",
+   "url": "/Report?reportKey=R42"
+  },
+  {
+   "menu": "Reports > R43 - Occupancy Report",
+   "url": "/Report?reportKey=R43"
+  },
+  {
+   "menu": "Reports > R3 - Appointment Report",
+   "url": "/Report?reportKey=R3"
+  },
+  {
+   "menu": "Reports > R4 - OPD Report",
+   "url": "/Report?reportKey=R4"
+  },
+  {
+   "menu": "Reports > R5 - IPD Report",
+   "url": "/Report?reportKey=R5"
+  },
+  {
+   "menu": "Reports > R8 - OPD Discharged Patient Report",
+   "url": "/Report?reportKey=R8"
+  },
+  {
+   "menu": "Reports > R9 - IPD Discharged Patient Report",
+   "url": "/Report?reportKey=R9"
+  },
+  {
+   "menu": "Reports > R14 - Operation Theatre (OT) Report",
+   "url": "/Report?reportKey=R14"
+  },
+  {
+   "menu": "Reports > R18 - Live Consultation Report",
+   "url": "/Report?reportKey=R18"
+  },
+  {
+   "menu": "Reports > R19 - Live Meeting Report",
+   "url": "/Report?reportKey=R19"
+  },
+  {
+   "menu": "Reports > R38 - Patient Visit Report",
+   "url": "/Report?reportKey=R38"
+  },
+  {
+   "menu": "Reports > R40 - Referral Report",
+   "url": "/Report?reportKey=R40"
+  },
+  {
+   "menu": "Reports > R50 - Discharge Summary Report",
+   "url": "/Report?reportKey=R50"
+  },
+  {
+   "menu": "Reports > R12 - Pathology Patient Report",
+   "url": "/Report?reportKey=R12"
+  },
+  {
+   "menu": "Reports > R13 - Radiology Patient Report",
+   "url": "/Report?reportKey=R13"
+  },
+  {
+   "menu": "Reports > R10 - Pharmacy Balance Report",
+   "url": "/Report?reportKey=R10"
+  },
+  {
+   "menu": "Reports > R11 - Expiry Medicine Report",
+   "url": "/Report?reportKey=R11"
+  },
+  {
+   "menu": "Reports > R15 - Blood Issue Report",
+   "url": "/Report?reportKey=R15"
+  },
+  {
+   "menu": "Reports > R16 - Blood Component Issue Report",
+   "url": "/Report?reportKey=R16"
+  },
+  {
+   "menu": "Reports > R17 - Blood Donor Report",
+   "url": "/Report?reportKey=R17"
+  },
+  {
+   "menu": "Reports > R34 - Inventory Stock Report",
+   "url": "/Report?reportKey=R34"
+  },
+  {
+   "menu": "Reports > R35 - Inventory Item Report",
+   "url": "/Report?reportKey=R35"
+  },
+  {
+   "menu": "Reports > R36 - Inventory Issue Report",
+   "url": "/Report?reportKey=R36"
+  },
+  {
+   "menu": "Reports > R28 - Payroll Month Report",
+   "url": "/Report?reportKey=R28"
+  },
+  {
+   "menu": "Reports > R29 - Payroll Report",
+   "url": "/Report?reportKey=R29"
+  },
+  {
+   "menu": "Reports > R30 - Staff Attendance Report",
+   "url": "/Report?reportKey=R30"
+  },
+  {
+   "menu": "Reports > R44 - Staff Report",
+   "url": "/Report?reportKey=R44"
+  },
+  {
+   "menu": "Reports > R26 - Birth Report",
+   "url": "/Report?reportKey=R26"
+  },
+  {
+   "menu": "Reports > R27 - Death Report",
+   "url": "/Report?reportKey=R27"
+  },
+  {
+   "menu": "Reports > R25 - Ambulance Report",
+   "url": "/Report?reportKey=R25"
+  },
+  {
+   "menu": "Reports > R31 - User Log Report",
+   "url": "/Report?reportKey=R31"
+  },
+  {
+   "menu": "Reports > R32 - Patient Login Credential Report",
+   "url": "/Report?reportKey=R32"
+  },
+  {
+   "menu": "Reports > R33 - Email / SMS Log Report",
+   "url": "/Report?reportKey=R33"
+  },
+  {
+   "menu": "Reports > R37 - Audit Trail Report",
+   "url": "/Report?reportKey=R37"
+  },
+  {
+   "menu": "Reports > R45 - Report Builder / Template",
+   "url": "/Report?reportKey=R45"
+  },
+  {
+   "menu": "Reports > R46 - Report Scheduler",
+   "url": "/Report?reportKey=R46"
+  },
+  {
+   "menu": "Reports > R47 - Generated Reports Archive",
+   "url": "/Report?reportKey=R47"
+  },
+  {
+   "menu": "Reports > R48 - Legacy PHP Report Import",
+   "url": "/Report?reportKey=R48"
+  },
+  {
+   "menu": "Reports > R49 - Report Preview",
+   "url": "/Report?reportKey=R49"
+  },
+  {
+   "menu": "Notifications",
+   "url": "/Notifications"
+  },
+  {
+   "menu": "TPA Management > Providers",
+   "url": "/Tpa"
+  },
+  {
+   "menu": "TPA Management > Claims",
+   "url": "/Tpa/Claims"
+  },
+  {
+   "menu": "TPA Management > New Claim",
+   "url": "/Tpa/CreateClaim"
+  },
+  {
+   "menu": "TPA Management > Add Provider",
+   "url": "/Tpa/Create"
+  },
+  {
+   "menu": "Inventory > Items",
+   "url": "/Inventory"
+  },
+  {
+   "menu": "Inventory > Transactions",
+   "url": "/Inventory/Transactions"
+  },
+  {
+   "menu": "Inventory > Low Stock",
+   "url": "/Inventory/LowStock"
+  },
+  {
+   "menu": "Inventory > Vendors",
+   "url": "/Vendors"
+  },
+  {
+   "menu": "Inventory > Purchase Bills",
+   "url": "/PurchaseBills"
+  },
+  {
+   "menu": "Inventory > Record Consumption",
+   "url": "/Inventory/Consume"
+  },
+  {
+   "menu": "Inventory > Consumption Report",
+   "url": "/Inventory/Consumption"
+  },
+  {
+   "menu": "Inventory > Add Item",
+   "url": "/Inventory/Create"
+  },
+  {
+   "menu": "Messaging > Inbox",
+   "url": "/Messaging"
+  },
+  {
+   "menu": "Messaging > Sent",
+   "url": "/Messaging/Sent"
+  },
+  {
+   "menu": "Messaging > Compose",
+   "url": "/Messaging/Compose"
+  },
+  {
+   "menu": "Messaging > Broadcast",
+   "url": "/Messaging/Broadcast"
+  },
+  {
+   "menu": "Download Center > Files",
+   "url": "/DownloadCenter"
+  },
+  {
+   "menu": "Download Center > Upload",
+   "url": "/DownloadCenter/Upload"
+  },
+  {
+   "menu": "Live Consultation > Sessions",
+   "url": "/LiveConsultation"
+  },
+  {
+   "menu": "Live Consultation > Schedule",
+   "url": "/LiveConsultation/Schedule"
+  },
+  {
+   "menu": "Bed Management > Bed Overview",
+   "url": "/BedManagement"
+  },
+  {
+   "menu": "Bed Management > Add Bed",
+   "url": "/BedManagement/Create"
+  },
+  {
+   "menu": "Website CMS > Pages",
+   "url": "/Cms"
+  },
+  {
+   "menu": "Website CMS > Notices",
+   "url": "/Cms/Notices"
+  },
+  {
+   "menu": "Website CMS > Menu",
+   "url": "/Cms/Menu"
+  },
+  {
+   "menu": "Website CMS > Booking Requests",
+   "url": "/Cms/AppointmentRequests"
+  },
+  {
+   "menu": "Website CMS > Notification Settings",
+   "url": "/Cms/NotificationSettings"
+  },
+  {
+   "menu": "Website CMS > Site Settings",
+   "url": "/PublicSiteAdmin/Settings"
+  },
+  {
+   "menu": "Website CMS > View Public Site",
+   "url": "/Site"
+  },
+  {
+   "menu": "Chatbot Admin > Settings",
+   "url": "/ChatbotAdmin/Settings"
+  },
+  {
+   "menu": "Chatbot Admin > Analytics",
+   "url": "/ChatbotAdmin/Analytics"
+  },
+  {
+   "menu": "Chatbot Admin > Escalations",
+   "url": "/ChatbotAdmin/Escalations"
+  },
+  {
+   "menu": "Audit Logs",
+   "url": "/Audit"
+  },
+  {
+   "menu": "Setup / Settings > App Config",
+   "url": "/PublicSiteAdmin/Settings"
+  },
+  {
+   "menu": "Setup / Settings > Hospitals / Branches",
+   "url": "/Hospital"
+  },
+  {
+   "menu": "Setup / Settings > Printers",
+   "url": "/PrintSettings"
+  },
+  {
+   "menu": "Setup / Settings > Security & Backups",
+   "url": "/SecuritySettings"
+  },
+  {
+   "menu": "Setup / Settings > Accounts Approval",
+   "url": "/AccountsApproval"
+  },
+  {
+   "menu": "Setup / Settings > Password Mgmt",
+   "url": "/AccountsApproval/Passwords"
+  },
+  {
+   "menu": "Setup / Settings > Module Management",
+   "url": "/ModuleManagement"
+  },
+  {
+   "menu": "Setup / Settings > User Module Access",
+   "url": "/ModuleManagement/Users"
+  },
+  {
+   "menu": "Setup / Settings > License",
+   "url": "/License"
+  },
+  {
+   "menu": "Quality & Compliance > Quality Dashboard",
+   "url": "/Quality"
+  },
+  {
+   "menu": "Quality & Compliance > Report Incident",
+   "url": "/Quality/ReportIncident"
+  },
+  {
+   "menu": "Quality & Compliance > Incidents",
+   "url": "/Quality/Incidents"
+  },
+  {
+   "menu": "Quality & Compliance > Corrective Actions",
+   "url": "/Quality/Capa"
+  },
+  {
+   "menu": "Quality & Compliance > Controlled Documents",
+   "url": "/QualityDocuments"
+  },
+  {
+   "menu": "Quality & Compliance > Internal Audits",
+   "url": "/InternalAudit"
+  },
+  {
+   "menu": "Quality & Compliance > Training Records",
+   "url": "/Training"
+  },
+  {
+   "menu": "Quality & Compliance > Equipment Register",
+   "url": "/Equipment"
+  },
+  {
+   "menu": "System Management > Report List",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "System Management > Create Report",
+   "url": "/SystemManagement/CreateReport"
+  },
+  {
+   "menu": "System Management > Edit Report",
+   "url": "/SystemManagement/EditReport"
+  },
+  {
+   "menu": "System Management > Download Report",
+   "url": "/SystemManagement/DownloadReport"
+  },
+  {
+   "menu": "System Management > User Management",
+   "url": "/SystemManagement/UserManagement"
+  },
+  {
+   "menu": "System Management > Theme Management",
+   "url": "/SystemManagement/ThemeManagement"
+  }
+ ],
+ "admin": [
+  {
+   "menu": "Dashboard",
+   "url": "/Dashboard"
+  },
+  {
+   "menu": "Patient Charts > Charts",
+   "url": "/ClinicalChart"
+  },
+  {
+   "menu": "Patient Charts > Orders",
+   "url": "/Orders"
+  },
+  {
+   "menu": "Patient Charts > Results to Review",
+   "url": "/Results"
+  },
+  {
+   "menu": "Patient Charts > Clinical Alerts",
+   "url": "/DecisionSupport"
+  },
+  {
+   "menu": "Patient Charts > Alert Rules",
+   "url": "/DecisionSupport/Rules"
+  },
+  {
+   "menu": "Patient Charts > Emergency Access Review",
+   "url": "/ClinicalChart/AccessReview"
+  },
+  {
+   "menu": "Emergency > Emergency Board",
+   "url": "/Emergency"
+  },
+  {
+   "menu": "Emergency > Register Arrival",
+   "url": "/Emergency/Register"
+  },
+  {
+   "menu": "Emergency > Visits and Report",
+   "url": "/Emergency/Report"
+  },
+  {
+   "menu": "Emergency > Triage Categories",
+   "url": "/Emergency/Categories"
+  },
+  {
+   "menu": "Nursing > Ward Nursing",
+   "url": "/Nursing"
+  },
+  {
+   "menu": "Nursing > Medicine Round",
+   "url": "/Emar"
+  },
+  {
+   "menu": "Specialist Services > Specialist Services",
+   "url": "/Specialty"
+  },
+  {
+   "menu": "Bed Flow > Reservations and History",
+   "url": "/BedFlow"
+  },
+  {
+   "menu": "Laboratory Quality > Quality Control and Import",
+   "url": "/LabQuality"
+  },
+  {
+   "menu": "Imaging Worklist > Imaging Worklist",
+   "url": "/Imaging"
+  },
+  {
+   "menu": "Theatre Records > Theatre Records",
+   "url": "/TheatreRecords"
+  },
+  {
+   "menu": "Infection and Quality > Infection Control",
+   "url": "/InfectionControl"
+  },
+  {
+   "menu": "Infection and Quality > Quality Indicators",
+   "url": "/InfectionControl/Indicators"
+  },
+  {
+   "menu": "Appointments > All Appointments",
+   "url": "/Appointment"
+  },
+  {
+   "menu": "Appointments > Calendar",
+   "url": "/Appointment/Calendar"
+  },
+  {
+   "menu": "Appointments > Schedule New",
+   "url": "/Appointment/Create"
+  },
+  {
+   "menu": "OPD > OPD Visits",
+   "url": "/OPD"
+  },
+  {
+   "menu": "OPD > New OPD Visit",
+   "url": "/OPD/Create"
+  },
+  {
+   "menu": "IPD > Admissions",
+   "url": "/IPD"
+  },
+  {
+   "menu": "IPD > New Admission",
+   "url": "/IPD/Create"
+  },
+  {
+   "menu": "IPD > Discharge Reports",
+   "url": "/Discharge"
+  },
+  {
+   "menu": "Pharmacy > Prescriptions",
+   "url": "/Prescription"
+  },
+  {
+   "menu": "Pharmacy > Medicines",
+   "url": "/Prescription/Medicines"
+  },
+  {
+   "menu": "Pathology > Lab Tests",
+   "url": "/Lab"
+  },
+  {
+   "menu": "Pathology > Results",
+   "url": "/Lab/Results"
+  },
+  {
+   "menu": "Pathology > Specimen Tracking",
+   "url": "/Lab/Samples"
+  },
+  {
+   "menu": "Radiology > Tests",
+   "url": "/Radiology"
+  },
+  {
+   "menu": "Radiology > Results",
+   "url": "/Radiology/Results"
+  },
+  {
+   "menu": "Blood Bank > Inventory",
+   "url": "/BloodBank"
+  },
+  {
+   "menu": "Blood Bank > Issue Blood",
+   "url": "/BloodBank/Issue"
+  },
+  {
+   "menu": "Ambulance > Vehicles",
+   "url": "/Ambulance"
+  },
+  {
+   "menu": "Ambulance > Dispatch Log",
+   "url": "/Ambulance/Dispatches"
+  },
+  {
+   "menu": "Ambulance > New Dispatch",
+   "url": "/Ambulance/Dispatch"
+  },
+  {
+   "menu": "Operation Theatre > OT Schedule",
+   "url": "/OperationTheatre"
+  },
+  {
+   "menu": "Operation Theatre > Add OT Case",
+   "url": "/OperationTheatre/Create"
+  },
+  {
+   "menu": "Operation Theatre > Theatre Availability",
+   "url": "/OperationTheatre/Availability"
+  },
+  {
+   "menu": "Operation Theatre > Theatres",
+   "url": "/OperationTheatre/Theatres"
+  },
+  {
+   "menu": "Staff Roster > Roster",
+   "url": "/Roster"
+  },
+  {
+   "menu": "Staff Roster > My Shifts",
+   "url": "/Roster/Mine"
+  },
+  {
+   "menu": "Purchasing > Requests and Orders",
+   "url": "/Procurement"
+  },
+  {
+   "menu": "Purchasing > Expiry Dates",
+   "url": "/Procurement/Expiry"
+  },
+  {
+   "menu": "Purchasing > Stock Transfers",
+   "url": "/Procurement/Transfers"
+  },
+  {
+   "menu": "Insurance Claims > Claims",
+   "url": "/Claims"
+  },
+  {
+   "menu": "Billing > Bills",
+   "url": "/Billing"
+  },
+  {
+   "menu": "Billing > New Bill",
+   "url": "/Billing/Create"
+  },
+  {
+   "menu": "Front Office > Overview",
+   "url": "/FrontOffice"
+  },
+  {
+   "menu": "Front Office > Visitors",
+   "url": "/FrontOffice/Visitors"
+  },
+  {
+   "menu": "Front Office > Complaints",
+   "url": "/FrontOffice/Complaints"
+  },
+  {
+   "menu": "Referral > Referrals",
+   "url": "/Referral"
+  },
+  {
+   "menu": "Referral > Create Referral",
+   "url": "/Referral/Create"
+  },
+  {
+   "menu": "Patients > Patient List",
+   "url": "/Patient"
+  },
+  {
+   "menu": "Patients > Add Patient",
+   "url": "/Patient/Create"
+  },
+  {
+   "menu": "Birth / Death > Birth Records",
+   "url": "/BirthDeath"
+  },
+  {
+   "menu": "Birth / Death > Death Records",
+   "url": "/BirthDeath/Deaths"
+  },
+  {
+   "menu": "Birth / Death > New Birth",
+   "url": "/BirthDeath/CreateBirth"
+  },
+  {
+   "menu": "Birth / Death > New Death",
+   "url": "/BirthDeath/CreateDeath"
+  },
+  {
+   "menu": "Human Resource > Staff",
+   "url": "/Staff"
+  },
+  {
+   "menu": "Human Resource > Attendance",
+   "url": "/Attendance"
+  },
+  {
+   "menu": "Human Resource > Leave",
+   "url": "/Leave"
+  },
+  {
+   "menu": "Human Resource > Leave Types",
+   "url": "/Leave/Types"
+  },
+  {
+   "menu": "Human Resource > Balances",
+   "url": "/Leave/Balances"
+  },
+  {
+   "menu": "Human Resource > Payroll",
+   "url": "/Payroll"
+  },
+  {
+   "menu": "Human Resource > Generate Payroll",
+   "url": "/Payroll/Generate"
+  },
+  {
+   "menu": "Finance",
+   "url": "/Report/FinancialReport"
+  },
+  {
+   "menu": "Certificates > Overview",
+   "url": "/Certificate"
+  },
+  {
+   "menu": "Certificates > Birth Certificate",
+   "url": "/Certificate/Birth"
+  },
+  {
+   "menu": "Certificates > Death Certificate",
+   "url": "/Certificate/Death"
+  },
+  {
+   "menu": "Certificates > Generate Certificate",
+   "url": "/Certificate/GenerateCertificate"
+  },
+  {
+   "menu": "Certificates > Patient / Staff ID Card",
+   "url": "/Certificate/GenerateIdCard"
+  },
+  {
+   "menu": "Reports > Reports Workspace",
+   "url": "/Report"
+  },
+  {
+   "menu": "Reports > Report Details",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "Reports > R1 - Daily Transaction Report",
+   "url": "/Report?reportKey=R1"
+  },
+  {
+   "menu": "Reports > R2 - All Transaction Report",
+   "url": "/Report?reportKey=R2"
+  },
+  {
+   "menu": "Reports > R6 - OPD Balance Report",
+   "url": "/Report?reportKey=R6"
+  },
+  {
+   "menu": "Reports > R7 - IPD Balance Report",
+   "url": "/Report?reportKey=R7"
+  },
+  {
+   "menu": "Reports > R20 - TPA Report",
+   "url": "/Report?reportKey=R20"
+  },
+  {
+   "menu": "Reports > R21 - Income Report",
+   "url": "/Report?reportKey=R21"
+  },
+  {
+   "menu": "Reports > R22 - Income Group Report",
+   "url": "/Report?reportKey=R22"
+  },
+  {
+   "menu": "Reports > R23 - Expense Report",
+   "url": "/Report?reportKey=R23"
+  },
+  {
+   "menu": "Reports > R24 - Expense Group Report",
+   "url": "/Report?reportKey=R24"
+  },
+  {
+   "menu": "Reports > R39 - Patient Bill Report",
+   "url": "/Report?reportKey=R39"
+  },
+  {
+   "menu": "Reports > R41 - Department Report",
+   "url": "/Report?reportKey=R41"
+  },
+  {
+   "menu": "Reports > R42 - Financial Report",
+   "url": "/Report?reportKey=R42"
+  },
+  {
+   "menu": "Reports > R43 - Occupancy Report",
+   "url": "/Report?reportKey=R43"
+  },
+  {
+   "menu": "Reports > R3 - Appointment Report",
+   "url": "/Report?reportKey=R3"
+  },
+  {
+   "menu": "Reports > R4 - OPD Report",
+   "url": "/Report?reportKey=R4"
+  },
+  {
+   "menu": "Reports > R5 - IPD Report",
+   "url": "/Report?reportKey=R5"
+  },
+  {
+   "menu": "Reports > R8 - OPD Discharged Patient Report",
+   "url": "/Report?reportKey=R8"
+  },
+  {
+   "menu": "Reports > R9 - IPD Discharged Patient Report",
+   "url": "/Report?reportKey=R9"
+  },
+  {
+   "menu": "Reports > R14 - Operation Theatre (OT) Report",
+   "url": "/Report?reportKey=R14"
+  },
+  {
+   "menu": "Reports > R18 - Live Consultation Report",
+   "url": "/Report?reportKey=R18"
+  },
+  {
+   "menu": "Reports > R19 - Live Meeting Report",
+   "url": "/Report?reportKey=R19"
+  },
+  {
+   "menu": "Reports > R38 - Patient Visit Report",
+   "url": "/Report?reportKey=R38"
+  },
+  {
+   "menu": "Reports > R40 - Referral Report",
+   "url": "/Report?reportKey=R40"
+  },
+  {
+   "menu": "Reports > R50 - Discharge Summary Report",
+   "url": "/Report?reportKey=R50"
+  },
+  {
+   "menu": "Reports > R12 - Pathology Patient Report",
+   "url": "/Report?reportKey=R12"
+  },
+  {
+   "menu": "Reports > R13 - Radiology Patient Report",
+   "url": "/Report?reportKey=R13"
+  },
+  {
+   "menu": "Reports > R10 - Pharmacy Balance Report",
+   "url": "/Report?reportKey=R10"
+  },
+  {
+   "menu": "Reports > R11 - Expiry Medicine Report",
+   "url": "/Report?reportKey=R11"
+  },
+  {
+   "menu": "Reports > R15 - Blood Issue Report",
+   "url": "/Report?reportKey=R15"
+  },
+  {
+   "menu": "Reports > R16 - Blood Component Issue Report",
+   "url": "/Report?reportKey=R16"
+  },
+  {
+   "menu": "Reports > R17 - Blood Donor Report",
+   "url": "/Report?reportKey=R17"
+  },
+  {
+   "menu": "Reports > R34 - Inventory Stock Report",
+   "url": "/Report?reportKey=R34"
+  },
+  {
+   "menu": "Reports > R35 - Inventory Item Report",
+   "url": "/Report?reportKey=R35"
+  },
+  {
+   "menu": "Reports > R36 - Inventory Issue Report",
+   "url": "/Report?reportKey=R36"
+  },
+  {
+   "menu": "Reports > R28 - Payroll Month Report",
+   "url": "/Report?reportKey=R28"
+  },
+  {
+   "menu": "Reports > R29 - Payroll Report",
+   "url": "/Report?reportKey=R29"
+  },
+  {
+   "menu": "Reports > R30 - Staff Attendance Report",
+   "url": "/Report?reportKey=R30"
+  },
+  {
+   "menu": "Reports > R44 - Staff Report",
+   "url": "/Report?reportKey=R44"
+  },
+  {
+   "menu": "Reports > R26 - Birth Report",
+   "url": "/Report?reportKey=R26"
+  },
+  {
+   "menu": "Reports > R27 - Death Report",
+   "url": "/Report?reportKey=R27"
+  },
+  {
+   "menu": "Reports > R25 - Ambulance Report",
+   "url": "/Report?reportKey=R25"
+  },
+  {
+   "menu": "Reports > R31 - User Log Report",
+   "url": "/Report?reportKey=R31"
+  },
+  {
+   "menu": "Reports > R32 - Patient Login Credential Report",
+   "url": "/Report?reportKey=R32"
+  },
+  {
+   "menu": "Reports > R33 - Email / SMS Log Report",
+   "url": "/Report?reportKey=R33"
+  },
+  {
+   "menu": "Reports > R37 - Audit Trail Report",
+   "url": "/Report?reportKey=R37"
+  },
+  {
+   "menu": "Reports > R45 - Report Builder / Template",
+   "url": "/Report?reportKey=R45"
+  },
+  {
+   "menu": "Reports > R46 - Report Scheduler",
+   "url": "/Report?reportKey=R46"
+  },
+  {
+   "menu": "Reports > R47 - Generated Reports Archive",
+   "url": "/Report?reportKey=R47"
+  },
+  {
+   "menu": "Reports > R48 - Legacy PHP Report Import",
+   "url": "/Report?reportKey=R48"
+  },
+  {
+   "menu": "Reports > R49 - Report Preview",
+   "url": "/Report?reportKey=R49"
+  },
+  {
+   "menu": "Notifications",
+   "url": "/Notifications"
+  },
+  {
+   "menu": "TPA Management > Providers",
+   "url": "/Tpa"
+  },
+  {
+   "menu": "TPA Management > Claims",
+   "url": "/Tpa/Claims"
+  },
+  {
+   "menu": "TPA Management > New Claim",
+   "url": "/Tpa/CreateClaim"
+  },
+  {
+   "menu": "TPA Management > Add Provider",
+   "url": "/Tpa/Create"
+  },
+  {
+   "menu": "Inventory > Items",
+   "url": "/Inventory"
+  },
+  {
+   "menu": "Inventory > Transactions",
+   "url": "/Inventory/Transactions"
+  },
+  {
+   "menu": "Inventory > Low Stock",
+   "url": "/Inventory/LowStock"
+  },
+  {
+   "menu": "Inventory > Vendors",
+   "url": "/Vendors"
+  },
+  {
+   "menu": "Inventory > Purchase Bills",
+   "url": "/PurchaseBills"
+  },
+  {
+   "menu": "Inventory > Record Consumption",
+   "url": "/Inventory/Consume"
+  },
+  {
+   "menu": "Inventory > Consumption Report",
+   "url": "/Inventory/Consumption"
+  },
+  {
+   "menu": "Inventory > Add Item",
+   "url": "/Inventory/Create"
+  },
+  {
+   "menu": "Messaging > Inbox",
+   "url": "/Messaging"
+  },
+  {
+   "menu": "Messaging > Sent",
+   "url": "/Messaging/Sent"
+  },
+  {
+   "menu": "Messaging > Compose",
+   "url": "/Messaging/Compose"
+  },
+  {
+   "menu": "Messaging > Broadcast",
+   "url": "/Messaging/Broadcast"
+  },
+  {
+   "menu": "Download Center > Files",
+   "url": "/DownloadCenter"
+  },
+  {
+   "menu": "Download Center > Upload",
+   "url": "/DownloadCenter/Upload"
+  },
+  {
+   "menu": "Live Consultation > Sessions",
+   "url": "/LiveConsultation"
+  },
+  {
+   "menu": "Live Consultation > Schedule",
+   "url": "/LiveConsultation/Schedule"
+  },
+  {
+   "menu": "Bed Management > Bed Overview",
+   "url": "/BedManagement"
+  },
+  {
+   "menu": "Bed Management > Add Bed",
+   "url": "/BedManagement/Create"
+  },
+  {
+   "menu": "Website CMS > Pages",
+   "url": "/Cms"
+  },
+  {
+   "menu": "Website CMS > Notices",
+   "url": "/Cms/Notices"
+  },
+  {
+   "menu": "Website CMS > Menu",
+   "url": "/Cms/Menu"
+  },
+  {
+   "menu": "Website CMS > Booking Requests",
+   "url": "/Cms/AppointmentRequests"
+  },
+  {
+   "menu": "Website CMS > Notification Settings",
+   "url": "/Cms/NotificationSettings"
+  },
+  {
+   "menu": "Website CMS > Site Settings",
+   "url": "/PublicSiteAdmin/Settings"
+  },
+  {
+   "menu": "Website CMS > View Public Site",
+   "url": "/Site"
+  },
+  {
+   "menu": "Chatbot Admin > Settings",
+   "url": "/ChatbotAdmin/Settings"
+  },
+  {
+   "menu": "Chatbot Admin > Analytics",
+   "url": "/ChatbotAdmin/Analytics"
+  },
+  {
+   "menu": "Chatbot Admin > Escalations",
+   "url": "/ChatbotAdmin/Escalations"
+  },
+  {
+   "menu": "Audit Logs",
+   "url": "/Audit"
+  },
+  {
+   "menu": "Setup / Settings > App Config",
+   "url": "/PublicSiteAdmin/Settings"
+  },
+  {
+   "menu": "Setup / Settings > Hospitals / Branches",
+   "url": "/Hospital"
+  },
+  {
+   "menu": "Setup / Settings > Printers",
+   "url": "/PrintSettings"
+  },
+  {
+   "menu": "Setup / Settings > Accounts Approval",
+   "url": "/AccountsApproval"
+  },
+  {
+   "menu": "Setup / Settings > Password Mgmt",
+   "url": "/AccountsApproval/Passwords"
+  },
+  {
+   "menu": "Quality & Compliance > Quality Dashboard",
+   "url": "/Quality"
+  },
+  {
+   "menu": "Quality & Compliance > Report Incident",
+   "url": "/Quality/ReportIncident"
+  },
+  {
+   "menu": "Quality & Compliance > Incidents",
+   "url": "/Quality/Incidents"
+  },
+  {
+   "menu": "Quality & Compliance > Corrective Actions",
+   "url": "/Quality/Capa"
+  },
+  {
+   "menu": "Quality & Compliance > Controlled Documents",
+   "url": "/QualityDocuments"
+  },
+  {
+   "menu": "Quality & Compliance > Internal Audits",
+   "url": "/InternalAudit"
+  },
+  {
+   "menu": "Quality & Compliance > Training Records",
+   "url": "/Training"
+  },
+  {
+   "menu": "Quality & Compliance > Equipment Register",
+   "url": "/Equipment"
+  },
+  {
+   "menu": "System Management > Report List",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "System Management > Create Report",
+   "url": "/SystemManagement/CreateReport"
+  },
+  {
+   "menu": "System Management > Edit Report",
+   "url": "/SystemManagement/EditReport"
+  },
+  {
+   "menu": "System Management > Download Report",
+   "url": "/SystemManagement/DownloadReport"
+  },
+  {
+   "menu": "System Management > User Management",
+   "url": "/SystemManagement/UserManagement"
+  },
+  {
+   "menu": "System Management > Theme Management",
+   "url": "/SystemManagement/ThemeManagement"
+  }
+ ],
+ "doctor": [
+  {
+   "menu": "Dashboard",
+   "url": "/Dashboard"
+  },
+  {
+   "menu": "Patient Charts > Charts",
+   "url": "/ClinicalChart"
+  },
+  {
+   "menu": "Patient Charts > Orders",
+   "url": "/Orders"
+  },
+  {
+   "menu": "Patient Charts > Results to Review",
+   "url": "/Results"
+  },
+  {
+   "menu": "Patient Charts > Clinical Alerts",
+   "url": "/DecisionSupport"
+  },
+  {
+   "menu": "Patient Charts > Alert Rules",
+   "url": "/DecisionSupport/Rules"
+  },
+  {
+   "menu": "Emergency > Emergency Board",
+   "url": "/Emergency"
+  },
+  {
+   "menu": "Emergency > Register Arrival",
+   "url": "/Emergency/Register"
+  },
+  {
+   "menu": "Emergency > Visits and Report",
+   "url": "/Emergency/Report"
+  },
+  {
+   "menu": "Nursing > Ward Nursing",
+   "url": "/Nursing"
+  },
+  {
+   "menu": "Nursing > Medicine Round",
+   "url": "/Emar"
+  },
+  {
+   "menu": "Specialist Services > Specialist Services",
+   "url": "/Specialty"
+  },
+  {
+   "menu": "Bed Flow > Reservations and History",
+   "url": "/BedFlow"
+  },
+  {
+   "menu": "Imaging Worklist > Imaging Worklist",
+   "url": "/Imaging"
+  },
+  {
+   "menu": "Theatre Records > Theatre Records",
+   "url": "/TheatreRecords"
+  },
+  {
+   "menu": "Infection and Quality > Infection Control",
+   "url": "/InfectionControl"
+  },
+  {
+   "menu": "Infection and Quality > Quality Indicators",
+   "url": "/InfectionControl/Indicators"
+  },
+  {
+   "menu": "Appointments > All Appointments",
+   "url": "/Appointment"
+  },
+  {
+   "menu": "Appointments > Calendar",
+   "url": "/Appointment/Calendar"
+  },
+  {
+   "menu": "Appointments > Schedule New",
+   "url": "/Appointment/Create"
+  },
+  {
+   "menu": "OPD > OPD Visits",
+   "url": "/OPD"
+  },
+  {
+   "menu": "OPD > New OPD Visit",
+   "url": "/OPD/Create"
+  },
+  {
+   "menu": "IPD > Admissions",
+   "url": "/IPD"
+  },
+  {
+   "menu": "IPD > New Admission",
+   "url": "/IPD/Create"
+  },
+  {
+   "menu": "IPD > Discharge Reports",
+   "url": "/Discharge"
+  },
+  {
+   "menu": "Pharmacy > Prescriptions",
+   "url": "/Prescription"
+  },
+  {
+   "menu": "Pharmacy > Medicines",
+   "url": "/Prescription/Medicines"
+  },
+  {
+   "menu": "Pathology > Lab Tests",
+   "url": "/Lab"
+  },
+  {
+   "menu": "Pathology > Results",
+   "url": "/Lab/Results"
+  },
+  {
+   "menu": "Pathology > Specimen Tracking",
+   "url": "/Lab/Samples"
+  },
+  {
+   "menu": "Radiology > Tests",
+   "url": "/Radiology"
+  },
+  {
+   "menu": "Radiology > Results",
+   "url": "/Radiology/Results"
+  },
+  {
+   "menu": "Blood Bank > Inventory",
+   "url": "/BloodBank"
+  },
+  {
+   "menu": "Blood Bank > Issue Blood",
+   "url": "/BloodBank/Issue"
+  },
+  {
+   "menu": "Ambulance > Vehicles",
+   "url": "/Ambulance"
+  },
+  {
+   "menu": "Ambulance > Dispatch Log",
+   "url": "/Ambulance/Dispatches"
+  },
+  {
+   "menu": "Ambulance > New Dispatch",
+   "url": "/Ambulance/Dispatch"
+  },
+  {
+   "menu": "Operation Theatre > OT Schedule",
+   "url": "/OperationTheatre"
+  },
+  {
+   "menu": "Operation Theatre > Add OT Case",
+   "url": "/OperationTheatre/Create"
+  },
+  {
+   "menu": "Operation Theatre > Theatre Availability",
+   "url": "/OperationTheatre/Availability"
+  },
+  {
+   "menu": "Operation Theatre > Theatres",
+   "url": "/OperationTheatre/Theatres"
+  },
+  {
+   "menu": "Staff Roster > Roster",
+   "url": "/Roster"
+  },
+  {
+   "menu": "Staff Roster > My Shifts",
+   "url": "/Roster/Mine"
+  },
+  {
+   "menu": "Purchasing > Requests and Orders",
+   "url": "/Procurement"
+  },
+  {
+   "menu": "Purchasing > Expiry Dates",
+   "url": "/Procurement/Expiry"
+  },
+  {
+   "menu": "Referral > Referrals",
+   "url": "/Referral"
+  },
+  {
+   "menu": "Referral > Create Referral",
+   "url": "/Referral/Create"
+  },
+  {
+   "menu": "Patients > Patient List",
+   "url": "/Patient"
+  },
+  {
+   "menu": "Birth / Death > Birth Records",
+   "url": "/BirthDeath"
+  },
+  {
+   "menu": "Birth / Death > Death Records",
+   "url": "/BirthDeath/Deaths"
+  },
+  {
+   "menu": "Birth / Death > New Birth",
+   "url": "/BirthDeath/CreateBirth"
+  },
+  {
+   "menu": "Birth / Death > New Death",
+   "url": "/BirthDeath/CreateDeath"
+  },
+  {
+   "menu": "Human Resource > Attendance",
+   "url": "/Attendance"
+  },
+  {
+   "menu": "Human Resource > Leave",
+   "url": "/Leave"
+  },
+  {
+   "menu": "Certificates > Overview",
+   "url": "/Certificate"
+  },
+  {
+   "menu": "Certificates > Birth Certificate",
+   "url": "/Certificate/Birth"
+  },
+  {
+   "menu": "Certificates > Death Certificate",
+   "url": "/Certificate/Death"
+  },
+  {
+   "menu": "Reports > Reports Workspace",
+   "url": "/Report"
+  },
+  {
+   "menu": "Reports > Report Details",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "Reports > R50 - Discharge Summary Report",
+   "url": "/Report?reportKey=R50"
+  },
+  {
+   "menu": "Notifications",
+   "url": "/Notifications"
+  },
+  {
+   "menu": "TPA Management > Providers",
+   "url": "/Tpa"
+  },
+  {
+   "menu": "TPA Management > Claims",
+   "url": "/Tpa/Claims"
+  },
+  {
+   "menu": "TPA Management > New Claim",
+   "url": "/Tpa/CreateClaim"
+  },
+  {
+   "menu": "Inventory > Items",
+   "url": "/Inventory"
+  },
+  {
+   "menu": "Inventory > Transactions",
+   "url": "/Inventory/Transactions"
+  },
+  {
+   "menu": "Inventory > Low Stock",
+   "url": "/Inventory/LowStock"
+  },
+  {
+   "menu": "Inventory > Record Consumption",
+   "url": "/Inventory/Consume"
+  },
+  {
+   "menu": "Inventory > Consumption Report",
+   "url": "/Inventory/Consumption"
+  },
+  {
+   "menu": "Messaging > Inbox",
+   "url": "/Messaging"
+  },
+  {
+   "menu": "Messaging > Sent",
+   "url": "/Messaging/Sent"
+  },
+  {
+   "menu": "Messaging > Compose",
+   "url": "/Messaging/Compose"
+  },
+  {
+   "menu": "Download Center > Files",
+   "url": "/DownloadCenter"
+  },
+  {
+   "menu": "Live Consultation > Sessions",
+   "url": "/LiveConsultation"
+  },
+  {
+   "menu": "Live Consultation > Schedule",
+   "url": "/LiveConsultation/Schedule"
+  },
+  {
+   "menu": "Bed Management > Bed Overview",
+   "url": "/BedManagement"
+  },
+  {
+   "menu": "Quality & Compliance > Report Incident",
+   "url": "/Quality/ReportIncident"
+  },
+  {
+   "menu": "Quality & Compliance > Incidents",
+   "url": "/Quality/Incidents"
+  },
+  {
+   "menu": "Quality & Compliance > Corrective Actions",
+   "url": "/Quality/Capa"
+  },
+  {
+   "menu": "Quality & Compliance > Controlled Documents",
+   "url": "/QualityDocuments"
+  },
+  {
+   "menu": "Quality & Compliance > Training Records",
+   "url": "/Training"
+  },
+  {
+   "menu": "Quality & Compliance > Equipment Register",
+   "url": "/Equipment"
+  },
+  {
+   "menu": "System Management > Report List",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "System Management > Download Report",
+   "url": "/SystemManagement/DownloadReport"
+  },
+  {
+   "menu": "System Management > Theme Management",
+   "url": "/SystemManagement/ThemeManagement"
+  }
+ ],
+ "nurse": [
+  {
+   "menu": "Dashboard",
+   "url": "/Dashboard"
+  },
+  {
+   "menu": "Patient Charts > Charts",
+   "url": "/ClinicalChart"
+  },
+  {
+   "menu": "Patient Charts > Orders",
+   "url": "/Orders"
+  },
+  {
+   "menu": "Patient Charts > Results to Review",
+   "url": "/Results"
+  },
+  {
+   "menu": "Patient Charts > Clinical Alerts",
+   "url": "/DecisionSupport"
+  },
+  {
+   "menu": "Patient Charts > Alert Rules",
+   "url": "/DecisionSupport/Rules"
+  },
+  {
+   "menu": "Emergency > Emergency Board",
+   "url": "/Emergency"
+  },
+  {
+   "menu": "Emergency > Register Arrival",
+   "url": "/Emergency/Register"
+  },
+  {
+   "menu": "Emergency > Visits and Report",
+   "url": "/Emergency/Report"
+  },
+  {
+   "menu": "Nursing > Ward Nursing",
+   "url": "/Nursing"
+  },
+  {
+   "menu": "Nursing > Medicine Round",
+   "url": "/Emar"
+  },
+  {
+   "menu": "Specialist Services > Specialist Services",
+   "url": "/Specialty"
+  },
+  {
+   "menu": "Bed Flow > Reservations and History",
+   "url": "/BedFlow"
+  },
+  {
+   "menu": "Theatre Records > Theatre Records",
+   "url": "/TheatreRecords"
+  },
+  {
+   "menu": "Infection and Quality > Infection Control",
+   "url": "/InfectionControl"
+  },
+  {
+   "menu": "Appointments > All Appointments",
+   "url": "/Appointment"
+  },
+  {
+   "menu": "Appointments > Calendar",
+   "url": "/Appointment/Calendar"
+  },
+  {
+   "menu": "IPD > Admissions",
+   "url": "/IPD"
+  },
+  {
+   "menu": "IPD > New Admission",
+   "url": "/IPD/Create"
+  },
+  {
+   "menu": "IPD > Discharge Reports",
+   "url": "/Discharge"
+  },
+  {
+   "menu": "Pharmacy > Prescriptions",
+   "url": "/Prescription"
+  },
+  {
+   "menu": "Pharmacy > Medicines",
+   "url": "/Prescription/Medicines"
+  },
+  {
+   "menu": "Blood Bank > Inventory",
+   "url": "/BloodBank"
+  },
+  {
+   "menu": "Blood Bank > Issue Blood",
+   "url": "/BloodBank/Issue"
+  },
+  {
+   "menu": "Ambulance > Vehicles",
+   "url": "/Ambulance"
+  },
+  {
+   "menu": "Ambulance > Dispatch Log",
+   "url": "/Ambulance/Dispatches"
+  },
+  {
+   "menu": "Ambulance > New Dispatch",
+   "url": "/Ambulance/Dispatch"
+  },
+  {
+   "menu": "Operation Theatre > OT Schedule",
+   "url": "/OperationTheatre"
+  },
+  {
+   "menu": "Operation Theatre > Add OT Case",
+   "url": "/OperationTheatre/Create"
+  },
+  {
+   "menu": "Operation Theatre > Theatre Availability",
+   "url": "/OperationTheatre/Availability"
+  },
+  {
+   "menu": "Operation Theatre > Theatres",
+   "url": "/OperationTheatre/Theatres"
+  },
+  {
+   "menu": "Staff Roster > Roster",
+   "url": "/Roster"
+  },
+  {
+   "menu": "Staff Roster > My Shifts",
+   "url": "/Roster/Mine"
+  },
+  {
+   "menu": "Purchasing > Requests and Orders",
+   "url": "/Procurement"
+  },
+  {
+   "menu": "Purchasing > Expiry Dates",
+   "url": "/Procurement/Expiry"
+  },
+  {
+   "menu": "Patients > Patient List",
+   "url": "/Patient"
+  },
+  {
+   "menu": "Patients > Add Patient",
+   "url": "/Patient/Create"
+  },
+  {
+   "menu": "Birth / Death > Birth Records",
+   "url": "/BirthDeath"
+  },
+  {
+   "menu": "Birth / Death > Death Records",
+   "url": "/BirthDeath/Deaths"
+  },
+  {
+   "menu": "Birth / Death > New Birth",
+   "url": "/BirthDeath/CreateBirth"
+  },
+  {
+   "menu": "Birth / Death > New Death",
+   "url": "/BirthDeath/CreateDeath"
+  },
+  {
+   "menu": "Human Resource > Attendance",
+   "url": "/Attendance"
+  },
+  {
+   "menu": "Human Resource > Leave",
+   "url": "/Leave"
+  },
+  {
+   "menu": "Certificates > Overview",
+   "url": "/Certificate"
+  },
+  {
+   "menu": "Certificates > Birth Certificate",
+   "url": "/Certificate/Birth"
+  },
+  {
+   "menu": "Certificates > Death Certificate",
+   "url": "/Certificate/Death"
+  },
+  {
+   "menu": "Reports > Reports Workspace",
+   "url": "/Report"
+  },
+  {
+   "menu": "Reports > Report Details",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "Reports > R50 - Discharge Summary Report",
+   "url": "/Report?reportKey=R50"
+  },
+  {
+   "menu": "Notifications",
+   "url": "/Notifications"
+  },
+  {
+   "menu": "Inventory > Items",
+   "url": "/Inventory"
+  },
+  {
+   "menu": "Inventory > Transactions",
+   "url": "/Inventory/Transactions"
+  },
+  {
+   "menu": "Inventory > Low Stock",
+   "url": "/Inventory/LowStock"
+  },
+  {
+   "menu": "Inventory > Record Consumption",
+   "url": "/Inventory/Consume"
+  },
+  {
+   "menu": "Inventory > Consumption Report",
+   "url": "/Inventory/Consumption"
+  },
+  {
+   "menu": "Messaging > Inbox",
+   "url": "/Messaging"
+  },
+  {
+   "menu": "Messaging > Sent",
+   "url": "/Messaging/Sent"
+  },
+  {
+   "menu": "Messaging > Compose",
+   "url": "/Messaging/Compose"
+  },
+  {
+   "menu": "Download Center > Files",
+   "url": "/DownloadCenter"
+  },
+  {
+   "menu": "Live Consultation > Sessions",
+   "url": "/LiveConsultation"
+  },
+  {
+   "menu": "Live Consultation > Schedule",
+   "url": "/LiveConsultation/Schedule"
+  },
+  {
+   "menu": "Bed Management > Bed Overview",
+   "url": "/BedManagement"
+  },
+  {
+   "menu": "Bed Management > Add Bed",
+   "url": "/BedManagement/Create"
+  },
+  {
+   "menu": "Quality & Compliance > Report Incident",
+   "url": "/Quality/ReportIncident"
+  },
+  {
+   "menu": "Quality & Compliance > Incidents",
+   "url": "/Quality/Incidents"
+  },
+  {
+   "menu": "Quality & Compliance > Corrective Actions",
+   "url": "/Quality/Capa"
+  },
+  {
+   "menu": "Quality & Compliance > Controlled Documents",
+   "url": "/QualityDocuments"
+  },
+  {
+   "menu": "Quality & Compliance > Training Records",
+   "url": "/Training"
+  },
+  {
+   "menu": "Quality & Compliance > Equipment Register",
+   "url": "/Equipment"
+  },
+  {
+   "menu": "System Management > Report List",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "System Management > Download Report",
+   "url": "/SystemManagement/DownloadReport"
+  },
+  {
+   "menu": "System Management > Theme Management",
+   "url": "/SystemManagement/ThemeManagement"
+  }
+ ],
+ "receptionist": [
+  {
+   "menu": "Dashboard",
+   "url": "/Dashboard"
+  },
+  {
+   "menu": "Emergency > Emergency Board",
+   "url": "/Emergency"
+  },
+  {
+   "menu": "Emergency > Register Arrival",
+   "url": "/Emergency/Register"
+  },
+  {
+   "menu": "Bed Flow > Reservations and History",
+   "url": "/BedFlow"
+  },
+  {
+   "menu": "Appointments > All Appointments",
+   "url": "/Appointment"
+  },
+  {
+   "menu": "Appointments > Calendar",
+   "url": "/Appointment/Calendar"
+  },
+  {
+   "menu": "Appointments > Schedule New",
+   "url": "/Appointment/Create"
+  },
+  {
+   "menu": "Ambulance > Vehicles",
+   "url": "/Ambulance"
+  },
+  {
+   "menu": "Ambulance > Dispatch Log",
+   "url": "/Ambulance/Dispatches"
+  },
+  {
+   "menu": "Ambulance > New Dispatch",
+   "url": "/Ambulance/Dispatch"
+  },
+  {
+   "menu": "Staff Roster > Roster",
+   "url": "/Roster"
+  },
+  {
+   "menu": "Staff Roster > My Shifts",
+   "url": "/Roster/Mine"
+  },
+  {
+   "menu": "Purchasing > Requests and Orders",
+   "url": "/Procurement"
+  },
+  {
+   "menu": "Purchasing > Expiry Dates",
+   "url": "/Procurement/Expiry"
+  },
+  {
+   "menu": "Insurance Claims > Claims",
+   "url": "/Claims"
+  },
+  {
+   "menu": "Billing > Bills",
+   "url": "/Billing"
+  },
+  {
+   "menu": "Billing > New Bill",
+   "url": "/Billing/Create"
+  },
+  {
+   "menu": "Front Office > Overview",
+   "url": "/FrontOffice"
+  },
+  {
+   "menu": "Front Office > Visitors",
+   "url": "/FrontOffice/Visitors"
+  },
+  {
+   "menu": "Front Office > Complaints",
+   "url": "/FrontOffice/Complaints"
+  },
+  {
+   "menu": "Patients > Patient List",
+   "url": "/Patient"
+  },
+  {
+   "menu": "Patients > Add Patient",
+   "url": "/Patient/Create"
+  },
+  {
+   "menu": "Birth / Death > Birth Records",
+   "url": "/BirthDeath"
+  },
+  {
+   "menu": "Birth / Death > Death Records",
+   "url": "/BirthDeath/Deaths"
+  },
+  {
+   "menu": "Birth / Death > New Birth",
+   "url": "/BirthDeath/CreateBirth"
+  },
+  {
+   "menu": "Birth / Death > New Death",
+   "url": "/BirthDeath/CreateDeath"
+  },
+  {
+   "menu": "Certificates > Overview",
+   "url": "/Certificate"
+  },
+  {
+   "menu": "Certificates > Birth Certificate",
+   "url": "/Certificate/Birth"
+  },
+  {
+   "menu": "Certificates > Death Certificate",
+   "url": "/Certificate/Death"
+  },
+  {
+   "menu": "Reports > Report Details",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "Notifications",
+   "url": "/Notifications"
+  },
+  {
+   "menu": "TPA Management > Providers",
+   "url": "/Tpa"
+  },
+  {
+   "menu": "TPA Management > Claims",
+   "url": "/Tpa/Claims"
+  },
+  {
+   "menu": "TPA Management > New Claim",
+   "url": "/Tpa/CreateClaim"
+  },
+  {
+   "menu": "Inventory > Items",
+   "url": "/Inventory"
+  },
+  {
+   "menu": "Inventory > Transactions",
+   "url": "/Inventory/Transactions"
+  },
+  {
+   "menu": "Inventory > Low Stock",
+   "url": "/Inventory/LowStock"
+  },
+  {
+   "menu": "Inventory > Record Consumption",
+   "url": "/Inventory/Consume"
+  },
+  {
+   "menu": "Inventory > Consumption Report",
+   "url": "/Inventory/Consumption"
+  },
+  {
+   "menu": "Messaging > Inbox",
+   "url": "/Messaging"
+  },
+  {
+   "menu": "Messaging > Sent",
+   "url": "/Messaging/Sent"
+  },
+  {
+   "menu": "Messaging > Compose",
+   "url": "/Messaging/Compose"
+  },
+  {
+   "menu": "Download Center > Files",
+   "url": "/DownloadCenter"
+  },
+  {
+   "menu": "Live Consultation > Sessions",
+   "url": "/LiveConsultation"
+  },
+  {
+   "menu": "Live Consultation > Schedule",
+   "url": "/LiveConsultation/Schedule"
+  },
+  {
+   "menu": "Bed Management > Bed Overview",
+   "url": "/BedManagement"
+  },
+  {
+   "menu": "Quality & Compliance > Report Incident",
+   "url": "/Quality/ReportIncident"
+  },
+  {
+   "menu": "Quality & Compliance > Incidents",
+   "url": "/Quality/Incidents"
+  },
+  {
+   "menu": "Quality & Compliance > Corrective Actions",
+   "url": "/Quality/Capa"
+  },
+  {
+   "menu": "Quality & Compliance > Controlled Documents",
+   "url": "/QualityDocuments"
+  },
+  {
+   "menu": "Quality & Compliance > Training Records",
+   "url": "/Training"
+  },
+  {
+   "menu": "Quality & Compliance > Equipment Register",
+   "url": "/Equipment"
+  },
+  {
+   "menu": "System Management > Report List",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "System Management > Download Report",
+   "url": "/SystemManagement/DownloadReport"
+  },
+  {
+   "menu": "System Management > Theme Management",
+   "url": "/SystemManagement/ThemeManagement"
+  }
+ ],
+ "accountant": [
+  {
+   "menu": "Dashboard",
+   "url": "/Dashboard"
+  },
+  {
+   "menu": "Ambulance > Vehicles",
+   "url": "/Ambulance"
+  },
+  {
+   "menu": "Ambulance > Dispatch Log",
+   "url": "/Ambulance/Dispatches"
+  },
+  {
+   "menu": "Ambulance > New Dispatch",
+   "url": "/Ambulance/Dispatch"
+  },
+  {
+   "menu": "Staff Roster > Roster",
+   "url": "/Roster"
+  },
+  {
+   "menu": "Staff Roster > My Shifts",
+   "url": "/Roster/Mine"
+  },
+  {
+   "menu": "Purchasing > Requests and Orders",
+   "url": "/Procurement"
+  },
+  {
+   "menu": "Purchasing > Expiry Dates",
+   "url": "/Procurement/Expiry"
+  },
+  {
+   "menu": "Purchasing > Stock Transfers",
+   "url": "/Procurement/Transfers"
+  },
+  {
+   "menu": "Insurance Claims > Claims",
+   "url": "/Claims"
+  },
+  {
+   "menu": "Billing > Bills",
+   "url": "/Billing"
+  },
+  {
+   "menu": "Billing > New Bill",
+   "url": "/Billing/Create"
+  },
+  {
+   "menu": "Patients > Patient List",
+   "url": "/Patient"
+  },
+  {
+   "menu": "Patients > Add Patient",
+   "url": "/Patient/Create"
+  },
+  {
+   "menu": "Birth / Death > Birth Records",
+   "url": "/BirthDeath"
+  },
+  {
+   "menu": "Birth / Death > Death Records",
+   "url": "/BirthDeath/Deaths"
+  },
+  {
+   "menu": "Birth / Death > New Birth",
+   "url": "/BirthDeath/CreateBirth"
+  },
+  {
+   "menu": "Birth / Death > New Death",
+   "url": "/BirthDeath/CreateDeath"
+  },
+  {
+   "menu": "Human Resource > Payroll",
+   "url": "/Payroll"
+  },
+  {
+   "menu": "Finance",
+   "url": "/Report/FinancialReport"
+  },
+  {
+   "menu": "Certificates > Overview",
+   "url": "/Certificate"
+  },
+  {
+   "menu": "Certificates > Birth Certificate",
+   "url": "/Certificate/Birth"
+  },
+  {
+   "menu": "Certificates > Death Certificate",
+   "url": "/Certificate/Death"
+  },
+  {
+   "menu": "Reports > Reports Workspace",
+   "url": "/Report"
+  },
+  {
+   "menu": "Reports > Report Details",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "Reports > R1 - Daily Transaction Report",
+   "url": "/Report?reportKey=R1"
+  },
+  {
+   "menu": "Reports > R2 - All Transaction Report",
+   "url": "/Report?reportKey=R2"
+  },
+  {
+   "menu": "Reports > R6 - OPD Balance Report",
+   "url": "/Report?reportKey=R6"
+  },
+  {
+   "menu": "Reports > R7 - IPD Balance Report",
+   "url": "/Report?reportKey=R7"
+  },
+  {
+   "menu": "Reports > R20 - TPA Report",
+   "url": "/Report?reportKey=R20"
+  },
+  {
+   "menu": "Reports > R21 - Income Report",
+   "url": "/Report?reportKey=R21"
+  },
+  {
+   "menu": "Reports > R22 - Income Group Report",
+   "url": "/Report?reportKey=R22"
+  },
+  {
+   "menu": "Reports > R23 - Expense Report",
+   "url": "/Report?reportKey=R23"
+  },
+  {
+   "menu": "Reports > R24 - Expense Group Report",
+   "url": "/Report?reportKey=R24"
+  },
+  {
+   "menu": "Reports > R39 - Patient Bill Report",
+   "url": "/Report?reportKey=R39"
+  },
+  {
+   "menu": "Reports > R41 - Department Report",
+   "url": "/Report?reportKey=R41"
+  },
+  {
+   "menu": "Reports > R42 - Financial Report",
+   "url": "/Report?reportKey=R42"
+  },
+  {
+   "menu": "Reports > R43 - Occupancy Report",
+   "url": "/Report?reportKey=R43"
+  },
+  {
+   "menu": "Reports > R3 - Appointment Report",
+   "url": "/Report?reportKey=R3"
+  },
+  {
+   "menu": "Reports > R4 - OPD Report",
+   "url": "/Report?reportKey=R4"
+  },
+  {
+   "menu": "Reports > R5 - IPD Report",
+   "url": "/Report?reportKey=R5"
+  },
+  {
+   "menu": "Reports > R8 - OPD Discharged Patient Report",
+   "url": "/Report?reportKey=R8"
+  },
+  {
+   "menu": "Reports > R9 - IPD Discharged Patient Report",
+   "url": "/Report?reportKey=R9"
+  },
+  {
+   "menu": "Reports > R14 - Operation Theatre (OT) Report",
+   "url": "/Report?reportKey=R14"
+  },
+  {
+   "menu": "Reports > R18 - Live Consultation Report",
+   "url": "/Report?reportKey=R18"
+  },
+  {
+   "menu": "Reports > R19 - Live Meeting Report",
+   "url": "/Report?reportKey=R19"
+  },
+  {
+   "menu": "Reports > R38 - Patient Visit Report",
+   "url": "/Report?reportKey=R38"
+  },
+  {
+   "menu": "Reports > R40 - Referral Report",
+   "url": "/Report?reportKey=R40"
+  },
+  {
+   "menu": "Reports > R12 - Pathology Patient Report",
+   "url": "/Report?reportKey=R12"
+  },
+  {
+   "menu": "Reports > R13 - Radiology Patient Report",
+   "url": "/Report?reportKey=R13"
+  },
+  {
+   "menu": "Reports > R10 - Pharmacy Balance Report",
+   "url": "/Report?reportKey=R10"
+  },
+  {
+   "menu": "Reports > R11 - Expiry Medicine Report",
+   "url": "/Report?reportKey=R11"
+  },
+  {
+   "menu": "Reports > R15 - Blood Issue Report",
+   "url": "/Report?reportKey=R15"
+  },
+  {
+   "menu": "Reports > R16 - Blood Component Issue Report",
+   "url": "/Report?reportKey=R16"
+  },
+  {
+   "menu": "Reports > R17 - Blood Donor Report",
+   "url": "/Report?reportKey=R17"
+  },
+  {
+   "menu": "Reports > R34 - Inventory Stock Report",
+   "url": "/Report?reportKey=R34"
+  },
+  {
+   "menu": "Reports > R35 - Inventory Item Report",
+   "url": "/Report?reportKey=R35"
+  },
+  {
+   "menu": "Reports > R36 - Inventory Issue Report",
+   "url": "/Report?reportKey=R36"
+  },
+  {
+   "menu": "Reports > R28 - Payroll Month Report",
+   "url": "/Report?reportKey=R28"
+  },
+  {
+   "menu": "Reports > R29 - Payroll Report",
+   "url": "/Report?reportKey=R29"
+  },
+  {
+   "menu": "Reports > R30 - Staff Attendance Report",
+   "url": "/Report?reportKey=R30"
+  },
+  {
+   "menu": "Reports > R44 - Staff Report",
+   "url": "/Report?reportKey=R44"
+  },
+  {
+   "menu": "Reports > R26 - Birth Report",
+   "url": "/Report?reportKey=R26"
+  },
+  {
+   "menu": "Reports > R27 - Death Report",
+   "url": "/Report?reportKey=R27"
+  },
+  {
+   "menu": "Reports > R25 - Ambulance Report",
+   "url": "/Report?reportKey=R25"
+  },
+  {
+   "menu": "Reports > R31 - User Log Report",
+   "url": "/Report?reportKey=R31"
+  },
+  {
+   "menu": "Reports > R32 - Patient Login Credential Report",
+   "url": "/Report?reportKey=R32"
+  },
+  {
+   "menu": "Reports > R33 - Email / SMS Log Report",
+   "url": "/Report?reportKey=R33"
+  },
+  {
+   "menu": "Reports > R37 - Audit Trail Report",
+   "url": "/Report?reportKey=R37"
+  },
+  {
+   "menu": "Reports > R47 - Generated Reports Archive",
+   "url": "/Report?reportKey=R47"
+  },
+  {
+   "menu": "Notifications",
+   "url": "/Notifications"
+  },
+  {
+   "menu": "Inventory > Items",
+   "url": "/Inventory"
+  },
+  {
+   "menu": "Inventory > Transactions",
+   "url": "/Inventory/Transactions"
+  },
+  {
+   "menu": "Inventory > Low Stock",
+   "url": "/Inventory/LowStock"
+  },
+  {
+   "menu": "Inventory > Vendors",
+   "url": "/Vendors"
+  },
+  {
+   "menu": "Inventory > Purchase Bills",
+   "url": "/PurchaseBills"
+  },
+  {
+   "menu": "Inventory > Record Consumption",
+   "url": "/Inventory/Consume"
+  },
+  {
+   "menu": "Inventory > Consumption Report",
+   "url": "/Inventory/Consumption"
+  },
+  {
+   "menu": "Messaging > Inbox",
+   "url": "/Messaging"
+  },
+  {
+   "menu": "Messaging > Sent",
+   "url": "/Messaging/Sent"
+  },
+  {
+   "menu": "Messaging > Compose",
+   "url": "/Messaging/Compose"
+  },
+  {
+   "menu": "Download Center > Files",
+   "url": "/DownloadCenter"
+  },
+  {
+   "menu": "Live Consultation > Sessions",
+   "url": "/LiveConsultation"
+  },
+  {
+   "menu": "Live Consultation > Schedule",
+   "url": "/LiveConsultation/Schedule"
+  },
+  {
+   "menu": "Bed Management > Bed Overview",
+   "url": "/BedManagement"
+  },
+  {
+   "menu": "Quality & Compliance > Report Incident",
+   "url": "/Quality/ReportIncident"
+  },
+  {
+   "menu": "Quality & Compliance > Incidents",
+   "url": "/Quality/Incidents"
+  },
+  {
+   "menu": "Quality & Compliance > Corrective Actions",
+   "url": "/Quality/Capa"
+  },
+  {
+   "menu": "Quality & Compliance > Controlled Documents",
+   "url": "/QualityDocuments"
+  },
+  {
+   "menu": "Quality & Compliance > Training Records",
+   "url": "/Training"
+  },
+  {
+   "menu": "Quality & Compliance > Equipment Register",
+   "url": "/Equipment"
+  },
+  {
+   "menu": "System Management > Report List",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "System Management > Download Report",
+   "url": "/SystemManagement/DownloadReport"
+  },
+  {
+   "menu": "System Management > Theme Management",
+   "url": "/SystemManagement/ThemeManagement"
+  }
+ ],
+ "pharmacist": [
+  {
+   "menu": "Dashboard",
+   "url": "/Dashboard"
+  },
+  {
+   "menu": "Patient Charts > Charts",
+   "url": "/ClinicalChart"
+  },
+  {
+   "menu": "Patient Charts > Orders",
+   "url": "/Orders"
+  },
+  {
+   "menu": "Patient Charts > Clinical Alerts",
+   "url": "/DecisionSupport"
+  },
+  {
+   "menu": "Patient Charts > Alert Rules",
+   "url": "/DecisionSupport/Rules"
+  },
+  {
+   "menu": "Nursing > Medicine Round",
+   "url": "/Emar"
+  },
+  {
+   "menu": "Pharmacy > Prescriptions",
+   "url": "/Prescription"
+  },
+  {
+   "menu": "Pharmacy > Medicines",
+   "url": "/Prescription/Medicines"
+  },
+  {
+   "menu": "Ambulance > Vehicles",
+   "url": "/Ambulance"
+  },
+  {
+   "menu": "Ambulance > Dispatch Log",
+   "url": "/Ambulance/Dispatches"
+  },
+  {
+   "menu": "Ambulance > New Dispatch",
+   "url": "/Ambulance/Dispatch"
+  },
+  {
+   "menu": "Staff Roster > Roster",
+   "url": "/Roster"
+  },
+  {
+   "menu": "Staff Roster > My Shifts",
+   "url": "/Roster/Mine"
+  },
+  {
+   "menu": "Purchasing > Requests and Orders",
+   "url": "/Procurement"
+  },
+  {
+   "menu": "Purchasing > Expiry Dates",
+   "url": "/Procurement/Expiry"
+  },
+  {
+   "menu": "Patients > Patient List",
+   "url": "/Patient"
+  },
+  {
+   "menu": "Patients > Add Patient",
+   "url": "/Patient/Create"
+  },
+  {
+   "menu": "Birth / Death > Birth Records",
+   "url": "/BirthDeath"
+  },
+  {
+   "menu": "Birth / Death > Death Records",
+   "url": "/BirthDeath/Deaths"
+  },
+  {
+   "menu": "Birth / Death > New Birth",
+   "url": "/BirthDeath/CreateBirth"
+  },
+  {
+   "menu": "Birth / Death > New Death",
+   "url": "/BirthDeath/CreateDeath"
+  },
+  {
+   "menu": "Certificates > Overview",
+   "url": "/Certificate"
+  },
+  {
+   "menu": "Certificates > Birth Certificate",
+   "url": "/Certificate/Birth"
+  },
+  {
+   "menu": "Certificates > Death Certificate",
+   "url": "/Certificate/Death"
+  },
+  {
+   "menu": "Reports > Report Details",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "Notifications",
+   "url": "/Notifications"
+  },
+  {
+   "menu": "Inventory > Items",
+   "url": "/Inventory"
+  },
+  {
+   "menu": "Inventory > Transactions",
+   "url": "/Inventory/Transactions"
+  },
+  {
+   "menu": "Inventory > Low Stock",
+   "url": "/Inventory/LowStock"
+  },
+  {
+   "menu": "Inventory > Vendors",
+   "url": "/Vendors"
+  },
+  {
+   "menu": "Inventory > Purchase Bills",
+   "url": "/PurchaseBills"
+  },
+  {
+   "menu": "Inventory > Record Consumption",
+   "url": "/Inventory/Consume"
+  },
+  {
+   "menu": "Inventory > Consumption Report",
+   "url": "/Inventory/Consumption"
+  },
+  {
+   "menu": "Messaging > Inbox",
+   "url": "/Messaging"
+  },
+  {
+   "menu": "Messaging > Sent",
+   "url": "/Messaging/Sent"
+  },
+  {
+   "menu": "Messaging > Compose",
+   "url": "/Messaging/Compose"
+  },
+  {
+   "menu": "Download Center > Files",
+   "url": "/DownloadCenter"
+  },
+  {
+   "menu": "Live Consultation > Sessions",
+   "url": "/LiveConsultation"
+  },
+  {
+   "menu": "Live Consultation > Schedule",
+   "url": "/LiveConsultation/Schedule"
+  },
+  {
+   "menu": "Bed Management > Bed Overview",
+   "url": "/BedManagement"
+  },
+  {
+   "menu": "Quality & Compliance > Report Incident",
+   "url": "/Quality/ReportIncident"
+  },
+  {
+   "menu": "Quality & Compliance > Incidents",
+   "url": "/Quality/Incidents"
+  },
+  {
+   "menu": "Quality & Compliance > Corrective Actions",
+   "url": "/Quality/Capa"
+  },
+  {
+   "menu": "Quality & Compliance > Controlled Documents",
+   "url": "/QualityDocuments"
+  },
+  {
+   "menu": "Quality & Compliance > Training Records",
+   "url": "/Training"
+  },
+  {
+   "menu": "Quality & Compliance > Equipment Register",
+   "url": "/Equipment"
+  },
+  {
+   "menu": "System Management > Report List",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "System Management > Download Report",
+   "url": "/SystemManagement/DownloadReport"
+  },
+  {
+   "menu": "System Management > Theme Management",
+   "url": "/SystemManagement/ThemeManagement"
+  }
+ ],
+ "lab": [
+  {
+   "menu": "Dashboard",
+   "url": "/Dashboard"
+  },
+  {
+   "menu": "Patient Charts > Charts",
+   "url": "/ClinicalChart"
+  },
+  {
+   "menu": "Patient Charts > Orders",
+   "url": "/Orders"
+  },
+  {
+   "menu": "Patient Charts > Results to Review",
+   "url": "/Results"
+  },
+  {
+   "menu": "Laboratory Quality > Quality Control and Import",
+   "url": "/LabQuality"
+  },
+  {
+   "menu": "Infection and Quality > Infection Control",
+   "url": "/InfectionControl"
+  },
+  {
+   "menu": "Pathology > Lab Tests",
+   "url": "/Lab"
+  },
+  {
+   "menu": "Pathology > Results",
+   "url": "/Lab/Results"
+  },
+  {
+   "menu": "Pathology > Specimen Tracking",
+   "url": "/Lab/Samples"
+  },
+  {
+   "menu": "Ambulance > Vehicles",
+   "url": "/Ambulance"
+  },
+  {
+   "menu": "Ambulance > Dispatch Log",
+   "url": "/Ambulance/Dispatches"
+  },
+  {
+   "menu": "Ambulance > New Dispatch",
+   "url": "/Ambulance/Dispatch"
+  },
+  {
+   "menu": "Staff Roster > Roster",
+   "url": "/Roster"
+  },
+  {
+   "menu": "Staff Roster > My Shifts",
+   "url": "/Roster/Mine"
+  },
+  {
+   "menu": "Purchasing > Requests and Orders",
+   "url": "/Procurement"
+  },
+  {
+   "menu": "Purchasing > Expiry Dates",
+   "url": "/Procurement/Expiry"
+  },
+  {
+   "menu": "Patients > Patient List",
+   "url": "/Patient"
+  },
+  {
+   "menu": "Patients > Add Patient",
+   "url": "/Patient/Create"
+  },
+  {
+   "menu": "Birth / Death > Birth Records",
+   "url": "/BirthDeath"
+  },
+  {
+   "menu": "Birth / Death > Death Records",
+   "url": "/BirthDeath/Deaths"
+  },
+  {
+   "menu": "Birth / Death > New Birth",
+   "url": "/BirthDeath/CreateBirth"
+  },
+  {
+   "menu": "Birth / Death > New Death",
+   "url": "/BirthDeath/CreateDeath"
+  },
+  {
+   "menu": "Certificates > Overview",
+   "url": "/Certificate"
+  },
+  {
+   "menu": "Certificates > Birth Certificate",
+   "url": "/Certificate/Birth"
+  },
+  {
+   "menu": "Certificates > Death Certificate",
+   "url": "/Certificate/Death"
+  },
+  {
+   "menu": "Reports > Report Details",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "Notifications",
+   "url": "/Notifications"
+  },
+  {
+   "menu": "Inventory > Items",
+   "url": "/Inventory"
+  },
+  {
+   "menu": "Inventory > Transactions",
+   "url": "/Inventory/Transactions"
+  },
+  {
+   "menu": "Inventory > Low Stock",
+   "url": "/Inventory/LowStock"
+  },
+  {
+   "menu": "Inventory > Record Consumption",
+   "url": "/Inventory/Consume"
+  },
+  {
+   "menu": "Inventory > Consumption Report",
+   "url": "/Inventory/Consumption"
+  },
+  {
+   "menu": "Messaging > Inbox",
+   "url": "/Messaging"
+  },
+  {
+   "menu": "Messaging > Sent",
+   "url": "/Messaging/Sent"
+  },
+  {
+   "menu": "Messaging > Compose",
+   "url": "/Messaging/Compose"
+  },
+  {
+   "menu": "Download Center > Files",
+   "url": "/DownloadCenter"
+  },
+  {
+   "menu": "Live Consultation > Sessions",
+   "url": "/LiveConsultation"
+  },
+  {
+   "menu": "Live Consultation > Schedule",
+   "url": "/LiveConsultation/Schedule"
+  },
+  {
+   "menu": "Bed Management > Bed Overview",
+   "url": "/BedManagement"
+  },
+  {
+   "menu": "Quality & Compliance > Report Incident",
+   "url": "/Quality/ReportIncident"
+  },
+  {
+   "menu": "Quality & Compliance > Incidents",
+   "url": "/Quality/Incidents"
+  },
+  {
+   "menu": "Quality & Compliance > Corrective Actions",
+   "url": "/Quality/Capa"
+  },
+  {
+   "menu": "Quality & Compliance > Controlled Documents",
+   "url": "/QualityDocuments"
+  },
+  {
+   "menu": "Quality & Compliance > Training Records",
+   "url": "/Training"
+  },
+  {
+   "menu": "Quality & Compliance > Equipment Register",
+   "url": "/Equipment"
+  },
+  {
+   "menu": "System Management > Report List",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "System Management > Download Report",
+   "url": "/SystemManagement/DownloadReport"
+  },
+  {
+   "menu": "System Management > Theme Management",
+   "url": "/SystemManagement/ThemeManagement"
+  }
+ ],
+ "pathologist": [
+  {
+   "menu": "Dashboard",
+   "url": "/Dashboard"
+  },
+  {
+   "menu": "Patient Charts > Charts",
+   "url": "/ClinicalChart"
+  },
+  {
+   "menu": "Patient Charts > Orders",
+   "url": "/Orders"
+  },
+  {
+   "menu": "Patient Charts > Results to Review",
+   "url": "/Results"
+  },
+  {
+   "menu": "Laboratory Quality > Quality Control and Import",
+   "url": "/LabQuality"
+  },
+  {
+   "menu": "Infection and Quality > Infection Control",
+   "url": "/InfectionControl"
+  },
+  {
+   "menu": "Pathology > Lab Tests",
+   "url": "/Lab"
+  },
+  {
+   "menu": "Pathology > Results",
+   "url": "/Lab/Results"
+  },
+  {
+   "menu": "Pathology > Specimen Tracking",
+   "url": "/Lab/Samples"
+  },
+  {
+   "menu": "Ambulance > Vehicles",
+   "url": "/Ambulance"
+  },
+  {
+   "menu": "Ambulance > Dispatch Log",
+   "url": "/Ambulance/Dispatches"
+  },
+  {
+   "menu": "Ambulance > New Dispatch",
+   "url": "/Ambulance/Dispatch"
+  },
+  {
+   "menu": "Staff Roster > Roster",
+   "url": "/Roster"
+  },
+  {
+   "menu": "Staff Roster > My Shifts",
+   "url": "/Roster/Mine"
+  },
+  {
+   "menu": "Purchasing > Requests and Orders",
+   "url": "/Procurement"
+  },
+  {
+   "menu": "Purchasing > Expiry Dates",
+   "url": "/Procurement/Expiry"
+  },
+  {
+   "menu": "Patients > Patient List",
+   "url": "/Patient"
+  },
+  {
+   "menu": "Patients > Add Patient",
+   "url": "/Patient/Create"
+  },
+  {
+   "menu": "Birth / Death > Birth Records",
+   "url": "/BirthDeath"
+  },
+  {
+   "menu": "Birth / Death > Death Records",
+   "url": "/BirthDeath/Deaths"
+  },
+  {
+   "menu": "Birth / Death > New Birth",
+   "url": "/BirthDeath/CreateBirth"
+  },
+  {
+   "menu": "Birth / Death > New Death",
+   "url": "/BirthDeath/CreateDeath"
+  },
+  {
+   "menu": "Notifications",
+   "url": "/Notifications"
+  },
+  {
+   "menu": "Inventory > Items",
+   "url": "/Inventory"
+  },
+  {
+   "menu": "Inventory > Transactions",
+   "url": "/Inventory/Transactions"
+  },
+  {
+   "menu": "Inventory > Low Stock",
+   "url": "/Inventory/LowStock"
+  },
+  {
+   "menu": "Inventory > Record Consumption",
+   "url": "/Inventory/Consume"
+  },
+  {
+   "menu": "Inventory > Consumption Report",
+   "url": "/Inventory/Consumption"
+  },
+  {
+   "menu": "Messaging > Inbox",
+   "url": "/Messaging"
+  },
+  {
+   "menu": "Messaging > Sent",
+   "url": "/Messaging/Sent"
+  },
+  {
+   "menu": "Messaging > Compose",
+   "url": "/Messaging/Compose"
+  },
+  {
+   "menu": "Download Center > Files",
+   "url": "/DownloadCenter"
+  },
+  {
+   "menu": "Live Consultation > Sessions",
+   "url": "/LiveConsultation"
+  },
+  {
+   "menu": "Live Consultation > Schedule",
+   "url": "/LiveConsultation/Schedule"
+  },
+  {
+   "menu": "Quality & Compliance > Report Incident",
+   "url": "/Quality/ReportIncident"
+  },
+  {
+   "menu": "Quality & Compliance > Incidents",
+   "url": "/Quality/Incidents"
+  },
+  {
+   "menu": "Quality & Compliance > Corrective Actions",
+   "url": "/Quality/Capa"
+  },
+  {
+   "menu": "Quality & Compliance > Controlled Documents",
+   "url": "/QualityDocuments"
+  },
+  {
+   "menu": "Quality & Compliance > Training Records",
+   "url": "/Training"
+  },
+  {
+   "menu": "Quality & Compliance > Equipment Register",
+   "url": "/Equipment"
+  }
+ ],
+ "radiologist": [
+  {
+   "menu": "Dashboard",
+   "url": "/Dashboard"
+  },
+  {
+   "menu": "Patient Charts > Charts",
+   "url": "/ClinicalChart"
+  },
+  {
+   "menu": "Patient Charts > Orders",
+   "url": "/Orders"
+  },
+  {
+   "menu": "Patient Charts > Results to Review",
+   "url": "/Results"
+  },
+  {
+   "menu": "Imaging Worklist > Imaging Worklist",
+   "url": "/Imaging"
+  },
+  {
+   "menu": "Radiology > Tests",
+   "url": "/Radiology"
+  },
+  {
+   "menu": "Radiology > Results",
+   "url": "/Radiology/Results"
+  },
+  {
+   "menu": "Ambulance > Vehicles",
+   "url": "/Ambulance"
+  },
+  {
+   "menu": "Ambulance > Dispatch Log",
+   "url": "/Ambulance/Dispatches"
+  },
+  {
+   "menu": "Ambulance > New Dispatch",
+   "url": "/Ambulance/Dispatch"
+  },
+  {
+   "menu": "Staff Roster > Roster",
+   "url": "/Roster"
+  },
+  {
+   "menu": "Staff Roster > My Shifts",
+   "url": "/Roster/Mine"
+  },
+  {
+   "menu": "Purchasing > Requests and Orders",
+   "url": "/Procurement"
+  },
+  {
+   "menu": "Purchasing > Expiry Dates",
+   "url": "/Procurement/Expiry"
+  },
+  {
+   "menu": "Patients > Patient List",
+   "url": "/Patient"
+  },
+  {
+   "menu": "Patients > Add Patient",
+   "url": "/Patient/Create"
+  },
+  {
+   "menu": "Birth / Death > Birth Records",
+   "url": "/BirthDeath"
+  },
+  {
+   "menu": "Birth / Death > Death Records",
+   "url": "/BirthDeath/Deaths"
+  },
+  {
+   "menu": "Birth / Death > New Birth",
+   "url": "/BirthDeath/CreateBirth"
+  },
+  {
+   "menu": "Birth / Death > New Death",
+   "url": "/BirthDeath/CreateDeath"
+  },
+  {
+   "menu": "Certificates > Overview",
+   "url": "/Certificate"
+  },
+  {
+   "menu": "Certificates > Birth Certificate",
+   "url": "/Certificate/Birth"
+  },
+  {
+   "menu": "Certificates > Death Certificate",
+   "url": "/Certificate/Death"
+  },
+  {
+   "menu": "Reports > Report Details",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "Notifications",
+   "url": "/Notifications"
+  },
+  {
+   "menu": "Inventory > Items",
+   "url": "/Inventory"
+  },
+  {
+   "menu": "Inventory > Transactions",
+   "url": "/Inventory/Transactions"
+  },
+  {
+   "menu": "Inventory > Low Stock",
+   "url": "/Inventory/LowStock"
+  },
+  {
+   "menu": "Inventory > Record Consumption",
+   "url": "/Inventory/Consume"
+  },
+  {
+   "menu": "Inventory > Consumption Report",
+   "url": "/Inventory/Consumption"
+  },
+  {
+   "menu": "Messaging > Inbox",
+   "url": "/Messaging"
+  },
+  {
+   "menu": "Messaging > Sent",
+   "url": "/Messaging/Sent"
+  },
+  {
+   "menu": "Messaging > Compose",
+   "url": "/Messaging/Compose"
+  },
+  {
+   "menu": "Download Center > Files",
+   "url": "/DownloadCenter"
+  },
+  {
+   "menu": "Live Consultation > Sessions",
+   "url": "/LiveConsultation"
+  },
+  {
+   "menu": "Live Consultation > Schedule",
+   "url": "/LiveConsultation/Schedule"
+  },
+  {
+   "menu": "Bed Management > Bed Overview",
+   "url": "/BedManagement"
+  },
+  {
+   "menu": "Quality & Compliance > Report Incident",
+   "url": "/Quality/ReportIncident"
+  },
+  {
+   "menu": "Quality & Compliance > Incidents",
+   "url": "/Quality/Incidents"
+  },
+  {
+   "menu": "Quality & Compliance > Corrective Actions",
+   "url": "/Quality/Capa"
+  },
+  {
+   "menu": "Quality & Compliance > Controlled Documents",
+   "url": "/QualityDocuments"
+  },
+  {
+   "menu": "Quality & Compliance > Training Records",
+   "url": "/Training"
+  },
+  {
+   "menu": "Quality & Compliance > Equipment Register",
+   "url": "/Equipment"
+  },
+  {
+   "menu": "System Management > Report List",
+   "url": "/SystemManagement/ReportManagement"
+  },
+  {
+   "menu": "System Management > Download Report",
+   "url": "/SystemManagement/DownloadReport"
+  },
+  {
+   "menu": "System Management > Theme Management",
+   "url": "/SystemManagement/ThemeManagement"
+  }
+ ]
+}

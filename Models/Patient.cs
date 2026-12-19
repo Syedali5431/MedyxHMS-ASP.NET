@@ -89,6 +89,8 @@ namespace MedyxHMS.Models
         public string CreatedBy { get; set; } = string.Empty;
         public DateTime? UpdatedDate { get; set; }
         public string UpdatedBy { get; set; } = string.Empty;
+        /// <summary>True while an appointment can still be moved or cancelled.</summary>
+        public static bool IsOpenStatus(string? status) => status is "Pending" or "Confirmed" or "Scheduled" or "Rescheduled";
         public bool CanReschedule => AppointmentDate.Date > DateTime.Today && Status != "Completed" && Status != "Cancelled";
 
         // Navigation properties

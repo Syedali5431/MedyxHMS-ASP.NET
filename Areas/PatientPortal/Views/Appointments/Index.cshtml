@@ -107,7 +107,7 @@
                             <a href="@Url.Action("Details", "Appointments", new { id = appointment.Id })" class="btn btn-sm btn-outline-primary">
                                 <i class="fas fa-eye"></i> View Details
                             </a>
-                            @if (appointment.Status != "Cancelled")
+                            @if (MedyxHMS.Models.Appointment.IsOpenStatus(appointment.Status))
                             {
                                 <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#rescheduleModal" onclick="setAppointmentId('@appointment.Id')">
                                     <i class="fas fa-sync"></i> Reschedule

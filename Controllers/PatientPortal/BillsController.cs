@@ -23,6 +23,7 @@ namespace MedyxHMS.Controllers.PatientPortal
         }
 
         // GET: /PatientPortal/Bills/Index
+        [HttpGet, HttpGet("/PatientPortal/Bills")]
         public async Task<IActionResult> Index(string filter = "all", int page = 1, int pageSize = 10)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

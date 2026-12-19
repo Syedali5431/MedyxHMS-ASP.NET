@@ -21,6 +21,7 @@ namespace MedyxHMS.Controllers.PatientPortal
         }
 
         // GET: /PatientPortal/Settings/Index
+        [HttpGet, HttpGet("/PatientPortal/Settings")]
         public async Task<IActionResult> Index()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

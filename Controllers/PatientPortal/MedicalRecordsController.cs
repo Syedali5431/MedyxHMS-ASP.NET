@@ -35,6 +35,7 @@ namespace MedyxHMS.Controllers.PatientPortal
         }
 
         // GET: /PatientPortal/MedicalRecords/Index
+        [HttpGet, HttpGet("/PatientPortal/MedicalRecords")]
         public async Task<IActionResult> Index(DateTime? startDate = null, DateTime? endDate = null, int page = 1, int pageSize = 10)
         {
             var patientId = await ResolveCurrentPatientIdAsync();

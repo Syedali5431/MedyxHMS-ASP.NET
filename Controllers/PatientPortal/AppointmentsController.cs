@@ -24,6 +24,7 @@ namespace MedyxHMS.Controllers.PatientPortal
         }
 
         // GET: /PatientPortal/Appointments/Index
+        [HttpGet, HttpGet("/PatientPortal/Appointments")]
         public async Task<IActionResult> Index(string filter = "all", int page = 1, int pageSize = 10)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -330,7 +331,12 @@ namespace MedyxHMS.Controllers.PatientPortal
                 return NotFound();
             }
 
-            var newDateTime = viewModel.Appointment?.AppointmentDate ?? DateTime.Now;
+            var newDateTime = viewModel.Appointment?.AppointmentDate ?? DateTime.MinValue;
+            if (newDateTime <= DateTime.Now)
+            {
+                TempData["ErrorMessage"] = "Please choose a date and time in the future.";
+                return RedirectToAction("Reschedule", new { id });
+            }
             if (await _patientPortalService.IsDoctorSlotTakenAsync(own.DoctorId, newDateTime.Date, newDateTime.TimeOfDay, own.Id))
             {
                 TempData["ErrorMessage"] = "The doctor is already booked at that time. Please choose another time.";

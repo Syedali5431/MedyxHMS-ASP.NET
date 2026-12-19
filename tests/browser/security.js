@@ -15,6 +15,8 @@ const shut = page => /AccessDenied|FeatureLocked|Account\/Login/.test(page.url()
   const foreign = (table, where = '1=1') => one(`SELECT TOP 1 Id FROM ${table} WHERE HospitalId<>${home} AND ${where} ORDER BY Id DESC`);
   for (const [who, page, url, table] of [['doctor', doctor, '/IPD/Details/', 'IPDAdmissions'], ['doctor', doctor, '/OPD/Details/', 'OPDVisits'], ['doctor', doctor, '/Lab/ResultDetails/', 'LabResults'], ['doctor', doctor, '/Radiology/ResultDetails/', 'RadiologyResults'],
     ['doctor', doctor, '/Appointment/Details/', 'Appointments'], ['accountant', accountant, '/Billing/Details/', 'Bills'], ['accountant', accountant, '/PurchaseBills/Details/', 'PurchaseBills']]) {
+    const same = one(`SELECT TOP 1 Id FROM ${table} WHERE HospitalId=${home} ORDER BY Id DESC`);
+    if (same) await attempt(`${who} opens ${url}{id} of the own hospital`, async () => { const r = await visit(page, url + same); if (r.status() !== 200 || shut(page) || !page.url().toLowerCase().includes((url + same).toLowerCase())) throw new Error(r.status() + ' ' + page.url()); });
     const id = foreign(table); if (!id) { console.log('SKIP  no row of another hospital in ' + table); continue; }
     await attempt(`${who} cannot open ${url}{id} of another hospital`, async () => {
       const r = await visit(page, url + id); if (r.status() === 200 && !shut(page) && page.url().toLowerCase().includes((url + id).toLowerCase())) throw new Error('opened ' + page.url());
@@ -23,10 +25,15 @@ const shut = page => /AccessDenied|FeatureLocked|Account\/Login/.test(page.url()
 
   // ── A patient sees only their own record ──
   const own = one("SELECT p.Id FROM Patients p JOIN AspNetUsers u ON u.Id=p.UserId WHERE u.Email='patient.uat@hospital.com'");
-  for (const [url, table] of [['/PatientPortal/Appointments/Details/', 'Appointments'], ['/PatientPortal/Bills/Details/', 'Bills']]) await attempt(`patient cannot open ${url}{id} of somebody else`, async () => {
-    const id = one(`SELECT TOP 1 Id FROM ${table} WHERE PatientId<>${own} ORDER BY Id DESC`), r = await visit(patient, url + id);
-    if (r.status() === 200 && !shut(patient) && patient.url().includes(url + id)) throw new Error('opened ' + patient.url());
-  });
+  // Two documents and an appointment or bill each: the own one opens, somebody else's does not.
+  for (const [url, table, where] of [['/PatientPortal/Appointments/Details?id=', 'Appointments'], ['/PatientPortal/Appointments/Reschedule?id=', 'Appointments', "Status NOT IN ('Cancelled','Completed')"], ['/PatientPortal/Bills/Details?id=', 'Bills'], ['/PatientPortal/Bills/Download?id=', 'Bills'], ['/PatientPortal/Documents/Download/', 'PatientDocuments']]) {
+    const pick = other => one(`SELECT TOP 1 Id FROM ${table} WHERE PatientId${other ? '<>' : '='}${own} AND ${where || '1=1'} ORDER BY Id DESC`);
+    const get = async id => { const r = await patient.request.get(base + url + id, { maxRedirects: 0 }); return r.status(); };
+    const mine = pick(false), theirs = pick(true);
+    if (mine && table !== 'PatientDocuments') await attempt(`patient opens the own ${url}{id}`, async () => { const s = await get(mine); if (s !== 200) throw new Error(mine + ': ' + s); });
+    else console.log('NOTE  no own row to compare for ' + url);
+    if (theirs) await attempt(`patient cannot open ${url}{id} of somebody else`, async () => { const s = await get(theirs); if (s === 200) throw new Error('opened ' + theirs); });
+  }
   for (const url of ['/Patient', '/ClinicalChart', '/Billing', '/Staff', '/Orders', '/Results', '/Emergency', '/Nursing', '/Quality', '/Report', '/Chatbotadmin/Settings'])
     await attempt(`patient: ${url} is closed`, async () => { await visit(patient, url); if (!shut(patient) && !patient.url().includes('/PatientPortal')) throw new Error(patient.url()); });
 
