@@ -14,12 +14,14 @@ namespace MedyxHMS.Controllers
     public class ModuleManagementController : Controller
     {
         private readonly IModuleService _moduleService;
+        private readonly IAuditService _audit;
         private readonly UserManager<ApplicationUser> _userManager;
 
-        public ModuleManagementController(IModuleService moduleService, UserManager<ApplicationUser> userManager)
+        public ModuleManagementController(IModuleService moduleService, UserManager<ApplicationUser> userManager, IAuditService audit)
         {
             _moduleService = moduleService;
             _userManager = userManager;
+            _audit = audit;
         }
 
         // â”€â”€ Global Module List (SuperAdmin only) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -45,6 +47,7 @@ namespace MedyxHMS.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "Unknown";
             var ok = await _moduleService.SetGlobalModuleEnabledAsync(req.ModuleId, req.IsEnabled, userId);
+            if (ok) await _audit.LogActivityAsync(userId, "MODULE_SWITCH", "SystemModule", req.ModuleId.ToString(), null, req.IsEnabled ? "Enabled for everyone" : "Disabled for everyone");
             return ok
                 ? Json(new { success = true })
                 : Json(new { success = false, message = "Module not found." });
@@ -138,6 +141,7 @@ namespace MedyxHMS.Controllers
 
             var performedBy = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "Unknown";
             var ok = await _moduleService.SetUserModuleAccessAsync(req.UserId, req.ModuleId, req.IsEnabled, performedBy);
+            if (ok) await _audit.LogActivityAsync(performedBy, "MODULE_ACCESS", "UserModuleAccess", $"{req.UserId}:{req.ModuleId}", null, req.IsEnabled ? "Allowed for this user" : "Blocked for this user");
 
             return ok
                 ? Json(new { success = true })

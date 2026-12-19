@@ -96,6 +96,14 @@ namespace MedyxHMS.Services.Implementations
                 };
             }
 
+            // The safety rules are written for English, so they also check the translation.
+            var search = message;
+            if (session.PreferredLanguage != "en" && !moderation.IsBlocked && await ToEnglishAsync(message) is { Length: > 0 } translated)
+            {
+                search = translated;
+                moderation = _moderationService.Evaluate(translated);
+            }
+
             var question = await AddMessageAsync(session.Id, "User", message, moderation.IsBlocked ? "Blocked" : "Allowed", 0, "General");
 
             if (moderation.IsBlocked)
@@ -121,8 +129,6 @@ namespace MedyxHMS.Services.Implementations
             var previous = await _context.ChatMessages.AsNoTracking()
                 .Where(m => m.SessionId == session.Id && m.SenderType == "User" && m.ModerationStatus == "Allowed")
                 .OrderByDescending(m => m.Id).Skip(1).Select(m => m.Content).FirstOrDefaultAsync();
-            var search = message;
-            if (session.PreferredLanguage != "en") search = await ToEnglishAsync(message) ?? message;
             var plan = await _brain.PlanAsync(search, previous, person, page, (double)await GetDecimalSettingAsync("ChatbotUnresolvedThreshold", 0.45m));
 
             var answer = plan.Answer;
@@ -132,9 +138,15 @@ namespace MedyxHMS.Services.Implementations
                 answer = news.Answer;
                 plan = new AssistantPlan { Kind = "Website", Confidence = 0.6m, Answer = news.Answer, Sections = { new HelpSection(news.Title, "", news.Url, "") } };
             }
-            else if (plan.UseModel || (session.PreferredLanguage != "en" && !plan.Unanswered && plan.Sections.Count > 0))
+            else if (session.PreferredLanguage != "en")
             {
-                var worded = await AskModelAsync(plan, person, AssistantBrain.LooksLikeFollowUp(message) && previous != null ? $"(My question before: {previous})\n{message}" : message, session.PreferredLanguage);
+                var inLanguage = await _model.CompleteAsync(new[] { new ChatTurn("system", AssistantBrain.TranslationPrompt(session.PreferredLanguage)), new ChatTurn("user", AssistantBrain.HideNames(plan.Answer)) }, await ChosenModelAsync(), 0, 700);
+                if (AssistantBrain.FinishTranslation(inLanguage, plan.Answer) is { } finished) { answer = finished; answeredBy = _model.Name; }
+                else answer = "(Only available in English.)\n\n" + plan.Answer;
+            }
+            else if (plan.UseModel)
+            {
+                var worded = await AskModelAsync(plan, person, AssistantBrain.LooksLikeFollowUp(message) && previous != null ? $"(My question before: {previous})\n{message}" : message);
                 if (worded != null) { answer = worded; answeredBy = _model.Name; }
             }
             if (person.IsPatient && await _knowledgeService.OwnSummaryAsync(userId, search) is { } own)
@@ -202,11 +214,11 @@ namespace MedyxHMS.Services.Implementations
             };
         }
 
-        private async Task<string?> AskModelAsync(AssistantPlan plan, AssistantPerson person, string message, string language)
+        private async Task<string?> AskModelAsync(AssistantPlan plan, AssistantPerson person, string message)
         {
             var started = DateTime.UtcNow;
             var answer = await _model.CompleteAsync(
-                new[] { new ChatTurn("system", AssistantBrain.Prompt(plan, person, language)), new ChatTurn("user", message) },
+                new[] { new ChatTurn("system", AssistantBrain.Prompt(plan, person)), new ChatTurn("user", message) },
                 await ChosenModelAsync(), (double)await GetDecimalSettingAsync("ChatbotTemperature", 0.2m), await GetIntSettingAsync("ChatbotMaxTokens", 350));
             if (answer == null) return null;
             if (AssistantBrain.IsGrounded(answer, plan)) return answer;
@@ -216,7 +228,7 @@ namespace MedyxHMS.Services.Implementations
 
         /// <summary>The help text is in English, so a question in another language is translated to find it.</summary>
         private async Task<string?> ToEnglishAsync(string message) => await _model.CompleteAsync(
-            new[] { new ChatTurn("system", "Translate the user's question about a hospital software into English. Reply with the translation only."), new ChatTurn("user", message) }, await ChosenModelAsync(), 0, 120);
+            new[] { new ChatTurn("system", "Translate the user's message into English. Do not answer it. Reply with the translation only."), new ChatTurn("user", message) }, await ChosenModelAsync(), 0, 120);
 
         /// <summary>The model chosen on the settings page, or null for the one of the configuration.</summary>
         private async Task<string?> ChosenModelAsync()

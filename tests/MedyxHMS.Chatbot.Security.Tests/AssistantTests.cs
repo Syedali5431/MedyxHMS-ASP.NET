@@ -118,4 +118,13 @@ public class AssistantTests
         Assert.False(service.EvaluateOutput("Click **New Order**, then enter the dose and prescribe the medicine.", 1, 0.9m).IsBlocked);
         Assert.All(Index.Sections, s => Assert.False(service.EvaluateOutput(s.Body, 1, 0.9m).IsBlocked, s.Title));
     }
+
+    [Theory]
+    [InlineData("1. Ouvrez [[1]] et cliquez sur [[2]].\n2. Choisissez le type.", "1. Ouvrez **Leave** et cliquez sur **New Leave Request**.\n2. Choisissez le type.")]
+    [InlineData("1. Ouvrez Congés et cliquez sur [[2]].\n2. Choisissez le type.", null)]
+    [InlineData("1. Ouvrez [[1]] et cliquez sur [[2]].", null)]
+    [InlineData("1. Open [[1]] and click [[2]].\n2. Choose the type.", null)]
+    [InlineData(null, null)]
+    public void Translation_IsShownOnlyWithAllNamesAndSteps(string? translation, string? shown) =>
+        Assert.Equal(shown, AssistantBrain.FinishTranslation(translation, "1. Open **Leave** and click **New Leave Request**.\n2. Choose the type."));
 }

@@ -1,7 +1,7 @@
 # Quality and safety
 
 ## How do I report an incident?
-> url: /Quality/ReportIncident | keywords: incident, near miss, patient fall, medication error, safety event, accident
+> url: /Quality/ReportIncident | keywords: incident, near miss, patient fall, patient fell, fell out of bed, slipped, medication error, safety event, accident
 1. Open **Quality & Compliance > Report Incident**.
 2. Enter a short title, category, severity, when it happened and a description. Add the patient's record number if a patient was involved.
 3. Click **Submit report**.
