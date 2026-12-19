@@ -7,10 +7,10 @@ Backup taken before the upgrade: `MedyxHMS_before_upgrade.bak`.
 - Clinical, operations and specialist modules; local help assistant; licence continuity for patient care; bed, claim, CSRF, confidential chart and file access fixes.
 - Unit tests on the current code: BedManagement 110, Chatbot.Security 101, MobileApi 3, all passed.
 - Browser suites on the current code: `pages.js` (all 9 staff roles, admin 176 pages) and `clinical.js` (55) passed.
-- `operations.js` (46), `assistant.js` (107), `security.js` (56), `licence-expired.js` (43) passed on the build before the last change (request limit of the notification counter). A rerun was started; check `tests/browser/results/*.json`.
+- `operations.js` (46), `assistant.js` (107), `security.js` (56) and `licence-expired.js` (43) also passed on the current code. The last one needs the licence of the test copy set to expired first (see the top of the file); without that it fails. Set the date back afterwards.
 
 ## To do
-1. Confirm the rerun of the four suites above.
+1. (Done: the rerun of all browser suites passed.)
 2. `tests/browser/guides/modules.js` is a DRAFT. Its quoted error messages and FAQ answers are not all checked. Known to differ from the program: sign-in, appointment, bed, emergency, stock, laboratory, request, specialist case, payroll and incident messages. Correct them from the code before publishing anything.
 3. Write `tests/browser/screenshots.js` (real screens to `docs/screenshots/`, and `access.json` = menu per role) and the guide generator. All patients in the test copy are seeded or synthetic.
 4. Build the module and role guides in `docs/user-guides/`, then retire `docs/user guides/` (keep Functions, MedyxHMS-LIC and ProgrammerTrainingGuide elsewhere).
