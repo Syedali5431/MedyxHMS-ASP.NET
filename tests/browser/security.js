@@ -109,6 +109,18 @@ const shut = page => /AccessDenied|FeatureLocked|Account\/Login/.test(page.url()
     } finally { sql("UPDATE AspNetUsers SET LockoutEnd=NULL, AccessFailedCount=0 WHERE Email='radiologist.uat@hospital.com'"); await context.close(); }
   });
 
+  // ── A bill cannot be marked as paid by opening the return address of a payment provider ──
+  await attempt('forged payment confirmations are not booked', async () => {
+    const bill = sql("SELECT TOP 1 Id FROM Bills WHERE PendingAmount > 0").trim(), count = () => sql('SELECT COUNT(*) FROM Payments').trim(), before = count();
+    const stranger = await (await browser.newContext()).newPage();
+    for (const g of ['walkingm', 'easypaisa', 'instamojo', 'paytm', 'midtrans', 'razorpay', 'payu', 'stripe', 'sslcommerz']) {
+      const q = `gateway=${g}&status=success&transaction_id=F1&transactionId=F1&amount=1&transactionAmount=1&ref=BILL${bill}&orderId=BILL${bill}&responseCode=0000&payment_status=Credit&payment_id=F1`;
+      await stranger.request.get(`${base}/Billing/GatewayReturn/${bill}?${q}`);
+      for (const a of ['GatewayReturn/' + bill, 'GatewayCallback']) await stranger.request.post(`${base}/Billing/${a}?gateway=${g}`, { form: { STATUS: 'TXN_SUCCESS', status: 'success', TXNID: 'F1', TXNAMOUNT: '1', ORDERID: `BILL-${bill}-1`, transaction_status: 'settlement', transaction_id: 'F1', order_id: 'BILL' + bill, gross_amount: '1', razorpay_payment_id: 'F1', razorpay_order_receipt: 'BILL' + bill, mihpayid: 'F1', amount: '1', txnid: 'BILL' + bill } });
+    }
+    if (count() !== before) throw new Error('a payment was booked');
+  });
+
   for (const [n, p] of Object.entries({ doctor, patient, admin, accountant })) check(`no script or server errors for ${n}`, !p.problems.filter(x => !/status of 40/.test(x)).length, [...new Set(p.problems)].join('; '));
   await browser.close(); finish('security');
 })().catch(e => { console.error(e); process.exit(2); });

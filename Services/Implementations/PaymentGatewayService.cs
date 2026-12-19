@@ -153,7 +153,7 @@ namespace MedyxHMS.Services.Implementations
                 ["line_items[0][price_data][product_data][name]"] = $"Bill #{req.BillNumber}",
                 ["line_items[0][quantity]"] = "1",
                 ["metadata[bill_id]"] = req.BillId.ToString(),
-                ["success_url"] = req.ReturnUrl + "?session_id={CHECKOUT_SESSION_ID}",
+                ["success_url"] = req.ReturnUrl + (req.ReturnUrl.Contains('?') ? "&" : "?") + "session_id={CHECKOUT_SESSION_ID}",
                 ["cancel_url"] = req.CancelUrl,
                 ["customer_email"] = req.PatientEmail
             });
@@ -507,27 +507,30 @@ namespace MedyxHMS.Services.Implementations
         {
             try
             {
-                return gateway.ToLowerInvariant() switch
+                gateway = (gateway ?? string.Empty).ToLowerInvariant();
+                // Anybody can call the return address. A payment is booked only when the provider's own proof can be checked.
+                if (NotVerifiable.Contains(gateway)) return Fail(CheckByHand);
+                if (!SecretSettings.TryGetValue(gateway, out var secretSetting)) return Fail("Unknown payment provider.");
+                if (string.IsNullOrWhiteSpace(await Cfg(secretSetting))) return Fail("This payment provider is not set up.");
+                var result = gateway switch
                 {
                     "paypal"      => await CallbackPayPal(query),
                     "stripe"      => await CallbackStripe(query),
-                    "razorpay"    => CallbackRazorpay(form),
-                    "paytm"       => CallbackPaytm(form),
+                    "razorpay"    => await CallbackRazorpay(form),
                     "payu"        => await CallbackPayU(form),
                     "ccavenue"    => await CallbackCCAvenue(form),
-                    "instamojo"   => CallbackInstamojo(query),
                     "paystack"    => await CallbackPaystack(query),
-                    "midtrans"    => CallbackMidtrans(form),
+                    "midtrans"    => await CallbackMidtrans(form),
                     "pesapal"     => await CallbackPesapal(query),
                     "flutterwave" => await CallbackFlutterwave(query),
                     "ipayafrica"  => await CallbackIPayAfrica(form),
                     "jazzcash"    => await CallbackJazzCash(form),
                     "billplz"     => await CallbackBillplz(form),
                     "sslcommerz"  => await CallbackSSLCommerz(form),
-                    "walkingm"    => CallbackWalkingm(query),
-                    "easypaisa"   => CallbackEasyPaisa(query),
-                    _ => Fail($"Unknown gateway: {gateway}")
+                    _ => Fail("Unknown payment provider.")
                 };
+                if (result.Success && (result.Amount <= 0 || string.IsNullOrWhiteSpace(result.TransactionId))) return Fail(CheckByHand);
+                return result;
             }
             catch (Exception ex)
             {
@@ -535,6 +538,25 @@ namespace MedyxHMS.Services.Implementations
                 return Fail("Callback processing error.");
             }
         }
+
+        private const string CheckByHand = "The payment could not be confirmed automatically. Check it in the account of the payment provider, then record it on the bill by hand.";
+
+        // These providers send back only plain values, or a signature this program cannot check yet.
+        private static readonly HashSet<string> NotVerifiable = new() { "paytm", "instamojo", "walkingm", "easypaisa" };
+
+        // The secret a confirmation is checked with. Without it every check would be worthless.
+        private static readonly Dictionary<string, string> SecretSettings = new()
+        {
+            ["paypal"] = "Payment:PayPal:ClientSecret", ["stripe"] = "Payment:Stripe:SecretKey", ["razorpay"] = "Payment:Razorpay:KeySecret",
+            ["payu"] = "Payment:PayU:Salt", ["ccavenue"] = "Payment:CCAvenue:WorkingKey", ["paystack"] = "Payment:Paystack:SecretKey",
+            ["midtrans"] = "Payment:Midtrans:ServerKey", ["pesapal"] = "Payment:Pesapal:ConsumerSecret", ["flutterwave"] = "Payment:Flutterwave:SecretKey",
+            ["ipayafrica"] = "Payment:IPayAfrica:HashKey", ["jazzcash"] = "Payment:JazzCash:Password", ["billplz"] = "Payment:Billplz:ApiKey",
+            ["sslcommerz"] = "Payment:SSLCommerz:StorePassword"
+        };
+
+        /// <summary>The bill in a reference such as BILL12 or BILL12 followed by the time of the order (yyyyMMddHHmmss).</summary>
+        public static int BillOf(string? reference) =>
+            System.Text.RegularExpressions.Regex.Match(reference ?? string.Empty, @"^BILL-?(\d+?)(?:-?\d{14})?$") is { Success: true } m && int.TryParse(m.Groups[1].Value, out var id) ? id : 0;
 
         private static PaymentGatewayCallbackResult Fail(string error) =>
             new() { Success = false, Error = error };
@@ -574,7 +596,7 @@ namespace MedyxHMS.Services.Implementations
             if (captures.GetArrayLength() == 0) return Fail("PayPal capture response missing captures.");
             var capture0  = captures[0];
             var captureId = capture0.GetProperty("id").GetString() ?? string.Empty;
-            var amount    = decimal.TryParse(capture0.GetProperty("amount").GetProperty("value").GetString(), out var a) ? a : 0m;
+            var amount    = decimal.TryParse(capture0.GetProperty("amount").GetProperty("value").GetString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a : 0m;
             return Ok(billId, amount, captureId, "paypal");
         }
 
@@ -595,27 +617,22 @@ namespace MedyxHMS.Services.Implementations
             return Ok(billId, amount, paymentIntent, "stripe");
         }
 
-        private PaymentGatewayCallbackResult CallbackRazorpay(IFormCollection f)
+        private async Task<PaymentGatewayCallbackResult> CallbackRazorpay(IFormCollection f)
         {
             var paymentId = f["razorpay_payment_id"].ToString();
             var orderId   = f["razorpay_order_id"].ToString();
-            // order receipt is set as "BILL{id}" at creation time
-            var receipt   = f["razorpay_order_receipt"].ToString();
-            var billIdStr = !string.IsNullOrEmpty(receipt)
-                ? receipt.Replace("BILL", "")
-                : new string(orderId.SkipWhile(c => !char.IsDigit(c)).TakeWhile(char.IsDigit).ToArray());
-            if (!int.TryParse(billIdStr, out var billId)) billId = 0;
-            return Ok(billId, 0, paymentId, "razorpay");
-        }
-
-        private PaymentGatewayCallbackResult CallbackPaytm(IFormCollection f)
-        {
-            if (f["STATUS"].ToString() != "TXN_SUCCESS") return Fail("Paytm transaction not successful.");
-            var txnId  = f["TXNID"].ToString();
-            var amount = decimal.TryParse(f["TXNAMOUNT"].ToString(), out var a) ? a : 0m;
-            var orderId = f["ORDERID"].ToString(); // BILL{id}-...
-            var billId  = int.TryParse(orderId.Split('-').ElementAtOrDefault(1), out var b) ? b : 0;
-            return Ok(billId, amount, txnId, "paytm");
+            var keyId     = await Cfg("Payment:Razorpay:KeyId") ?? string.Empty;
+            var secret    = await Cfg("Payment:Razorpay:KeySecret") ?? string.Empty;
+            if (!string.Equals(Hmac256Hex(secret, $"{orderId}|{paymentId}"), f["razorpay_signature"].ToString(), StringComparison.OrdinalIgnoreCase))
+                return Fail("Razorpay signature verification failed.");
+            // Bill and amount come from the order at Razorpay, not from the browser.
+            var r = new HttpRequestMessage(HttpMethod.Get, $"https://api.razorpay.com/v1/orders/{Uri.EscapeDataString(orderId)}");
+            r.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{keyId}:{secret}")));
+            var res = await _httpClientFactory.CreateClient().SendAsync(r);
+            if (!res.IsSuccessStatusCode) return Fail("Razorpay order check failed.");
+            var order = await res.Content.ReadFromJsonAsync<JsonElement>();
+            var billId = int.TryParse(order.GetProperty("receipt").GetString(), out var b) ? b : 0;
+            return Ok(billId, order.GetProperty("amount_paid").GetDecimal() / 100m, paymentId, "razorpay");
         }
 
         private async Task<PaymentGatewayCallbackResult> CallbackPayU(IFormCollection f)
@@ -623,9 +640,9 @@ namespace MedyxHMS.Services.Implementations
             var status   = f["status"].ToString();
             if (status != "success") return Fail("PayU payment not successful.");
             var txnId    = f["mihpayid"].ToString();
-            var amount   = decimal.TryParse(f["amount"].ToString(), out var a) ? a : 0m;
+            var amount   = decimal.TryParse(f["amount"].ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a : 0m;
             var txnIdRef = f["txnid"].ToString(); // BILL{id}...
-            var billId   = int.TryParse(new string(txnIdRef.SkipWhile(c => !char.IsDigit(c)).TakeWhile(char.IsDigit).ToArray()), out var b) ? b : 0;
+            var billId   = BillOf(txnIdRef);
             // Verify hash
             var salt     = await Cfg("Payment:PayU:Salt") ?? string.Empty;
             var key      = await Cfg("Payment:PayU:MerchantKey") ?? string.Empty;
@@ -643,19 +660,10 @@ namespace MedyxHMS.Services.Implementations
             var parts      = plain.Split('&').Select(x => x.Split('=')).Where(x => x.Length == 2).ToDictionary(x => x[0], x => HttpUtility.UrlDecode(x[1]));
             if (parts.GetValueOrDefault("order_status") != "Success") return Fail("CCAvenue payment not successful.");
             var txnId   = parts.GetValueOrDefault("tracking_id") ?? string.Empty;
-            var amount  = decimal.TryParse(parts.GetValueOrDefault("amount"), out var a) ? a : 0m;
+            var amount  = decimal.TryParse(parts.GetValueOrDefault("amount"), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a : 0m;
             var orderId = parts.GetValueOrDefault("order_id") ?? string.Empty;
-            var billId  = int.TryParse(new string(orderId.SkipWhile(c => !char.IsDigit(c)).TakeWhile(char.IsDigit).ToArray()), out var b) ? b : 0;
+            var billId  = BillOf(orderId);
             return Ok(billId, amount, txnId, "ccavenue");
-        }
-
-        private PaymentGatewayCallbackResult CallbackInstamojo(IQueryCollection q)
-        {
-            if (q["payment_status"].ToString() != "Credit") return Fail("Instamojo payment not successful.");
-            var paymentId = q["payment_id"].ToString();
-            var amount    = decimal.TryParse(q["amount"].ToString(), out var a) ? a : 0m;
-            // payment_request_id not directly mapped to bill; use amount + payment_id
-            return Ok(0, amount, paymentId, "instamojo");
         }
 
         private async Task<PaymentGatewayCallbackResult> CallbackPaystack(IQueryCollection q)
@@ -673,18 +681,21 @@ namespace MedyxHMS.Services.Implementations
             var amount = data.GetProperty("amount").GetDecimal() / 100m;
             var txnId  = data.GetProperty("id").GetInt64().ToString();
             // Extract bill ID from reference (format: BILL{id})
-            var billId = int.TryParse(reference.Replace("BILL", ""), out var b) ? b : 0;
+            var billId = BillOf(reference);
             return Ok(billId, amount, txnId, "paystack");
         }
 
-        private PaymentGatewayCallbackResult CallbackMidtrans(IFormCollection f)
+        private async Task<PaymentGatewayCallbackResult> CallbackMidtrans(IFormCollection f)
         {
             var status   = f["transaction_status"].ToString();
             if (status != "settlement" && status != "capture") return Fail("Midtrans payment not complete.");
+            var serverKey = await Cfg("Payment:Midtrans:ServerKey") ?? string.Empty;
+            if (!string.Equals(Sha512Hex($"{f["order_id"]}{f["status_code"]}{f["gross_amount"]}{serverKey}"), f["signature_key"].ToString(), StringComparison.OrdinalIgnoreCase))
+                return Fail("Midtrans signature verification failed.");
             var txnId    = f["transaction_id"].ToString();
-            var amount   = decimal.TryParse(f["gross_amount"].ToString(), out var a) ? a : 0m;
+            var amount   = decimal.TryParse(f["gross_amount"].ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a : 0m;
             var orderId  = f["order_id"].ToString(); // BILL{id}
-            var billId   = int.TryParse(new string(orderId.SkipWhile(c => !char.IsDigit(c)).TakeWhile(char.IsDigit).ToArray()), out var b) ? b : 0;
+            var billId   = BillOf(orderId);
             return Ok(billId, amount, txnId, "midtrans");
         }
 
@@ -709,7 +720,7 @@ namespace MedyxHMS.Services.Implementations
             if (!statusRes.IsSuccessStatusCode) return Fail("Pesapal status check failed.");
             var statusJson = await statusRes.Content.ReadFromJsonAsync<JsonElement>();
             if (statusJson.GetProperty("payment_status_description").GetString() != "Completed") return Fail("Pesapal payment not completed.");
-            var billId = int.TryParse(new string(merchantRef.SkipWhile(c => !char.IsDigit(c)).TakeWhile(char.IsDigit).ToArray()), out var b) ? b : 0;
+            var billId = BillOf(merchantRef);
             var amount = statusJson.TryGetProperty("amount", out var amtEl) ? amtEl.GetDecimal() : 0m;
             return Ok(billId, amount, trackingId, "pesapal");
         }
@@ -730,7 +741,7 @@ namespace MedyxHMS.Services.Implementations
             var data = json.GetProperty("data");
             if (data.GetProperty("status").GetString() != "successful") return Fail("Flutterwave payment not verified.");
             var amount = data.GetProperty("amount").GetDecimal();
-            var billId = int.TryParse(txRef.Replace("BILL", ""), out var b) ? b : 0;
+            var billId = BillOf(txRef);
             return Ok(billId, amount, txId, "flutterwave");
         }
 
@@ -739,9 +750,9 @@ namespace MedyxHMS.Services.Implementations
             var status    = f["status"].ToString();
             if (status != "aei7p7yrx4ae34" /* iPay success code */) return Fail("iPay Africa payment not successful.");
             var txnRef    = f["txncd"].ToString();
-            var amount    = decimal.TryParse(f["mc"].ToString(), out var a) ? a : 0m;
+            var amount    = decimal.TryParse(f["mc"].ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a : 0m;
             var orderId   = f["id"].ToString(); // BILL{id}...
-            var billId    = int.TryParse(new string(orderId.SkipWhile(c => !char.IsDigit(c)).TakeWhile(char.IsDigit).ToArray()), out var b) ? b : 0;
+            var billId    = BillOf(orderId);
             // Verify hash
             var merchantId = await Cfg("Payment:IPayAfrica:MerchantId") ?? string.Empty;
             var hashKey    = await Cfg("Payment:IPayAfrica:HashKey") ?? string.Empty;
@@ -756,9 +767,9 @@ namespace MedyxHMS.Services.Implementations
             var responseCode = f["pp_ResponseCode"].ToString();
             if (responseCode != "000") return Fail($"JazzCash payment failed: {f["pp_ResponseMessage"]}");
             var txnId  = f["pp_TxnRefNo"].ToString();
-            var amount = decimal.TryParse(f["pp_Amount"].ToString(), out var a) ? a / 100m : 0m;
+            var amount = decimal.TryParse(f["pp_Amount"].ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a / 100m : 0m;
             var billRef = f["pp_BillReference"].ToString(); // BILL{id}
-            var billId  = int.TryParse(new string(billRef.SkipWhile(c => !char.IsDigit(c)).TakeWhile(char.IsDigit).ToArray()), out var b) ? b : 0;
+            var billId  = BillOf(billRef);
             // Verify hash
             var password = await Cfg("Payment:JazzCash:Password") ?? string.Empty;
             var fields   = new[] { f["pp_Amount"].ToString(), f["pp_BankID"].ToString(), f["pp_BillReference"].ToString(),
@@ -778,7 +789,7 @@ namespace MedyxHMS.Services.Implementations
             var paid       = f["paid"].ToString().ToLowerInvariant() == "true";
             if (!paid) return Fail("Billplz bill not paid.");
             var billplzId  = f["id"].ToString();
-            var amount     = decimal.TryParse(f["paid_amount"].ToString(), out var a) ? a / 100m : 0m;
+            var amount     = decimal.TryParse(f["paid_amount"].ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a / 100m : 0m;
             var apiKey     = await Cfg("Payment:Billplz:ApiKey") ?? string.Empty;
             // Verify x-signature
             var sig        = Hmac256Hex(apiKey, $"id={billplzId}&paid={f["paid"]}&paid_amount={f["paid_amount"]}&paid_at={f["paid_at"]}&payment_method={f["payment_method"]}&state={f["state"]}&transaction_id={f["transaction_id"]}&url={f["url"]}");
@@ -792,36 +803,15 @@ namespace MedyxHMS.Services.Implementations
             var status = f["status"].ToString();
             if (status != "VALID" && status != "VALIDATED") return Fail("SSLCommerz payment not valid.");
             var txnId  = f["tran_id"].ToString();
-            var amount = decimal.TryParse(f["amount"].ToString(), out var a) ? a : 0m;
+            var amount = decimal.TryParse(f["amount"].ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a : 0m;
             // tran_id = BILL{id}...
-            var billId = int.TryParse(new string(txnId.SkipWhile(c => !char.IsDigit(c)).TakeWhile(char.IsDigit).ToArray()), out var b) ? b : 0;
+            var billId = BillOf(txnId);
             // Verify hash
             var storePass = await Cfg("Payment:SSLCommerz:StorePassword") ?? string.Empty;
             var verifyHash = Md5Hex(storePass + f["amount"] + f["currency_amount"] + f["store_amount"] + f["card_no"] + txnId + f["val_id"]).ToLowerInvariant();
             if (!string.Equals(verifyHash, f["verify_sign"].ToString(), StringComparison.OrdinalIgnoreCase))
                 return Fail("SSLCommerz hash verification failed.");
             return Ok(billId, amount, txnId, "sslcommerz");
-        }
-
-        private PaymentGatewayCallbackResult CallbackWalkingm(IQueryCollection q)
-        {
-            var status = q["status"].ToString();
-            if (status != "success") return Fail("Walkingm payment not successful.");
-            var txnId  = q["transaction_id"].ToString();
-            var amount = decimal.TryParse(q["amount"].ToString(), out var a) ? a : 0m;
-            var billId = int.TryParse(q["ref"].ToString().Replace("BILL", ""), out var b) ? b : 0;
-            return Ok(billId, amount, txnId, "walkingm");
-        }
-
-        private PaymentGatewayCallbackResult CallbackEasyPaisa(IQueryCollection q)
-        {
-            var status    = q["responseCode"].ToString();
-            if (status != "0000") return Fail($"EasyPaisa payment failed: {q["responseDesc"]}");
-            var txnId     = q["transactionId"].ToString();
-            var amount    = decimal.TryParse(q["transactionAmount"].ToString(), out var a) ? a : 0m;
-            var orderId   = q["orderId"].ToString(); // BILL{id}...
-            var billId    = int.TryParse(new string(orderId.SkipWhile(c => !char.IsDigit(c)).TakeWhile(char.IsDigit).ToArray()), out var b) ? b : 0;
-            return Ok(billId, amount, txnId, "easypaisa");
         }
 
         // ════════════════════════════════════════════════════════════════════════

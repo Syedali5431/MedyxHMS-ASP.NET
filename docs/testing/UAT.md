@@ -56,7 +56,7 @@
 
 | # | Test | Expected | Pass/Fail |
 |---|------|----------|-----------|
-| DR-01 | Login with doctor.uat@hospital.com / UatRole@123! | Redirected to Dashboard | |
+| DR-01 | Login with doctor.uat@hospital.com (password: see the seed, `DatabaseInitializer.cs`) | Redirected to Dashboard | |
 | DR-02 | View OPD visits | Patient list and visit details visible | |
 | DR-03 | Create OPD visit | Visit record created with diagnosis | |
 | DR-04 | View IPD admissions | Admission list with patient details | |
@@ -75,7 +75,7 @@
 
 | # | Test | Expected | Pass/Fail |
 |---|------|----------|-----------|
-| NU-01 | Login with nurse.uat@hospital.com / UatRole@123! | Redirected to Dashboard | |
+| NU-01 | Login with nurse.uat@hospital.com (password: see the seed, `DatabaseInitializer.cs`) | Redirected to Dashboard | |
 | NU-02 | View IPD admissions | Patient admission list visible | |
 | NU-03 | View patient details | Patient information accessible | |
 | NU-04 | Check attendance (check-in/out) | Attendance recorded | |
@@ -101,7 +101,7 @@
 
 | # | Test | Expected | Pass/Fail |
 |---|------|----------|-----------|
-| AC-01 | Login with accountant.uat@hospital.com / UatRole@123! | Redirected to Dashboard | |
+| AC-01 | Login with accountant.uat@hospital.com (password: see the seed, `DatabaseInitializer.cs`) | Redirected to Dashboard | |
 | AC-02 | View all bills | Bill list with status filters | |
 | AC-03 | Create bill | Bill with line items created | |
 | AC-04 | Process payment | Payment recorded | |
@@ -115,7 +115,7 @@
 
 | # | Test | Expected | Pass/Fail |
 |---|------|----------|-----------|
-| RC-01 | Login with receptionist.uat@hospital.com / UatRole@123! | Redirected to Dashboard | |
+| RC-01 | Login with receptionist.uat@hospital.com (password: see the seed, `DatabaseInitializer.cs`) | Redirected to Dashboard | |
 | RC-02 | Register new patient | Patient record created | |
 | RC-03 | Schedule appointment | Appointment created | |
 | RC-04 | Log visitor (Front Office) | Visitor record added | |

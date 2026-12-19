@@ -11,6 +11,5 @@ BEGIN
  SET @s='INSERT AspNetUsers('+@c+') SELECT '+@s+' FROM AspNetUsers WHERE Email=''nurse2.uat@hospital.com''';
  EXEC sp_executesql @s,N'@id nvarchar(36)',@id;
  INSERT AspNetUserRoles(UserId,RoleId) SELECT @id,Id FROM AspNetRoles WHERE Name='SuperAdmin';
- INSERT StaffRoles(StaffId,RoleId,AssignedDate,AssignedBy) VALUES(@id,1,GETDATE(),'Browser test');
 END
 SELECT Email,UserName,EmployeeId,IsActive FROM AspNetUsers WHERE Email='superadmin.uat@hospital.com';

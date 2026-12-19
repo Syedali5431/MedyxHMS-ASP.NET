@@ -387,8 +387,8 @@ Remove runtime error pages when selecting report keys from the unified Reports W
 - `RECENT_CHANGES.md` - This file (updated 2026-06-24)
 
 ### Existing Documentation
-- `docs/user guides/Functions.md` - 872 functions catalogued (unchanged)
-- `docs/user guides/ProgrammerTrainingGuide.md` - Comprehensive onboarding (unchanged)
+- `docs/user guides/Functions.md` - replaced in December 2026 by `docs/reference/Function_List.md`
+- `docs/training/ProgrammerTrainingGuide.md` - Comprehensive onboarding (unchanged)
 
 ---
 

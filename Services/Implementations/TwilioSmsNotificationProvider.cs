@@ -45,9 +45,8 @@ namespace MedyxHMS.Services.Implementations
             if (!enableLiveSend)
             {
                 _logger.LogInformation(
-                    "Twilio SMS send skipped because live sending is disabled. To={Phone} | Message={Message}",
-                    toPhone,
-                    message);
+                    "Twilio SMS send skipped because live sending is disabled. To={Phone}",
+                    toPhone);
 
                 await _notificationDeliveryAuditService.LogAsync(
                     channel: "SMS",

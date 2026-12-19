@@ -1,6 +1,6 @@
 # MedyxHMS Licensing System — Technical Reference
 
-**Document:** MedyxHMS-LIC.md  
+**Document:** LICENCE-TOOL.md  
 **Audience:** System Administrators, SuperAdmins, Medyx Vendor Team  
 **Last Updated:** 2026-06-24  
 
@@ -35,7 +35,7 @@ MedyxHMS-Lic Console Tool                 MedyxHMS ASP.NET Application
 │      (ACL-hardened on Windows)           │   └─ System verifies RSA-SHA256 signature
 │                                          │      using stored public key
 ├─ Option 2: Create License                │
-│   ├─ Load private key                    ├─ Runtime Enforcement (Quartz.NET)
+│   ├─ Load private key                    ├─ Runtime Enforcement (middleware and background job)
 │   ├─ Collect: TenantId, Expiry,          │   ├─ Module gating by LicensedModules[]
 │   │   MaxUsers, Modules                  │   ├─ Expiry enforcement (daily check)
 │   ├─ Build + sign LicensePayload         │   ├─ Pre-expiry email reminders (Day -5)

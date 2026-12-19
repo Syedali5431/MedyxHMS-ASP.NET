@@ -2,7 +2,7 @@
 
 ## Medyx HMS ASP.NET Project Workflow and File Map
 
-Last Updated: 2026-06-24
+Last updated: 2026-12-20
 
 ## 1. Purpose of This Guide
 
@@ -339,9 +339,6 @@ Key automation and deployment assets in [scripts](../../scripts):
 - [scripts/CreateIndexes.sql](../../scripts/CreateIndexes.sql): Supplemental indexes for dashboard/report date-range queries and point-lookup business keys.
 - [scripts/SeedDemoData.sql](../../scripts/SeedDemoData.sql): Demo/test data seeding.
 - [scripts/StoredProcedures_Reports.sql](../../scripts/StoredProcedures_Reports.sql): Reporting stored procedures and related DB objects.
-- [scripts/Import-HospitalDemoData.ps1](../../scripts/Import-HospitalDemoData.ps1): PowerShell data import workflow.
-- [scripts/data-migration-validation.sql](../../scripts/data-migration-validation.sql): Record/integrity count checks against a deployed database.
-- [scripts/compare-migration-counts.ps1](../../scripts/compare-migration-counts.ps1): Source vs. target migration count comparison.
 - [scripts/Validate-DatabaseDeployment.ps1](../../scripts/Validate-DatabaseDeployment.ps1): Post-deployment validation automation.
 - [scripts/Invoke-UatSmoke.ps1](../../scripts/Invoke-UatSmoke.ps1): UAT smoke run automation.
 - [scripts/Invoke-LicenseToolAutomation.ps1](../../scripts/Invoke-LicenseToolAutomation.ps1): License tool automation support.
@@ -353,10 +350,8 @@ Primary docs folder: [docs](../../docs)
 High-value references:
 - [PRD.md](../reference/PRD.md): Product requirements and module scope.
 - [LICENSING-DESIGN.md](../design/LICENSING-DESIGN.md): Licensing architecture rationale.
-- [OPENAI-CHATBOT-DESIGN.md](../design/OPENAI-CHATBOT-DESIGN.md): Chatbot governance and design.
+- [CHATBOT-DESIGN.md](../design/CHATBOT-DESIGN.md): Chatbot governance and design.
 - [DEPLOYMENT-RUNBOOK.md](../reference/DEPLOYMENT-RUNBOOK.md): Deployment operations guide.
-- [Final-touches.md](../../Final-touches.md): Role/portal/module/report/chatbot inventory.
-- [Final-TODOList.md](../../Final-TODOList.md): Completed and pending implementation tasks.
 
 ## 5. Recommended Reading Order for New Programmers
 
@@ -454,6 +449,15 @@ High-value references:
 - Chatbot (admin): [Controllers/ChatbotAdminController.cs](../../Controllers/ChatbotAdminController.cs)
 - Licensing: [Controllers/LicenseController.cs](../../Controllers/LicenseController.cs)
 - Patient Portal: [Controllers/PatientPortal](../../Controllers/PatientPortal)
+
+Added in December 2026:
+- Emergency, nursing, medicine chart: [WardControllers.cs](../../Controllers/Clinical/WardControllers.cs)
+- Laboratory quality control, imaging, bed plan, theatre records, claims and other departments: [DepartmentControllers.cs](../../Controllers/Clinical/DepartmentControllers.cs) and the other files in [Controllers/Clinical](../../Controllers/Clinical)
+- Clinical rules, orders, results, roster, purchasing: [Services/Clinical](../../Services/Clinical)
+- Help assistant: [Services/Assistant](../../Services/Assistant), help texts in [Help](../../Help)
+- Tables of these modules: [ApplicationDbContext.Clinical.cs](../../Data/ApplicationDbContext.Clinical.cs), created by [ClinicalSchema.cs](../../Services/Clinical/ClinicalSchema.cs)
+
+After changing a page: run `node tests/browser/build-help-index.js`, `node tests/browser/guides/build.js` and `node tests/browser/guides/reference.js`, so that the assistant, the guides and the reference lists stay right. See [tests/browser/README.md](../../tests/browser/README.md).
 
 ## 9. First-Week Onboarding Checklist
 

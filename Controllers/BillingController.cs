@@ -18,6 +18,7 @@ namespace MedyxHMS.Controllers
         private readonly IExportService _exportService;
         private readonly ApplicationDbContext _db;
         private readonly IPaymentGatewayService _gatewayService;
+        private static readonly SemaphoreSlim GatewayBooking = new(1, 1);
 
         public BillingController(IBillingService billingService, IExportService exportService, ApplicationDbContext db, IPaymentGatewayService gatewayService)
         {
@@ -665,8 +666,9 @@ namespace MedyxHMS.Controllers
         }
 
         /// <summary>Return URL after gateway redirect (success/failure).</summary>
-        [HttpGet]
+        [AcceptVerbs("GET", "POST")]
         [AllowAnonymous]
+        [IgnoreAntiforgeryToken] // some providers post back; the service checks the proof of the provider
         public async Task<IActionResult> GatewayReturn(int id, string gateway)
         {
             // A browser redirect back from the gateway is a GET with no form body; reading
@@ -702,19 +704,35 @@ namespace MedyxHMS.Controllers
                 return RedirectToAction(nameof(Details), new { id = billId });
             }
 
-            var payment = new Payment
+            // The browser and the provider's server report the same payment, often at the same moment: it is booked once.
+            await GatewayBooking.WaitAsync();
+            try
             {
-                BillId        = billId,
-                Amount        = result.Amount > 0 ? result.Amount : (await _billingService.GetBillByIdAsync(billId))?.PendingAmount ?? 0,
-                PaymentMethod = "Online",
-                TransactionId = result.TransactionId,
-                PaymentGateway = result.Gateway,
-                Status        = "Completed",
-                Notes         = $"Online payment via {result.Gateway}",
-                PaymentDate   = DateTime.Now,
-                ProcessedBy   = User?.Identity?.Name ?? "Gateway"
-            };
-            await _billingService.ProcessPaymentAsync(payment);
+                if (!await _db.Payments.IgnoreQueryFilters().AnyAsync(p => p.TransactionId == result.TransactionId && p.PaymentGateway == result.Gateway))
+                {
+                    var booked = await _db.Bills.IgnoreQueryFilters().AnyAsync(b => b.Id == billId) && await _billingService.ProcessPaymentAsync(new Payment
+                    {
+                        BillId        = billId,
+                        Amount        = result.Amount,
+                        PaymentMethod = "Online",
+                        TransactionId = result.TransactionId,
+                        PaymentGateway = result.Gateway,
+                        Status        = "Completed",
+                        Notes         = $"Online payment via {result.Gateway}",
+                        PaymentDate   = DateTime.Now,
+                        ProcessedBy   = User?.Identity?.Name ?? "Gateway"
+                    });
+                    if (!booked)
+                    {
+                        TempData["ErrorMessage"] = "The payment was received but could not be recorded on the bill. Record it by hand.";
+                        return RedirectToAction(nameof(Details), new { id = billId });
+                    }
+                }
+            }
+            finally
+            {
+                GatewayBooking.Release();
+            }
             TempData["SuccessMessage"] = "Payment received successfully.";
             return RedirectToAction(nameof(Details), new { id = billId });
         }
