@@ -1,5 +1,6 @@
 // Shared by the browser tests. They run against a COPY of the database only (see README.md).
 const fs = require('fs'), path = require('path');
+const crypto = require('crypto');
 const { chromium } = require('playwright');
 const root = path.join(__dirname, '..', '..');
 const base = process.env.MEDYX_URL || 'http://localhost:5600';
@@ -21,6 +22,37 @@ function finish(suite) {
   fs.writeFileSync(path.join(__dirname, 'results', suite + '.json'), JSON.stringify({ suite, finished: new Date().toISOString(), passed: results.length - failed, failed, results }, null, 1));
   console.log(`\n${suite}: ${results.length - failed} passed, ${failed} failed`);
   process.exitCode = failed ? 1 : 0;
+}
+
+// Administrators must use two-step sign-in. The test admin enrols like a person would; the key stays in results/ (not in git).
+const keyFile = role => path.join(__dirname, 'results', 'mfa-' + role.replace(/\W/g, '_') + '.txt');
+function code(secret) {
+  const bits = [...secret.replace(/=|\s/g, '').toUpperCase()].map(c => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
+  const key = Buffer.from(bits.match(/.{8}/g).map(b => parseInt(b, 2)));
+  const counter = Buffer.alloc(8); counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const h = crypto.createHmac('sha1', key).update(counter).digest(), o = h[19] & 15;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0');
+}
+async function twoSteps(page, role) {
+  fs.mkdirSync(path.join(__dirname, 'results'), { recursive: true });
+  if (page.url().includes('VerifyMFA')) {
+    if (!fs.existsSync(keyFile(role))) throw new Error(role + ': two-step sign-in was set up by another test copy; its key is not here');
+    await page.fill('[name=Code]', code(fs.readFileSync(keyFile(role), 'utf8')));
+  } else if (page.url().includes('EnableMFA')) {
+    const secret = (await page.locator('code.user-select-all').innerText()).trim();
+    fs.writeFileSync(keyFile(role), secret);
+    await page.fill('[name=code]', code(secret));
+  } else return;
+  await Promise.all([page.waitForNavigation(), page.locator('form:has([name=Code]), form:has([name=code])').locator('button[type=submit]').first().click()]);
+  if (/MFA/.test(page.url()) && !/Codes/.test(page.url())) throw new Error(role + ': the two-step code was not accepted');
+}
+// Opens a page; waits when the application says there are too many requests.
+async function visit(page, url) {
+  for (let i = 0; ; i++) {
+    const response = await page.goto(url.startsWith('http') ? url : base + url, { waitUntil: 'load', timeout: 45000 });
+    if (response.status() !== 429 || i === 8) return response;
+    await page.waitForTimeout(10000); page.problems.length = 0;
+  }
 }
 
 async function signIn(browser, role, options = {}) {
@@ -49,8 +81,12 @@ async function signIn(browser, role, options = {}) {
     await page.locator('#hospitalStep button:visible').last().click();
     await page.waitForURL(u => !u.pathname.startsWith('/Account/Login'), { timeout: 30000 });
   }
+  await twoSteps(page, role);
+  await visit(page, '/');
+  if (role === 'admin' || role === 'superadmin') { await visit(page, '/Dashboard'); await twoSteps(page, role); }
+  page.setDefaultTimeout(8000);
   return page;
 }
 const open = (browser) => chromium.launch({ channel: process.env.MEDYX_BROWSER || 'chrome', headless: true });
 const message = async page => (await page.locator('.alert:visible').allTextContents()).map(t => t.trim().replace(/\s+/g, ' ')).join(' | ');
-module.exports = { base, open, signIn, check, attempt, finish, message, results, root };
+module.exports = { base, open, signIn, check, attempt, finish, message, visit, results, root };

@@ -11,7 +11,7 @@ namespace MedyxHMS.Services.Clinical
     public sealed record CheckFinding(string AlertType, string Severity, string Message, int? RuleId = null)
     {
         /// <summary>Critical findings stop the order until the prescriber gives a reason.</summary>
-        public bool NeedsOverride => Severity == "Critical";
+        public bool NeedsOverride => Severity == "Critical" || AlertType == "Duplicate medicine";
     }
 
     public class DecisionSupportService

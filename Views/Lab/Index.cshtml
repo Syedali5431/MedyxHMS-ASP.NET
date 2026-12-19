@@ -91,7 +91,7 @@
                                         <a href="@Url.Action("EditTest", "Lab", new { id = test.Id })" class="btn btn-sm btn-warning">
                                             <i class="fas fa-edit"></i>
                                         </a>
-                                        <form method="post" action="@Url.Action("DeleteTest", "Lab", new { id = test.Id })" style="display:inline;">
+                                        <form asp-antiforgery="true" method="post" action="@Url.Action("DeleteTest", "Lab", new { id = test.Id })" style="display:inline;">
                                             <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">
                                                 <i class="fas fa-trash"></i>
                                             </button>

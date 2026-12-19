@@ -1,5 +1,5 @@
 // Opens every menu link of every role and reports pages that fail, scripts that throw and requests that end in an error.
-const { base, open, signIn, check, finish } = require('./common');
+const { base, open, signIn, check, finish, visit } = require('./common');
 const roles = (process.env.ROLES || 'admin,doctor,nurse,receptionist,accountant,pharmacist,lab,pathologist,radiologist').split(',');
 (async () => {
   const browser = await open();
@@ -12,10 +12,10 @@ const roles = (process.env.ROLES || 'admin,doctor,nurse,receptionist,accountant,
       page.problems.length = 0;
       let status = 0, text = '';
       try {
-        const r = await page.goto(base + link, { waitUntil: 'load', timeout: 45000 }); status = r.status();
+        const r = await visit(page, link); status = r.status();
         text = await page.evaluate(() => document.title + ' ' + (document.querySelector('main')?.innerText || '').slice(0, 300));
       } catch (e) { page.problems.push(e.message.split('\n')[0]); }
-      const denied = /AccessDenied|FeatureLocked|Account\/Login/.test(page.url()) || /An unhandled exception|SqlException/.test(text);
+      const denied = /AccessDenied|FeatureLocked|Expired|EnableMFA|Account\/Login/.test(page.url()) || /An unhandled exception|SqlException/.test(text);
       if (status !== 200 || page.problems.length || denied) { bad++; check(`${role}: ${link}`, false, `${status} ${page.url().replace(base, '')} ${page.problems.join('; ')}`); }
     }
     if (!bad) check(`${role}: all ${links.length} menu pages open without errors`, true);

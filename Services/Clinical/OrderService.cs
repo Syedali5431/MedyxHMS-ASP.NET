@@ -38,7 +38,7 @@ namespace MedyxHMS.Services.Clinical
     {
         public IReadOnlyList<CheckFinding> Findings { get; }
         public OverrideNeededException(IReadOnlyList<CheckFinding> findings)
-            : base("A critical alert was found. Choose another medicine, or enter a reason to continue.") => Findings = findings;
+            : base("An alert needs your decision. Choose another medicine, or enter a reason to continue.") => Findings = findings;
     }
 
     public class OrderService
@@ -101,7 +101,7 @@ namespace MedyxHMS.Services.Clinical
                     if (findings.Any(f => f.NeedsOverride))
                     {
                         if (string.IsNullOrWhiteSpace(request.OverrideReason)) throw new OverrideNeededException(findings);
-                        _store.User.RequireDoctor("continue in spite of a critical alert");
+                        _store.User.RequireDoctor("continue in spite of this alert");
                         overrideReason = ClinicalStore.Required(request.OverrideReason, "The reason", 1000);
                     }
                     order.Description = ClinicalStore.Cut($"{medication.MedicineName} {medication.Dose} {medication.Route.ToLowerInvariant()}, {medication.Frequency}", 300);
@@ -221,7 +221,7 @@ namespace MedyxHMS.Services.Clinical
                 if (medication.PrescriberUserId != _store.User.Id)
                 {
                     var findings = await _support.CheckMedicineAsync(order.PatientId, medication.MedicineName, medication.GenericName, medication.Id);
-                    if (findings.Any(f => f.NeedsOverride)) throw new ClinicalException("A critical alert now applies: " + findings.First(f => f.NeedsOverride).Message + " Reject this order and write a new one.");
+                    if (findings.Any(f => f.NeedsOverride)) throw new ClinicalException("An alert now applies: " + findings.First(f => f.NeedsOverride).Message + " Reject this order and write a new one.");
                     medication.PrescriberUserId = _store.User.Id;
                     medication.PrescriberName = _store.User.Name;
                 }

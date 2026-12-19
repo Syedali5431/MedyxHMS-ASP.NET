@@ -23,6 +23,9 @@ builder.Services.AddControllersWithViews(options =>
 {
     // Centralized license gate for MVC actions. Middleware also enforces license for non-MVC paths.
     options.Filters.Add<MedyxHMS.Services.Filters.LicenseExpiryFilter>();
+    options.Filters.Add<MedyxHMS.Services.Filters.ConfidentialChartFilter>();
+    // Every form post needs the token of its own page. Exceptions are marked at the action (mobile API, payment gateways).
+    options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
 })
 .AddMvcOptions(options =>
 {
@@ -37,6 +40,7 @@ builder.Services.AddControllersWithViews(options =>
     options.ModelMetadataDetailsProviders.Add(new MedyxHMS.Extensions.HumanizedDisplayNameProvider());
 });
 builder.Services.AddTransient<MedyxHMS.Services.Filters.LicenseExpiryFilter>();
+builder.Services.AddScoped<MedyxHMS.Services.Filters.ConfidentialChartFilter>();
 builder.Services.AddHttpClient();
 
 // Configure Database Context

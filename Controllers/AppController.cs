@@ -8,6 +8,7 @@ namespace MedyxHMS.Controllers
 {
     [ApiController]
     [AllowAnonymous]
+    [IgnoreAntiforgeryToken]
     public class AppController : ControllerBase
     {
         private readonly ISettingService _settingService;

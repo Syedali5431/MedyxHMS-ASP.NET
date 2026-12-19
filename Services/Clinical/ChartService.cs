@@ -73,6 +73,8 @@ namespace MedyxHMS.Services.Clinical
             var since = DateTime.Today.AddDays(-1);
             if (userId.Length > 0 && await _db.NurseAssignments.AnyAsync(n => n.IPDAdmission.PatientId == patientId && n.IPDAdmission.Status == "Admitted" && n.NurseUserId == userId && n.ShiftDate >= since))
                 return true;
+            // Whoever marked the chart confidential keeps access to it.
+            if (await _db.PatientRestrictions.AnyAsync(r => r.PatientId == patientId && r.IsActive && r.SetBy == User.Name)) return true;
             if (email.Length == 0) return false;
             return await _db.IPDAdmissions.AnyAsync(a => a.PatientId == patientId && a.Status == "Admitted" && a.Doctor.Email == email)
                 || await _db.EmergencyVisits.AnyAsync(v => v.PatientId == patientId && v.DispositionAt == null && v.Doctor!.Email == email)
