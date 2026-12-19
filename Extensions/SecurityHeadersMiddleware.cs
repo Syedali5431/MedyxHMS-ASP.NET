@@ -104,6 +104,9 @@ namespace MedyxHMS.Extensions
         private readonly ILogger<RateLimitingMiddleware> _logger;
         private static readonly Dictionary<string, (int Count, DateTime ResetTime)> RequestCounts = new();
         private const int MaxRequestsPerMinute = 100;
+        // Every page loads the theme stylesheet, so it is asked for as often as all pages together.
+        private const string ThemeStylesheetPath = "/SystemManagement/ThemeStylesheet";
+        private const int MaxThemeRequestsPerMinute = 600;
         // Expired counters are purged once this many keys are tracked, so memory cannot grow without limit.
         private const int PurgeThreshold = 10_000;
 
@@ -119,6 +122,7 @@ namespace MedyxHMS.Extensions
             var key = $"{client}:{context.Request.Path}";
             var now = DateTime.UtcNow;
             var limited = false;
+            var limit = context.Request.Path.Equals(ThemeStylesheetPath, StringComparison.OrdinalIgnoreCase) ? MaxThemeRequestsPerMinute : MaxRequestsPerMinute;
 
             lock (RequestCounts)
             {
@@ -130,7 +134,7 @@ namespace MedyxHMS.Extensions
 
                 if (RequestCounts.TryGetValue(key, out var data) && now < data.ResetTime)
                 {
-                    if (data.Count > MaxRequestsPerMinute)
+                    if (data.Count > limit)
                         limited = true;
                     else
                         RequestCounts[key] = (data.Count + 1, data.ResetTime);

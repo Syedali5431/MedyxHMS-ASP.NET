@@ -87,6 +87,32 @@ async function signIn(browser, role, options = {}) {
   page.setDefaultTimeout(8000);
   return page;
 }
+const local = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+// Fills the named fields of one form and sends it.
+async function send(page, action, fields, button) {
+  const form = page.locator(action === 'main' ? 'main form[method=post]' : `form[action*="${action}"]`).first();
+  await form.waitFor({ state: 'attached' });
+  await form.evaluate(f => { for (let e = f.parentElement; e; e = e.parentElement) { if (e.tagName === 'DETAILS') e.open = true; if (e.classList?.contains('tab-pane')) bootstrap.Tab.getOrCreateInstance(document.querySelector(`[data-bs-target="#${e.id}"]`)).show(); } });
+  await page.waitForTimeout(250);
+  for (const [name, value] of Object.entries(fields)) {
+    const f = form.locator(`[name="${name}"]:not([disabled])`).first();
+    const kind = await f.evaluate(e => e.type);
+    if (kind === 'checkbox') await f.setChecked(!!value);
+    else if (kind === 'select-one') { if (value && value.first) await f.selectOption({ index: 1 }); else await f.selectOption(typeof value === 'object' ? value : String(value)); }
+    else if (kind === 'hidden') await f.evaluate((e, v) => e.value = v, String(value));
+    else await f.fill(String(value));
+  }
+  await Promise.all([page.waitForLoadState('load'), page.waitForNavigation({ timeout: 30000 }), (button ? form.locator(button) : form.locator('button[type=submit]')).first().click()]);
+  return message(page);
+}
+async function pick(page, scope, text) {
+  const box = page.locator(`${scope} [data-patient-picker]`).first();
+  await box.locator('input[type=text]').fill(text);
+  await box.locator('.picker-list button').first().click();
+}
+const has = (text, part) => { if (!text.includes(part)) throw new Error(`expected "${part}", got "${text.slice(0, 260)}"`); };
+
 const open = (browser) => chromium.launch({ channel: process.env.MEDYX_BROWSER || 'chrome', headless: true });
 const message = async page => (await page.locator('.alert:visible').allTextContents()).map(t => t.trim().replace(/\s+/g, ' ')).join(' | ');
-module.exports = { base, open, signIn, check, attempt, finish, message, visit, results, root };
+module.exports = { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root };
