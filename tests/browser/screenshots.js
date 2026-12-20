@@ -1,0 +1,181 @@
+// Takes the pictures of docs/screenshots from the running test copy and records the menu of every role (guides/access.json).
+// Usage: node screenshots.js [name …]      Without names everything is taken.
+const fs = require('fs'), path = require('path');
+const { open, signIn, visit, sql, root } = require('./common');
+const out = path.join(root, 'docs/screenshots'), only = process.argv.slice(2);
+const one = q => sql(q).split('\n')[0].trim();
+const latest = (table, where = '1=1') => one(`SELECT TOP 1 Id FROM ${table} WHERE HospitalId=1 AND ${where} ORDER BY Id DESC`);
+const patient = one("SELECT TOP 1 a.PatientId FROM PatientAllergies a JOIN ClinicalNotes n ON n.PatientId=a.PatientId JOIN VitalSigns v ON v.PatientId=a.PatientId WHERE NOT EXISTS (SELECT 1 FROM PatientRestrictions r WHERE r.PatientId=a.PatientId AND r.IsActive=1) ORDER BY a.PatientId DESC");
+const tab = text => async p => { await p.locator('.nav-link', { hasText: text }).first().click(); await p.waitForTimeout(500); };
+const unfold = text => async p => { await p.locator('summary, [data-bs-toggle=collapse]', { hasText: text }).first().click(); await p.waitForTimeout(500); };
+
+// name, role, address, caption, [something to do first]
+const shots = [
+  ['login', null, '/Account/Login', 'The sign-in page'],
+  ['dashboard-admin', 'admin', '/Dashboard', 'Dashboard of an administrator'],
+  ['dashboard-nurse', 'nurse', '/Dashboard', 'Dashboard of a nurse: the menu shows only what a nurse may open'],
+  ['profile', 'doctor', '/Account/Profile', 'My Profile with picture and two-step sign-in'],
+  ['notifications', 'doctor', '/Notifications', 'Notifications'],
+  ['themes', 'doctor', '/SystemManagement/ThemeManagement', 'Choosing a theme'],
+  ['patient-list', 'receptionist', '/Patient', 'Patient list with search'],
+  ['patient-registration-form', 'receptionist', '/Patient/Create', 'Registering a patient', null, 'full'],
+  ['patient-details', 'doctor', `/Patient/Details/${patient}`, 'Details of a patient'],
+  ['patient-records', 'receptionist', `/PatientRecords/Index/${patient}`, 'Documents of a patient'],
+  ['birth-records', 'receptionist', '/BirthDeath', 'Birth records'],
+  ['appointments', 'receptionist', '/Appointment', 'List of appointments'],
+  ['appointment-creation', 'receptionist', '/Appointment/Create', 'Booking an appointment', null, 'full'],
+  ['appointment-calendar', 'receptionist', '/Appointment/Calendar', 'Appointment calendar'],
+  ['opd-visits', 'doctor', '/OPD', 'Outpatient visits'],
+  ['opd-visit-form', 'doctor', '/OPD/Create', 'Recording an outpatient visit', null, 'full'],
+  ['referrals', 'doctor', '/Referral', 'Referrals'],
+  ['ipd-admissions', 'doctor', '/IPD', 'Admissions'],
+  ['ipd-admission-form', 'doctor', '/IPD/Create', 'Admitting a patient', null, 'full'],
+  ['bed-overview', 'nurse', '/BedManagement', 'Bed overview with the status of every bed', p => p.evaluate(() => scrollTo(0, 0))],
+  ['bed-reservations', 'nurse', '/BedFlow', 'Bed reservations and history'],
+  ['discharge-reports', 'doctor', '/Discharge', 'Discharge reports'],
+  ['emergency-board', 'nurse', '/Emergency', 'Live emergency board'],
+  ['emergency-registration', 'receptionist', '/Emergency/Register', 'Registering an arrival', null, 'full'],
+  ['emergency-visit', 'doctor', `/Emergency/Details/${latest('EmergencyVisits')}`, 'An emergency visit with triage, treatment and decision', null, 'full'],
+  ['emergency-report', 'admin', '/Emergency/Report', 'Emergency visits and waiting times'],
+  ['nursing-dashboard', 'nurse', '/Nursing', 'Ward nursing: patients with tasks and doses'],
+  ['nursing-patient', 'nurse', `/Nursing/Patient/${latest('IPDAdmissions', "Status='Admitted'")}`, 'Nursing page of one patient', tab('Observations')],
+  ['medicine-round', 'nurse', '/Emar', 'Medicine round'],
+  ['medication-chart', 'nurse', `/Emar/Chart/${one('SELECT TOP 1 PatientId FROM MedicationOrders WHERE HospitalId=1 ORDER BY Id DESC')}`, 'Medication chart of a patient'],
+  ['patient-chart', 'doctor', `/ClinicalChart/Chart/${patient}`, 'Patient chart: the banner always shows the allergies'],
+  ['patient-chart-notes', 'doctor', `/ClinicalChart/Chart/${patient}`, 'Notes and forms in the chart', tab('Notes')],
+  ['chart-vital-signs', 'doctor', `/ClinicalChart/Chart/${patient}`, 'Vital signs in the chart', tab('Vital')],
+  ['clinical-orders', 'doctor', '/Orders', 'Clinical orders'],
+  ['clinical-order-form', 'doctor', `/Orders/Create?patientId=${patient}`, 'Writing an order', null, 'full'],
+  ['order-details', 'doctor', `/Orders/Details/${latest('ClinicalOrders')}`, 'An order with its history'],
+  ['results-review', 'doctor', '/Results', 'Results waiting for review'],
+  ['clinical-alerts', 'doctor', '/DecisionSupport', 'Clinical alerts'],
+  ['alert-rules', 'doctor', '/DecisionSupport/Rules', 'Alert rules of the hospital'],
+  ['pharmacy-medicines', 'pharmacist', '/Prescription/Medicines', 'Medicines with stock and expiry'],
+  ['pharmacy-prescriptions', 'pharmacist', '/Prescription', 'Prescriptions'],
+  ['pharmacy-prescription-form', 'doctor', '/Prescription/Create', 'Creating a prescription', null, 'full'],
+  ['pharmacy-medicine-form', 'pharmacist', '/Prescription/CreateMedicine', 'Adding a medicine', null, 'full'],
+  ['laboratory-tests', 'lab', '/Lab', 'Catalogue of laboratory tests'],
+  ['laboratory-samples', 'lab', '/Lab/Samples', 'Specimen tracking'],
+  ['laboratory-results', 'lab', '/Lab/Results', 'Laboratory results'],
+  ['laboratory-result-details', 'pathologist', `/Lab/ResultDetails/${latest('LabResults')}`, 'A laboratory result'],
+  ['laboratory-quality-control', 'lab', '/LabQuality', 'Quality control and analyser import'],
+  ['radiology-tests', 'radiologist', '/Radiology', 'Catalogue of examinations'],
+  ['radiology-results', 'radiologist', '/Radiology/Results', 'Radiology results'],
+  ['imaging-worklist', 'radiologist', '/Imaging', 'Imaging worklist'],
+  ['imaging-study', 'radiologist', `/Imaging/Study/${one('SELECT TOP 1 RadiologyResultId FROM ImagingStudies WHERE HospitalId=1 ORDER BY Id DESC')}`, 'One examination with its steps'],
+  ['operation-theatre-schedule', 'doctor', '/OperationTheatre', 'Operation schedule'],
+  ['operation-booking-form', 'doctor', '/OperationTheatre/Create', 'Booking an operation', null, 'full'],
+  ['theatre-availability', 'doctor', '/OperationTheatre/Availability', 'Free and booked theatre times'],
+  ['theatre-records', 'doctor', '/TheatreRecords', 'Theatre records'],
+  ['surgical-safety-checklist', 'doctor', `/ClinicalChart/Form?key=ot-checklist&patientId=${patient}&otScheduleId=${one(`SELECT TOP 1 Id FROM OTSchedules WHERE PatientId=${patient} ORDER BY Id DESC`) || latest('OTSchedules')}`, 'Surgical safety checklist', null, 'full'],
+  ['blood-bank', 'nurse', '/BloodBank', 'Blood stock'],
+  ['blood-issue', 'nurse', '/BloodBank/Issue', 'Issuing blood', null, 'full'],
+  ['ambulance-dispatches', 'receptionist', '/Ambulance/Dispatches', 'Ambulance trips'],
+  ['billing-list', 'accountant', '/Billing', 'Bills'],
+  ['billing-create', 'accountant', '/Billing/Create', 'Creating a bill', null, 'full'],
+  ['billing-details', 'accountant', `/Billing/Details/${latest('Bills')}`, 'A bill with items and payments'],
+  ['financial-report', 'accountant', '/Report/FinancialReport', 'Financial report'],
+  ['insurance-claims', 'accountant', '/Claims', 'Insurance claims by status'],
+  ['insurance-claim-form', 'admin', '/Tpa/CreateClaim', 'Creating a claim', null, 'full'],
+  ['insurance-claim-details', 'accountant', `/Claims/Details/${one('SELECT TOP 1 c.Id FROM TpaClaims c JOIN TpaClaimEvents e ON e.TpaClaimId=c.Id ORDER BY c.Id DESC')}`, 'A claim with its history'],
+  ['inventory-items', 'admin', '/Inventory', 'Inventory items'],
+  ['inventory-low-stock', 'admin', '/Inventory/LowStock', 'Items that must be ordered'],
+  ['purchasing', 'admin', '/Procurement', 'Purchase requests and orders'],
+  ['purchase-order', 'admin', `/Procurement/OrderDetails/${one('SELECT TOP 1 Id FROM PurchaseOrders ORDER BY Id DESC')}`, 'A purchase order'],
+  ['expiry-dates', 'pharmacist', '/Procurement/Expiry?days=365', 'Items and medicines that expire soon'],
+  ['stock-transfers', 'admin', '/Procurement/Transfers', 'Moving stock to another hospital'],
+  ['vendors', 'admin', '/Vendors', 'Vendors'],
+  ['hr-staff-list', 'admin', '/Staff', 'Staff list'],
+  ['hr-staff-form', 'admin', '/Staff/Create', 'Adding a staff member', null, 'full'],
+  ['staff-roster', 'admin', '/Roster', 'Staff roster of a week'],
+  ['attendance', 'admin', '/Attendance', 'Attendance'],
+  ['leave-requests', 'admin', '/Leave', 'Leave requests'],
+  ['payroll', 'admin', '/Payroll', 'Payroll records'],
+  ['payroll-generate', 'admin', '/Payroll/Generate', 'Generating payroll', null, 'full'],
+  ['reports-workspace', 'admin', '/Report', 'Reports workspace'],
+  ['report-example', 'admin', '/Report?reportKey=R6', 'A report'],
+  ['messaging', 'nurse', '/Messaging', 'Internal messages'],
+  ['front-office', 'receptionist', '/FrontOffice', 'Front office'],
+  ['certificates', 'admin', '/Certificate', 'Certificates and ID cards'],
+  ['quality-dashboard', 'admin', '/Quality', 'Quality dashboard'],
+  ['incident-report-form', 'nurse', '/Quality/ReportIncident', 'Reporting an incident', null, 'full'],
+  ['infection-control', 'nurse', '/InfectionControl', 'Infection control'],
+  ['quality-indicators', 'admin', '/InfectionControl/Indicators', 'Quality indicators'],
+  ['equipment-register', 'admin', '/Equipment', 'Equipment register'],
+  ['specialist-services', 'doctor', '/Specialty', 'Specialist services'],
+  ['specialist-oncology', 'doctor', '/Specialty?service=oncology', 'Oncology cases'],
+  ['specialist-maternity', 'doctor', '/Specialty?service=maternity', 'Maternity cases'],
+  ['specialist-case', 'doctor', `/Specialty/Case/${latest('SpecialtyCases')}`, 'A specialist case with its forms'],
+  ['telemedicine-sessions', 'doctor', '/LiveConsultation', 'Online consultations'],
+  ['telemedicine-schedule', 'doctor', '/LiveConsultation/Schedule', 'Planning an online consultation', null, 'full'],
+  ['administration-user-management', 'admin', '/SystemManagement/UserManagement', 'User management'],
+  ['roles-and-permissions', 'admin', `/Staff/Edit/${one("SELECT Id FROM AspNetUsers WHERE Email='nurse2.uat@hospital.com'")}`, 'Roles of a staff member', null, 'full'],
+  ['staff-hospital-access', 'admin', '/Hospital/Access/1', 'Hospitals in which a person works'],
+  ['module-management', 'superadmin', '/ModuleManagement', 'Switching modules on and off'],
+  ['user-module-access', 'superadmin', `/ModuleManagement/UserAccess?userId=${one("SELECT Id FROM AspNetUsers WHERE Email='nurse2.uat@hospital.com'")}`, 'Modules of one person'],
+  ['security-and-backups', 'superadmin', '/SecuritySettings', 'Security settings'],
+  ['database-backups', 'superadmin', '/SecuritySettings/Backups', 'Backups'],
+  ['system-configuration', 'admin', '/PrintSettings', 'Printers, currency and receipt footer'],
+  ['licence', 'superadmin', '/License', 'Licence status'],
+  ['audit-log', 'admin', '/Audit', 'Audit log'],
+  ['website-cms', 'admin', '/Cms', 'Pages of the public website'],
+  ['patient-portal-dashboard', 'patient', '/PatientPortal/Dashboard', 'Patient portal: start page'],
+  ['patient-portal-booking', 'patient', '/PatientPortal/Appointments/Book', 'Booking in the patient portal', null, 'full'],
+  ['patient-portal-records', 'patient', '/PatientPortal/MedicalRecords', 'Medical records in the patient portal'],
+  ['patient-portal-bills', 'patient', '/PatientPortal/Bills', 'Bills in the patient portal'],
+  ['ai-chatbot', 'nurse', '/Nursing', 'The assistant with suggestions for the page', p => chat(p)],
+  ['ai-chatbot-conversation', 'receptionist', '/Patient/Create', 'A conversation with a follow-up question', p => chat(p, 'How do I register a patient?', 'And how do I add the insurance?')],
+  ['ai-chatbot-page-help', 'receptionist', '/Patient/Create', 'The assistant names the fields that are still empty', async p => { await p.locator('form button[type=submit]', { hasText: 'Create Patient' }).click(); await chat(p, 'Why is this form not saving?'); }],
+  ['ai-chatbot-refusal', 'nurse', '/Emar', 'Questions about treatment are not answered', p => chat(p, 'What dose of paracetamol should I give this child?')],
+  ['ai-chatbot-settings', 'admin', '/ChatbotAdmin/Settings', 'Settings of the assistant', null, 'full'],
+  ['ai-chatbot-analytics', 'admin', '/ChatbotAdmin/Analytics', 'Use of the assistant and questions without an answer'],
+];
+
+async function chat(page, ...questions) {
+  if (await page.locator('#medyxAssistantOpen').isVisible()) await page.click('#medyxAssistantOpen');
+  await page.locator('.ma-start, .ma-message').first().waitFor();
+  const terms = page.getByRole('button', { name: 'I agree, start' });
+  if (await terms.count()) { await terms.click(); await page.locator('.ma-chips').first().waitFor(); }
+  else if (await page.locator('.ma-message').count()) { await page.click('.ma-new'); await page.locator('.ma-start').waitFor(); }
+  for (const q of questions) {
+    const before = await page.locator('.ma-assistant').count();
+    await page.fill('#medyxAssistantQuestion', q); await page.keyboard.press('Enter');
+    for (let i = 0; i < 240 && !(await page.locator('.ma-assistant').count() > before && !(await page.locator('.ma-typing').isVisible())); i++) await page.waitForTimeout(250);
+  }
+  await page.waitForTimeout(600);
+}
+
+(async () => {
+  fs.mkdirSync(out, { recursive: true });
+  const browser = await open(), pages = {}, access = {}, failed = [];
+  const index = fs.existsSync(path.join(out, 'index.json')) ? JSON.parse(fs.readFileSync(path.join(out, 'index.json'))) : {};
+  const staff = ['superadmin', 'admin', 'doctor', 'nurse', 'receptionist', 'accountant', 'pharmacist', 'lab', 'pathologist', 'radiologist'];
+  for (const role of staff.concat('patient')) if (!only.length || shots.some(s => s[1] === role && only.includes(s[0]))) {
+    const page = pages[role] = await signIn(browser, role);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    if (role !== 'patient') access[role] = await page.evaluate(() => [...document.querySelectorAll('.staff-sidebar-sublink, a.staff-sidebar-link[href^="/"]')].map(a => {
+      const box = a.closest('.collapse'), head = box && document.querySelector(`[href="#${box.id}"]`);
+      return { menu: (head ? head.textContent.trim().replace(/\s+/g, ' ') + ' > ' : '') + a.textContent.trim().replace(/\s+/g, ' '), url: a.getAttribute('href') };
+    }));
+  }
+  if (!only.length) fs.writeFileSync(path.join(__dirname, 'guides/access.json'), JSON.stringify(access, null, 1) + '\n');
+  if (process.env.MENUS === '1') { await browser.close(); return; } // only the menus, no pictures
+  for (const [name, role, url, caption, before, size] of shots) {
+    if (only.length && !only.includes(name)) continue;
+    let page = pages[role], own;
+    try {
+      if (!role) { own = await browser.newContext({ viewport: { width: 1440, height: 900 } }); page = await own.newPage(); page.problems = []; }
+      const r = await visit(page, url); await page.waitForTimeout(900);
+      if (r.status() !== 200 || /AccessDenied|FeatureLocked|Account\/Login/.test(page.url()) && role) throw new Error(`${r.status()} ${page.url()}`);
+      if (before) await before(page);
+      // The round help button would cover parts of forms on long pictures.
+      if (size === 'full') await page.addStyleTag({ content: '#medyxAssistantOpen{visibility:hidden}' }).catch(() => {});
+      await page.screenshot({ path: path.join(out, name + '.png'), fullPage: size === 'full' });
+      index[name] = { caption, page: url.replace(/(\/|=)[0-9a-f-]{8,}/gi, '$1{id}').replace(/(\/|Id=)\d+/g, '$1{id}'), role: role || 'visitor' };
+      console.log('ok   ' + name);
+    } catch (e) { failed.push(name); console.log(`FAIL ${name} (${url}): ${e.message.split('\n')[0]}`); }
+    if (own) await own.close();
+  }
+  fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify(index, null, 1) + '\n');
+  await browser.close(); console.log(`${failed.length} failed of ${only.length || shots.length}`); process.exitCode = failed.length ? 1 : 0;
+})().catch(e => { console.error(e); process.exit(2); });

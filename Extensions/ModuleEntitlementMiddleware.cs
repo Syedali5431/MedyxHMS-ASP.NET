@@ -40,7 +40,44 @@ namespace MedyxHMS.Extensions
             ("/Chatbot", "Chatbot"),
             ("/ChatbotAdmin", "Chatbot"),
             ("/Cms", "CMS"),
-            ("/License", "License")
+            ("/License", "License"),
+            ("/BedManagement", "BedManagement"),
+            ("/PatientRecords", "Patient"),
+            ("/PatientLookup", "Patient"),
+            ("/QualityDocuments", "Quality"),
+            ("/ClinicalChart", "ClinicalChart"),
+            ("/Orders", "ClinicalChart"),
+            ("/Results", "ClinicalChart"),
+            ("/DecisionSupport", "ClinicalChart"),
+            ("/Emergency", "Emergency"),
+            ("/Nursing", "Nursing"),
+            ("/Emar", "Nursing"),
+            ("/Roster", "Roster"),
+            ("/Procurement", "Procurement"),
+            ("/Specialty", "Specialty"),
+            ("/Quality", "Quality"),
+            ("/InfectionControl", "Quality"),
+            ("/LabQuality", "Lab"),
+            ("/Imaging", "Radiology"),
+            ("/BedFlow", "BedManagement"),
+            ("/TheatreRecords", "OperationTheatre"),
+            ("/Claims", "TPA"),
+        };
+
+        /// <summary>
+        /// Signed licences list the modules known when they were issued. A module added later is covered by the licensed module
+        /// it extends, until the vendor's licence tool lists it by its own name.
+        /// </summary>
+        public static readonly IReadOnlyDictionary<string, string> LicensedThrough = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["ClinicalChart"] = "Patient",
+            ["Emergency"] = "IPD",
+            ["Nursing"] = "IPD",
+            ["BedManagement"] = "IPD",
+            ["Roster"] = "Attendance",
+            ["Procurement"] = "Inventory",
+            ["Specialty"] = "OPD",
+            ["Quality"] = "Dashboard",
         };
 
         private readonly RequestDelegate _next;
@@ -81,7 +118,14 @@ namespace MedyxHMS.Extensions
                 return;
             }
 
-            var licensed = await licenseService.IsModuleLicensedForCurrentLicenseAsync(moduleKey);
+            var licensed = await licenseService.IsModuleLicensedForCurrentLicenseAsync(moduleKey)
+                || (LicensedThrough.TryGetValue(moduleKey, out var parent) && await licenseService.IsModuleLicensedForCurrentLicenseAsync(parent));
+            // After expiry, care pages of modules the hospital had licensed stay open for care staff.
+            if (!licensed && LicenseContinuity.IsCareUser(context.User) && LicenseContinuity.IsCarePath(path))
+            {
+                licensed = await licenseService.IsModuleCoveredIgnoringExpiryAsync(moduleKey)
+                    || (LicensedThrough.TryGetValue(moduleKey, out var basis) && await licenseService.IsModuleCoveredIgnoringExpiryAsync(basis));
+            }
             if (!licensed)
             {
                 // Module exists, but current license does not include it.
@@ -92,19 +136,15 @@ namespace MedyxHMS.Extensions
             await _next(context);
         }
 
-        private static bool TryResolveModuleKey(string path, out string moduleKey)
+        /// <summary>The module of a path. The longest match wins, so /PatientPortal is never mistaken for /Patient.</summary>
+        public static bool TryResolveModuleKey(string path, out string moduleKey)
         {
-            foreach (var (prefix, key) in PathToModuleMap)
-            {
-                if (path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                {
-                    moduleKey = key;
-                    return true;
-                }
-            }
-
-            moduleKey = string.Empty;
-            return false;
+            var match = PathToModuleMap
+                .Where(m => path.StartsWith(m.Prefix, StringComparison.OrdinalIgnoreCase) && (path.Length == m.Prefix.Length || path[m.Prefix.Length] == '/'))
+                .OrderByDescending(m => m.Prefix.Length)
+                .FirstOrDefault();
+            moduleKey = match.ModuleKey ?? string.Empty;
+            return match.ModuleKey != null;
         }
 
         private static bool IsExemptPath(string path)

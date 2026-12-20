@@ -52,4 +52,24 @@
             }
         </div>
     </div>
+
+    <div class="card border-0 shadow-sm mt-3">
+        <div class="card-body">
+            <h5 class="mb-1">Questions without an answer</h5>
+            <p class="text-muted">Write a topic for questions that come up often, in the folder Help/topics on the server.</p>
+            @if (Model.Unanswered.Count == 0)
+            {
+                <p class="mb-0">There are none in this period.</p>
+            }
+            else
+            {
+                <ul class="mb-0">
+                    @foreach (var item in Model.Unanswered)
+                    {
+                        <li>@item.Details <span class="text-muted small">(@item.CreatedAtUtc.ToLocalTime().ToString("dd MMM"))</span></li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
 </div>

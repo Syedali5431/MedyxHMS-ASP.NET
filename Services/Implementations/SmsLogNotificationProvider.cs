@@ -17,7 +17,7 @@ namespace MedyxHMS.Services.Implementations
 
         public Task SendAsync(string toPhone, string message)
         {
-            _logger.LogInformation("SMS notification queued (log adapter). To={Phone} | Message={Message}", toPhone, message);
+            _logger.LogInformation("SMS notification queued (log adapter). To={Phone}", toPhone);
             return Task.CompletedTask;
         }
     }

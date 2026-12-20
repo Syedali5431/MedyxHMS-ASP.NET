@@ -1,87 +1,51 @@
-# MedyxHMS — Documentation Index
+# MedyxHMS documents
 
-> **Last Updated:** 2026-06-24
+> Last updated: 2026-12-20
 
----
+**Start here:** using the program → [user guides](../user-guides/INDEX.md) · requirements → [PRD](PRD.md) · installing → [DEPLOYMENT-RUNBOOK](DEPLOYMENT-RUNBOOK.md) · programming → [ProgrammerTrainingGuide](../training/ProgrammerTrainingGuide.md)
 
-## Folder Structure
+## State of the project
 
-```
-docs/
-├── reference/       System reference documentation
-├── planning/        Roadmaps and planning documents
-├── design/          Architecture and design documents
-├── testing/         SAT and UAT test checklists
-├── training/        Training and support materials
-├── user guides/     Role-specific user guides
-└── migration-evidence/  Data migration validation artifacts
-```
+| Document | Purpose |
+|---|---|
+| [FINAL_IMPLEMENTATION_REPORT.md](../FINAL_IMPLEMENTATION_REPORT.md) | What was changed in December 2026, open points, checklist |
+| [MEDYX_EPIC_GAP_ANALYSIS.md](../MEDYX_EPIC_GAP_ANALYSIS.md) | Comparison with the functions of a large hospital system |
+| [COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md) | Tests that were run, with results |
 
----
+## Using the program
 
-## Reference (`reference/`)
+| Document | Purpose |
+|---|---|
+| [user-guides](../user-guides/INDEX.md) | 11 guides by role, 27 by module, with pictures |
+| [screenshots](../screenshots) | 118 pictures of the running program (invented records) |
+| [ADMIN-GUIDE.md](ADMIN-GUIDE.md) | Checklist for administrators |
+| [LICENCE-TOOL.md](LICENCE-TOOL.md), [LICENCE-GUIDE.md](../design/LICENCE-GUIDE.md) | Making and loading a licence |
 
-| File | Purpose |
-|------|---------|
-| [PRD.md](reference/PRD.md) | Product Requirements Document |
-| [Function_List.md](reference/Function_List.md) | Complete function inventory with file paths |
-| [Functionality.md](reference/Functionality.md) | Detailed functionality reference (43 sections) |
-| [Modules.md](reference/Modules.md) | All 30 modules with descriptions and defaults |
-| [Sidebar.md](reference/Sidebar.md) | Hierarchical sidebar menu reference (32 items) |
-| [ADMIN-GUIDE.md](reference/ADMIN-GUIDE.md) | Administrator guide |
-| [USER-GUIDE.md](reference/USER-GUIDE.md) | End-user guide |
-| [DEPLOYMENT-RUNBOOK.md](reference/DEPLOYMENT-RUNBOOK.md) | Deployment procedures |
+## Reference
 
----
+| Document | Purpose |
+|---|---|
+| [PRD.md](PRD.md) | Requirements and their state |
+| [Functionality.md](Functionality.md) | What each part does and where the code is |
+| [Modules.md](Modules.md) | The 37 modules |
+| [Sidebar.md](Sidebar.md) | Menu and who sees what (generated) |
+| [Function_List.md](Function_List.md) | Every page, action and service (generated) |
+| [COMPLETE-PAGE-DIRECTORY.md](../COMPLETE-PAGE-DIRECTORY.md) | Every page with fields and buttons (generated) |
+| [DEPLOYMENT-RUNBOOK.md](DEPLOYMENT-RUNBOOK.md) | Installing, upgrade, going back |
 
-## Planning (`planning/`)
+## Design
 
-| File | Purpose |
-|------|---------|
-| [UI-ENHANCEMENT-ROADMAP.md](planning/UI-ENHANCEMENT-ROADMAP.md) | 5-phase UI/UX enhancement roadmap |
-| [IMPROVEMENTS_ROADMAP.md](planning/IMPROVEMENTS_ROADMAP.md) | System improvements roadmap |
-| [RECENT_CHANGES.md](planning/RECENT_CHANGES.md) | Recent changes log |
+| Document | Purpose |
+|---|---|
+| [CHATBOT-DESIGN.md](../design/CHATBOT-DESIGN.md) | Help assistant |
+| [LICENSING-DESIGN.md](../design/LICENSING-DESIGN.md) | Licence |
+| [MOBILE-API-COMPATIBILITY.md](../design/MOBILE-API-COMPATIBILITY.md) | Mobile start-up interface |
+| [SECURITY-PERFORMANCE-VALIDATION.md](../design/SECURITY-PERFORMANCE-VALIDATION.md) | Checklists |
 
----
+## Testing and training
 
-## Design (`design/`)
+[UAT.md](../testing/UAT.md) and [SAT.md](../testing/SAT.md) are the acceptance scripts for people (the Word files are the first edition of April 2026). [tests/browser/README.md](../../tests/browser/README.md) explains the automatic tests. [TRAINING-SUPPORT-PLAN.md](../training/TRAINING-SUPPORT-PLAN.md) plans the training.
 
-| File | Purpose |
-|------|---------|
-| [LICENSING-DESIGN.md](design/LICENSING-DESIGN.md) | License domain design |
-| [OPENAI-CHATBOT-DESIGN.md](design/OPENAI-CHATBOT-DESIGN.md) | Chatbot architecture and safety design |
-| [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md) | Mobile API compatibility |
-| [SECURITY-PERFORMANCE-VALIDATION.md](design/SECURITY-PERFORMANCE-VALIDATION.md) | Security and performance validation |
-| [NULLABILITY-WARNING-TRIAGE-PLAN-2026-04-22.md](design/NULLABILITY-WARNING-TRIAGE-PLAN-2026-04-22.md) | Nullable warning triage plan |
-| [license Guide.md](design/license%20Guide.md) | License tool user guide |
+## History
 
----
-
-## Testing (`testing/`)
-
-| File | Purpose |
-|------|---------|
-| [SAT.md](testing/SAT.md) | Site Acceptance Test (58 tests, 9 sections) |
-| [UAT.md](testing/UAT.md) | User Acceptance Test (85 tests, 12 role sections) |
-| SAT.docx | Original SAT document (Word) |
-| UAT.docx | Original UAT document (Word) |
-
----
-
-## Training (`training/`)
-
-| File | Purpose |
-|------|---------|
-| [TRAINING-SUPPORT-PLAN.md](training/TRAINING-SUPPORT-PLAN.md) | User training plan and support escalation |
-
----
-
-## User Guides (`user guides/`)
-
-15 role-specific guides for all 11 user roles plus README, Functions, ProgrammerTrainingGuide, and MedyxHMS-LIC reference.
-
----
-
-## Migration Evidence (`migration-evidence/`)
-
-CSV files and validation output from the PHP-to-ASP.NET data migration.
+[planning](../planning) holds the plans of June 2026, [migration-evidence](../migration-evidence) the move from the PHP program. They describe the state of their time.

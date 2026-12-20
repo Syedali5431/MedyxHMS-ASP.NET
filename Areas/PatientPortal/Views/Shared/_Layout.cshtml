@@ -220,13 +220,7 @@
 
     @if (signedIn)
     {
-    <a class="chatbot-fab"
-       asp-controller="Chatbot"
-       asp-action="Index"
-       title="Open AI Assistant"
-       aria-label="Open AI Assistant">
-        AI
-    </a>
+        <partial name="~/Views/Shared/_Assistant.cshtml" model="false" />
     }
 
     <!-- Scripts -->

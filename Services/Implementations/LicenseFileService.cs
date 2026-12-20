@@ -150,15 +150,34 @@ namespace MedyxHMS.Services.Implementations
                 }
             }
 
-            var duplicateLicense = await _context.LicenseRecords
-                .AnyAsync(x => x.LicenseGuid == signed.Payload.LicenseId);
-            if (duplicateLicense)
-                throw new InvalidDataException("This license has already been imported.");
-
             var canonical = LicenseCryptoUtility.BuildCanonicalPayloadJson(signed.Payload);
             var signatureValid = LicenseCryptoUtility.VerifyRsaSha256(canonical, signed.SignatureHex, modulusHex, exponentHex);
             if (!signatureValid)
                 throw new InvalidDataException("License signature verification failed.");
+
+            // The same licence cannot be imported twice. One exception: the stored copy of the licence in use can no longer
+            // be read, because the server was moved or its key folder was lost. The same signed file then repairs that copy:
+            // term, users and modules stay exactly as signed.
+            var known = await _context.LicenseRecords.Where(x => x.LicenseGuid == signed.Payload.LicenseId).ToListAsync();
+            if (known.Count > 0)
+            {
+                var current = known.Count == 1 ? known[0] : null;
+                if (current is not { IsActive: true } || CanRead(current.CanonicalPayloadJson) || current.PayloadSha256Hex != LicenseCryptoUtility.Sha256Hex(canonical))
+                    throw new InvalidDataException("This license has already been imported.");
+                current.SignatureHex = ProtectForStorage(signed.SignatureHex);
+                current.CanonicalPayloadJson = ProtectForStorage(canonical);
+                current.EncodedLicenseFile = ProtectForStorage(rawJson);
+                current.IsSignatureValid = true;
+                current.Status = LicenseState.Active.ToString();
+                current.LastValidatedAtUtc = current.UpdatedAtUtc = DateTime.UtcNow;
+                _context.LicenseAuditLogs.Add(new LicenseAuditLog
+                {
+                    LicenseRecordId = current.Id, ActionType = "SignedLicenseRestored", PerformedByUserId = performedByUserId, PerformedAtUtc = DateTime.UtcNow,
+                    OldExpiresAtUtc = current.ExpiresAtUtc, NewExpiresAtUtc = current.ExpiresAtUtc, Details = "Signature verified. The unreadable stored copy was replaced by the same signed licence.", IpAddress = ipAddress
+                });
+                await _context.SaveChangesAsync();
+                return current;
+            }
 
             var licensedModulesCsv = string.Join(',', normalizedModules);
 
@@ -438,6 +457,9 @@ namespace MedyxHMS.Services.Implementations
         {
             return _storageProtector.Protect(value ?? string.Empty);
         }
+
+        /// <summary>The stored text can be decrypted here, or is an old record that was never encrypted.</summary>
+        private bool CanRead(string? value) => TryUnprotect(value ?? string.Empty).TrimStart().StartsWith('{');
 
         private string TryUnprotect(string value)
         {

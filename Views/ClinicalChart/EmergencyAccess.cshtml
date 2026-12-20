@@ -1,0 +1,20 @@
+@model Patient
+@{ ViewData["Title"] = "Confidential Chart"; }
+<div class="container mt-4" style="max-width:640px">
+    <div class="card shadow-sm border-danger">
+        <div class="card-header bg-danger text-white fw-semibold"><i class="fas fa-lock me-2"></i>This chart is confidential</div>
+        <div class="card-body">
+            <p>The record of patient <strong>@Model.PatientId</strong> is open only to the treating team. In an emergency you can open it now.</p>
+            <ul><li>Your name, the time and your reason are recorded.</li><li>The administrators are informed and will review the access.</li><li>Access ends by itself after a limited time.</li></ul>
+            @if (User.IsInRole("Doctor") || User.IsInRole("Nurse"))
+            {
+                <form method="post" asp-action="EmergencyAccess" asp-route-id="@Model.Id">
+                    <label class="form-label" for="reason">Why do you need to open this chart now?</label>
+                    <textarea id="reason" name="reason" required minlength="10" maxlength="500" rows="3" class="form-control mb-3"></textarea>
+                    <button class="btn btn-danger" type="submit">Open in an emergency</button> <a href="/ClinicalChart" class="btn btn-outline-secondary">Go back</a>
+                </form>
+            }
+            else { <p class="mb-0">Only a doctor or nurse can use emergency access. Contact the treating doctor.</p> }
+        </div>
+    </div>
+</div>

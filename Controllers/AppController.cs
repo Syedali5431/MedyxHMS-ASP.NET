@@ -8,6 +8,7 @@ namespace MedyxHMS.Controllers
 {
     [ApiController]
     [AllowAnonymous]
+    [IgnoreAntiforgeryToken]
     public class AppController : ControllerBase
     {
         private readonly ISettingService _settingService;
@@ -139,7 +140,8 @@ namespace MedyxHMS.Controllers
                 return string.Empty;
             }
 
-            if (Uri.TryCreate(configured, UriKind.Absolute, out _))
+            // On Linux a path such as /uploads/logo.png also counts as an absolute (file) address.
+            if (Uri.TryCreate(configured, UriKind.Absolute, out var address) && !address.IsFile)
             {
                 return configured;
             }

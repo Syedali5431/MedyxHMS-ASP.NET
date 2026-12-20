@@ -1,0 +1,413 @@
+using MedyxHMS.Data;
+using MedyxHMS.Models;
+using MedyxHMS.Services.Clinical;
+using MedyxHMS.Services.Implementations;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.EntityFrameworkCore;
+
+// Purpose: Pages of the patient chart, orders, eMAR, results and decision support. The rules live in Services/Clinical.
+namespace MedyxHMS.Controllers
+{
+    /// <summary>
+    /// Turns the messages of the clinical services into page messages, and sends the user to the emergency-access page when a
+    /// chart is confidential. Every POST is checked against cross-site request forgery.
+    /// </summary>
+    [AutoValidateAntiforgeryToken]
+    public abstract class ClinicalController : Controller
+    {
+        protected ApplicationDbContext Db => HttpContext.RequestServices.GetRequiredService<ApplicationDbContext>();
+        protected ClinicalUser Me => HttpContext.RequestServices.GetRequiredService<ClinicalUser>();
+
+        public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+        {
+            var executed = await next();
+            if (executed.ExceptionHandled || executed.Exception is not ClinicalException problem) return;
+            executed.ExceptionHandled = true;
+            if (problem is ChartRestrictedException restricted)
+            {
+                executed.Result = RedirectToAction("EmergencyAccess", "ClinicalChart", new { id = restricted.PatientId });
+                return;
+            }
+            TempData["ErrorMessage"] = problem.Message;
+            executed.Result = HttpMethods.IsPost(Request.Method) ? Back() : RedirectToAction("Index");
+        }
+
+        /// <summary>Runs the work, then returns to the page the user came from (or the given page) with a message.</summary>
+        protected async Task<IActionResult> Do(Func<Task> work, string success, string? url = null)
+        {
+            await work();
+            TempData["SuccessMessage"] = success;
+            return url == null ? Back() : LocalRedirect(url);
+        }
+
+        /// <summary>The page the form was on. Only addresses of this application are followed.</summary>
+        protected IActionResult Back()
+        {
+            var target = Request.HasFormContentType ? Request.Form["returnUrl"].ToString() : "";
+            if (target.Length == 0 && Uri.TryCreate(Request.Headers.Referer, UriKind.Absolute, out var referer) && referer.Authority == Request.Host.Value)
+                target = referer.PathAndQuery;
+            return Url.IsLocalUrl(target) ? LocalRedirect(target) : RedirectToAction("Index");
+        }
+
+        protected Task<List<Doctor>> DoctorsAsync() => Db.Doctors.AsNoTracking().Where(d => d.IsActive).OrderBy(d => d.FirstName).ToListAsync();
+        protected Task<List<Bed>> FreeBedsAsync() => Db.Beds.AsNoTracking().Include(b => b.Ward).Where(b => b.IsActive && b.Status == "Available").OrderBy(b => b.Ward.Name).ThenBy(b => b.BedNumber).ToListAsync();
+    }
+
+    /// <summary>Search used by the patient pickers: name, patient number or phone, at most 15 matches.</summary>
+    [Authorize(Roles = AppRoles.Staff)]
+    public class PatientLookupController : Controller
+    {
+        private readonly ApplicationDbContext _db;
+        public PatientLookupController(ApplicationDbContext db) => _db = db;
+
+        [HttpGet]
+        public async Task<IActionResult> Index(string? q)
+        {
+            var term = q?.Trim() ?? "";
+            if (term.Length < 2) return Json(Array.Empty<object>());
+            var found = await _db.Patients.AsNoTracking()
+                .Where(p => p.IsActive && ((p.FirstName + " " + p.LastName).Contains(term) || p.PatientId.Contains(term) || p.Phone.Contains(term)))
+                .OrderBy(p => p.FirstName).ThenBy(p => p.LastName).Take(15)
+                .Select(p => new { p.Id, p.PatientId, p.FirstName, p.LastName, p.DateOfBirth, p.Gender }).ToListAsync();
+            return Json(found.Select(p => new { id = p.Id, text = $"{p.FirstName} {p.LastName}", detail = $"{p.PatientId} · {p.DateOfBirth:dd-MMM-yyyy} · {p.Gender}" }));
+        }
+    }
+
+    // ── Chart ────────────────────────────────────────────────────
+    [Authorize(Roles = ClinicalRoles.ChartReaders)]
+    public class ClinicalChartController : ClinicalController
+    {
+        private readonly ChartService _chart;
+        public ClinicalChartController(ChartService chart) => _chart = chart;
+
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            // Patients in hospital now, so the usual chart is one click away.
+            ViewBag.Inpatients = await Db.IPDAdmissions.AsNoTracking().Include(a => a.Patient).Include(a => a.Bed).ThenInclude(b => b.Ward).Include(a => a.Doctor)
+                .Where(a => a.Status == "Admitted").OrderBy(a => a.Bed.Ward.Name).ThenBy(a => a.Bed.BedNumber).ToListAsync();
+            return View();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Chart(int id) => View(await _chart.GetAsync(id));
+
+        [HttpGet]
+        public async Task<IActionResult> EmergencyAccess(int id)
+        {
+            var patient = await Db.Patients.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+            return patient == null ? NotFound() : View(patient);
+        }
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Clinicians)]
+        public Task<IActionResult> EmergencyAccess(int id, string? reason) =>
+            Do(() => _chart.GrantEmergencyAccessAsync(id, reason), "Emergency access is open for a limited time. The administrators have been informed.", Url.Action("Chart", new { id }));
+
+        [HttpGet, Authorize(Roles = AppRoles.Managers)]
+        public async Task<IActionResult> AccessReview() =>
+            View(await Db.EmergencyAccessGrants.AsNoTracking().Include(g => g.Patient).OrderBy(g => g.ReviewedAt != null).ThenByDescending(g => g.GrantedAt).Take(200).ToListAsync());
+
+        [HttpPost, Authorize(Roles = AppRoles.Managers)]
+        public Task<IActionResult> ReviewAccess(int id, string? notes) => Do(() => _chart.ReviewEmergencyAccessAsync(id, notes), "Review saved.");
+
+        [HttpPost]
+        public Task<IActionResult> Restrict(int patientId, bool restrict, string? reason) =>
+            Do(() => _chart.SetRestrictionAsync(patientId, restrict, reason), restrict ? "The chart is now confidential." : "The chart is open to clinical staff again.");
+
+        [HttpPost]
+        public Task<IActionResult> AddAllergy(int patientId, string? substance, string? allergyType, string? reaction, string? severity) =>
+            Do(() => _chart.AddAllergyAsync(patientId, substance, allergyType, reaction, severity), "Allergy recorded.");
+
+        [HttpPost]
+        public Task<IActionResult> AllergyStatus(int id, string? status, string? reason) => Do(() => _chart.SetAllergyStatusAsync(id, status, reason), "Allergy updated.");
+
+        [HttpPost]
+        public Task<IActionResult> AddProblem(int patientId, string? description, string? code, string? codeSystem, DateTime? onset, string? notes) =>
+            Do(() => _chart.AddProblemAsync(patientId, description, code, codeSystem, onset, notes), "Problem added.");
+
+        [HttpPost]
+        public Task<IActionResult> ProblemStatus(int id, string? status) => Do(() => _chart.SetProblemStatusAsync(id, status), "Problem updated.");
+
+        [HttpPost]
+        public Task<IActionResult> AddHistory(int patientId, string? category, string? description, string? when) =>
+            Do(() => _chart.AddHistoryAsync(patientId, category, description, when), "History added.");
+
+        [HttpPost]
+        public Task<IActionResult> AddImmunization(int patientId, string? vaccine, string? dose, DateTime givenOn, string? batch, string? site, DateTime? nextDue) =>
+            Do(() => _chart.AddImmunizationAsync(patientId, vaccine, dose, givenOn, batch, site, nextDue), "Immunisation recorded.");
+
+        [HttpPost]
+        public Task<IActionResult> InError(string kind, int id) => Do(() => _chart.MarkInErrorAsync(kind, id), "Marked as entered in error.");
+
+        [HttpPost]
+        public async Task<IActionResult> AddVitals(VitalSign vitals)
+        {
+            // The patient and encounter are checked by the service; only the ranges of the measurements matter here.
+            var invalid = ModelState.Where(e => e.Value?.Errors.Count > 0 && !e.Key.StartsWith("Patient")).SelectMany(e => e.Value!.Errors).FirstOrDefault();
+            if (invalid != null) throw new ClinicalException(invalid.ErrorMessage);
+            var alerts = await _chart.AddVitalsAsync(vitals);
+            TempData[alerts > 0 ? "WarningMessage" : "SuccessMessage"] = alerts > 0 ? $"Observations saved. {alerts} value(s) are outside the hospital's limits: the care team has been alerted." : "Observations saved.";
+            return Back();
+        }
+
+        [HttpPost]
+        public Task<IActionResult> StrikeVitals(int id, string? reason) => Do(() => _chart.StrikeOutVitalsAsync(id, reason), "Observation struck out.");
+
+        [HttpPost]
+        public Task<IActionResult> AddConsent(int patientId, string? consentType, string? decision, string? givenBy, string? details, DateTime? validUntil) =>
+            Do(() => _chart.AddConsentAsync(patientId, consentType, decision, givenBy, details, validUntil), "Consent recorded.");
+
+        [HttpPost]
+        public Task<IActionResult> AddNote(int patientId, string? encounterType, int? encounterId, string? noteType, string? title, string? body) =>
+            Do(() => _chart.AddNoteAsync(patientId, encounterType, encounterId, noteType, title, body), "Note saved.");
+
+        [HttpGet]
+        public async Task<IActionResult> Note(int id) => View(await _chart.NoteVersionsAsync(id));
+
+        [HttpPost]
+        public async Task<IActionResult> AmendNote(int id, string? title, string? body, string? reason)
+        {
+            var newId = await _chart.AmendNoteAsync(id, title, body, reason);
+            TempData["SuccessMessage"] = "A new version was saved. The earlier text is kept below.";
+            return RedirectToAction(nameof(Note), new { id = newId });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Form(string key, int patientId, string? encounterType, int? encounterId, int? scheduleId, int? amendId, string? returnUrl)
+        {
+            var form = ClinicalFormCatalog.Find(key);
+            if (form == null) return NotFound();
+            await _chart.RequireAccessAsync(patientId);
+            if (!_chart.CanComplete(form)) throw new ClinicalException($"This form is completed by: {string.Join(", ", form.Roles)}.");
+            var answers = new Dictionary<string, string>();
+            if (amendId.HasValue)
+            {
+                var entry = (await _chart.FormVersionsAsync(amendId.Value)).First();
+                if (entry.PatientId != patientId || entry.FormKey != key) return NotFound();
+                answers = ChartService.Answers(entry);
+                amendId = entry.Id;
+            }
+            return View(new FormPage(form, patientId, encounterType ?? EncounterTypes.Chart, encounterId, scheduleId, amendId, Url.IsLocalUrl(returnUrl) ? returnUrl! : Url.Action("Chart", new { id = patientId })!, answers, null));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveForm(string key, int patientId, string? encounterType, int? encounterId, int? scheduleId, int? amendId, string? reason, string? returnUrl)
+        {
+            var form = ClinicalFormCatalog.Find(key);
+            if (form == null) return NotFound();
+            var answers = form.Fields.ToDictionary(f => f.Key, f => (string?)Request.Form["f_" + f.Key].ToString());
+            try
+            {
+                await _chart.SaveFormAsync(key, patientId, encounterType, encounterId, scheduleId, amendId, reason, answers);
+            }
+            catch (ClinicalException ex) when (ex is not ChartRestrictedException)
+            {
+                // Show the form again with everything that was typed.
+                return View("Form", new FormPage(form, patientId, encounterType ?? EncounterTypes.Chart, encounterId, scheduleId, amendId, Url.IsLocalUrl(returnUrl) ? returnUrl! : "/ClinicalChart", answers.ToDictionary(a => a.Key, a => a.Value ?? ""), ex.Message));
+            }
+            TempData["SuccessMessage"] = $"{form.Title} saved.";
+            return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : RedirectToAction(nameof(Chart), new { id = patientId });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> FormEntry(int id) => View(await _chart.FormVersionsAsync(id));
+    }
+
+    public sealed record FormPage(FormDefinition Form, int PatientId, string EncounterType, int? EncounterId, int? ScheduleId, int? AmendId, string ReturnUrl, Dictionary<string, string> Answers, string? Error);
+
+    // ── Orders ───────────────────────────────────────────────────
+    [Authorize(Roles = ClinicalRoles.Results + ",Pharmacist")]
+    public class OrdersController : ClinicalController
+    {
+        private readonly OrderService _orders;
+        private readonly ChartService _chart;
+        public OrdersController(OrderService orders, ChartService chart)
+        {
+            _orders = orders;
+            _chart = chart;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Index(string? status = "open", string? type = null, int? patientId = null)
+        {
+            var query = Db.ClinicalOrders.AsNoTracking().Include(o => o.Patient).AsQueryable();
+            query = status switch
+            {
+                "waiting" => query.Where(o => o.Status == ClinicalOrder.AwaitingAuthorisation),
+                "closed" => query.Where(o => o.Status == ClinicalOrder.Completed || o.Status == ClinicalOrder.Cancelled || o.Status == ClinicalOrder.Rejected),
+                _ => query.Where(o => o.Status == ClinicalOrder.AwaitingAuthorisation || o.Status == ClinicalOrder.Authorised || o.Status == ClinicalOrder.InProgress)
+            };
+            if (!string.IsNullOrEmpty(type)) query = query.Where(o => o.OrderType == type);
+            if (patientId.HasValue) query = query.Where(o => o.PatientId == patientId);
+            ViewBag.Status = status;
+            ViewBag.Type = type;
+            ViewBag.Waiting = await Db.ClinicalOrders.CountAsync(o => o.Status == ClinicalOrder.AwaitingAuthorisation);
+            return View(await query.OrderBy(o => o.Priority == "STAT" ? 0 : o.Priority == "Urgent" ? 1 : 2).ThenByDescending(o => o.OrderedAt).Take(300).ToListAsync());
+        }
+
+        private async Task<IActionResult> CreateViewAsync(OrderRequest request, IReadOnlyList<CheckFinding>? findings = null)
+        {
+            if (request.PatientId > 0) await _chart.RequireAccessAsync(request.PatientId);
+            ViewBag.LabTests = await Db.LabTests.AsNoTracking().Where(t => t.IsActive).OrderBy(t => t.TestName).ToListAsync();
+            ViewBag.RadiologyTests = await Db.RadiologyTests.AsNoTracking().Where(t => t.IsActive).OrderBy(t => t.TestName).ToListAsync();
+            ViewBag.Medicines = await Db.Medicines.AsNoTracking().Where(m => m.IsActive).OrderBy(m => m.Name).ToListAsync();
+            ViewBag.Findings = findings;
+            return View("Create", request);
+        }
+
+        [HttpGet, Authorize(Roles = ClinicalRoles.Clinicians)]
+        public Task<IActionResult> Create(int? patientId, string? encounterType, int? encounterId, string? orderType) =>
+            CreateViewAsync(new OrderRequest { PatientId = patientId ?? 0, EncounterType = encounterType ?? EncounterTypes.Chart, EncounterId = encounterId, OrderType = orderType ?? ClinicalOrder.Laboratory, StartAt = DateTime.Now });
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Clinicians)]
+        public async Task<IActionResult> Create(OrderRequest request)
+        {
+            try
+            {
+                if (request.PatientId <= 0) throw new ClinicalException("Choose the patient.");
+                var order = await _orders.PlaceAsync(request);
+                TempData["SuccessMessage"] = order.Status == ClinicalOrder.AwaitingAuthorisation ? $"Order {order.OrderNumber} was sent to the doctor for authorisation." : $"Order {order.OrderNumber} was placed.";
+                return RedirectToAction(nameof(Details), new { id = order.Id });
+            }
+            catch (ClinicalException ex) when (ex is not ChartRestrictedException)
+            {
+                ModelState.AddModelError("", ex.Message);
+                return await CreateViewAsync(request, (ex as OverrideNeededException)?.Findings);
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var order = await Db.ClinicalOrders.AsNoTracking().Include(o => o.Patient).Include(o => o.Events).Include(o => o.LabResult).Include(o => o.RadiologyResult).Include(o => o.MedicationOrder).FirstOrDefaultAsync(o => o.Id == id);
+            if (order == null) return NotFound();
+            await _chart.RequireAccessAsync(order.PatientId);
+            return View(order);
+        }
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Doctor)]
+        public Task<IActionResult> Authorise(int id) => Do(() => _orders.AuthoriseAsync(id), "Order authorised.");
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Doctor)]
+        public Task<IActionResult> Reject(int id, string? reason) => Do(() => _orders.RejectAsync(id, reason), "Order rejected.");
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Clinicians)]
+        public Task<IActionResult> Cancel(int id, string? reason) => Do(() => _orders.CancelAsync(id, reason), "Order cancelled.");
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Clinicians)]
+        public Task<IActionResult> Complete(int id, string? outcome) => Do(() => _orders.CompleteProcedureAsync(id, outcome), "Procedure completed.");
+    }
+
+    // ── eMAR ─────────────────────────────────────────────────────
+    [Authorize(Roles = ClinicalRoles.Ward + ",Pharmacist")]
+    public class EmarController : ClinicalController
+    {
+        private readonly MedicationAdministrationService _medicines;
+        public EmarController(MedicationAdministrationService medicines) => _medicines = medicines;
+
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            ViewBag.ToVerify = await Db.MedicationOrders.AsNoTracking().Include(o => o.Patient).Where(o => o.Status == MedicationOrder.Active && o.PharmacistVerifiedAt == null).OrderBy(o => o.OrderedAt).Take(200).ToListAsync();
+            return View(await _medicines.DueListAsync());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Chart(int id, DateTime? day)
+        {
+            var orders = await _medicines.OrdersAsync(id);
+            var date = (day ?? DateTime.Today).Date;
+            ViewBag.PatientId = id;
+            ViewBag.Day = date;
+            ViewBag.Slots = MedicationAdministrationService.Slots(orders, date, date.AddDays(1).AddTicks(-1), DateTime.Now, await _medicines.WindowMinutesAsync());
+            return View(orders);
+        }
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Clinicians)]
+        public Task<IActionResult> Record(ChartDoseRequest request) => Do(() => _medicines.ChartAsync(request), "Dose recorded.");
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Doctor)]
+        public Task<IActionResult> Stop(int id, string? reason) => Do(() => _medicines.StopAsync(id, reason), "Medicine stopped.");
+
+        [HttpPost, Authorize(Roles = "Pharmacist")]
+        public Task<IActionResult> Verify(int id) => Do(() => _medicines.PharmacistVerifyAsync(id), "Order checked.");
+
+        /// <summary>Wristband and dose labels with barcodes for bedside scanning.</summary>
+        [HttpGet]
+        public async Task<IActionResult> Labels(int id)
+        {
+            var orders = await _medicines.OrdersAsync(id);
+            ViewBag.Patient = await Db.Patients.AsNoTracking().FirstAsync(p => p.Id == id);
+            return View(orders.Where(o => o.Status == MedicationOrder.Active).ToList());
+        }
+    }
+
+    // ── Results ──────────────────────────────────────────────────
+    [Authorize(Roles = ClinicalRoles.Results)]
+    public class ResultsController : ClinicalController
+    {
+        private readonly ResultReviewService _results;
+        public ResultsController(ResultReviewService results) => _results = results;
+
+        [HttpGet]
+        public async Task<IActionResult> Index(string? show = "waiting", int? patientId = null)
+        {
+            await _results.SyncAsync();
+            var query = Db.ResultReviews.AsNoTracking().Include(r => r.Patient).Include(r => r.LabResult!).ThenInclude(r => r.LabTest).Include(r => r.RadiologyResult!).ThenInclude(r => r.RadiologyTest).AsQueryable();
+            ViewBag.CriticalWaiting = await Db.ResultReviews.CountAsync(r => r.IsCritical && r.Status == ResultReview.AwaitingReview);
+            query = show switch
+            {
+                "critical" => query.Where(r => r.IsCritical && r.Status == ResultReview.AwaitingReview),
+                "reviewed" => query.Where(r => r.Status == ResultReview.Acknowledged),
+                _ => query.Where(r => r.Status == ResultReview.AwaitingReview)
+            };
+            if (patientId.HasValue) query = query.Where(r => r.PatientId == patientId);
+            // Confidential charts are listed without content; opening them needs access.
+            ViewBag.Restricted = (await Db.PatientRestrictions.Where(r => r.IsActive).Select(r => r.PatientId).ToListAsync()).ToHashSet();
+            ViewBag.Show = show;
+            return View(await query.OrderByDescending(r => r.IsCritical && r.Status == ResultReview.AwaitingReview).ThenByDescending(r => r.CreatedAt).Take(300).ToListAsync());
+        }
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Doctor)]
+        public Task<IActionResult> Acknowledge(int id, string? actionTaken) => Do(() => _results.AcknowledgeAsync(id, actionTaken), "Result reviewed.");
+    }
+
+    // ── Alerts and rules ─────────────────────────────────────────
+    [Authorize(Roles = ClinicalRoles.Ward + ",Pharmacist")]
+    public class DecisionSupportController : ClinicalController
+    {
+        private readonly DecisionSupportService _support;
+        public DecisionSupportController(DecisionSupportService support) => _support = support;
+
+        [HttpGet]
+        public async Task<IActionResult> Index(bool answered = false)
+        {
+            ViewBag.Answered = answered;
+            ViewBag.Restricted = (await Db.PatientRestrictions.Where(r => r.IsActive).Select(r => r.PatientId).ToListAsync()).ToHashSet();
+            return View(await Db.ClinicalAlerts.AsNoTracking().Include(a => a.Patient).Where(a => answered ? a.Status != ClinicalAlert.Open : a.Status == ClinicalAlert.Open)
+                .OrderBy(a => a.Severity == "Critical" ? 0 : a.Severity == "Warning" ? 1 : 2).ThenByDescending(a => a.RaisedAt).Take(300).ToListAsync());
+        }
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Clinicians)]
+        public Task<IActionResult> Answer(int id, string? note) => Do(() => _support.AnswerAlertAsync(id, note), "Alert answered.");
+
+        [HttpGet]
+        public async Task<IActionResult> Rules()
+        {
+            ViewBag.LabTests = await Db.LabTests.AsNoTracking().Where(t => t.IsActive).OrderBy(t => t.TestName).ToListAsync();
+            return View(await Db.ClinicalRules.AsNoTracking().Include(r => r.LabTest).OrderByDescending(r => r.IsActive).ThenBy(r => r.RuleType).ThenBy(r => r.Name).ToListAsync());
+        }
+
+        [HttpPost, Authorize(Roles = "SuperAdmin,Admin,Doctor")]
+        public Task<IActionResult> AddRule([Bind("RuleType,Name,TermA,TermB,LabTestId,LowLimit,HighLimit,Severity,Message,SourceReference")] ClinicalRule rule) =>
+            Do(() => _support.AddRuleAsync(rule), "Rule saved. It takes effect after another doctor has validated it.");
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Doctor)]
+        public Task<IActionResult> ValidateRule(int id) => Do(() => _support.ValidateRuleAsync(id), "Rule validated and in force.");
+
+        [HttpPost, Authorize(Roles = "SuperAdmin,Admin,Doctor")]
+        public Task<IActionResult> SwitchOffRule(int id) => Do(() => _support.SwitchOffRuleAsync(id), "Rule switched off.");
+    }
+}

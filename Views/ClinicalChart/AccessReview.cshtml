@@ -1,0 +1,20 @@
+@model List<EmergencyAccessGrant>
+@{ ViewData["Title"] = "Emergency Access Review"; }
+<div class="container-fluid mt-3">
+    <h1 class="h4"><i class="fas fa-user-shield text-primary me-2"></i>Emergency access review</h1>
+    <p class="text-muted">Every time somebody opened a confidential chart in an emergency. Check that the reason was justified.</p>
+    <div class="card shadow-sm table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>When</th><th>Who</th><th>Patient</th><th>Reason</th><th>Review</th></tr></thead>
+            <tbody>
+                @foreach (var g in Model)
+                {
+                    <tr><td class="small text-nowrap">@ClinicalUi.When(g.GrantedAt)<br /><span class="text-muted">until @g.ExpiresAt.ToString("HH:mm")</span></td><td>@g.UserName</td><td>@g.Patient.PatientId</td><td>@g.Reason</td>
+                        <td>@if (g.ReviewedAt != null) { <span class="small">@g.ReviewNotes<br /><span class="text-muted">@g.ReviewedBy, @ClinicalUi.When(g.ReviewedAt)</span></span> } else {
+                            <form method="post" asp-action="ReviewAccess" class="d-flex gap-2"><input type="hidden" name="id" value="@g.Id" /><input name="notes" required maxlength="500" class="form-control form-control-sm" placeholder="Review note" aria-label="Review note" /><button class="btn btn-sm btn-primary" type="submit">Save</button></form> }</td></tr>
+                }
+                @if (!Model.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">Emergency access has not been used.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</div>

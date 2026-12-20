@@ -311,7 +311,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             var user = await _userManager.FindByEmailAsync(viewModel.Email);
             if (user == null)
             {
-                ModelState.AddModelError(string.Empty, "User not found");
+                ModelState.AddModelError(string.Empty, "This link is not valid or has expired. Ask for a new one.");
                 return View(viewModel);
             }
 

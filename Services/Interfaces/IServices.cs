@@ -128,7 +128,6 @@ namespace MedyxHMS.Services.Interfaces
         Task<MedicalRecord?> GetMedicalRecordDetailsAsync(string recordId);
         Task<IEnumerable<TestResult>> GetPatientTestResultsAsync(string patientId, DateTime? startDate = null, DateTime? endDate = null);
         Task<TestResult?> GetTestResultDetailsAsync(string testResultId);
-        Task<byte[]> DownloadTestReportAsync(string testResultId);
         
         // Patient Bills and Payments
         Task<IEnumerable<Bill>> GetPatientBillsAsync(string patientId, string filter = "all");
@@ -218,24 +217,25 @@ namespace MedyxHMS.Services.Interfaces
         ChatModerationResult EvaluateOutput(string output, int sourceCount, decimal confidenceScore);
     }
 
-    public interface IChatbotPromptBuilder
-    {
-        string BuildSystemPrompt(ClaimsPrincipal user, ChatKnowledgeContext context);
-    }
-
     public interface IChatbotKnowledgeService
     {
-        Task<ChatKnowledgeContext> RetrieveContextAsync(ClaimsPrincipal user, string message, string? languageCode = null);
+        /// <summary>A published page or notice of the hospital that fits the question.</summary>
+        Task<PublicInformation?> FindPublicAsync(string question);
+        /// <summary>For a patient who asks about their own appointments or bills: a count from their own record.</summary>
+        Task<string?> OwnSummaryAsync(string? userId, string question);
     }
 
     public interface IChatbotService
     {
-        Task<ChatbotAskResponse> AskAsync(ClaimsPrincipal user, string message, string? sessionId = null, string? languageCode = null);
+        Task<ChatbotAskResponse> AskAsync(ClaimsPrincipal user, string message, string? sessionId = null, string? languageCode = null, Assistant.PageContext? page = null);
+        Task<IReadOnlyList<string>> SuggestAsync(ClaimsPrincipal user, string? path);
+        Task<IReadOnlyList<ChatSession>> GetRecentSessionsAsync(ClaimsPrincipal user, int take = 10);
+        Task<int> DeleteOwnSessionsAsync(ClaimsPrincipal user);
+        Task<IReadOnlyList<ChatbotEventLog>> GetUnansweredAsync(int days = 30, int take = 50);
         Task<IReadOnlyList<ChatMessage>> GetSessionMessagesAsync(string sessionId, ClaimsPrincipal user, int take = 30);
         Task<bool> SubmitFeedbackAsync(ClaimsPrincipal user, string sessionId, long? messageId, string feedbackType, string? comment = null);
         Task<bool> IsChatbotEnabledForUserAsync(ClaimsPrincipal user);
         Task<ChatEscalation?> EscalateAsync(ClaimsPrincipal user, string sessionId, long? messageId, string reason, string escalationType = "Support");
-        Task<bool> MarkSessionUnresolvedAsync(ClaimsPrincipal user, string sessionId, string reason);
         Task<IReadOnlyList<ChatEscalation>> GetEscalationsAsync(string status = "Pending", int take = 100);
         Task<bool> ResolveEscalationAsync(long escalationId, string targetContact, string resolverUserId);
         Task<ChatbotAnalyticsSnapshot> GetAnalyticsAsync(int days = 30);
@@ -245,6 +245,9 @@ namespace MedyxHMS.Services.Interfaces
 
     public interface IChatbotConsentService
     {
+        /// <summary>The version of the terms that must be accepted now.</summary>
+        string CurrentVersion { get; }
+
         /// <summary>
         /// Get the current consent status for a user.
         /// Returns null if user has never provided consent.
@@ -321,6 +324,8 @@ namespace MedyxHMS.Services.Interfaces
         Task<ReminderDispatchResult> SendReminderAsync(bool force, string? performedByUserId = null, string? ipAddress = null);
         Task<bool> ShouldRestrictAccessAsync(ClaimsPrincipal user, string requestPath);
         Task<bool> IsModuleLicensedForCurrentLicenseAsync(string moduleKey);
+        /// <summary>The module is named in the hospital's last licence, whether or not that licence is still running. For continuity of care only.</summary>
+        Task<bool> IsModuleCoveredIgnoringExpiryAsync(string moduleKey);
     }
 
     public interface ILicenseFileService

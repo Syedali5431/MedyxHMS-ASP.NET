@@ -1,0 +1,22 @@
+@model SpecialtyCase
+@using MedyxHMS.Services.Clinical
+@{
+    var service = SpecialtyCatalog.Find(Model.Specialty)!; ViewData["Title"] = $"{service.Name} – {Model.CaseNumber}"; var open = Model.Status == "Active";
+    var clinician = User.IsInRole("Doctor") || User.IsInRole("Nurse"); var scope = (Model.PatientId, EncounterTypes.Specialty, (int?)Model.Id);
+}
+<div class="container-fluid mt-3">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = Model.PatientId })
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3"><div><h1 class="h4 mb-0">@service.Name: @Model.CaseNumber @ClinicalUi.Badge(Model.Status)</h1><span class="text-muted">@Model.Reason · opened @ClinicalUi.Day(Model.OpenedOn)@(Model.Doctor == null ? "" : $" · Dr {Model.Doctor.Name}")</span></div><a class="btn btn-sm btn-outline-secondary align-self-start" href="/Specialty?service=@Model.Specialty">All cases</a></div>
+    <div class="row g-3"><div class="col-lg-8">
+        <div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold">Forms</div><div class="card-body"><partial name="_FormLinks" model="(service.FormKeys, (IEnumerable<ClinicalFormEntry>)ViewBag.Forms, Model.PatientId, EncounterTypes.Specialty, (int?)Model.Id, (int?)null, open)" /></div></div>
+        <div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold d-flex justify-content-between"><span>Orders</span>@if (open && clinician) { <a class="btn btn-sm btn-primary" href="/Orders/Create?patientId=@Model.PatientId&encounterType=Specialty&encounterId=@Model.Id">New order</a> }</div><partial name="_OrderList" model="(List<ClinicalOrder>)ViewBag.Orders" /></div>
+        <div class="card shadow-sm"><div class="card-header bg-light fw-semibold">Notes</div><div class="card-body">@if (open && clinician) { <partial name="_NoteForm" model="scope" /><hr /> }<partial name="_NoteList" model="(List<ClinicalNote>)ViewBag.Notes" /></div></div>
+    </div><div class="col-lg-4">
+        <div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold">Follow-up</div><div class="card-body"><p>Next review: <strong>@ClinicalUi.Day(Model.NextReviewOn)</strong></p>
+            @if (open && clinician) { <form method="post" asp-action="Update" asp-route-id="@Model.Id" class="input-group mb-3"><input type="hidden" name="close" value="false" /><input type="date" name="nextReview" required class="form-control" aria-label="Next review" /><button class="btn btn-outline-primary" type="submit">Save</button></form><a class="btn btn-outline-primary w-100 mb-3" href="/Appointment/Create?patientId=@Model.PatientId">Book an appointment</a><details><summary>Close the case</summary><form method="post" asp-action="Update" asp-route-id="@Model.Id" class="mt-2"><input type="hidden" name="close" value="true" /><textarea name="summary" required maxlength="4000" class="form-control mb-2" placeholder="Summary" aria-label="Summary"></textarea><button class="btn btn-outline-danger w-100" type="submit">Close case</button></form></details> }
+            @if (!open) { <p class="note-body mb-0">@Model.CloseSummary</p> }
+            <h3 class="h6 mt-3">Coming appointments</h3><ul class="mb-0">@foreach (var a in (List<Appointment>)ViewBag.Appointments) { <li>@ClinicalUi.Day(a.AppointmentDate) Dr @a.Doctor?.Name</li> }@if (!((List<Appointment>)ViewBag.Appointments).Any()) { <li class="text-muted">None</li> }</ul></div></div>
+        <div class="card shadow-sm"><div class="card-header bg-light fw-semibold">Charges</div><div class="card-body">@foreach (var b in (List<Bill>)ViewBag.Bills) { <div class="d-flex justify-content-between"><span>@b.BillNumber</span><span>@b.TotalAmount.ToString("N2") @ClinicalUi.Badge(b.Status)</span></div> }
+            @if (open) { <form method="post" asp-action="Charge" asp-route-id="@Model.Id" class="mt-2"><input name="description" required maxlength="200" class="form-control form-control-sm mb-1" placeholder="Service" aria-label="Service" /><div class="input-group input-group-sm"><input type="number" step="0.01" min="0.01" name="amount" required class="form-control" placeholder="Amount" aria-label="Amount" /><button class="btn btn-outline-primary" type="submit">Add charge</button></div></form> }</div></div>
+    </div></div>
+</div>

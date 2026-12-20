@@ -1,0 +1,21 @@
+@model IEnumerable<VitalSign>
+<div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+        <thead class="table-light"><tr><th>Time</th><th>Observations</th><th>Notes</th><th>Recorded by</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                <tr class="@(v.IsStruckOut ? "struck" : "")">
+                    <td class="text-nowrap small">@ClinicalUi.When(v.RecordedAt)</td><td>@ClinicalUi.Vitals(v)</td><td class="small">@v.Notes @(v.IsStruckOut ? $"Struck out: {v.StrikeOutReason}" : "")</td><td class="small text-muted">@v.RecordedBy</td>
+                    <td class="text-end">
+                        @if (!v.IsStruckOut && (User.IsInRole("Doctor") || User.IsInRole("Nurse")))
+                        {
+                            <form method="post" asp-controller="ClinicalChart" asp-action="StrikeVitals" class="d-flex gap-1 justify-content-end"><input type="hidden" name="id" value="@v.Id" /><input name="reason" required maxlength="300" class="form-control form-control-sm" style="max-width:160px" placeholder="Reason" aria-label="Reason for striking out" /><button class="btn btn-sm btn-outline-danger" type="submit">Strike out</button></form>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any()) { <tr><td colspan="5" class="text-muted text-center py-3">No observations recorded.</td></tr> }
+        </tbody>
+    </table>
+</div>

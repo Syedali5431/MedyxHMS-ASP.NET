@@ -778,12 +778,6 @@ namespace MedyxHMS.Services.Implementations
             var report = await _context.GeneratedReports.FindAsync(reportId);
             if (report == null) return false;
 
-            // Delete file if exists
-            if (!string.IsNullOrEmpty(report.FilePath) && File.Exists(report.FilePath))
-            {
-                File.Delete(report.FilePath);
-            }
-
             _context.GeneratedReports.Remove(report);
             await _context.SaveChangesAsync();
 
@@ -796,7 +790,7 @@ namespace MedyxHMS.Services.Implementations
 
         public async Task<ReportSchedule> CreateReportScheduleAsync(ReportSchedule schedule)
         {
-            schedule.NextRunDate = CalculateNextRunDate(schedule);
+            schedule.NextRunDate = NextRunDate(schedule, DateTime.Now);
             _context.ReportSchedules.Add(schedule);
             await _context.SaveChangesAsync();
             return schedule;
@@ -829,7 +823,7 @@ namespace MedyxHMS.Services.Implementations
 
             if (schedule.IsActive)
             {
-                existing.NextRunDate = CalculateNextRunDate(schedule);
+                existing.NextRunDate = NextRunDate(schedule, DateTime.Now);
             }
 
             _context.ReportSchedules.Update(existing);
@@ -873,15 +867,14 @@ namespace MedyxHMS.Services.Implementations
 
         #region Helper Methods
 
-        private DateTime? CalculateNextRunDate(ReportSchedule schedule)
+        public static DateTime? NextRunDate(ReportSchedule schedule, DateTime now)
         {
-            var timeOfDay = TimeSpan.Parse(schedule.TimeOfDay ?? "08:00");
-            var now = DateTime.Now;
+            if (!TimeSpan.TryParse(schedule.TimeOfDay, out var timeOfDay)) timeOfDay = new TimeSpan(8, 0, 0);
             var nextRun = now.Date.Add(timeOfDay);
 
             return schedule.RecurrencePattern switch
             {
-                "Daily" => nextRun < now ? nextRun.AddDays(1) : nextRun,
+                "Daily" => nextRun <= now ? nextRun.AddDays(1) : nextRun,
                 "Weekly" => GetNextWeeklyDate(now, schedule.DayOfWeek ?? 1, timeOfDay),
                 "Monthly" => GetNextMonthlyDate(now, schedule.DayOfMonth ?? 1, timeOfDay),
                 "Quarterly" => GetNextQuarterlyDate(now, schedule.DayOfMonth ?? 1, timeOfDay),
@@ -890,29 +883,26 @@ namespace MedyxHMS.Services.Implementations
             };
         }
 
-        private DateTime GetNextWeeklyDate(DateTime now, int dayOfWeek, TimeSpan timeOfDay)
+        private static DateTime GetNextWeeklyDate(DateTime now, int dayOfWeek, TimeSpan timeOfDay)
         {
             var daysUntilTarget = ((dayOfWeek - (int)now.DayOfWeek + 7) % 7);
             var nextDate = now.AddDays(daysUntilTarget).Date.Add(timeOfDay);
             return nextDate <= now ? nextDate.AddDays(7) : nextDate;
         }
 
-        private DateTime GetNextMonthlyDate(DateTime now, int dayOfMonth, TimeSpan timeOfDay)
+        private static DateTime GetNextMonthlyDate(DateTime now, int dayOfMonth, TimeSpan timeOfDay)
         {
             var nextDate = new DateTime(now.Year, now.Month, Math.Min(dayOfMonth, DateTime.DaysInMonth(now.Year, now.Month))).Add(timeOfDay);
             return nextDate <= now ? nextDate.AddMonths(1) : nextDate;
         }
 
-        private DateTime GetNextQuarterlyDate(DateTime now, int dayOfMonth, TimeSpan timeOfDay)
+        private static DateTime GetNextQuarterlyDate(DateTime now, int dayOfMonth, TimeSpan timeOfDay)
         {
-            var nextQuarter = ((now.Month - 1) / 3 + 1) * 3 + 1;
-            var nextYear = now.Year + (nextQuarter > 12 ? 1 : 0);
-            var nextMonth = nextQuarter % 13;
-            var nextDate = new DateTime(nextYear, nextMonth, Math.Min(dayOfMonth, DateTime.DaysInMonth(nextYear, nextMonth))).Add(timeOfDay);
-            return nextDate;
+            var month = new DateTime(now.Year, (now.Month - 1) / 3 * 3 + 1, 1).AddMonths(3);
+            return month.AddDays(Math.Min(dayOfMonth, DateTime.DaysInMonth(month.Year, month.Month)) - 1).Add(timeOfDay);
         }
 
-        private DateTime GetNextYearlyDate(DateTime now, int dayOfMonth, TimeSpan timeOfDay)
+        private static DateTime GetNextYearlyDate(DateTime now, int dayOfMonth, TimeSpan timeOfDay)
         {
             var nextDate = new DateTime(now.Year, 1, Math.Min(dayOfMonth, DateTime.DaysInMonth(now.Year, 1))).Add(timeOfDay);
             return nextDate <= now ? nextDate.AddYears(1) : nextDate;

@@ -1,0 +1,171 @@
+@model MedyxHMS.Services.Clinical.PatientChart
+@using MedyxHMS.Services.Clinical
+@{
+    var p = Model.Patient;
+    ViewData["Title"] = $"Chart – {p.FirstName} {p.LastName}";
+    var clinician = User.IsInRole("Doctor") || User.IsInRole("Nurse");
+    var doctor = User.IsInRole("Doctor");
+    var manager = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+    var scope = (p.Id, EncounterTypes.Chart, (int?)null);
+    var activeMedicines = Model.Medications.Where(m => m.Status is MedicationOrder.Active or MedicationOrder.Pending).ToList();
+    var latest = Model.Vitals.FirstOrDefault(v => !v.IsStruckOut);
+    var series = Model.Vitals.Where(v => !v.IsStruckOut).Take(30).Reverse().ToList();
+}
+<div class="container-fluid mt-3">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = p.Id })
+    @if (Model.Grant != null && Model.Restriction != null) { <div class="alert alert-warning">You opened this confidential chart with emergency access until @Model.Grant.ExpiresAt.ToString("HH:mm").</div> }
+    <div class="d-flex flex-wrap gap-2 mb-3 no-print">
+        @if (clinician) { <a class="btn btn-sm btn-primary" href="/Orders/Create?patientId=@p.Id"><i class="fas fa-plus me-1"></i>New order</a> }
+        <a class="btn btn-sm btn-outline-primary" href="/Emar/Chart/@p.Id">Medication chart</a>
+        <a class="btn btn-sm btn-outline-primary" href="/PatientRecords/Index/@p.Id">Documents</a>
+        @if (doctor || manager)
+        {
+            <details class="ms-auto"><summary class="btn btn-sm btn-outline-secondary">Confidentiality</summary>
+                <form method="post" asp-action="Restrict" class="border rounded p-2 mt-1 bg-body"><input type="hidden" name="patientId" value="@p.Id" /><input type="hidden" name="restrict" value="@(Model.Restriction == null ? "true" : "false")" />
+                    @if (Model.Restriction == null) { <label class="form-label small">Why should only the treating team see this chart?</label><input name="reason" required maxlength="500" class="form-control form-control-sm mb-2" /><button class="btn btn-sm btn-dark" type="submit">Make confidential</button> }
+                    else { <p class="small mb-2">Confidential since @ClinicalUi.Day(Model.Restriction.SetAt): @Model.Restriction.Reason</p><button class="btn btn-sm btn-outline-dark" type="submit">Open to all clinical staff</button> }
+                </form></details>
+        }
+    </div>
+
+    <ul class="nav nav-tabs flex-wrap" role="tablist" data-keep-tab>
+        @{ var tabs = new[] { ("overview", "Overview"), ("history", "History"), ("medicines", "Medicines"), ("vitals", "Vital signs"), ("notes", "Notes and forms"), ("orders", "Orders"), ("results", "Results"), ("encounters", "Visits and referrals"), ("consent", "Consent") }; }
+        @for (var i = 0; i < tabs.Length; i++) { <li class="nav-item" role="presentation"><button class="nav-link @(i == 0 ? "active" : "")" id="t-@tabs[i].Item1" data-bs-toggle="tab" data-bs-target="#@tabs[i].Item1" type="button" role="tab" aria-controls="@tabs[i].Item1">@tabs[i].Item2</button></li> }
+    </ul>
+    <div class="tab-content border border-top-0 rounded-bottom p-3 bg-body">
+        <div class="tab-pane show active" id="overview" role="tabpanel"><div class="row g-3">
+            <div class="col-lg-6">
+                <h2 class="h6">Allergies</h2>
+                <table class="table table-sm align-middle"><tbody>
+                    @foreach (var a in Model.Allergies)
+                    {
+                        <tr class="@(a.Status == "Active" ? "" : "struck")"><td><strong>@a.Substance</strong> <span class="small text-muted">@a.AllergyType</span><br /><span class="small">@a.Reaction</span></td><td>@ClinicalUi.Badge(a.Severity)</td><td class="small text-muted">@a.Status<br />@a.RecordedBy, @ClinicalUi.Day(a.RecordedAt)</td>
+                            <td>@if (clinician && a.Status == "Active") { <form method="post" asp-action="AllergyStatus" class="d-flex gap-1"><input type="hidden" name="id" value="@a.Id" /><select name="status" class="form-select form-select-sm" aria-label="New status"><option>Inactive</option><option>Entered in error</option></select><input name="reason" required maxlength="500" placeholder="Reason" aria-label="Reason" class="form-control form-control-sm" /><button class="btn btn-sm btn-outline-secondary" type="submit">Save</button></form> }</td></tr>
+                    }
+                    @foreach (var l in DecisionSupportService.LegacyAllergies(p.Allergies)) { <tr><td colspan="4">@l <span class="small text-muted">from the registration form – please add it to the list with its reaction</span></td></tr> }
+                    @if (!Model.Allergies.Any() && !DecisionSupportService.LegacyAllergies(p.Allergies).Any()) { <tr><td class="text-muted">Nothing recorded.</td></tr> }
+                </tbody></table>
+                @if (clinician) { <details class="mb-3"><summary class="btn btn-sm btn-outline-primary">Add allergy</summary><form method="post" asp-action="AddAllergy" class="row g-2 mt-1"><input type="hidden" name="patientId" value="@p.Id" />
+                    <div class="col-6"><input name="substance" required maxlength="200" class="form-control form-control-sm" placeholder="Substance or medicine" aria-label="Substance" /></div>
+                    <div class="col-6"><select name="allergyType" class="form-select form-select-sm" aria-label="Type"><option>Medication</option><option>Food</option><option>Environment</option><option>Other</option></select></div>
+                    <div class="col-6"><input name="reaction" maxlength="300" class="form-control form-control-sm" placeholder="Reaction" aria-label="Reaction" /></div>
+                    <div class="col-4"><select name="severity" class="form-select form-select-sm" aria-label="Severity"><option>Unknown</option><option>Mild</option><option>Moderate</option><option>Severe</option></select></div>
+                    <div class="col-2"><button class="btn btn-sm btn-primary w-100" type="submit">Add</button></div></form></details> }
+                <h2 class="h6">Problems and diagnoses</h2>
+                <table class="table table-sm align-middle"><tbody>
+                    @foreach (var x in Model.Problems)
+                    {
+                        <tr class="@(x.Status == "Entered in error" ? "struck" : "")"><td><strong>@x.Description</strong> <span class="small text-muted">@x.CodeSystem @x.Code</span><br /><span class="small">@x.Notes</span></td><td>@ClinicalUi.Badge(x.Status)</td><td class="small text-muted">@(x.OnsetDate.HasValue ? "since " + ClinicalUi.Day(x.OnsetDate) : "")<br />@x.RecordedBy</td>
+                            <td>@if (doctor && x.Status == "Active") { <form method="post" asp-action="ProblemStatus" class="d-flex gap-1"><input type="hidden" name="id" value="@x.Id" /><select name="status" class="form-select form-select-sm" aria-label="New status"><option>Resolved</option><option>Entered in error</option></select><button class="btn btn-sm btn-outline-secondary" type="submit">Save</button></form> }</td></tr>
+                    }
+                    @if (!Model.Problems.Any()) { <tr><td class="text-muted">Nothing recorded.</td></tr> }
+                </tbody></table>
+                @if (doctor) { <details><summary class="btn btn-sm btn-outline-primary">Add problem</summary><form method="post" asp-action="AddProblem" class="row g-2 mt-1"><input type="hidden" name="patientId" value="@p.Id" />
+                    <div class="col-12"><input name="description" required maxlength="300" class="form-control form-control-sm" placeholder="Problem or diagnosis" aria-label="Problem" /></div>
+                    <div class="col-4"><input name="codeSystem" maxlength="30" class="form-control form-control-sm" placeholder="Code system (optional)" aria-label="Code system" /></div><div class="col-4"><input name="code" maxlength="30" class="form-control form-control-sm" placeholder="Code (optional)" aria-label="Code" /></div>
+                    <div class="col-4"><input type="date" name="onset" class="form-control form-control-sm" aria-label="Onset date" title="Onset date" /></div>
+                    <div class="col-9"><input name="notes" maxlength="1000" class="form-control form-control-sm" placeholder="Notes" aria-label="Notes" /></div><div class="col-3"><button class="btn btn-sm btn-primary w-100" type="submit">Add</button></div></form></details> }
+            </div>
+            <div class="col-lg-6">
+                <h2 class="h6">Open alerts</h2>
+                @foreach (var a in Model.OpenAlerts) { <div class="border rounded p-2 mb-2">@ClinicalUi.Badge(a.Severity) <strong>@a.AlertType</strong> <span class="small text-muted">@ClinicalUi.When(a.RaisedAt)</span><div>@a.Message</div></div> }
+                @if (!Model.OpenAlerts.Any()) { <p class="text-muted">No open alerts.</p> }
+                <h2 class="h6">Latest observations</h2>
+                <p>@(latest == null ? "None recorded." : $"{ClinicalUi.Vitals(latest)} ({ClinicalUi.When(latest.RecordedAt)})")</p>
+                <h2 class="h6">Current medicines</h2>
+                <ul>@foreach (var m in activeMedicines) { <li>@m.MedicineName @m.Dose, @m.Route.ToLowerInvariant(), @m.Frequency</li> } @if (!activeMedicines.Any()) { <li class="text-muted">None ordered.</li> }</ul>
+                <h2 class="h6">Recent visits</h2>
+                <ul class="mb-0">@foreach (var e in Model.Encounters.Take(5)) { <li>@ClinicalUi.Day(e.Start) – @e.Type: @e.Title</li> }</ul>
+            </div>
+        </div></div>
+
+        <div class="tab-pane" id="history" role="tabpanel">
+            @if (!string.IsNullOrWhiteSpace(p.MedicalHistory)) { <p><strong>From registration:</strong> <span class="note-body">@p.MedicalHistory</span></p> }
+            <div class="row g-3">
+                @foreach (var c in PatientHistoryEntry.Categories)
+                {
+                    <div class="col-md-6"><h2 class="h6">@c history</h2><ul>
+                        @foreach (var h in Model.History.Where(h => h.Category == c)) { <li class="@(h.IsEnteredInError ? "struck" : "")">@h.Description @(h.WhenText == "" ? "" : $"({h.WhenText})") <span class="small text-muted">@h.RecordedBy</span> @if (clinician && !h.IsEnteredInError) { <form method="post" asp-action="InError" class="d-inline"><input type="hidden" name="kind" value="history" /><input type="hidden" name="id" value="@h.Id" /><button class="btn btn-link btn-sm p-0 text-danger" type="submit">entered in error</button></form> }</li> }
+                        @if (!Model.History.Any(h => h.Category == c)) { <li class="text-muted">Nothing recorded.</li> }
+                    </ul></div>
+                }
+            </div>
+            @if (clinician) { <form method="post" asp-action="AddHistory" class="row g-2 mb-4"><input type="hidden" name="patientId" value="@p.Id" /><div class="col-md-2"><select name="category" class="form-select form-select-sm" aria-label="Category">@foreach (var c in PatientHistoryEntry.Categories) { <option>@c</option> }</select></div><div class="col-md-6"><input name="description" required maxlength="1000" class="form-control form-control-sm" placeholder="What happened" aria-label="Description" /></div><div class="col-md-2"><input name="when" maxlength="60" class="form-control form-control-sm" placeholder="When" aria-label="When" /></div><div class="col-md-2"><button class="btn btn-sm btn-primary w-100" type="submit">Add history</button></div></form> }
+            <h2 class="h6">Immunisations</h2>
+            <table class="table table-sm"><thead class="table-light"><tr><th>Vaccine</th><th>Dose</th><th>Given</th><th>Batch</th><th>Next due</th><th></th></tr></thead><tbody>
+                @foreach (var i in Model.Immunizations) { <tr class="@(i.IsEnteredInError ? "struck" : "")"><td>@i.Vaccine</td><td>@i.DoseNumber</td><td>@ClinicalUi.Day(i.GivenOn)</td><td>@i.BatchNumber</td><td>@ClinicalUi.Day(i.NextDueOn) @if (!i.IsEnteredInError && i.NextDueOn < DateTime.Today) { @ClinicalUi.Badge("Overdue") }</td><td>@if (clinician && !i.IsEnteredInError) { <form method="post" asp-action="InError"><input type="hidden" name="kind" value="immunization" /><input type="hidden" name="id" value="@i.Id" /><button class="btn btn-link btn-sm p-0 text-danger" type="submit">entered in error</button></form> }</td></tr> }
+                @if (!Model.Immunizations.Any()) { <tr><td colspan="6" class="text-muted">Nothing recorded.</td></tr> }
+            </tbody></table>
+            @if (clinician) { <form method="post" asp-action="AddImmunization" class="row g-2"><input type="hidden" name="patientId" value="@p.Id" /><div class="col-md-3"><label class="form-label small">Vaccine</label><input name="vaccine" required maxlength="150" class="form-control form-control-sm" /></div><div class="col-md-1"><label class="form-label small">Dose</label><input name="dose" maxlength="30" class="form-control form-control-sm" /></div><div class="col-md-2"><label class="form-label small">Given on</label><input type="date" name="givenOn" value="@DateTime.Today.ToString("yyyy-MM-dd")" required class="form-control form-control-sm" /></div><div class="col-md-2"><label class="form-label small">Batch</label><input name="batch" maxlength="60" class="form-control form-control-sm" /></div><div class="col-md-2"><label class="form-label small">Next dose due</label><input type="date" name="nextDue" class="form-control form-control-sm" /></div><div class="col-md-2 d-flex align-items-end"><button class="btn btn-sm btn-primary w-100" type="submit">Add</button></div></form> }
+        </div>
+
+        <div class="tab-pane" id="medicines" role="tabpanel">
+            <h2 class="h6">Hospital medicine orders</h2>
+            <table class="table table-sm"><thead class="table-light"><tr><th>Medicine</th><th>Dose</th><th>How often</th><th>From</th><th>Prescriber</th><th>Status</th></tr></thead><tbody>
+                @foreach (var m in Model.Medications) { <tr><td>@m.MedicineName <span class="small text-muted">@m.GenericName</span></td><td>@m.Dose @m.Route.ToLowerInvariant()</td><td>@m.Frequency @m.ScheduleTimes</td><td>@ClinicalUi.Day(m.StartAt)</td><td>@m.PrescriberName</td><td>@ClinicalUi.Badge(m.Status) <span class="small">@m.StopReason</span></td></tr> }
+                @if (!Model.Medications.Any()) { <tr><td colspan="6" class="text-muted">No medicine orders.</td></tr> }
+            </tbody></table>
+            <h2 class="h6">Dispensed by the pharmacy</h2>
+            <table class="table table-sm"><thead class="table-light"><tr><th>Medicine</th><th>Instructions</th><th>Date</th><th>Bill</th></tr></thead><tbody>
+                @foreach (var x in Model.Prescriptions) { <tr><td>@x.Medicine?.Name</td><td>@x.Dosage @x.Frequency</td><td>@ClinicalUi.Day(x.PharmacyBill.BillDate)</td><td>@x.PharmacyBill.BillNumber</td></tr> }
+                @if (!Model.Prescriptions.Any()) { <tr><td colspan="4" class="text-muted">Nothing dispensed.</td></tr> }
+            </tbody></table>
+        </div>
+
+        <div class="tab-pane" id="vitals" role="tabpanel">
+            @if (series.Count > 1) { <div style="height:260px" class="mb-3"><canvas id="vitalsChart" role="img" aria-label="Trend of pulse, blood pressure and oxygen saturation"></canvas></div> }
+            @if (clinician) { <details class="mb-3"><summary class="btn btn-sm btn-outline-primary mb-2">Record observations</summary><partial name="_VitalsForm" model="scope" /></details> }
+            <partial name="_VitalsTable" model="Model.Vitals" />
+        </div>
+
+        <div class="tab-pane" id="notes" role="tabpanel"><div class="row g-3">
+            <div class="col-lg-7"><h2 class="h6">Notes</h2>@if (clinician) { <details class="mb-3"><summary class="btn btn-sm btn-outline-primary mb-2">Write a note</summary><partial name="_NoteForm" model="scope" /></details> }<partial name="_NoteList" model="Model.Notes" /></div>
+            <div class="col-lg-5"><h2 class="h6">Completed forms</h2>
+                @foreach (var f in Model.Forms) { <div class="border rounded p-2 mb-2"><a href="/ClinicalChart/FormEntry/@f.Id">@(ClinicalFormCatalog.Find(f.FormKey)?.Title ?? f.FormKey)</a><div class="small text-muted">@f.AuthorName, @ClinicalUi.When(f.WrittenAt)</div></div> }
+                @if (!Model.Forms.Any()) { <p class="text-muted">No forms yet. Forms are completed from the ward, theatre and specialist pages.</p> }</div>
+        </div></div>
+
+        <div class="tab-pane" id="orders" role="tabpanel"><partial name="_OrderList" model="Model.Orders" /></div>
+
+        <div class="tab-pane" id="results" role="tabpanel">
+            <h2 class="h6">Laboratory</h2>
+            <table class="table table-sm"><thead class="table-light"><tr><th>Test</th><th>Result</th><th>Normal range</th><th>Comment</th><th>Date</th><th>Status</th></tr></thead><tbody>
+                @foreach (var r in Model.LabResults) { <tr><td>@r.LabTest?.TestName</td><td><strong>@r.ResultValue</strong> @r.Unit</td><td>@r.NormalRange</td><td>@r.Interpretation</td><td>@ClinicalUi.Day(r.ResultDate ?? r.OrderDate)</td><td>@ClinicalUi.Badge(r.Status)</td></tr> }
+                @if (!Model.LabResults.Any()) { <tr><td colspan="6" class="text-muted">No laboratory results.</td></tr> }
+            </tbody></table>
+            <h2 class="h6">Imaging</h2>
+            @foreach (var r in Model.RadiologyResults) { <div class="border rounded p-2 mb-2"><strong>@r.RadiologyTest?.TestName</strong> @ClinicalUi.Badge(r.Status) <span class="small text-muted">@ClinicalUi.Day(r.ResultDate ?? r.OrderDate)</span><div class="note-body">@r.Findings</div>@if (!string.IsNullOrWhiteSpace(r.Impression)) { <div><strong>Impression:</strong> @r.Impression</div> }</div> }
+            @if (!Model.RadiologyResults.Any()) { <p class="text-muted">No imaging results.</p> }
+        </div>
+
+        <div class="tab-pane" id="encounters" role="tabpanel">
+            <table class="table table-sm"><thead class="table-light"><tr><th>Type</th><th>From</th><th>To</th><th>Reason or diagnosis</th><th>Doctor</th><th>Status</th></tr></thead><tbody>
+                @foreach (var e in Model.Encounters) { <tr><td><a href="@e.Url">@e.Type</a></td><td>@ClinicalUi.When(e.Start)</td><td>@ClinicalUi.When(e.End)</td><td>@e.Title</td><td>@e.Doctor</td><td>@ClinicalUi.Badge(e.Status)</td></tr> }
+                @if (!Model.Encounters.Any()) { <tr><td colspan="6" class="text-muted">No visits.</td></tr> }
+            </tbody></table>
+            <h2 class="h6">Discharge reports</h2><p>@Model.DischargeSummaries.Count report(s). <a href="/PatientRecords/Index/@p.Id">Open documents</a></p>
+            <h2 class="h6">Referrals</h2><p>@Model.Referrals.Count referral(s). <a href="/Referral">Open referrals</a></p>
+        </div>
+
+        <div class="tab-pane" id="consent" role="tabpanel">
+            <table class="table table-sm"><thead class="table-light"><tr><th>Consent for</th><th>Decision</th><th>Given by</th><th>Details</th><th>Valid until</th><th>Recorded</th></tr></thead><tbody>
+                @foreach (var c in Model.Consents) { <tr><td>@c.ConsentType</td><td>@c.Decision</td><td>@(c.GivenBy == "" ? "Patient" : c.GivenBy)</td><td>@c.Details</td><td>@ClinicalUi.Day(c.ValidUntil)</td><td class="small">@c.RecordedBy, @ClinicalUi.When(c.RecordedAt)</td></tr> }
+                @if (!Model.Consents.Any()) { <tr><td colspan="6" class="text-muted">No consent recorded.</td></tr> }
+            </tbody></table>
+            @if (clinician) { <form method="post" asp-action="AddConsent" class="row g-2"><input type="hidden" name="patientId" value="@p.Id" /><div class="col-md-3"><label class="form-label small">Consent for</label><select name="consentType" class="form-select form-select-sm">@foreach (var t in PatientConsent.Types) { <option>@t</option> }</select></div><div class="col-md-2"><label class="form-label small">Decision</label><select name="decision" class="form-select form-select-sm"><option>Given</option><option>Refused</option><option>Withdrawn</option></select></div><div class="col-md-2"><label class="form-label small">Given by, if not the patient</label><input name="givenBy" maxlength="150" class="form-control form-control-sm" /></div><div class="col-md-3"><label class="form-label small">Details</label><input name="details" maxlength="1000" class="form-control form-control-sm" /></div><div class="col-md-2"><label class="form-label small">Valid until</label><input type="date" name="validUntil" class="form-control form-control-sm" /></div><div class="col-12 text-end"><button class="btn btn-sm btn-primary" type="submit">Record consent</button></div></form> }
+        </div>
+    </div>
+</div>
+@if (series.Count > 1)
+{
+    @section Scripts {
+        <script>
+            (function () {
+                var rows = @Json.Serialize(series.Select(v => new { t = v.RecordedAt.ToString("dd MMM HH:mm"), pulse = v.Pulse, sys = v.SystolicBp, dia = v.DiastolicBp, spo2 = v.OxygenSaturation }));
+                if (!window.Chart) return;
+                function line(label, key, colour) { return { label: label, data: rows.map(function (r) { return r[key]; }), borderColor: colour, backgroundColor: colour, spanGaps: true, tension: .2, pointRadius: 3 }; }
+                new Chart(document.getElementById('vitalsChart'), { type: 'line', data: { labels: rows.map(function (r) { return r.t; }), datasets: [line('Pulse (/min)', 'pulse', '#c0392b'), line('Systolic BP (mmHg)', 'sys', '#2471a3'), line('Diastolic BP (mmHg)', 'dia', '#7fb3d5'), line('SpO₂ (%)', 'spo2', '#1e8449')] }, options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false } } });
+            })();
+        </script>
+    }
+}

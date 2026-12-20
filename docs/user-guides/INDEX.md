@@ -1,0 +1,207 @@
+# MedyxHMS user guides
+
+New here? Read [Getting started](module-getting-started.md), then the guide of your role.
+
+## Guides by role
+
+| Guide | For |
+|---|---|
+| [Administrator guide](role-administrator.md) | Admin and SuperAdmin |
+| [Doctor guide](role-doctor.md) | Doctors |
+| [Nurse guide](role-nurse.md) | Nurses |
+| [Receptionist guide](role-receptionist.md) | Reception and front office |
+| [Pharmacist guide](role-pharmacist.md) | Pharmacists |
+| [Laboratory guide](role-laboratory.md) | Laboratory technicians and pathologists |
+| [Radiology guide](role-radiology.md) | Radiographers and radiologists |
+| [Billing guide](role-billing.md) | Accountants and billing staff |
+| [Human resources guide](role-hr.md) | People who manage staff (role Admin) |
+| [Patient guide](role-patient.md) | Patients using the portal |
+| [AI chatbot guide](role-ai-chatbot.md) | Everybody who uses the help assistant |
+
+## Guides by module
+
+| Module | What it is for |
+|---|---|
+| [Getting started](module-getting-started.md) | Everybody who uses MedyxHMS starts here. After reading it you can sign in safely and find any page. |
+| [Patients and registration](module-patients.md) | Every other module needs the patient first. A correct, single record prevents mix-ups. |
+| [Appointments](module-appointments.md) | Plan which patient sees which doctor, and when. |
+| [Outpatients (OPD) and referrals](module-outpatients.md) | Record symptoms, diagnosis, treatment and fee of a visit in one place. |
+| [Inpatients, beds and discharge](module-inpatients.md) | Know at any time who lies where, which beds are free, and send patients home with a complete report. |
+| [Emergency department](module-emergency.md) | See the most urgent patients first and lose nobody in the waiting room. |
+| [Nursing](module-nursing.md) | Everything a nurse needs for the assigned patients on one page per patient. |
+| [Medication administration (eMAR)](module-medication-chart.md) | The right patient gets the right medicine, dose, route and time, and it is recorded once. |
+| [Patient chart (electronic health record)](module-patient-chart.md) | One place to understand a patient before deciding. |
+| [Orders, results and clinical alerts](module-orders-results.md) | Every request has an owner and a status, and no critical result stays unseen. |
+| [Pharmacy](module-pharmacy.md) | Know what is in stock, what expires, and dispense against a prescription. |
+| [Laboratory (pathology)](module-laboratory.md) | From the tube to a signed result, without mixing up samples. |
+| [Radiology and imaging](module-radiology.md) | Plan examinations, write reports and have them authorised. |
+| [Operation theatre](module-operation-theatre.md) | Avoid double bookings and keep the safety records of each operation together. |
+| [Blood bank and ambulance](module-blood-ambulance.md) | Know which blood is available and where the ambulances are. |
+| [Billing and finance](module-billing.md) | Charge every service once and know what is unpaid. |
+| [Insurance claims (TPA)](module-insurance.md) | Follow each claim until the money has arrived. |
+| [Inventory and purchasing](module-inventory-purchasing.md) | Supplies are there when needed, and every purchase is approved. |
+| [Staff, roster, attendance and leave](module-staff-roster.md) | The right people work at the right time with the right rights. |
+| [Payroll](module-payroll.md) | Record what each person is paid and when. |
+| [Reports, messages and files](module-reports.md) | Get figures out of the system and reach colleagues inside it. |
+| [Quality, safety and infection control](module-quality-safety.md) | Learn from what went wrong and show that the hospital follows its rules. |
+| [Specialist services](module-specialist-services.md) | Follow a patient over months with the forms that fit the specialty. |
+| [Telemedicine (live consultation)](module-telemedicine.md) | See a patient by video through the video service your hospital uses. |
+| [Administration](module-administration.md) | Keep the system safe, correct and available. |
+| [Patient portal](module-patient-portal.md) | Patients do simple things themselves and see their own record. |
+| [Help assistant (AI chatbot)](module-assistant.md) | Get help at the moment you need it, on the page you are on. |
+
+## Find a task
+
+| I want to know … | Guide |
+|---|---|
+| How do I sign in? | [Getting started](module-getting-started.md) |
+| How do I sign out? | [Getting started](module-getting-started.md) |
+| How do I get a new account? | [Getting started](module-getting-started.md) |
+| I forgot my password. What do I do? | [Getting started](module-getting-started.md) |
+| How do I set up two-step sign-in (MFA)? | [Getting started](module-getting-started.md) |
+| How do I change my profile or picture? | [Getting started](module-getting-started.md) |
+| How do I change the colours of the pages? | [Getting started](module-getting-started.md) |
+| How do I find my way around? | [Getting started](module-getting-started.md) |
+| How do I switch to another hospital? | [Getting started](module-getting-started.md) |
+| Where do I see my notifications? | [Getting started](module-getting-started.md) |
+| How do I register a patient? | [Patients and registration](module-patients.md) |
+| How do I find a patient? | [Patients and registration](module-patients.md) |
+| How do I change a patient's details? | [Patients and registration](module-patients.md) |
+| How do I add a patient's insurance? | [Patients and registration](module-patients.md) |
+| How do I add a document to a patient's record? | [Patients and registration](module-patients.md) |
+| How do I record a birth or a death? | [Patients and registration](module-patients.md) |
+| How do I book an appointment? | [Appointments](module-appointments.md) |
+| How do I reschedule or cancel an appointment? | [Appointments](module-appointments.md) |
+| How do I see the appointments of a day? | [Appointments](module-appointments.md) |
+| How do I print an appointment slip? | [Appointments](module-appointments.md) |
+| How do I record an outpatient (OPD) visit? | [Outpatients (OPD) and referrals](module-outpatients.md) |
+| How do I change or print an OPD visit? | [Outpatients (OPD) and referrals](module-outpatients.md) |
+| How do I refer a patient to another doctor or hospital? | [Outpatients (OPD) and referrals](module-outpatients.md) |
+| How do I hold an online consultation (telemedicine)? | [Telemedicine (live consultation)](module-telemedicine.md) |
+| How do I admit a patient? | [Inpatients, beds and discharge](module-inpatients.md) |
+| How do I discharge a patient? | [Inpatients, beds and discharge](module-inpatients.md) |
+| Where do I find a discharge report? | [Inpatients, beds and discharge](module-inpatients.md) |
+| How do I see which beds are free? | [Inpatients, beds and discharge](module-inpatients.md) |
+| How do I move a patient to another bed? | [Inpatients, beds and discharge](module-inpatients.md) |
+| How do I reserve a bed? | [Inpatients, beds and discharge](module-inpatients.md) |
+| How do I add beds or wards? | [Inpatients, beds and discharge](module-inpatients.md) |
+| A bed stays on Cleaning. How do I free it? | [Inpatients, beds and discharge](module-inpatients.md) |
+| How do I register an emergency patient? | [Emergency department](module-emergency.md) |
+| How do I triage an emergency patient? | [Emergency department](module-emergency.md) |
+| How do I admit, discharge or transfer an emergency patient? | [Emergency department](module-emergency.md) |
+| What does the emergency board show? | [Emergency department](module-emergency.md) |
+| How do I change the triage categories? | [Emergency department](module-emergency.md) |
+| How do I assign a nurse to a patient? | [Nursing](module-nursing.md) |
+| How do I record vital signs? | [Nursing](module-nursing.md) |
+| How do I add and finish nursing tasks? | [Nursing](module-nursing.md) |
+| How do I record fluid balance? | [Nursing](module-nursing.md) |
+| How do I write a care plan? | [Nursing](module-nursing.md) |
+| How do I hand over my patients at the end of the shift? | [Nursing](module-nursing.md) |
+| How do I record a wound or another assessment? | [Nursing](module-nursing.md) |
+| How do I record that a medicine was given? | [Medication administration (eMAR)](module-medication-chart.md) |
+| How do I open a patient's chart? | [Patient chart (electronic health record)](module-patient-chart.md) |
+| How do I record an allergy? | [Patient chart (electronic health record)](module-patient-chart.md) |
+| How do I record a diagnosis or problem? | [Patient chart (electronic health record)](module-patient-chart.md) |
+| How do I write a clinical note? | [Patient chart (electronic health record)](module-patient-chart.md) |
+| How do I order a lab test, an X-ray, a medicine or a procedure? | [Orders, results and clinical alerts](module-orders-results.md) |
+| How do I authorise or cancel an order? | [Medication administration (eMAR)](module-medication-chart.md) |
+| How do I review laboratory and imaging results? | [Orders, results and clinical alerts](module-orders-results.md) |
+| What are clinical alerts? | [Orders, results and clinical alerts](module-orders-results.md) |
+| How do I add a clinical alert rule? | [Orders, results and clinical alerts](module-orders-results.md) |
+| Why is a patient's chart closed to me? | [Patient chart (electronic health record)](module-patient-chart.md) |
+| How do I make a chart confidential? | [Patient chart (electronic health record)](module-patient-chart.md) |
+| How do I check pharmacy stock? | [Pharmacy](module-pharmacy.md) |
+| How do I add a medicine or change its stock? | [Pharmacy](module-pharmacy.md) |
+| How do I create a prescription? | [Pharmacy](module-pharmacy.md) |
+| How do I check a medicine order as a pharmacist? | [Medication administration (eMAR)](module-medication-chart.md) |
+| How do I print a pharmacy receipt? | [Pharmacy](module-pharmacy.md) |
+| How do I request a lab test? | [Laboratory (pathology)](module-laboratory.md) |
+| How do I collect and receive a sample? | [Laboratory (pathology)](module-laboratory.md) |
+| How do I enter a lab result? | [Laboratory (pathology)](module-laboratory.md) |
+| How do I sign off a lab result? | [Laboratory (pathology)](module-laboratory.md) |
+| How do I add a lab test to the catalogue? | [Laboratory (pathology)](module-laboratory.md) |
+| How do I record laboratory quality control? | [Laboratory (pathology)](module-laboratory.md) |
+| How do I import results from an analyser? | [Laboratory (pathology)](module-laboratory.md) |
+| How do I order an X-ray or scan? | [Radiology and imaging](module-radiology.md) |
+| How do I plan an imaging examination and write the report? | [Radiology and imaging](module-radiology.md) |
+| How do I see the images of an examination (PACS)? | [Radiology and imaging](module-radiology.md) |
+| How do I book an operation? | [Operation theatre](module-operation-theatre.md) |
+| How do I reschedule or cancel an operation? | [Operation theatre](module-operation-theatre.md) |
+| How do I complete the surgical safety checklist and theatre records? | [Operation theatre](module-operation-theatre.md) |
+| How do I issue blood? | [Blood bank and ambulance](module-blood-ambulance.md) |
+| How do I update the blood stock? | [Blood bank and ambulance](module-blood-ambulance.md) |
+| How do I send an ambulance? | [Blood bank and ambulance](module-blood-ambulance.md) |
+| How do I create an invoice? | [Billing and finance](module-billing.md) |
+| How do I take a payment? | [Billing and finance](module-billing.md) |
+| How do I print a receipt or invoice? | [Billing and finance](module-billing.md) |
+| Where can I see unpaid bills? | [Billing and finance](module-billing.md) |
+| How do I make an insurance claim? | [Insurance claims (TPA)](module-insurance.md) |
+| How do I follow up an insurance claim? | [Insurance claims (TPA)](module-insurance.md) |
+| Where is the financial report? | [Billing and finance](module-billing.md) |
+| How do I check the stock of supplies? | [Inventory and purchasing](module-inventory-purchasing.md) |
+| How do I add stock or a new item? | [Inventory and purchasing](module-inventory-purchasing.md) |
+| How do I record supplies used on a ward? | [Inventory and purchasing](module-inventory-purchasing.md) |
+| How do I ask for supplies to be bought? | [Inventory and purchasing](module-inventory-purchasing.md) |
+| How do I create a purchase order? | [Inventory and purchasing](module-inventory-purchasing.md) |
+| How do I enter and pay a vendor's bill? | [Inventory and purchasing](module-inventory-purchasing.md) |
+| How do I see which items expire soon? | [Pharmacy](module-pharmacy.md) |
+| How do I move stock to another hospital? | [Inventory and purchasing](module-inventory-purchasing.md) |
+| How do I add a vendor? | [Inventory and purchasing](module-inventory-purchasing.md) |
+| How do I add a doctor or another staff member? | [Staff, roster, attendance and leave](module-staff-roster.md) |
+| How do I change or deactivate a staff member? | [Staff, roster, attendance and leave](module-staff-roster.md) |
+| How do I reset another user's password? | [Administration](module-administration.md) |
+| How do I approve a new account? | [Administration](module-administration.md) |
+| How do I make a staff roster? | [Staff, roster, attendance and leave](module-staff-roster.md) |
+| When do I work? Where are my shifts? | [Staff, roster, attendance and leave](module-staff-roster.md) |
+| How do I record attendance? | [Staff, roster, attendance and leave](module-staff-roster.md) |
+| How do I ask for leave? | [Staff, roster, attendance and leave](module-staff-roster.md) |
+| How do I generate payroll? | [Payroll](module-payroll.md) |
+| How do I generate a payroll report? | [Payroll](module-payroll.md) |
+| How do I change a user's permissions? | [Administration](module-administration.md) |
+| How do I turn a module on or off? | [Administration](module-administration.md) |
+| How do I change the hospital settings? | [Administration](module-administration.md) |
+| How do I add a hospital or branch? | [Administration](module-administration.md) |
+| How do I make a backup? | [Administration](module-administration.md) |
+| How do I see who changed what (audit log)? | [Administration](module-administration.md) |
+| How do I set up receipt and label printers? | [Administration](module-administration.md) |
+| What happens when the licence expires? | [Administration](module-administration.md) |
+| How do I change the public website? | [Administration](module-administration.md) |
+| How do I see what people ask the assistant? | [Administration](module-administration.md) |
+| How do I report an incident? | [Quality, safety and infection control](module-quality-safety.md) |
+| How do I investigate an incident and follow up actions? | [Quality, safety and infection control](module-quality-safety.md) |
+| How do I report an infection? | [Quality, safety and infection control](module-quality-safety.md) |
+| Where are the quality indicators? | [Quality, safety and infection control](module-quality-safety.md) |
+| How do I manage policies, audits, training and equipment? | [Quality, safety and infection control](module-quality-safety.md) |
+| How do I open a case in a specialist service? | [Specialist services](module-specialist-services.md) |
+| How do I record a visit or session in a specialist case? | [Specialist services](module-specialist-services.md) |
+| How do I run a report? | [Reports, messages and files](module-reports.md) |
+| How do I make my own report? | [Reports, messages and files](module-reports.md) |
+| How do I export a list? | [Reports, messages and files](module-reports.md) |
+| How do I send a message to a colleague? | [Reports, messages and files](module-reports.md) |
+| Where can I download forms and files? | [Reports, messages and files](module-reports.md) |
+| How do I print certificates and ID cards? | [Reports, messages and files](module-reports.md) |
+| How do I record visitors, complaints or post? | [Reports, messages and files](module-reports.md) |
+| How do I get a report automatically every week or month? | [Reports, messages and files](module-reports.md) |
+| How do I book an appointment in the patient portal? | [Patient portal](module-patient-portal.md) |
+| How do I cancel or move my appointment? | [Patient portal](module-patient-portal.md) |
+| Where are my test results? | [Patient portal](module-patient-portal.md) |
+| How do I pay my bill? | [Patient portal](module-patient-portal.md) |
+| How do I change my details or password? | [Patient portal](module-patient-portal.md) |
+| How do I send a document to the hospital? | [Patient portal](module-patient-portal.md) |
+| Why is this form not saving? | [Getting started](module-getting-started.md) |
+| Why can't I open a page? | [Getting started](module-getting-started.md) |
+| The page says "Too many requests". What does that mean? | [Getting started](module-getting-started.md) |
+| The page shows an error. What do I do? | [Getting started](module-getting-started.md) |
+| I was signed out suddenly. Why? | [Getting started](module-getting-started.md) |
+| I cannot find a record that I know exists. | [Getting started](module-getting-started.md) |
+| Who can help me if the assistant cannot? | [Help assistant (AI chatbot)](module-assistant.md) |
+| What can this assistant do? | [Help assistant (AI chatbot)](module-assistant.md) |
+
+## More documents
+
+- [All documents](../reference/INDEX.md)
+- [What is not finished or not included](../reference/PRD.md#30-known-limitations)
+
+---
+
+*These guides are generated (`node tests/browser/guides/build.js`) from the help texts of the application, the pages themselves and pictures of the running system. Change the sources, not these files.*

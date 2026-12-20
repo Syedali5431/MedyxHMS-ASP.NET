@@ -1,0 +1,32 @@
+@model List<EmergencyVisit>
+@{
+    var now = DateTime.Now;
+    var tiles = new[] {
+        ("Awaiting triage", Model.Count(v => v.Status == EmergencyVisit.AwaitingTriage), false),
+        ("Waiting for a doctor", Model.Count(v => v.Status == EmergencyVisit.Waiting), false),
+        ("In treatment", Model.Count(v => v.Status == EmergencyVisit.InTreatment), false),
+        ("Under observation", Model.Count(v => v.Status == EmergencyVisit.Observation), false),
+        ("Past target time", Model.Count(v => v.SeenAt == null && v.SeenDueAt < now), true) };
+}
+<div class="row g-2 mb-3">
+    @foreach (var t in tiles) { <div class="col-6 col-md"><div class="stat-tile @(t.Item3 && t.Item2 > 0 ? "alerting" : "")"><div class="value">@t.Item2</div><div class="small text-muted">@t.Item1</div></div></div> }
+</div>
+<div class="row g-3">
+    @foreach (var v in Model)
+    {
+        var late = v.SeenAt == null && v.SeenDueAt < now;
+        <div class="col-md-6 col-xl-4"><div class="card shadow-sm h-100 ed-card @(late ? "overdue" : "")" style="--ed-colour:@(v.TriageCategory?.Colour ?? "#6c757d")"><div class="card-body">
+            <div class="d-flex justify-content-between"><a class="fw-bold" href="/Emergency/Details/@v.Id">@v.Patient.FirstName @v.Patient.LastName</a>@ClinicalUi.Badge(v.Status)</div>
+            <div class="small text-muted">@v.VisitNumber · @v.Patient.PatientId · @ClinicalUi.Age(v.Patient.DateOfBirth) y · @v.Patient.Gender</div>
+            <div class="my-2">@v.PresentingComplaint</div>
+            <div class="small">
+                <strong>@(v.TriageCategory == null ? "Not triaged" : $"{v.TriageCategory.Level} – {v.TriageCategory.Name}")</strong> · here for @ClinicalUi.Waited(v.ArrivedAt)
+                @if (v.SeenAt == null && v.SeenDueAt != null) { <br /><span class="@(late ? "text-danger fw-bold" : "")">@(late ? "Should have been seen by" : "To be seen by") @v.SeenDueAt.Value.ToString("HH:mm")</span> }
+                @if (v.Doctor != null) { <br /><span>Dr @v.Doctor.Name</span> }
+                @if (v.Bed != null) { <br /><span>Bed @v.Bed.BedNumber</span> }
+            </div>
+        </div></div></div>
+    }
+    @if (!Model.Any()) { <div class="col-12"><div class="alert alert-light border text-center">No patients are in the emergency department.</div></div> }
+</div>
+<p class="small text-muted mt-2 mb-0">Updated @now.ToString("HH:mm:ss")</p>

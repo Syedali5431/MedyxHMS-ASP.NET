@@ -1,0 +1,182 @@
+using MedyxHMS.Models;
+using Microsoft.EntityFrameworkCore;
+
+// Purpose: Clinical, nursing and operations tables of the application database. New tables are created on existing
+// databases from this model by ClinicalSchema, so there is no second copy of the definitions in SQL.
+namespace MedyxHMS.Data
+{
+    public partial class ApplicationDbContext
+    {
+        // Patient chart (shared by all hospitals of the group)
+        public DbSet<PatientAllergy> PatientAllergies { get; set; }
+        public DbSet<PatientProblem> PatientProblems { get; set; }
+        public DbSet<PatientHistoryEntry> PatientHistoryEntries { get; set; }
+        public DbSet<Immunization> Immunizations { get; set; }
+        public DbSet<VitalSign> VitalSigns { get; set; }
+        public DbSet<ClinicalNote> ClinicalNotes { get; set; }
+        public DbSet<ClinicalFormEntry> ClinicalFormEntries { get; set; }
+        public DbSet<PatientConsent> PatientConsents { get; set; }
+        public DbSet<PatientRestriction> PatientRestrictions { get; set; }
+        public DbSet<EmergencyAccessGrant> EmergencyAccessGrants { get; set; }
+
+        // Emergency department
+        public DbSet<TriageCategory> TriageCategories { get; set; }
+        public DbSet<EmergencyVisit> EmergencyVisits { get; set; }
+
+        // Orders, medication administration, decision support, results
+        public DbSet<ClinicalOrder> ClinicalOrders { get; set; }
+        public DbSet<ClinicalOrderEvent> ClinicalOrderEvents { get; set; }
+        public DbSet<MedicationOrder> MedicationOrders { get; set; }
+        public DbSet<MedicationAdministration> MedicationAdministrations { get; set; }
+        public DbSet<ClinicalRule> ClinicalRules { get; set; }
+        public DbSet<ClinicalAlert> ClinicalAlerts { get; set; }
+        public DbSet<ResultReview> ResultReviews { get; set; }
+
+        // Nursing
+        public DbSet<NurseAssignment> NurseAssignments { get; set; }
+        public DbSet<CareTask> CareTasks { get; set; }
+        public DbSet<NursingCarePlan> NursingCarePlans { get; set; }
+        public DbSet<FluidRecord> FluidRecords { get; set; }
+        public DbSet<ShiftHandover> ShiftHandovers { get; set; }
+
+        // Operations
+        public DbSet<BedReservation> BedReservations { get; set; }
+        public DbSet<BedEvent> BedEvents { get; set; }
+        public DbSet<SurgicalTeamMember> SurgicalTeamMembers { get; set; }
+        public DbSet<LabQcRun> LabQcRuns { get; set; }
+        public DbSet<ImagingStudy> ImagingStudies { get; set; }
+        public DbSet<TpaClaimEvent> TpaClaimEvents { get; set; }
+        public DbSet<PurchaseRequest> PurchaseRequests { get; set; }
+        public DbSet<PurchaseRequestItem> PurchaseRequestItems { get; set; }
+        public DbSet<PurchaseOrder> PurchaseOrders { get; set; }
+        public DbSet<PurchaseOrderItem> PurchaseOrderItems { get; set; }
+        public DbSet<StockTransfer> StockTransfers { get; set; }
+        public DbSet<RosterShift> RosterShifts { get; set; }
+        public DbSet<RosterEntry> RosterEntries { get; set; }
+        public DbSet<InfectionCase> InfectionCases { get; set; }
+        public DbSet<SpecialtyCase> SpecialtyCases { get; set; }
+
+        /// <summary>Entities added by the clinical upgrade; ClinicalSchema creates their tables when missing.</summary>
+        public static readonly Type[] ClinicalEntities =
+        {
+            typeof(PatientAllergy), typeof(PatientProblem), typeof(PatientHistoryEntry), typeof(Immunization), typeof(VitalSign),
+            typeof(ClinicalNote), typeof(ClinicalFormEntry), typeof(PatientConsent), typeof(PatientRestriction), typeof(EmergencyAccessGrant),
+            typeof(TriageCategory), typeof(EmergencyVisit), typeof(ClinicalOrder), typeof(ClinicalOrderEvent), typeof(MedicationOrder),
+            typeof(MedicationAdministration), typeof(ClinicalRule), typeof(ClinicalAlert), typeof(ResultReview), typeof(NurseAssignment),
+            typeof(CareTask), typeof(NursingCarePlan), typeof(FluidRecord), typeof(ShiftHandover), typeof(BedReservation), typeof(BedEvent),
+            typeof(SurgicalTeamMember), typeof(LabQcRun), typeof(ImagingStudy), typeof(TpaClaimEvent), typeof(PurchaseRequest),
+            typeof(PurchaseRequestItem), typeof(PurchaseOrder), typeof(PurchaseOrderItem), typeof(StockTransfer), typeof(RosterShift),
+            typeof(RosterEntry), typeof(InfectionCase), typeof(SpecialtyCase)
+        };
+
+        /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
+        public string ActingUserName { get; set; } = "System";
+
+        // Every change of a bed's status or patient is kept, whichever screen or service made it.
+        private void RecordBedEvents()
+        {
+            var changed = ChangeTracker.Entries<Bed>().Where(e => e.State == EntityState.Modified
+                && (e.Property(b => b.Status).IsModified || e.Property(b => b.PatientId).IsModified)).ToList();
+            foreach (var entry in changed)
+            {
+                var before = entry.Property(b => b.Status).OriginalValue;
+                var after = entry.Entity.Status;
+                var patientBefore = entry.Property(b => b.PatientId).OriginalValue;
+                if (before == after && patientBefore == entry.Entity.PatientId) continue;
+                BedEvents.Add(new BedEvent
+                {
+                    BedId = entry.Entity.Id,
+                    PatientId = entry.Entity.PatientId ?? patientBefore,
+                    EventType = after,
+                    Details = before == after ? "Patient changed" : $"{before} to {after}",
+                    UserName = ActingUserName
+                });
+            }
+        }
+
+        private void ConfigureClinical(ModelBuilder modelBuilder)
+        {
+            // Numbers shown to people are unique across the group.
+            modelBuilder.Entity<EmergencyVisit>().HasIndex(v => v.VisitNumber).IsUnique();
+            modelBuilder.Entity<ClinicalOrder>().HasIndex(o => o.OrderNumber).IsUnique();
+            modelBuilder.Entity<PurchaseRequest>().HasIndex(r => r.RequestNumber).IsUnique();
+            modelBuilder.Entity<PurchaseOrder>().HasIndex(o => o.OrderNumber).IsUnique();
+            modelBuilder.Entity<StockTransfer>().HasIndex(t => t.TransferNumber).IsUnique();
+            modelBuilder.Entity<SpecialtyCase>().HasIndex(c => c.CaseNumber).IsUnique();
+
+            // Safety rules kept by the database itself, also when two people save at the same moment:
+            // a scheduled dose is charted once, a result has one review, an admission one nurse per shift,
+            // a person one entry per shift and an imaging order one workflow record.
+            modelBuilder.Entity<MedicationAdministration>().HasIndex(a => new { a.MedicationOrderId, a.ScheduledAt }).IsUnique().HasFilter("[ScheduledAt] IS NOT NULL");
+            modelBuilder.Entity<ResultReview>().HasIndex(r => r.LabResultId).IsUnique().HasFilter("[LabResultId] IS NOT NULL");
+            modelBuilder.Entity<ResultReview>().HasIndex(r => r.RadiologyResultId).IsUnique().HasFilter("[RadiologyResultId] IS NOT NULL");
+            modelBuilder.Entity<NurseAssignment>().HasIndex(a => new { a.IPDAdmissionId, a.ShiftDate, a.ShiftName }).IsUnique();
+            modelBuilder.Entity<RosterEntry>().HasIndex(e => new { e.StaffId, e.ShiftDate, e.RosterShiftId }).IsUnique();
+            modelBuilder.Entity<ImagingStudy>().HasIndex(s => s.RadiologyResultId).IsUnique();
+            modelBuilder.Entity<EmergencyVisit>().HasIndex(v => v.PatientId).IsUnique()
+                .HasFilter("[DispositionAt] IS NULL").HasDatabaseName("UX_EmergencyVisits_OpenPatient");
+
+            // Work lists
+            modelBuilder.Entity<VitalSign>().HasIndex(v => new { v.PatientId, v.RecordedAt });
+            modelBuilder.Entity<ClinicalNote>().HasIndex(n => new { n.PatientId, n.IsCurrent, n.WrittenAt });
+            modelBuilder.Entity<ClinicalFormEntry>().HasIndex(f => new { f.PatientId, f.FormKey, f.IsCurrent });
+            modelBuilder.Entity<ClinicalOrder>().HasIndex(o => new { o.Status, o.OrderedAt });
+            modelBuilder.Entity<MedicationOrder>().HasIndex(o => new { o.Status, o.PatientId });
+            modelBuilder.Entity<ClinicalAlert>().HasIndex(a => new { a.Status, a.PatientId });
+            modelBuilder.Entity<ResultReview>().HasIndex(r => new { r.Status, r.IsCritical });
+            modelBuilder.Entity<CareTask>().HasIndex(t => new { t.Status, t.DueAt });
+            modelBuilder.Entity<EmergencyAccessGrant>().HasIndex(g => new { g.UserId, g.PatientId, g.ExpiresAt });
+
+            modelBuilder.Entity<Immunization>().ToTable("Immunizations");
+
+            // Records of one hospital. The patient's chart and the decision-support rules are shared by the group.
+            ApplyHospitalFilter<EmergencyVisit>(modelBuilder);
+            ApplyHospitalFilter<ClinicalOrder>(modelBuilder);
+            ApplyHospitalFilter<MedicationOrder>(modelBuilder);
+            ApplyHospitalFilter<ClinicalAlert>(modelBuilder);
+            ApplyHospitalFilter<ResultReview>(modelBuilder);
+            ApplyHospitalFilter<CareTask>(modelBuilder);
+            ApplyHospitalFilter<LabQcRun>(modelBuilder);
+            ApplyHospitalFilter<ImagingStudy>(modelBuilder);
+            ApplyHospitalFilter<PurchaseRequest>(modelBuilder);
+            ApplyHospitalFilter<PurchaseOrder>(modelBuilder);
+            ApplyHospitalFilter<RosterEntry>(modelBuilder);
+            ApplyHospitalFilter<InfectionCase>(modelBuilder);
+            ApplyHospitalFilter<SpecialtyCase>(modelBuilder);
+            modelBuilder.Entity<ClinicalOrderEvent>().HasQueryFilter(e => !HospitalFilterEnabled || e.ClinicalOrder.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<MedicationAdministration>().HasQueryFilter(a => !HospitalFilterEnabled || a.MedicationOrder.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<NurseAssignment>().HasQueryFilter(a => !HospitalFilterEnabled || a.IPDAdmission.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<NursingCarePlan>().HasQueryFilter(p => !HospitalFilterEnabled || p.IPDAdmission.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<FluidRecord>().HasQueryFilter(f => !HospitalFilterEnabled || f.IPDAdmission.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<ShiftHandover>().HasQueryFilter(h => !HospitalFilterEnabled || h.IPDAdmission.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<BedReservation>().HasQueryFilter(r => !HospitalFilterEnabled || r.Bed.Ward.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<BedEvent>().HasQueryFilter(e => !HospitalFilterEnabled || e.Bed.Ward.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<SurgicalTeamMember>().HasQueryFilter(m => !HospitalFilterEnabled || m.OTSchedule.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<TpaClaimEvent>().HasQueryFilter(e => !HospitalFilterEnabled || e.TpaClaim.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<PurchaseRequestItem>().HasQueryFilter(i => !HospitalFilterEnabled || i.PurchaseRequest.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<PurchaseOrderItem>().HasQueryFilter(i => !HospitalFilterEnabled || i.PurchaseOrder.HospitalId == HospitalFilterId);
+
+            // Clinical records are never removed by deleting something else; only lines of one document go with it.
+            var ownedLines = new HashSet<Type>
+            {
+                typeof(ClinicalOrderEvent), typeof(SurgicalTeamMember), typeof(TpaClaimEvent), typeof(PurchaseRequestItem), typeof(PurchaseOrderItem)
+            };
+            var parents = new HashSet<Type> { typeof(ClinicalOrder), typeof(OTSchedule), typeof(TpaClaim), typeof(PurchaseRequest), typeof(PurchaseOrder) };
+            foreach (var type in ClinicalEntities)
+            {
+                var entity = modelBuilder.Entity(type).Metadata;
+                foreach (var key in entity.GetForeignKeys())
+                {
+                    key.DeleteBehavior = ownedLines.Contains(type) && parents.Contains(key.PrincipalEntityType.ClrType)
+                        ? DeleteBehavior.Cascade
+                        : DeleteBehavior.Restrict;
+                }
+                foreach (var property in entity.GetProperties().Where(p => p.ClrType == typeof(decimal) || p.ClrType == typeof(decimal?)))
+                {
+                    property.SetPrecision(18);
+                    property.SetScale(type == typeof(LabQcRun) || type == typeof(ClinicalRule) ? 4 : 2);
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,6 @@
+@model List<RosterEntry>
+@{ ViewData["Title"] = "My Shifts"; }
+<div class="container mt-3" style="max-width:760px"><h1 class="h4">My shifts</h1><div class="card shadow-sm"><table class="table mb-0"><thead class="table-light"><tr><th>Day</th><th>Shift</th><th>Department</th></tr></thead><tbody>
+    @foreach (var e in Model) { <tr class="@(e.ShiftDate.Date == DateTime.Today ? "table-primary" : e.ShiftDate < DateTime.Today ? "text-muted" : "")"><td>@e.ShiftDate.ToString("dddd dd-MMM-yyyy")</td><td>@e.RosterShift.Name, @e.RosterShift.StartTime.ToString(@"hh\:mm")–@e.RosterShift.EndTime.ToString(@"hh\:mm")</td><td>@e.Department</td></tr> }
+    @if (!Model.Any()) { <tr><td colspan="3" class="text-center text-muted py-4">No shifts are planned for you.</td></tr> }
+</tbody></table></div></div>

@@ -1,0 +1,49 @@
+# Administration and settings
+
+## How do I change a user's permissions?
+> url: /Staff | keywords: user permissions, roles, access rights, configure permissions, give access, privileges, role and permission
+What a person can open depends on three things:
+1. **Role.** Open **Human Resource > Staff**, click **Edit Staff** and tick the roles the person needs.
+2. **Modules.** A SuperAdmin opens **Setup / Settings > User Module Access**, chooses the person and turns modules on or off for them.
+3. **Hospitals.** Open **Setup / Settings > Hospitals / Branches** and click **Staff Access** to choose in which hospitals the person works.
+
+The person has to sign in again for a new role to apply. Give people only what they need for their work.
+
+## How do I turn a module on or off?
+> url: /ModuleManagement | keywords: module management, enable module, disable module, hide module, licence module
+A SuperAdmin opens **Setup / Settings > Module Management** and switches the module. A module that is off is hidden from everyone except SuperAdmins. Use **User Module Access** to switch it for one person. A module that is not in the hospital's licence cannot be used.
+
+## How do I change the hospital settings?
+> url: /Hospital | keywords: hospital settings, configure hospital, hospital name, hospital address, logo, registration number, branch settings
+1. Open **Setup / Settings > Hospitals / Branches** and click **Edit** for the hospital.
+2. Change name, code, address, phone, email or registration number and click **Save**.
+
+Other settings: **Printers** (currency and receipt footer), **App Config** (public website), **Security & Backups** (two-step sign-in, backups; SuperAdmin only).
+
+## How do I add a hospital or branch?
+> url: /Hospital/Create | open: /Hospital | keywords: new hospital, add branch, second hospital
+Open **Setup / Settings > Hospitals / Branches** and click **Add Hospital**. Enter name and code and click **Save**. Then give staff access with **Staff Access**. Each hospital sees only its own records.
+
+## How do I make a backup?
+> url: /SecuritySettings | keywords: backup, restore, database backup, disaster recovery, security settings, retention
+A SuperAdmin opens **Setup / Settings > Security & Backups**. The page shows the backups and the settings for them. Test regularly that a backup can be restored, and keep a copy outside the server.
+
+## How do I see who changed what (audit log)?
+> url: /Audit | keywords: audit log, user actions, history, who changed, trace, activity log
+Open **Audit Logs** or **User Actions**. Filter by date, entity or user. The log shows who created, changed or opened what and when.
+
+## How do I set up receipt and label printers?
+> url: /PrintSettings | keywords: printer, receipt printer, thermal printer, currency, footer
+Open **Setup / Settings > Printers**. Set currency symbol and footer text and click **Save settings**. Use **Add printer** for a network printer and **Open test receipt** to test it.
+
+## What happens when the licence expires?
+> url: /Dashboard | keywords: licence, license, expired, renew, renewal, blocked, subscription
+Clinical staff keep access to the pages they need to care for patients: charts, orders, medicines, results, emergency, nursing, wards and theatre. A red notice is shown on every page. Administrative pages are closed until the licence is renewed. A SuperAdmin renews it under **Setup / Settings > License**.
+
+## How do I change the public website?
+> url: /Cms | keywords: website, cms, notices, news, home page, public site, web page
+Open **Website CMS**. **Pages** edits pages, **Notices** edits news, **Menu** the navigation and **Site Settings** contact details, texts and colours. Booking requests from the website are listed under **Booking Requests**.
+
+## How do I see what people ask the assistant?
+> url: /ChatbotAdmin/Analytics | keywords: chatbot admin, assistant settings, chatbot analytics, unanswered questions, ai model, escalations
+Open **Chatbot Admin**. **Settings** chooses the model and limits and can rebuild the help index. **Analytics** shows numbers and the questions that had no answer. **Escalations** lists requests for a person to help.

@@ -1,7 +1,6 @@
 # Deployment Runbook
 
-> **Last Updated:** 2026-06-24  
-> **Status:** all 5 UI/UX phases complete; MFA with recovery codes; forced password change; build clean at 1120 warnings.
+> Last updated: 2026-12-20
 
 ## Purpose
 
@@ -25,12 +24,44 @@ This document covers the remaining Step 5.2 deployment-planning tasks:
 1. Take a verified backup/snapshot of the target SQL Server instance.
 2. Restore or create the target `MedyxHMS` database on the production SQL Server instance.
 3. Execute the migrated schema/data script or restore the approved `.bak` artifact.
-4. Run `scripts/data-migration-validation.sql` against the imported database.
-5. Compare output counts with the approved source snapshot.
-	- Use `scripts/compare-migration-counts.ps1` with a filled source snapshot CSV.
+4. Run `scripts/Validate-DatabaseDeployment.ps1` to check the schema.
+5. Compare record counts with the approved source snapshot (the evidence of April 2026 is in `docs/migration-evidence`).
 6. Resolve any integrity or count mismatches before enabling user traffic.
 7. Update the ASPNET `DefaultConnection` to the final production database target.
 8. Run application startup validation and confirm seeding completes without constraint violations.
+
+## Upgrade of an existing installation (December 2026)
+
+This version adds 39 tables and 7 modules. It changes no existing table content.
+
+1. Take a full backup and test that it can be restored: `BACKUP DATABASE [MedyxHMS] TO DISK = N'...' WITH COPY_ONLY, CHECKSUM`, then restore it under another name.
+2. Start the new version once against that copy: `scripts\Start-TestCopy.ps1`. It refuses the name `MedyxHMS`.
+3. Sign in to the copy with each role and go through the smoke checklist.
+4. Stop the live application, publish the new files, keep `appsettings.json` (or its replacement by environment variables), `MedyxHMS.lic`, `App_Data` and `wwwroot/uploads`.
+5. Start it. `Services/Clinical/ClinicalSchema.cs` creates the missing tables. The database account needs the right to create tables for this first start.
+6. Check **Module Management**: Emergency, Nursing, Electronic Health Record, Roster, Procurement, Specialist Services and Quality are new. Switch off what the hospital does not use.
+7. Clinical set-up before use with patients: triage categories, alert rules and specialist forms must be entered and approved by qualified staff. Nothing medical is supplied.
+
+**Going back:** the old version ignores the new tables. Publish the old files again. Records made in the new modules stay in the database. Restore the backup only if you accept losing everything entered since.
+
+**Licence:** existing licences stay valid. The new modules are covered by the module they extend (`ModuleEntitlementMiddleware.LicensedThrough`), so the vendor tool MedyxHMS-Lic needs no change.
+
+## Help assistant (optional local model)
+
+1. Install Ollama on the application server or on another server in the hospital network, and run `ollama pull qwen2.5:7b` (about 5 GB; 8 GB of free memory, a graphics card makes it faster).
+2. Set `Assistant:BaseUrl` and `Assistant:Model`.
+3. Do not open port 11434 to the internet. Ollama has no sign-in.
+
+Without it the assistant answers with the help texts as written, in English.
+
+## E-mail, SMS, payments, imaging
+
+- Mail and SMS are off until real credentials are entered, best as environment variables: `Notification__Smtp__Host`, `Notification__Smtp__Username`, `Notification__Smtp__Password`, `Notification__Sms__Twilio__AuthToken` and so on. Set `Notification__Sms__Twilio__EnableLiveSend=true` last.
+- The viewer address of the image archive is the setting `Pacs:ViewerUrlTemplate`.
+
+## Backups
+
+**System Management > Security & Backups** makes a verified copy on the database server. It is not a schedule: plan daily backups with SQL Server Agent or Windows Task Scheduler, keep one copy on another machine, and practise a restore. Back up `App_Data` (patient documents, generated reports) and `wwwroot/uploads` together with the database.
 
 ## Cutover Strategy
 
@@ -100,8 +131,8 @@ Use this checklist when applying or refreshing the production license file.
 
 Reference:
 
-- `docs/user guides/MedyxHMS-LIC.md`
-- `docs/license Guide.md`
+- `docs/reference/LICENCE-TOOL.md`
+- `docs/design/LICENCE-GUIDE.md`
 
 ## Windows Clone and Checkout Recovery
 
@@ -116,15 +147,3 @@ If clone/check-out fails with `Filename too long` on Windows, apply the followin
 	- `git restore --source=HEAD :/`
 4. Prevent recurrence by ensuring build artifacts are ignored:
 	- `.gitignore` must include `bin/`, `obj/`, `temp_build_output/`, and `TestResults/`.
-
-## Automated Count Comparison Example
-
-For an operator-focused run checklist and required evidence bundle, see `docs/MIGRATION-COUNT-COMPARISON-CHECKLIST.md`.
-
-Integrated security:
-
-`pwsh ./scripts/compare-migration-counts.ps1 -ServerInstance "(localdb)\\MSSQLLocalDB" -Database "MedyxHMS" -SourceSnapshotCsv "./scripts/source-count-snapshot.template.csv"`
-
-SQL auth:
-
-`pwsh ./scripts/compare-migration-counts.ps1 -ServerInstance "SERVER\\INSTANCE" -Database "MedyxHMS" -SourceSnapshotCsv "./scripts/source-count-snapshot.template.csv" -UseIntegratedSecurity:$false -Username "sa" -Password "***"`

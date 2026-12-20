@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Services.Interfaces;
+﻿using MedyxHMS.Services.Assistant;
+using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,10 +12,37 @@ namespace MedyxHMS.Controllers
     public class ChatbotAdminController : Controller
     {
         private readonly IChatbotService _chatbotService;
+        private readonly HelpIndex _help;
+        private readonly IAssistantModel _model;
 
-        public ChatbotAdminController(IChatbotService chatbotService)
+        public ChatbotAdminController(IChatbotService chatbotService, HelpIndex help, IAssistantModel model)
         {
             _chatbotService = chatbotService;
+            _help = help;
+            _model = model;
+        }
+
+        /// <summary>The state of the model and of the help text, shown next to the settings.</summary>
+        private async Task<IActionResult> SettingsView(ChatbotAdminSettingsViewModel vm)
+        {
+            vm.InstalledModels = await _model.ListAsync(HttpContext.RequestAborted);
+            vm.ConfiguredModel = _model.Name;
+            vm.IsLocal = _model.IsLocal;
+            vm.HelpTopics = _help.Sections.Count;
+            vm.HelpPages = _help.Pages.Count;
+            vm.HelpChanged = _help.LastChanged;
+            vm.HelpProblems = _help.Problems;
+            return View("Settings", vm);
+        }
+
+        /// <summary>Reads the help files again, for example after a topic was changed on the server.</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult RefreshHelp()
+        {
+            _help.Refresh();
+            TempData[_help.Problems.Count == 0 ? "SuccessMessage" : "ErrorMessage"] = _help.Problems.Count == 0 ? $"The help text was read again: {_help.Sections.Count} topics." : "The help text has a problem. See below.";
+            return RedirectToAction(nameof(Settings));
         }
 
         [HttpGet]
@@ -25,8 +53,6 @@ namespace MedyxHMS.Controllers
             {
                 Enabled = settings.Enabled,
                 EnableEscalation = settings.EnableEscalation,
-                EnableAppointmentGuidance = settings.EnableAppointmentGuidance,
-                EnableBillingGuidance = settings.EnableBillingGuidance,
                 EnableMultilingual = settings.EnableMultilingual,
                 EnabledForPatients = settings.EnabledForPatients,
                 EnabledForStaff = settings.EnabledForStaff,
@@ -45,7 +71,7 @@ namespace MedyxHMS.Controllers
                 DeleteUnconsentedData = settings.DeleteUnconsentedData
             };
 
-            return View(vm);
+            return await SettingsView(vm);
         }
 
         [HttpPost]
@@ -54,7 +80,7 @@ namespace MedyxHMS.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return View(vm);
+                return await SettingsView(vm);
             }
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "Unknown";
@@ -62,8 +88,6 @@ namespace MedyxHMS.Controllers
             {
                 Enabled = vm.Enabled,
                 EnableEscalation = vm.EnableEscalation,
-                EnableAppointmentGuidance = vm.EnableAppointmentGuidance,
-                EnableBillingGuidance = vm.EnableBillingGuidance,
                 EnableMultilingual = vm.EnableMultilingual,
                 EnabledForPatients = vm.EnabledForPatients,
                 EnabledForStaff = vm.EnabledForStaff,
@@ -96,7 +120,8 @@ namespace MedyxHMS.Controllers
             return View(new ChatbotAdminAnalyticsViewModel
             {
                 Days = days,
-                Snapshot = snapshot
+                Snapshot = snapshot,
+                Unanswered = await _chatbotService.GetUnansweredAsync(days)
             });
         }
 

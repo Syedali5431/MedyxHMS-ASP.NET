@@ -158,12 +158,12 @@ namespace MedyxHMS.Services.Implementations
                 };
             }
 
-            if (!force && snapshot.DaysRemaining != 5)
+            if (!force && snapshot.DaysRemaining > 5)
             {
                 return new ReminderDispatchResult
                 {
                     Status = "Skipped",
-                    ErrorMessage = $"Reminder is sent only 5 days before expiry. Current days remaining: {snapshot.DaysRemaining}."
+                    ErrorMessage = $"The reminder is sent in the last 5 days before expiry. Current days remaining: {snapshot.DaysRemaining}."
                 };
             }
 
@@ -176,8 +176,10 @@ namespace MedyxHMS.Services.Implementations
                 };
             }
 
+            // Only administrators can act on it; patients and other staff are not written to.
+            var administrators = _context.Set<Microsoft.AspNetCore.Identity.IdentityUserRole<string>>().Join(_context.Set<Microsoft.AspNetCore.Identity.IdentityRole>().Where(r => r.Name == "Admin" || r.Name == "SuperAdmin"), ur => ur.RoleId, r => r.Id, (ur, _) => ur.UserId);
             var recipients = await _context.Users
-                .Where(u => u.IsActive && !string.IsNullOrWhiteSpace(u.Email))
+                .Where(u => u.IsActive && !string.IsNullOrWhiteSpace(u.Email) && administrators.Contains(u.Id))
                 .Select(u => u.Email!)
                 .Distinct()
                 .OrderBy(email => email)
@@ -188,7 +190,7 @@ namespace MedyxHMS.Services.Implementations
                 return new ReminderDispatchResult
                 {
                     Status = "Skipped",
-                    ErrorMessage = "No active user emails are available for reminder dispatch."
+                    ErrorMessage = "No administrator e-mail addresses are available for reminder dispatch."
                 };
             }
 
@@ -274,7 +276,10 @@ namespace MedyxHMS.Services.Implementations
                 return false;
 
             var snapshot = await GetCurrentSnapshotAsync();
-            return snapshot.State == LicenseState.Expired || !snapshot.License.IsSignatureValid;
+            if (snapshot.State != LicenseState.Expired && snapshot.License.IsSignatureValid)
+                return false;
+            // An installation that was never licensed has no continuity: there must have been a licence.
+            return snapshot.License.Id <= 0 || !MedyxHMS.Extensions.LicenseContinuity.Allows(user, requestPath);
         }
 
         public async Task<bool> IsModuleLicensedForCurrentLicenseAsync(string moduleKey)
@@ -286,17 +291,19 @@ namespace MedyxHMS.Services.Implementations
             if (license == null || !license.IsActive || !license.IsSignatureValid || license.ExpiresAtUtc < DateTime.UtcNow)
                 return false;
 
-            var raw = license.LicensedModulesCsv ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(raw))
-                return true; // Backward-compatible: old licenses without module list are treated as full access.
-
-            var allowed = raw
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(x => x.ToUpperInvariant())
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-            return allowed.Contains(moduleKey.Trim());
+            return Covers(license, moduleKey);
         }
+
+        public async Task<bool> IsModuleCoveredIgnoringExpiryAsync(string moduleKey)
+        {
+            var license = await GetActiveLicenseAsync();
+            return license != null && !string.IsNullOrWhiteSpace(moduleKey) && Covers(license, moduleKey);
+        }
+
+        // Old licences without a module list are treated as full access.
+        private static bool Covers(LicenseRecord license, string moduleKey) =>
+            string.IsNullOrWhiteSpace(license.LicensedModulesCsv)
+            || license.LicensedModulesCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Contains(moduleKey.Trim(), StringComparer.OrdinalIgnoreCase);
 
         private async Task<LicenseRecord?> GetActiveLicenseAsync()
         {

@@ -1,0 +1,184 @@
+# Pharmacy
+
+[All guides](INDEX.md) · [Getting started](module-getting-started.md)
+
+## 1. Module overview
+
+Medicines, stock, prescriptions, pharmacy bills and the check of ward orders.
+
+## 2. Purpose
+
+Know what is in stock, what expires, and dispense against a prescription.
+
+## 3. Who can access it
+
+These roles have the pages in their menu. Your hospital can give one person several roles.
+
+| Page | In the menu under | Roles |
+|---|---|---|
+| Prescriptions | Pharmacy > Prescriptions | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Medicines | Pharmacy > Medicines | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Medicine Round | Nursing > Medicine Round | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+
+## 4. Required permissions
+
+- A role from the table above.
+- The module is switched on for the hospital and for you, and is part of the licence.
+- Access to the hospital whose records you want to see.
+- Creating a prescription: Doctor, Staff, Admin or SuperAdmin. Pharmacists cannot create one.
+- Adding or changing medicines: Pharmacist, Admin or SuperAdmin.
+
+## 5. How to open it
+
+1. Sign in and look at the menu on the left.
+2. Click **Pharmacy**, then the page you need (see the table above).
+3. Not in your menu? Then your role does not include it. Ask your administrator.
+
+## 6. The main screen
+
+- **Medicines** shows stock, minimum level and expiry.
+- **Prescriptions** lists prescriptions; opening one shows the receipt. Doctors write them, pharmacists add medicines.
+
+## 7. Step by step
+
+### How do I check pharmacy stock?
+
+1. Open **Pharmacy > Medicines**.
+2. Search for the medicine. The list shows stock quantity, minimum level and expiry date.
+3. Click the medicine for its details.
+
+The **Expiry Medicine Report** in the Reports Workspace lists medicines that expire soon.
+
+### How do I add a medicine or change its stock?
+
+1. Open **Pharmacy > Medicines** and click **Add Medicine**.
+2. Enter name, dosage form, unit price, stock quantity, minimum stock level and expiry date. Add generic name, strength and batch number: alerts use the generic name.
+3. Click **Add Medicine**.
+
+To change an existing medicine open it, click **Edit**, and then **Save Changes**.
+
+### How do I create a prescription?
+
+1. Open **Pharmacy > Prescriptions** and click **New Prescription**.
+2. Choose the pharmacy bill, or a new bill, and the patient.
+3. Choose the medicine and enter dosage, frequency, duration and quantity.
+4. Click **Create Prescription**.
+
+Doctors and administrators create prescriptions. Pharmacists open them to hand out the medicine and print the receipt.
+
+For a patient on a ward use **Orders** instead, so that the nurses see the medicine on the medication chart.
+
+### How do I check a medicine order as a pharmacist?
+
+Open **Nursing > Medicine Round**. Orders that no pharmacist has checked yet are listed with a **Checked** button. Compare the order with the patient's allergies and other medicines, then click **Checked**. Your name and the time are stored with the order.
+
+### How do I print a pharmacy receipt?
+
+Open **Pharmacy > Prescriptions**, open the prescription and click **Pharmacy Bill Receipt**. **Print** prints the prescription itself.
+
+### How do I see which items expire soon?
+
+Open **Purchasing > Expiry Dates**, enter the number of days and click **Show**. The list shows batches of supplies and medicines.
+
+## 8. Important buttons
+
+| Button | On the page | What it does |
+|---|---|---|
+| **New Prescription** | Prescriptions | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Search** | Prescriptions | Shows only the rows that match your choice. Nothing is changed. |
+| **Clear** | Prescriptions | Removes the filters and shows everything again. |
+| **Cancel** | Create Prescription | Leaves the page without saving. |
+| **Create Prescription** | Create Prescription | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Print** | Prescription | Opens a version for the printer. |
+| **Pharmacy Bill Receipt** | Prescription | Opens a version for the printer. |
+| **Add Medicine** | Medicines | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Reset** | Medicines | Removes the filters and shows everything again. |
+| **Back to Medicines** | Add Medicine | Goes to the list. |
+| **Save Changes** | Edit Medicine | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
+| **Open chart** | Medicine Round | Opens the entry. |
+| **Checked** | Medicine Round | Records your decision with your name and the time. |
+
+## 9. Important form fields
+
+**Create Prescription**
+
+| Field | Required | Kind |
+|---|---|---|
+| Pharmacy Bill | Yes | choose from a list |
+| Patient | Yes | choose from a list |
+| Medicine | Yes | choose from a list |
+| Dosage | Yes | text |
+| Frequency | Yes | choose from a list |
+| Duration (days) | Yes | number |
+| Quantity | Yes | number |
+| Unit Price | Yes | number |
+| Instructions | No | text |
+
+**Add Medicine**
+
+| Field | Required | Kind |
+|---|---|---|
+| Name | Yes | text |
+| Dosage Form | Yes | text |
+| Unit Price | Yes | number |
+| Stock Quantity | Yes | number |
+| Minimum Stock Level | Yes | number |
+| Expiry Date | Yes | date |
+| Generic Name | No | text |
+| Category | No | text |
+| Strength | No | text |
+| Manufacturer | No | text |
+| Batch Number | No | text |
+| Active | No | tick box |
+
+## 10. Example
+
+1. The pharmacist opens **Medicines** and sees that one is below its minimum level.
+2. The pharmacist asks for more under **Purchasing > Requests and Orders**.
+3. A doctor has written a prescription. The pharmacist opens it under **Prescriptions**, hands out the medicine and prints the receipt.
+4. The pharmacist opens **Medicine Round** and clicks **Checked** for new ward orders.
+
+## 11. Screenshots
+
+All pictures come from the running application with invented patients.
+
+![Medicines with stock and expiry](../screenshots/pharmacy-medicines.png)
+
+*Medicines with stock and expiry. Page `/Prescription/Medicines`, signed in as Pharmacist.*
+
+![Prescriptions](../screenshots/pharmacy-prescriptions.png)
+
+*Prescriptions. Page `/Prescription`, signed in as Pharmacist.*
+
+![Creating a prescription](../screenshots/pharmacy-prescription-form.png)
+
+*Creating a prescription. Page `/Prescription/Create`, signed in as Doctor.*
+
+![Adding a medicine](../screenshots/pharmacy-medicine-form.png)
+
+*Adding a medicine. Page `/Prescription/CreateMedicine`, signed in as Pharmacist.*
+
+## 12. Common errors
+
+| Message or problem | What to do |
+|---|---|
+| "Not enough … in stock" | The quantity is higher than the stock. Check the batch or enter the delivery first. |
+
+## 13. Troubleshooting
+
+- A list is empty or a record is missing: check the hospital at the top of the page and clear the filters.
+- A form does not save: look for red messages, also in folded parts of the form.
+- A page is closed to you: ask an administrator whether your role or the module is missing.
+- Still stuck: click the round **Help** button and ask the assistant (see [Help assistant (AI chatbot)](module-assistant.md)).
+
+## 14. Frequently asked questions
+
+**Why does the alert not find a medicine?**
+
+Enter the generic name of the medicine. Alerts compare generic names.
+
+## 15. Related modules
+
+- [Medication administration (eMAR)](module-medication-chart.md)
+- [Orders, results and clinical alerts](module-orders-results.md)
+- [Inventory and purchasing](module-inventory-purchasing.md)

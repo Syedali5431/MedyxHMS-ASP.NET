@@ -1,761 +1,1468 @@
-# MedyxHMS — Function List
+# MedyxHMS function list
 
-> **Date**: 2026-06-24 | **No Duplicates** — each function appears once with its canonical location.
+> Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
----
+## Pages and actions
 
-## Controllers (Action Methods)
+A page address is `/Controller/Action`. Addresses of the patient portal start with `/PatientPortal`.
 
 ### AccountController
+
 **File:** `Controllers/AccountController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Register()` [GET] | Display user registration form |
-| `Register(RegisterViewModel)` [POST] | Process user registration, create account + approval request |
-| `Login(string?)` [GET] | Display login page |
-| `ValidateCredentials(string,string)` [POST] | AJAX: validate email/password & return user roles |
-| `Login(LoginViewModel,string?)` [POST] | Authenticate user, enforce session/license limits, role redirect |
-| `Logout()` [POST] | Sign out user, end session |
-| `LicenseExpired()` [GET] | Display license-expired page |
-| `RequestLicenseFile()` [POST] | Email SuperAdmins license renewal request |
-| `AccessDenied()` [GET] | Display access-denied page |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Register` | GET | without signing in | Display user registration form |
+| `Register` | POST | without signing in | Process user registration, create account + approval request |
+| `Login` | GET | without signing in | Display login page |
+| `ValidateCredentials` | POST | without signing in | AJAX: validate email/password & return user roles |
+| `Login` | POST | without signing in | Authenticate user, enforce session/license limits, role redirect |
+| `Logout` | POST | – | Sign out user, end session |
+| `LicenseExpired` | GET | Admin, SuperAdmin | Display license-expired page |
+| `RequestLicenseFile` | POST | Admin, SuperAdmin | Email SuperAdmins license renewal request |
+| `AccessDenied` | GET | without signing in | Display access-denied page |
+| `Profile` | GET | – | Display user profile with picture upload |
+| `UpdateProfile` | POST | – | POST /Account/UpdateProfile – personal details from My Profile (e-mail, user name and roles stay with the administrators). |
+| `UploadProfileImage` | POST | – | Upload profile picture (JPG/PNG, 2MB max) |
+| `DeleteProfileImage` | POST | – | Remove profile picture |
+| `EnableMFA` | GET | – | Show QR code for MFA setup |
+| `CompleteMFASetup` | POST | – | Verify OTP and enable MFA |
+| `DisableMFA` | POST | – | Disable MFA after password verification |
+| `VerifyMFA` | GET | without signing in | Show MFA code entry during login |
+| `VerifyMFA` | POST | without signing in | Validate OTP/recovery code and complete login |
+| `TestMFA` | POST | – | AJAX: test OTP code validity |
+| `ForceChangePassword` | GET | without signing in | Show forced password change page |
+| `ForceChangePassword` | POST | without signing in | Change password and complete login |
 
 ### AccountsApprovalController
-**File:** `Controllers/AccountsApprovalController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(string?)` | List pending/approved/rejected account requests |
-| `Approve(int)` [POST] | Approve pending account & activate user |
-| `Reject(int,string?)` [POST] | Reject pending account |
-| `Passwords(string?)` | Admin password management list |
-| `ResetPassword(string)` | Show password reset form |
-| `ResetPassword(AdminPasswordResetViewModel)` [POST] | Execute password reset |
+**File:** `Controllers/AccountsApprovalController.cs` · **Roles:** Admin, SuperAdmin
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List pending/approved/rejected account requests |
+| `Approve` | POST | – | Approve pending account & activate user |
+| `Reject` | POST | – | Reject pending account |
+| `Passwords` | GET | – | Admin password management list |
+| `ResetPassword` | GET | – | Show password reset form |
+| `ResetPassword` | POST | – | Execute password reset |
 
 ### AmbulanceController
-**File:** `Controllers/AmbulanceController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | List all ambulance vehicles |
-| `Create()` | Show vehicle create form |
-| `Create(AmbulanceVehicle)` [POST] | Create new ambulance vehicle |
-| `Edit(int)` | Show vehicle edit form |
-| `Edit(int,AmbulanceVehicle)` [POST] | Update ambulance vehicle |
-| `Dispatches()` | List ambulance dispatches |
-| `Dispatch()` | Show dispatch form |
-| `Dispatch(AmbulanceDispatch)` [POST] | Create ambulance dispatch |
-| `MarkReturned(int)` [POST] | Mark dispatch as returned |
+**File:** `Controllers/AmbulanceController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Pathologist, Staff
+
+Staff only: the patient-portal role must not reach this staff area (it exposes other patients' data).
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List all ambulance vehicles |
+| `Create` | GET | Admin, SuperAdmin | Show vehicle create form |
+| `Create` | POST | Admin, SuperAdmin | Create new ambulance vehicle |
+| `Edit` | GET | Admin, SuperAdmin | Show vehicle edit form |
+| `Edit` | POST | Admin, SuperAdmin | Update ambulance vehicle |
+| `Dispatches` | GET | – | List ambulance dispatches |
+| `Dispatch` | GET | – | Show dispatch form |
+| `Dispatch` | POST | – | Create ambulance dispatch |
+| `MarkReturned` | POST | – | Mark dispatch as returned |
 
 ### AppController
+
 **File:** `Controllers/AppController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` [POST] | Mobile API v1: return app config |
-| `Config()` | Mobile API v2: return extended app config |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | POST | – | Mobile API v1: return app config |
+| `Config` | GET | – | Mobile API v2: return extended app config |
 
 ### AppointmentController
+
 **File:** `Controllers/AppointmentController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(string?,string?,DateTime?,int?)` | List appointments with filters |
-| `Export(string,string?,string?,DateTime?,int?)` | Export appointments to CSV/PDF |
-| `Calendar(DateTime?,int?)` | Weekly calendar view |
-| `Dashboard()` | Appointment KPI dashboard |
-| `Details(int)` | Appointment detail view |
-| `Create(int?,string?)` | Show create form |
-| `Create(AppointmentCreateViewModel)` [POST] | Create appointment |
-| `Edit(int)` | Show edit form |
-| `Edit(int,AppointmentEditViewModel)` [POST] | Update appointment |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List appointments with filters |
+| `Export` | GET | – | Export appointments to CSV/PDF |
+| `Calendar` | GET | – | Weekly calendar view |
+| `Dashboard` | GET | – | Appointment KPI dashboard |
+| `ThermalSlip` | GET | – | Shows: thermal slip |
+| `Details` | GET | – | Appointment detail view |
+| `Create` | GET | – | Show create form |
+| `Create` | POST | – | Create appointment |
+| `Edit` | GET | – | Show edit form |
+| `Edit` | POST | – | Update appointment |
+| `UpdateStatus` | GET | – | Shows: update status |
+| `UpdateStatus` | POST | – | Saves: update status |
+| `Delete` | POST | – | Saves: delete |
 
 ### AttendanceController
-**File:** `Controllers/AttendanceController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(DateTime?,string?)` | View attendance records |
-| `MarkAttendance(AttendanceIndexViewModel)` [POST] | Manually mark attendance |
-| `CheckIn(DateTime?)` [POST] | Self-service check-in |
-| `CheckOut(DateTime?)` [POST] | Self-service check-out |
+**File:** `Controllers/AttendanceController.cs` · **Roles:** Admin, SuperAdmin, Staff, Nurse, Doctor
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | View attendance records |
+| `MarkAttendance` | POST | – | Manually mark attendance |
+| `CheckIn` | POST | – | Self-service check-in |
+| `CheckOut` | POST | – | Self-service check-out |
 
 ### AuditController
-**File:** `Controllers/AuditController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(DateTime?,DateTime?,string,string)` | View audit log entries |
-| `Details(int)` | View single audit log detail |
-| `UserActions(string,DateTime?,DateTime?)` | View user action logs |
+**File:** `Controllers/AuditController.cs` · **Roles:** Admin, SuperAdmin
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | View audit log entries |
+| `Details` | GET | – | View single audit log detail |
+| `UserActions` | GET | – | View user action logs |
 
 ### BedManagementController
-**File:** `Controllers/BedManagementController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | Bed overview grid with summary stats |
-| `Assign(int,int)` [POST] | Assign bed to patient |
-| `Release(int)` [POST] | Release bed from patient |
-| `Transfer(int,int)` [POST] | Transfer patient between beds |
-| `SetStatus(int,string)` [POST] | Manually set bed status |
-| `GetBedsApi()` | REST API: return all beds |
-| `AssignBedApi(AssignBedRequest)` [POST] | REST API: assign bed |
-| `ReleaseBedApi(ReleaseBedRequest)` [POST] | REST API: release bed |
-| `TransferBedApi(TransferBedRequest)` [POST] | REST API: transfer bed |
-| `UpdateBedStatusApi(UpdateBedStatusRequest)` [POST] | REST API: update bed status |
-| `Create()` | Show bed creation form |
-| `Create(Bed,int)` [POST] | Create 1–50 beds |
-| `Edit(int)` | Show bed edit form |
-| `Edit(int,Bed)` [POST] | Update bed properties |
+**File:** `Controllers/BedManagementController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist, Accountant, Receptionist, LabTechnician, Radiologist, Staff
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Bed overview grid with summary stats |
+| `Assign` | POST | SuperAdmin, Admin, Nurse | Assign bed to patient |
+| `Release` | POST | SuperAdmin, Admin, Nurse | Release bed from patient |
+| `Transfer` | POST | SuperAdmin, Admin, Nurse | Transfer patient between beds |
+| `SetStatus` | POST | SuperAdmin, Admin, Nurse | Manually set bed status |
+| `ChangeStatus` | POST | SuperAdmin, Admin, Nurse | ── POST /BedManagement/ChangeStatus (right-click menu on a bed) ── Statuses: Available, Occupied (needs a patient), Cleaning, Maintenance, Blocked ("Maint./Blocked"). |
+| `GetBedsApi` | GET | – | REST API: return all beds |
+| `AssignBedApi` | POST | SuperAdmin, Admin, Nurse | REST API: assign bed |
+| `ReleaseBedApi` | POST | SuperAdmin, Admin, Nurse | REST API: release bed |
+| `TransferBedApi` | POST | SuperAdmin, Admin, Nurse | REST API: transfer bed |
+| `UpdateBedStatusApi` | POST | SuperAdmin, Admin, Nurse | REST API: update bed status |
+| `Create` | GET | SuperAdmin, Admin, Nurse | Show bed creation form |
+| `Create` | POST | SuperAdmin, Admin, Nurse | Create 1–50 beds |
+| `Edit` | GET | SuperAdmin, Admin, Nurse | Show bed edit form |
+| `Edit` | POST | SuperAdmin, Admin, Nurse | Update bed properties |
+| `Wards` | GET | SuperAdmin, Admin, Nurse | ── Wards (per hospital) ──────────────────────────────── |
+| `CreateWard` | GET | SuperAdmin, Admin, Nurse | Shows: create ward |
+| `CreateWard` | POST | SuperAdmin, Admin, Nurse | Saves: create ward |
+| `EditWard` | GET | SuperAdmin, Admin, Nurse | Shows: edit ward |
+| `EditWard` | POST | SuperAdmin, Admin, Nurse | Saves: edit ward |
 
 ### BillingController
-**File:** `Controllers/BillingController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(string,int,int)` | List bills with pagination & filter |
-| `Export(string,string)` | Export bills to CSV/PDF |
-| `DownloadReceipt(int)` | Download bill PDF receipt |
-| `Details(int)` | View bill details |
-| `Create()` | Show bill creation form |
-| `Create(CreateBillViewModel)` [POST] | Create new bill |
-| `Pay(int)` | Show payment form |
-| `Pay(PaymentViewModel)` [POST] | Process offline payment |
-| `GatewaySettings()` | View payment gateway config |
-| `GatewaySettings(PaymentGatewaySettingsViewModel)` [POST] | Save gateway settings |
-| `Checkout(int,string)` | Initiate online payment |
-| `GatewayReturn(int,string,IQueryCollection?)` | Handle gateway callback |
-| `GatewayCallback(string)` [POST] | Handle gateway webhook |
+**File:** `Controllers/BillingController.cs` · **Roles:** Admin, SuperAdmin, Staff, Accountant, Receptionist
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List bills with pagination & filter |
+| `Export` | GET | – | Export bills to CSV/PDF |
+| `DownloadReceipt` | GET | – | Download bill PDF receipt |
+| `ThermalReceipt` | GET | – | Shows: thermal receipt |
+| `ThermalPaymentReceipt` | GET | – | Shows: thermal payment receipt |
+| `Details` | GET | – | View bill details |
+| `Create` | GET | – | Show bill creation form |
+| `Create` | POST | – | Create new bill |
+| `Pay` | GET | – | Show payment form |
+| `Pay` | POST | – | Process offline payment |
+| `GatewaySettings` | GET | Admin, SuperAdmin | View payment gateway config |
+| `GatewaySettings` | POST | Admin, SuperAdmin | Save gateway settings |
+| `Checkout` | GET | – | Initiate online payment |
+| `GatewayReturn` | GET | without signing in | Handle gateway callback |
+| `GatewayCallback` | POST | without signing in | Handle gateway webhook |
 
 ### BirthDeathController
-**File:** `Controllers/BirthDeathController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | List birth records |
-| `CreateBirth()` | Show birth record form |
-| `CreateBirth(BirthRecord)` [POST] | Create birth record |
-| `BirthDetails(int)` | View birth record details |
-| `Deaths()` | List death records |
-| `CreateDeath()` | Show death record form |
-| `CreateDeath(DeathRecord)` [POST] | Create death record |
-| `DeathDetails(int)` | View death record details |
+**File:** `Controllers/BirthDeathController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Pathologist, Staff
+
+Staff only: the patient-portal role must not reach this staff area (it exposes other patients' data).
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List birth records |
+| `CreateBirth` | GET | – | Show birth record form |
+| `CreateBirth` | POST | – | Create birth record |
+| `BirthDetails` | GET | – | View birth record details |
+| `Deaths` | GET | – | List death records |
+| `CreateDeath` | GET | – | Show death record form |
+| `CreateDeath` | POST | – | Create death record |
+| `DeathDetails` | GET | – | View death record details |
 
 ### BloodBankController
-**File:** `Controllers/BloodBankController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | View blood inventory & issue history |
-| `UpdateInventory(string,int,int)` [POST] | Upsert blood group stock |
-| `Issue()` | Show blood issue form |
-| `Issue(BloodIssue)` [POST] | Issue blood to patient |
+**File:** `Controllers/BloodBankController.cs` · **Roles:** Admin, SuperAdmin, Staff, Doctor, Nurse
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | View blood inventory & issue history |
+| `UpdateInventory` | POST | – | Upsert blood group stock |
+| `Issue` | GET | – | Show blood issue form |
+| `Issue` | POST | – | Issue blood to patient |
 
 ### CertificateController
-**File:** `Controllers/CertificateController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(string?)` | View certificates & ID cards |
-| `Birth()` | Birth certificate page |
-| `CreateBirth(BirthRecord)` [POST] | Generate birth certificate |
-| `Death()` | Death certificate page |
-| `CreateDeath(DeathRecord)` [POST] | Generate death certificate |
-| `GenerateCertificate()` | Show staff certificate form |
-| `GenerateCertificate(GenerateCertificateViewModel)` [POST] | Generate staff certificate |
-| `GenerateIdCard()` | Show ID card form |
-| `GenerateIdCard(GenerateIdCardViewModel)` [POST] | Generate staff ID card |
+**File:** `Controllers/CertificateController.cs` · **Roles:** Admin, SuperAdmin, Doctor, Nurse, Pharmacist, Accountant, Receptionist, LabTechnician, Radiologist, Staff
+
+Certificates & ID Cards module controller. Accessible to all non-Patient roles: Admin, SuperAdmin, Doctor, Nurse, Pharmacist, Accountant, Receptionist, Staff, LabTechnician, Radiologist. Patient role is blocked by the [Authorize] gate.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | View certificates & ID cards |
+| `Birth` | GET | – | Birth certificate page |
+| `CreateBirth` | POST | – | Generate birth certificate |
+| `Death` | GET | – | Death certificate page |
+| `CreateDeath` | POST | – | Generate death certificate |
+| `GenerateCertificate` | GET | Admin, SuperAdmin | Show staff certificate form |
+| `GenerateCertificate` | POST | Admin, SuperAdmin | Generate staff certificate |
+| `GenerateIdCard` | GET | Admin, SuperAdmin | Show ID card form |
+| `GenerateIdCard` | POST | Admin, SuperAdmin | Generate staff ID card |
 
 ### ChatbotAdminController
-**File:** `Controllers/ChatbotAdminController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Settings()` | View chatbot admin settings |
-| `Settings(ChatbotAdminSettingsViewModel)` [POST] | Save chatbot settings |
-| `Analytics(int)` | View chatbot analytics |
-| `Escalations(string)` | View escalation queue |
-| `ResolveEscalation(long,string)` [POST] | Resolve escalation |
+**File:** `Controllers/ChatbotAdminController.cs` · **Roles:** Admin, SuperAdmin
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `RefreshHelp` | POST | – | Reads the help files again, for example after a topic was changed on the server. |
+| `Settings` | GET | – | View chatbot admin settings |
+| `Settings` | POST | – | Save chatbot settings |
+| `Analytics` | GET | – | View chatbot analytics |
+| `Escalations` | GET | – | View escalation queue |
+| `ResolveEscalation` | POST | – | Resolve escalation |
 
 ### ChatbotController
+
 **File:** `Controllers/ChatbotController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(string?)` | Chatbot interface page |
-| `RequestConsent()` | Show AI consent form |
-| `AcceptConsent(ChatbotConsentAcceptViewModel)` [POST] | Record consent |
-| `RejectConsent()` [POST] | Record consent rejection |
-| `GetConsentStatus()` | AJAX: consent status |
-| `Ask(ChatbotPageViewModel)` [POST] | Send prompt, get AI response |
-| `AskJson(ChatbotAskRequestViewModel)` [POST] | AJAX: send prompt, get JSON |
-| `SubmitFeedback(ChatbotFeedbackRequestViewModel)` [POST] | Submit chatbot feedback |
-| `Escalate(ChatbotEscalationRequestViewModel)` [POST] | Escalate to human |
-| `MarkUnresolved(ChatbotUnresolvedRequestViewModel)` [POST] | Mark session unresolved |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | without signing in | Chatbot interface page |
+| `State` | GET | without signing in | What the window needs when it is opened: terms if they were not accepted yet, languages and first questions. |
+| `AskJson` | POST | without signing in | AJAX: send prompt, get JSON |
+| `History` | GET | – | Shows: history |
+| `Sessions` | GET | – | Shows: sessions |
+| `AcceptConsent` | POST | – | Record consent |
+| `Forget` | POST | – | Deletes the person's own conversations and withdraws the consent. |
+| `SubmitFeedback` | POST | – | Submit chatbot feedback |
+| `Escalate` | POST | – | Escalate to human |
+
+### PatientLookupController
+
+**File:** `Controllers/Clinical/ClinicalControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Pathologist, Staff
+
+Search used by the patient pickers: name, patient number or phone, at most 15 matches.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+
+### ClinicalChartController
+
+**File:** `Controllers/Clinical/ClinicalControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist
+
+── Chart ────────────────────────────────────────────────────
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Chart` | GET | – | Shows: chart |
+| `EmergencyAccess` | GET | – | Shows: emergency access |
+| `EmergencyAccess` | POST | Doctor, Nurse | Saves: emergency access |
+| `AccessReview` | GET | SuperAdmin, Admin | Shows: access review |
+| `ReviewAccess` | POST | SuperAdmin, Admin | Saves: review access |
+| `Restrict` | POST | – | Saves: restrict |
+| `AddAllergy` | POST | – | Saves: add allergy |
+| `AllergyStatus` | POST | – | Saves: allergy status |
+| `AddProblem` | POST | – | Saves: add problem |
+| `ProblemStatus` | POST | – | Saves: problem status |
+| `AddHistory` | POST | – | Saves: add history |
+| `AddImmunization` | POST | – | Saves: add immunization |
+| `InError` | POST | – | Saves: in error |
+| `AddVitals` | POST | – | Saves: add vitals |
+| `StrikeVitals` | POST | – | Saves: strike vitals |
+| `AddConsent` | POST | – | Saves: add consent |
+| `AddNote` | POST | – | Saves: add note |
+| `Note` | GET | – | Shows: note |
+| `AmendNote` | POST | – | Saves: amend note |
+| `Form` | GET | – | Shows: form |
+| `SaveForm` | POST | – | Saves: save form |
+| `FormEntry` | GET | – | Shows: form entry |
+
+### OrdersController
+
+**File:** `Controllers/Clinical/ClinicalControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist, Radiologist, Pharmacist
+
+── Orders ───────────────────────────────────────────────────
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Create` | GET | Doctor, Nurse | Shows: create |
+| `Create` | POST | Doctor, Nurse | Saves: create |
+| `Details` | GET | – | Shows: details |
+| `Authorise` | POST | ClinicalRoles.Doctor | Saves: authorise |
+| `Reject` | POST | ClinicalRoles.Doctor | Saves: reject |
+| `Cancel` | POST | Doctor, Nurse | Saves: cancel |
+| `Complete` | POST | Doctor, Nurse | Saves: complete |
+
+### EmarController
+
+**File:** `Controllers/Clinical/ClinicalControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+
+── eMAR ─────────────────────────────────────────────────────
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Chart` | GET | – | Shows: chart |
+| `Record` | POST | Doctor, Nurse | Saves: record |
+| `Stop` | POST | ClinicalRoles.Doctor | Saves: stop |
+| `Verify` | POST | Pharmacist | Saves: verify |
+| `Labels` | GET | – | Wristband and dose labels with barcodes for bedside scanning. |
+
+### ResultsController
+
+**File:** `Controllers/Clinical/ClinicalControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist, Radiologist
+
+── Results ──────────────────────────────────────────────────
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Acknowledge` | POST | ClinicalRoles.Doctor | Saves: acknowledge |
+
+### DecisionSupportController
+
+**File:** `Controllers/Clinical/ClinicalControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+
+── Alerts and rules ─────────────────────────────────────────
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Answer` | POST | Doctor, Nurse | Saves: answer |
+| `Rules` | GET | – | Shows: rules |
+| `AddRule` | POST | SuperAdmin, Admin, Doctor | Saves: add rule |
+| `ValidateRule` | POST | ClinicalRoles.Doctor | Saves: validate rule |
+| `SwitchOffRule` | POST | SuperAdmin, Admin, Doctor | Saves: switch off rule |
+
+### BedFlowController
+
+**File:** `Controllers/Clinical/DepartmentControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Staff
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Reserve` | POST | SuperAdmin, Admin, Doctor, Nurse | Saves: reserve |
+| `EndReservation` | POST | SuperAdmin, Admin, Doctor, Nurse | Saves: end reservation |
+
+### TheatreRecordsController
+
+**File:** `Controllers/Clinical/DepartmentControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Operation` | GET | – | Shows: operation |
+| `AddMember` | POST | – | Saves: add member |
+| `RemoveMember` | POST | – | Saves: remove member |
+
+### LabQualityController
+
+**File:** `Controllers/Clinical/DepartmentControllers.cs` · **Roles:** SuperAdmin, Admin, LabTechnician, Pathologist
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `AddRun` | POST | – | Saves: add run |
+| `Import` | POST | – | Saves: import |
+
+### ImagingController
+
+**File:** `Controllers/Clinical/DepartmentControllers.cs` · **Roles:** SuperAdmin, Admin, Staff, Doctor, Radiologist
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Study` | GET | – | Shows: study |
+| `Schedule` | POST | – | Saves: schedule |
+| `Move` | POST | – | Saves: move |
+| `Authorise` | POST | Radiologist | Saves: authorise |
+| `Link` | POST | – | Saves: link |
+
+### ClaimsController
+
+**File:** `Controllers/Clinical/DepartmentControllers.cs` · **Roles:** SuperAdmin, Admin, Accountant, Staff, Receptionist
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Details` | GET | – | Shows: details |
+| `Move` | POST | – | Saves: move |
+
+### InfectionControlController
+
+**File:** `Controllers/Clinical/DepartmentControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Pathologist, LabTechnician
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Report` | POST | Doctor, Nurse | Saves: report |
+| `Update` | POST | Doctor, Nurse | Saves: update |
+| `Indicators` | GET | SuperAdmin, Admin, Doctor | Indicators calculated from the records of a period. |
+
+### EmergencyController
+
+**File:** `Controllers/Clinical/WardControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Staff
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Board` | GET | – | The board without the page around it; the dashboard loads it again every 20 seconds. |
+| `Register` | GET | – | Shows: register |
+| `Register` | POST | – | Saves: register |
+| `Details` | GET | – | Shows: details |
+| `Triage` | POST | Doctor, Nurse | Saves: triage |
+| `StartTreatment` | POST | Doctor, Nurse | Saves: start treatment |
+| `Observe` | POST | Doctor, Nurse | Saves: observe |
+| `AssignBed` | POST | Doctor, Nurse | Saves: assign bed |
+| `Discharge` | POST | ClinicalRoles.Doctor | Saves: discharge |
+| `Transfer` | POST | ClinicalRoles.Doctor | Saves: transfer |
+| `Left` | POST | – | Saves: left |
+| `Admit` | POST | ClinicalRoles.Doctor | Saves: admit |
+| `Categories` | GET | SuperAdmin, Admin | Shows: categories |
+| `SaveCategory` | POST | SuperAdmin, Admin | Saves: save category |
+| `Report` | GET | SuperAdmin, Admin, Doctor, Nurse | Shows: report |
+
+### NursingController
+
+**File:** `Controllers/Clinical/WardControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Patient` | GET | – | Shows: patient |
+| `Assign` | POST | – | Saves: assign |
+| `AddTask` | POST | Doctor, Nurse | Saves: add task |
+| `FinishTask` | POST | Doctor, Nurse | Saves: finish task |
+| `AddPlan` | POST | Doctor, Nurse | Saves: add plan |
+| `EvaluatePlan` | POST | Doctor, Nurse | Saves: evaluate plan |
+| `AddFluid` | POST | Doctor, Nurse | Saves: add fluid |
+| `StrikeFluid` | POST | Doctor, Nurse | Saves: strike fluid |
+| `AddHandover` | POST | Doctor, Nurse | Saves: add handover |
+| `AcceptHandover` | POST | Doctor, Nurse | Saves: accept handover |
+
+### RosterController
+
+**File:** `Controllers/Clinical/WardControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Pathologist, Staff
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Mine` | GET | – | Shows: mine |
+| `Plan` | POST | SuperAdmin, Admin | Saves: plan |
+| `Remove` | POST | SuperAdmin, Admin | Saves: remove |
+| `SaveShift` | POST | SuperAdmin, Admin | Saves: save shift |
+
+### ProcurementController
+
+**File:** `Controllers/Clinical/WardControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Pathologist, Staff
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `RequestItems` | POST | – | Saves: request items |
+| `Decide` | POST | Buyers | Saves: decide |
+| `Order` | GET | Buyers | Shows: order |
+| `Order` | POST | Buyers | Saves: order |
+| `OrderDetails` | GET | Buyers | Shows: order details |
+| `Bill` | POST | Buyers | Saves: bill |
+| `CancelOrder` | POST | Buyers | Saves: cancel order |
+| `Transfers` | GET | Buyers | Shows: transfers |
+| `Transfer` | POST | Buyers | Saves: transfer |
+| `Expiry` | GET | – | Medicines and received batches that expire soon. |
+
+### SpecialtyController
+
+**File:** `Controllers/Clinical/WardControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Staff
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Open` | POST | Doctor, Nurse | Saves: open |
+| `Case` | GET | – | Shows: case |
+| `Update` | POST | Doctor, Nurse | Saves: update |
+| `Charge` | POST | – | Saves: charge |
 
 ### CmsController
+
 **File:** `Controllers/CmsController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(string?,string?)` | List CMS pages |
-| `IndexExport(string,string?,string?)` | Export CMS pages |
-| `CreatePage()` | Show page creation form |
-| `CreatePage(CmsPageEditViewModel)` [POST] | Create CMS page |
-| `EditPage(int)` | Show page edit form |
-| `EditPage(int,CmsPageEditViewModel)` [POST] | Update CMS page |
-| `DeletePage(int)` [POST] | Delete CMS page |
-| `Notices(string?,string?,int,int)` | List CMS notices |
-| `NoticesExport(string,string?,string?)` | Export notices |
-| `CreateNotice()` | Show notice creation form |
-| `CreateNotice(CmsNoticeEditViewModel)` [POST] | Create CMS notice |
-| `EditNotice(int)` | Show notice edit form |
-| `EditNotice(int,CmsNoticeEditViewModel)` [POST] | Update CMS notice |
-| `DeleteNotice(int)` [POST] | Delete CMS notice |
-| `Menu()` | List CMS menu items |
-| `MenuExport(string)` | Export menu |
-| `CreateMenuItem()` | Show menu item form |
-| `CreateMenuItem(CmsMenuItemEditViewModel)` [POST] | Create menu item |
-| `DeleteMenuItem(int)` [POST] | Delete menu item |
-| `NotificationSettings()` | View CMS notification config |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List CMS pages |
+| `IndexExport` | GET | – | Export CMS pages |
+| `CreatePage` | GET | – | Show page creation form |
+| `CreatePage` | POST | – | Create CMS page |
+| `EditPage` | GET | – | Show page edit form |
+| `EditPage` | POST | – | Update CMS page |
+| `DeletePage` | POST | – | Delete CMS page |
+| `Notices` | GET | – | List CMS notices |
+| `NoticesExport` | GET | – | Export notices |
+| `CreateNotice` | GET | – | Show notice creation form |
+| `CreateNotice` | POST | – | Create CMS notice |
+| `EditNotice` | GET | – | Show notice edit form |
+| `EditNotice` | POST | – | Update CMS notice |
+| `DeleteNotice` | POST | – | Delete CMS notice |
+| `Menu` | GET | – | List CMS menu items |
+| `MenuExport` | GET | – | Export menu |
+| `CreateMenuItem` | GET | – | Show menu item form |
+| `CreateMenuItem` | POST | – | Create menu item |
+| `DeleteMenuItem` | POST | – | Delete menu item |
+| `NotificationSettings` | GET | – | View CMS notification config |
+| `NotificationSettings` | POST | – | View CMS notification config |
+| `SendTestSms` | POST | – | Saves: send test sms |
+| `SendTestEmail` | POST | – | Saves: send test email |
+| `RunSmtpHealthCheck` | POST | – | Saves: run smtp health check |
+| `ClearNotificationTestHistory` | POST | – | Saves: clear notification test history |
+| `DeliveryLogs` | GET | – | Shows: delivery logs |
+| `DeliveryLogsExport` | GET | – | Shows: delivery logs export |
+| `AppointmentRequests` | GET | – | Shows: appointment requests |
+| `AppointmentRequestsExport` | GET | – | Shows: appointment requests export |
+| `ReviewDuplicates` | GET | – | Shows: review duplicates |
+| `ReviewDuplicatesExport` | GET | – | Shows: review duplicates export |
+| `UpdateRequestStatus` | POST | – | Saves: update request status |
 
 ### DashboardController
+
 **File:** `Controllers/DashboardController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | Main dashboard with KPIs & charts |
-| `Admin()` | Admin dashboard |
-| `Patient()` | Patient-focused dashboard |
-| `Appointment()` | Appointment-focused dashboard |
-| `Billing()` | Billing-focused dashboard |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main dashboard with KPIs & charts |
+| `Admin` | GET | – | Admin dashboard |
+| `Patient` | GET | – | Patient-focused dashboard |
+| `Appointment` | GET | – | Appointment-focused dashboard |
+| `Billing` | GET | – | Billing-focused dashboard |
+
+### DischargeController
+
+**File:** `Controllers/DischargeController.cs` · **Roles:** Admin, SuperAdmin, Doctor, Nurse
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | GET /Discharge – discharge reports of all patients (choose a patient or search by name) and patients still admitted. |
+| `Patient` | GET | – | GET /Discharge/Patient?admissionId=5 – the Discharge Patient form. |
+| `Patient` | POST | – | Saves: patient |
+| `Details` | GET | – | GET /Discharge/Details/5 – the report as it prints, with Download PDF, Print and Complete. |
+| `ForAdmission` | GET | – | GET /Discharge/ForAdmission/5 – the report of an admission (created for older discharges without one). |
+| `Edit` | GET | – | Shows: edit |
+| `Edit` | POST | – | Saves: edit |
+| `Reopen` | POST | Admin, SuperAdmin | Saves: reopen |
+| `Download` | GET | – | GET /Discharge/Download/5 – PDF with the hospital letterhead and logo. |
 
 ### DownloadCenterController
+
 **File:** `Controllers/DownloadCenterController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(string?)` | List downloadable files |
-| `Upload()` | Show upload form |
-| `Upload(DownloadFile,IFormFile)` [POST] | Upload file |
-| `Download(int)` | Download file & increment counter |
-| `Delete(int)` [POST] | Delete file |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List downloadable files |
+| `Upload` | GET | Admin, SuperAdmin | Show upload form |
+| `Upload` | POST | Admin, SuperAdmin | Upload file |
+| `Download` | GET | – | Download file & increment counter |
+| `Delete` | POST | Admin, SuperAdmin | Delete file |
+
+### EquipmentController
+
+**File:** `Controllers/EquipmentController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Pathologist, Staff
+
+Equipment register: assets of the active hospital with preventive-maintenance and calibration schedules, due/overdue alerts and service history. All staff can view the register and report a fault; Admin/SuperAdmin manage assets and record services.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Details` | GET | – | Shows: details |
+| `Create` | GET | SuperAdmin, Admin | Shows: create |
+| `Create` | POST | SuperAdmin, Admin | Saves: create |
+| `Edit` | GET | SuperAdmin, Admin | Shows: edit |
+| `Edit` | POST | SuperAdmin, Admin | Saves: edit |
+| `LogService` | POST | SuperAdmin, Admin | Record maintenance, calibration, repair or inspection; updates the schedule and status. |
+| `ReportFault` | POST | – | Any staff member can report a fault; the device is marked out of service until it is repaired. |
 
 ### FrontOfficeController
-**File:** `Controllers/FrontOfficeController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(DateTime?)` | Front office dashboard |
-| `Visitors(DateTime?)` | Visitor log |
-| `AddVisitor(VisitorPageViewModel)` [POST] | Log visitor |
-| `CheckOutVisitor(int,DateTime?)` [POST] | Check out visitor |
-| `Complaints(string?)` | View complaints |
-| `AddComplaint(ComplaintPageViewModel)` [POST] | Register complaint |
-| `UpdateComplaintStatus(int,string,string)` [POST] | Update complaint status |
-| `DispatchReceive(string?,DateTime?)` | View dispatch/receive records |
-| `AddDispatchReceive(DispatchReceivePageViewModel)` [POST] | Add dispatch/receive record |
+**File:** `Controllers/FrontOfficeController.cs` · **Roles:** Admin, SuperAdmin, Staff, Receptionist
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Front office dashboard |
+| `Visitors` | GET | – | Visitor log |
+| `AddVisitor` | POST | – | Log visitor |
+| `CheckOutVisitor` | POST | – | Check out visitor |
+| `Complaints` | GET | – | View complaints |
+| `AddComplaint` | POST | – | Register complaint |
+| `UpdateComplaintStatus` | POST | – | Update complaint status |
+| `DispatchReceive` | GET | – | View dispatch/receive records |
+| `AddDispatchReceive` | POST | – | Add dispatch/receive record |
 
 ### HomeController
+
 **File:** `Controllers/HomeController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | Home/landing page |
-| `Privacy()` | Privacy policy page |
-| `Error()` | Error page |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Home/landing page |
+| `Privacy` | GET | – | Privacy policy page |
+| `Error` | GET | – | Error page |
+| `HttpStatus` | GET | – | Re-executed by UseStatusCodePagesWithReExecute for empty 4xx/5xx page responses. |
+
+### HospitalController
+
+**File:** `Controllers/HospitalController.cs`
+
+Multi-hospital (branches of one group): hospital list, staff access and the hospital switcher.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | SuperAdmin, Admin | Main page of this area |
+| `Create` | GET | SuperAdmin, Admin | Adding hospitals to the group is for SuperAdmins. |
+| `Create` | POST | SuperAdmin, Admin | Saves: create |
+| `Edit` | GET | SuperAdmin, Admin | Shows: edit |
+| `Edit` | POST | SuperAdmin, Admin | Saves: edit |
+| `Access` | GET | SuperAdmin, Admin | Shows: access |
+| `Access` | POST | SuperAdmin, Admin | Saves: access |
+| `UserAccess` | GET | SuperAdmin, Admin | Shows: user access |
+| `UserAccess` | POST | SuperAdmin, Admin | Saves: user access |
+| `Switch` | POST | – | Saves: switch |
+
+### InternalAuditController
+
+**File:** `Controllers/InternalAuditController.cs` · **Roles:** SuperAdmin, Admin
+
+Internal audit programme: plan audits, record findings, raise CAPA from findings, complete with a summary.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Create` | GET | – | Shows: create |
+| `Create` | POST | – | Saves: create |
+| `Details` | GET | – | Shows: details |
+| `Start` | POST | – | Saves: start |
+| `AddFinding` | POST | – | Saves: add finding |
+| `Complete` | POST | – | Saves: complete |
 
 ### InventoryController
-**File:** `Controllers/InventoryController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(string?,string?)` | List inventory items |
-| `Create()` | Show item creation form |
-| `Create(InventoryItem)` [POST] | Create inventory item |
-| `Edit(int)` | Show item edit form |
-| `Edit(int,InventoryItem)` [POST] | Update inventory item |
-| `Transactions(int?)` | List inventory transactions |
-| `AddTransaction(int?)` | Show transaction form |
-| `AddTransaction(InventoryTransaction)` [POST] | Record stock transaction |
-| `LowStock()` | View low stock items |
+**File:** `Controllers/InventoryController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Pathologist, Staff
+
+Staff only: the patient-portal role must not reach this staff area (it exposes other patients' data).
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List inventory items |
+| `Create` | GET | Admin, SuperAdmin | Show item creation form |
+| `Create` | POST | Admin, SuperAdmin | Create inventory item |
+| `Edit` | GET | Admin, SuperAdmin | Show item edit form |
+| `Edit` | POST | Admin, SuperAdmin | Update inventory item |
+| `Transactions` | GET | – | List inventory transactions |
+| `AddTransaction` | GET | – | Show transaction form |
+| `AddTransaction` | POST | – | Record stock transaction |
+| `Consume` | GET | – | Shows: consume |
+| `Consume` | POST | – | Issues stock to a department (optionally for a patient, optionally charged to the patient's bill). |
+| `Consumption` | GET | – | Consumption report: stock issued by department and patient, with cost value. |
+| `LowStock` | GET | – | View low stock items |
 
 ### IPDController
-**File:** `Controllers/IPDController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(...)` | List IPD admissions with filters |
-| `Details(int)` | IPD admission detail |
-| `Create(int?)` | Show admission form |
-| `Create(CreateIPDAdmissionViewModel)` [POST] | Create IPD admission |
-| `Edit(int)` | Show admission edit form |
-| `Edit(EditIPDAdmissionViewModel)` [POST] | Update IPD admission |
-| `Discharge(int,DateTime)` [POST] | Discharge patient, generate bill |
-| `GetAvailableBedsForWard(int)` | AJAX: available beds |
-| `GetPatientMedicalHistory(int)` | AJAX: patient history |
+**File:** `Controllers/IPDController.cs` · **Roles:** Admin, SuperAdmin, Staff, Doctor, Nurse
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List IPD admissions with filters |
+| `Dashboard` | GET | – | Shows: dashboard |
+| `Details` | GET | – | IPD admission detail |
+| `Create` | GET | Admin, SuperAdmin, Doctor, Staff, Nurse | Show admission form |
+| `Create` | POST | Admin, SuperAdmin, Doctor, Staff, Nurse | Create IPD admission |
+| `Edit` | GET | Admin, SuperAdmin, Doctor, Staff | Show admission edit form |
+| `Edit` | POST | Admin, SuperAdmin, Doctor, Staff | Update IPD admission |
+| `Discharge` | POST | Admin, SuperAdmin, Doctor, Nurse | Discharge patient, generate bill |
+| `DischargeImmediately` | GET | – | Former one-click discharge; replaced by Discharge Patient (DischargeController) and not routed. |
+| `GetAvailableBedsForWard` | GET | – | AJAX: available beds |
+| `GetPatientMedicalHistory` | GET | – | AJAX: patient history |
 
 ### LabController
-**File:** `Controllers/LabController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(int,int)` | List lab tests |
-| `CreateTest()` | Show test creation form |
-| `CreateTest(LabTest)` [POST] | Create lab test |
-| `EditTest(int)` | Show test edit form |
-| `EditTest(int,LabTest)` [POST] | Update lab test |
-| `DeleteTest(int)` [POST] | Delete lab test |
-| `Results(int,int,string)` | List lab results |
-| `OrderTest()` | Show test order form |
-| `OrderTest(LabResult)` [POST] | Order lab test |
-| `ResultDetails(int)` | View lab result detail |
-| `EditResult(int)` | Show result edit form |
-| `EditResult(int,LabResult)` [POST] | Update lab result |
-| `UpdateResultStatus(int,string)` [POST] | Update result status (AJAX) |
-| `DeleteResult(int)` [POST] | Delete lab result |
-| `GetPatientLabResults(int)` | AJAX: patient lab results |
-| `GetPendingCount()` | AJAX: pending test count |
-| `GetTestsByCategory(string)` | AJAX: tests by category |
+**File:** `Controllers/LabController.cs` · **Roles:** Admin, SuperAdmin, Staff, Doctor, LabTechnician, Pathologist
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List lab tests |
+| `Dashboard` | GET | – | Shows: dashboard |
+| `CreateTest` | GET | – | Show test creation form |
+| `CreateTest` | POST | – | Create lab test |
+| `EditTest` | GET | – | Show test edit form |
+| `EditTest` | POST | – | Update lab test |
+| `DeleteTest` | POST | – | Delete lab test |
+| `Results` | GET | – | List lab results |
+| `OrderTest` | GET | – | Show test order form |
+| `OrderTest` | POST | – | Order lab test |
+| `ResultDetails` | GET | – | View lab result detail |
+| `EditResult` | GET | – | Show result edit form |
+| `EditResult` | POST | – | Update lab result |
+| `UpdateResultStatus` | POST | – | Update result status (AJAX) |
+| `DeleteResult` | POST | – | Delete lab result |
+| `Samples` | GET | – | Worklist by stage: awaiting collection, collected, received (awaiting result), awaiting sign-off, signed off, rejected. |
+| `Scan` | GET | – | Barcode scanners type the code followed by Enter: find the order by accession or order number. |
+| `PrintLabel` | GET | – | Specimen label (50 x 25 mm) with the accession barcode, for label printers. |
+| `LabelPrinted` | POST | – | Called by the label page after the print dialog closes: records the label print in the chain of custody. |
+| `CollectSample` | POST | – | Saves: collect sample |
+| `ReceiveSample` | POST | – | Saves: receive sample |
+| `RejectSample` | POST | – | Saves: reject sample |
+| `SignOff` | POST | Pathologist | Electronic sign-off by the logged-in pathologist, confirmed by re-entering the password. |
+| `RevokeSignOff` | POST | Pathologist | Withdraws a sign-off so that a result can be corrected; the reason is kept in the chain of custody. |
+| `GetPatientLabResults` | GET | – | AJAX: patient lab results |
+| `GetPendingCount` | GET | – | AJAX: pending test count |
+| `GetTestsByCategory` | GET | – | AJAX: tests by category |
 
 ### LeaveController
-**File:** `Controllers/LeaveController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(DateTime?,DateTime?,string?,string?)` | List leave requests |
-| `Request()` | Show leave request form |
-| `Request(LeaveRequestCreateViewModel)` [POST] | Submit leave request |
-| `UpdateStatus(int,string,string)` [POST] | Approve/reject leave |
-| `Types()` | Manage leave types |
-| `CreateType(LeaveTypeViewModel)` [POST] | Create leave type |
-| `Balances(int,string?)` | View leave balances |
+**File:** `Controllers/LeaveController.cs` · **Roles:** Admin, SuperAdmin, Staff, Nurse, Doctor
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List leave requests |
+| `CreateRequest` | GET | – | Shows: create request |
+| `CreateRequest` | POST | – | Saves: create request |
+| `UpdateStatus` | POST | Admin, SuperAdmin | Approve/reject leave |
+| `Types` | GET | Admin, SuperAdmin | Manage leave types |
+| `CreateType` | POST | Admin, SuperAdmin | Create leave type |
+| `Balances` | GET | – | View leave balances |
 
 ### LicenseController
+
 **File:** `Controllers/LicenseController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | View license status & history |
-| `ExportEntitlementMatrix()` | Export module entitlement CSV |
-| `SavePublicKey(LicenseManagementViewModel)` [POST] | Save RSA public key |
-| `Upload(IFormFile,IFormFile?)` [POST] | Upload signed license file |
-| `LoadFromFile()` [POST] | Load license from disk |
-| `Renew(LicenseManagementViewModel)` [POST] | Renew license |
-| `SendReminder()` [POST] | Force-send license reminder |
-| `Expired(string?)` | Display license-expired page |
-| `FeatureLocked(string?,string?,string?)` | Display feature-locked page |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | SuperAdmin | View license status & history |
+| `ExportEntitlementMatrix` | GET | SuperAdmin | Export module entitlement CSV |
+| `SavePublicKey` | POST | SuperAdmin | Save RSA public key |
+| `Upload` | POST | SuperAdmin | Upload signed license file |
+| `LoadFromFile` | POST | SuperAdmin | Load license from disk |
+| `Renew` | POST | SuperAdmin | Renew license |
+| `SendReminder` | POST | SuperAdmin | Force-send license reminder |
+| `Expired` | GET | – | Display license-expired page |
+| `FeatureLocked` | GET | – | Display feature-locked page |
 
 ### LiveConsultationController
-**File:** `Controllers/LiveConsultationController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | List consultation sessions |
-| `Schedule()` | Show scheduling form |
-| `Schedule(LiveConsultationSession)` [POST] | Schedule consultation |
-| `Details(int)` | View session details |
-| `UpdateStatus(int,string)` [POST] | Update session status |
-| `Cancel(int)` [POST] | Cancel session |
+**File:** `Controllers/LiveConsultationController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Pathologist, Staff
+
+Staff only: the patient-portal role must not reach this staff area (it exposes other patients' data).
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List consultation sessions |
+| `Schedule` | GET | – | Show scheduling form |
+| `Schedule` | POST | – | Schedule consultation |
+| `Details` | GET | – | View session details |
+| `UpdateStatus` | POST | – | Update session status |
+| `Cancel` | POST | – | Cancel session |
 
 ### MessagingController
-**File:** `Controllers/MessagingController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | View inbox |
-| `Sent()` | View sent messages |
-| `Compose(int?)` | Show compose form |
-| `Compose(InternalMessage)` [POST] | Send message |
-| `Read(int)` | Read message |
-| `Delete(int,string)` [POST] | Delete message |
-| `Broadcast()` | Show broadcast form |
-| `Broadcast(InternalMessage)` [POST] | Send broadcast |
+**File:** `Controllers/MessagingController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Pathologist, Staff
+
+Staff only: the patient-portal role must not reach this staff area (it exposes other patients' data).
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | View inbox |
+| `Sent` | GET | – | View sent messages |
+| `Compose` | GET | – | Show compose form |
+| `Compose` | POST | – | Send message |
+| `Read` | GET | – | Read message |
+| `Delete` | POST | – | Delete message |
+| `Broadcast` | GET | Admin, SuperAdmin | Show broadcast form |
+| `Broadcast` | POST | Admin, SuperAdmin | Send broadcast |
+| `UnreadCount` | GET | – | Shows: unread count |
 
 ### ModuleManagementController
+
 **File:** `Controllers/ModuleManagementController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | View module management |
-| `Users()` | View user module access |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | SuperAdmin | View module management |
+| `ToggleGlobal` | POST | SuperAdmin | SuperAdmin AJAX: toggle a module's global enabled state. |
+| `Users` | GET | SuperAdmin | View user module access |
+| `UserAccess` | GET | SuperAdmin | Shows the module access grid for a specific user. |
+| `SetUserAccess` | POST | SuperAdmin | SuperAdmin AJAX: set per-user module access. |
 
 ### NotificationsController
+
 **File:** `Controllers/NotificationsController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | View notifications |
-| `MarkAsRead(int)` [POST] | Mark notification as read |
-| `MarkAllAsRead()` [POST] | Mark all as read |
-| `GetUnreadCount()` | AJAX: unread count |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | View notifications |
+| `UnreadCount` | GET | – | Shows: unread count |
+| `MarkRead` | POST | – | Saves: mark read |
+| `MarkAllRead` | POST | – | Saves: mark all read |
+| `Delete` | POST | – | Saves: delete |
 
 ### OPDController
-**File:** `Controllers/OPDController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(...)` | List OPD visits with filters |
-| `Create(int?)` | Show OPD visit form |
-| `Create(CreateOPDVisitViewModel)` [POST] | Create OPD visit |
-| `Edit(int)` | Show edit form |
-| `Edit(EditOPDVisitViewModel)` [POST] | Update OPD visit |
-| `Details(int)` | View OPD visit details |
+**File:** `Controllers/OPDController.cs` · **Roles:** Admin, SuperAdmin, Staff, Doctor
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List OPD visits with filters |
+| `Dashboard` | GET | – | Shows: dashboard |
+| `ThermalSlip` | GET | – | Shows: thermal slip |
+| `Details` | GET | – | View OPD visit details |
+| `Create` | GET | – | Show OPD visit form |
+| `Create` | POST | – | Create OPD visit |
+| `Edit` | GET | – | Show edit form |
+| `Edit` | POST | – | Update OPD visit |
+| `Delete` | POST | – | Saves: delete |
+| `GetPatientDetails` | GET | – | AJAX endpoints for dynamic content |
+| `GetDoctorSchedule` | GET | – | Shows: get doctor schedule |
 
 ### OperationTheatreController
-**File:** `Controllers/OperationTheatreController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | List OT schedules |
-| `Create()` | Show OT case form |
-| `Create(OperationTheatreSchedule)` [POST] | Create OT case |
-| `Edit(int)` | Show edit form |
-| `Edit(int,OperationTheatreSchedule)` [POST] | Update OT case |
-| `Details(int)` | View OT case details |
+**File:** `Controllers/OperationTheatreController.cs` · **Roles:** Admin, SuperAdmin, Staff, Doctor, Nurse
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List OT schedules |
+| `Details` | GET | – | View OT case details |
+| `Create` | GET | – | Show OT case form |
+| `Create` | POST | – | Create OT case |
+| `Edit` | GET | – | Show edit form |
+| `Edit` | POST | – | Update OT case |
+| `UpdateStatus` | POST | – | Saves: update status |
+| `Availability` | GET | – | Shows: availability |
+| `Theatres` | GET | – | Shows: theatres |
+| `TheatreDetails` | GET | – | Shows: theatre details |
+| `TheatreCreate` | GET | SuperAdmin, Admin | Shows: theatre create |
+| `TheatreCreate` | POST | SuperAdmin, Admin | Saves: theatre create |
+| `TheatreEdit` | GET | SuperAdmin, Admin | Shows: theatre edit |
+| `TheatreEdit` | POST | SuperAdmin, Admin | Saves: theatre edit |
+| `ToggleTheatre` | POST | SuperAdmin, Admin | Saves: toggle theatre |
+| `AddBlock` | POST | SuperAdmin, Admin | Saves: add block |
+| `RemoveBlock` | POST | SuperAdmin, Admin | Saves: remove block |
 
 ### PatientController
+
 **File:** `Controllers/PatientController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(string?,int,int)` | List patients with search & pagination |
-| `Create()` | Show patient creation form |
-| `Create(PatientCreateViewModel)` [POST] | Create patient |
-| `Edit(int)` | Show edit form |
-| `Edit(int,PatientEditViewModel)` [POST] | Update patient |
-| `Details(int)` | View patient details |
-| `Delete(int)` | Delete patient |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List patients with search & pagination |
+| `Export` | GET | – | Shows: export |
+| `Details` | GET | – | View patient details |
+| `Create` | GET | – | Show patient creation form |
+| `Create` | POST | – | Create patient |
+| `Edit` | GET | – | Show edit form |
+| `Edit` | POST | – | Update patient |
+| `Delete` | GET | – | Delete patient |
+| `DeleteConfirmed` | POST | – | Saves: delete confirmed |
+| `InsuranceList` | GET | Receptionist, Admin, SuperAdmin | Shows: insurance list |
+| `InsuranceCreate` | GET | Receptionist, Admin, SuperAdmin | Shows: insurance create |
+| `InsuranceCreate` | POST | Receptionist, Admin, SuperAdmin | Saves: insurance create |
+| `InsuranceEdit` | GET | Receptionist, Admin, SuperAdmin | Shows: insurance edit |
+| `InsuranceEdit` | POST | Receptionist, Admin, SuperAdmin | Saves: insurance edit |
+| `InsuranceDelete` | POST | Receptionist, Admin, SuperAdmin | Saves: insurance delete |
+
+### AccountController (patient portal)
+
+**File:** `Controllers/PatientPortal/AccountController.cs`
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Login` | GET | without signing in | Display login page |
+| `Login` | POST | without signing in | Authenticate user, enforce session/license limits, role redirect |
+| `Register` | GET | without signing in | Display user registration form |
+| `Register` | POST | without signing in | Process user registration, create account + approval request |
+| `Logout` | POST | – | Sign out user, end session |
+| `ForgotPassword` | GET | without signing in | Shows: forgot password |
+| `ForgotPassword` | POST | without signing in | Saves: forgot password |
+| `ResetPassword` | GET | without signing in | Shows: reset password |
+| `ResetPassword` | POST | without signing in | Saves: reset password |
+| `ConfirmEmail` | GET | without signing in | Shows: confirm email |
+| `AccessDenied` | GET | – | Display access-denied page |
+
+### AppointmentsController (patient portal)
+
+**File:** `Controllers/PatientPortal/AppointmentsController.cs` · **Roles:** Patient
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | My appointments |
+| `Details` | GET | – | Shows: details |
+| `Book` | GET | – | Shows: book |
+| `Book` | POST | – | Saves: book |
+| `Reschedule` | GET | – | Shows: reschedule |
+| `Reschedule` | POST | – | Saves: reschedule |
+| `Cancel` | POST | – | Cancel appointment |
+| `GetAvailableSlots` | GET | – | Shows: get available slots |
+
+### BillsController (patient portal)
+
+**File:** `Controllers/PatientPortal/BillsController.cs` · **Roles:** Patient
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Details` | GET | – | Shows: details |
+| `Pay` | GET | – | Shows: pay |
+| `Pay` | POST | – | Saves: pay |
+| `Download` | GET | – | Shows: download |
+| `Export` | GET | – | Shows: export |
+
+### DashboardController (patient portal)
+
+**File:** `Controllers/PatientPortal/DashboardController.cs` · **Roles:** Patient
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main dashboard with KPIs & charts |
+| `Profile` | GET | – | Shows: profile |
+| `UploadPhoto` | POST | – | Saves: upload photo |
+| `RemovePhoto` | POST | – | Saves: remove photo |
+| `UpdateProfile` | POST | – | Saves: update profile |
+| `ChangePassword` | GET | – | Shows: change password |
+| `ChangePassword` | POST | – | Saves: change password |
+| `Export` | GET | – | Shows: export |
+
+### DischargeReportsController (patient portal)
+
+**File:** `Controllers/PatientPortal/DischargeReportsController.cs` · **Roles:** Patient
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Download` | GET | – | GET /PatientPortal/DischargeReports/Download/5?inline=true – own, completed reports only. |
+
+### DocumentsController (patient portal)
+
+**File:** `Controllers/PatientPortal/DocumentsController.cs` · **Roles:** Patient
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Upload` | POST | – | Saves: upload |
+| `Download` | GET | – | Shows: download |
+| `Remove` | POST | – | Saves: remove |
+
+### MedicalRecordsController (patient portal)
+
+**File:** `Controllers/PatientPortal/MedicalRecordsController.cs` · **Roles:** Patient
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | My medical records |
+| `Details` | GET | – | Shows: details |
+| `Prescriptions` | GET | – | Shows: prescriptions |
+| `LabResults` | GET | – | Shows: lab results |
+| `RadiologyResults` | GET | – | Shows: radiology results |
+| `DownloadReport` | GET | – | Shows: download report |
+| `DownloadPrescriptionsReport` | GET | – | Shows: download prescriptions report |
+| `DownloadLabResultsReport` | GET | – | Shows: download lab results report |
+| `DownloadRadiologyResultsReport` | GET | – | Shows: download radiology results report |
+
+### SettingsController (patient portal)
+
+**File:** `Controllers/PatientPortal/SettingsController.cs` · **Roles:** Patient
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Update` | POST | – | Saves: update |
+| `Privacy` | GET | – | Shows: privacy |
+| `Security` | GET | – | Shows: security |
+| `EnableTwoFactor` | POST | – | Saves: enable two factor |
+
+### PatientRecordsController
+
+**File:** `Controllers/PatientRecordsController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, LabTechnician, Radiologist, Pathologist, Staff
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Upload` | POST | – | Saves: upload |
+| `Document` | GET | – | Shows: document |
+| `Share` | POST | – | Saves: share |
+| `Remove` | POST | – | Saves: remove |
 
 ### PayrollController
-**File:** `Controllers/PayrollController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(int?,string?)` | List payroll records |
-| `Generate()` | Show payroll generation form |
-| `Generate(PayrollGenerationViewModel)` [POST] | Generate payroll |
-| `Pay(int)` [POST] | Mark payroll as paid |
+**File:** `Controllers/PayrollController.cs` · **Roles:** Admin, SuperAdmin, Staff, Accountant
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List payroll records |
+| `Generate` | GET | Admin, SuperAdmin | Show payroll generation form |
+| `Generate` | POST | Admin, SuperAdmin | Generate payroll |
+| `MarkPaid` | POST | Admin, SuperAdmin | Saves: mark paid |
 
 ### PrescriptionController
-**File:** `Controllers/PrescriptionController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(...)` | List prescriptions |
-| `Create(int?)` | Show prescription form |
-| `Create(PrescriptionCreateViewModel)` [POST] | Create prescription |
-| `Medicines()` | Medicine inventory |
-| `CreateMedicine()` | Show medicine form |
-| `CreateMedicine(Medicine)` [POST] | Create medicine |
-| `EditMedicine(int)` | Show medicine edit form |
-| `EditMedicine(int,Medicine)` [POST] | Update medicine |
+**File:** `Controllers/PrescriptionController.cs` · **Roles:** Admin, SuperAdmin, Doctor, Nurse, Staff, Pharmacist
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List prescriptions |
+| `ThermalPharmacyBill` | GET | – | Shows: thermal pharmacy bill |
+| `Details` | GET | – | Get prescription details |
+| `Create` | GET | Admin, SuperAdmin, Doctor, Staff | Show prescription form |
+| `Create` | POST | Admin, SuperAdmin, Doctor, Staff | Create prescription |
+| `Delete` | POST | Admin, SuperAdmin | Delete prescription |
+| `Medicines` | GET | – | Medicine inventory |
+| `MedicineDetails` | GET | – | Get medicine details |
+| `CreateMedicine` | GET | Admin, SuperAdmin, Pharmacist | Show medicine form |
+| `CreateMedicine` | POST | Admin, SuperAdmin, Pharmacist | Create medicine |
+| `EditMedicine` | GET | Admin, SuperAdmin, Pharmacist | Show medicine edit form |
+| `EditMedicine` | POST | Admin, SuperAdmin, Pharmacist | Update medicine |
+| `GetLowStockMedicines` | GET | – | AJAX: Get low stock medicines |
+| `GetExpiringMedicines` | GET | – | AJAX: Get expiring medicines |
+
+### PrintingController
+
+**File:** `Controllers/PrintingController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist, Accountant, Receptionist, LabTechnician, Pathologist, Radiologist, Staff
+
+Sends receipts straight to a network printer (print mode "network printers" in Settings → Printers).
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Receipt` | POST | – | POST /Printing/Receipt – the receipt shown on screen, printed on a receipt printer of the user's hospital. |
+
+### PrintSettingsController
+
+**File:** `Controllers/PrintSettingsController.cs` · **Roles:** SuperAdmin, Admin
+
+Printing settings: the Windows default printer (browser print dialog) or network printers on the LAN / IP, the printer list, receipt options (thermal, 80 mm / 58 mm) and test prints.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Index` | POST | – | Main page of this area |
+| `TestReceipt` | GET | – | Shows: test receipt |
+| `Printer` | GET | – | Shows: printer |
+| `Printer` | POST | – | Saves: printer |
+| `DeletePrinter` | POST | – | Saves: delete printer |
+| `TestConnection` | POST | – | Saves: test connection |
+| `TestPrint` | POST | – | Saves: test print |
 
 ### PublicSiteAdminController
-**File:** `Controllers/PublicSiteAdminController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Settings()` | Public site settings |
+**File:** `Controllers/PublicSiteAdminController.cs` · **Roles:** Admin, SuperAdmin
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Settings` | GET | – | Public site settings |
+| `Settings` | POST | – | Public site settings |
+
+### PurchaseBillsController
+
+**File:** `Controllers/PurchaseBillsController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, LabTechnician, Radiologist, Pathologist, Staff
+
+Bills of items purchased: a vendor invoice is entered as a draft, submitted, approved by a different finance user (or rejected with a reason), the goods are received into stock, and payments are recorded.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Create` | GET | – | Shows: create |
+| `Create` | POST | – | Saves: create |
+| `Details` | GET | – | Shows: details |
+| `AddLine` | POST | – | Saves: add line |
+| `RemoveLine` | POST | – | Saves: remove line |
+| `Submit` | POST | – | Saves: submit |
+| `Decide` | POST | SuperAdmin, Admin, Accountant | Approve or reject a submitted bill; the person who entered it cannot decide on it. |
+| `Receive` | POST | – | Goods received: stock lines are added to inventory (IN transactions) at the purchase cost. |
+| `AddPayment` | POST | SuperAdmin, Admin, Accountant | Saves: add payment |
+| `Cancel` | POST | – | Saves: cancel |
+
+### QualityController
+
+**File:** `Controllers/QualityController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Pathologist, Staff
+
+Quality management: dashboard, incident reporting/investigation and CAPA (corrective and preventive actions).
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | SuperAdmin, Admin | Main page of this area |
+| `Incidents` | GET | – | Shows: incidents |
+| `ReportIncident` | GET | – | Shows: report incident |
+| `ReportIncident` | POST | – | Saves: report incident |
+| `Incident` | GET | – | Shows: incident |
+| `UpdateInvestigation` | POST | SuperAdmin, Admin | Saves: update investigation |
+| `AddCapa` | POST | SuperAdmin, Admin | Saves: add capa |
+| `CloseIncident` | POST | SuperAdmin, Admin | Saves: close incident |
+| `Capa` | GET | – | Shows: capa |
+| `UpdateCapa` | POST | – | The owner (or a manager) records progress or completion. |
+| `VerifyCapa` | POST | SuperAdmin, Admin | A manager confirms the completed action was effective. |
+
+### QualityDocumentsController
+
+**File:** `Controllers/QualityDocumentsController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Pathologist, Staff
+
+Document control: policies/SOPs/forms with numbered versions. A version is drafted, submitted, and approved by a different administrator; the approved version becomes effective and the previous one is superseded. All staff can read effective documents.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Create` | GET | SuperAdmin, Admin | Shows: create |
+| `Create` | POST | SuperAdmin, Admin | Saves: create |
+| `Details` | GET | – | Shows: details |
+| `UploadVersion` | POST | SuperAdmin, Admin | Saves: upload version |
+| `Submit` | POST | SuperAdmin, Admin | Saves: submit |
+| `Decide` | POST | SuperAdmin, Admin | Saves: decide |
+| `MarkObsolete` | POST | SuperAdmin, Admin | Saves: mark obsolete |
+| `Download` | GET | – | Staff can download the effective version; administrators can download any version. |
 
 ### RadiologyController
-**File:** `Controllers/RadiologyController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(int,int)` | List radiology tests |
-| `CreateTest()` | Show test form |
-| `CreateTest(RadiologyTest)` [POST] | Create radiology test |
-| `EditTest(int)` | Show edit form |
-| `EditTest(int,RadiologyTest)` [POST] | Update radiology test |
-| `DeleteTest(int)` [POST] | Delete radiology test |
-| `Results(int,int,string)` | List radiology results |
-| `OrderTest()` | Show order form |
-| `OrderTest(RadiologyResult)` [POST] | Order radiology test |
-| `ResultDetails(int)` | View result detail |
-| `EditResult(int)` | Show result edit form |
-| `EditResult(int,RadiologyResult)` [POST] | Update result |
-| `UpdateResultStatus(int,string)` [POST] | Update result status (AJAX) |
-| `DeleteResult(int)` [POST] | Delete result |
-| `GetPatientRadiologyResults(int)` | AJAX: patient results |
-| `GetPendingCount()` | AJAX: pending test count |
+**File:** `Controllers/RadiologyController.cs` · **Roles:** Admin, SuperAdmin, Staff, Doctor, Radiologist
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List radiology tests |
+| `Dashboard` | GET | – | Shows: dashboard |
+| `CreateTest` | GET | – | Show test form |
+| `CreateTest` | POST | – | Create radiology test |
+| `EditTest` | GET | – | Show edit form |
+| `EditTest` | POST | – | Update radiology test |
+| `DeleteTest` | POST | – | Delete radiology test |
+| `Results` | GET | – | List radiology results |
+| `OrderTest` | GET | – | Show order form |
+| `OrderTest` | POST | – | Order radiology test |
+| `ResultDetails` | GET | – | View result detail |
+| `EditResult` | GET | – | Show result edit form |
+| `EditResult` | POST | – | Update result |
+| `UpdateResultStatus` | POST | – | Update result status (AJAX) |
+| `DeleteResult` | POST | – | Delete result |
+| `UploadImage` | POST | – | Saves: upload image |
+| `GetPatientRadiologyResults` | GET | – | AJAX: patient results |
+| `GetPendingCount` | GET | – | AJAX: pending test count |
+| `GetTestsByCategory` | GET | – | Shows: get tests by category |
 
 ### ReferralController
-**File:** `Controllers/ReferralController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | List referrals |
-| `Create()` | Show referral form |
-| `Create(Referral)` [POST] | Create referral |
-| `Details(int)` | View referral details |
-| `UpdateStatus(int,string)` [POST] | Update referral status |
+**File:** `Controllers/ReferralController.cs` · **Roles:** Admin, SuperAdmin, Staff, Doctor
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List referrals |
+| `Create` | GET | – | Show referral form |
+| `Create` | POST | – | Create referral |
+| `UpdateStatus` | POST | – | Update referral status |
 
 ### ReportController
+
 **File:** `Controllers/ReportController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(string?)` | Reports workspace |
-| `Generate()` | Show report generation form |
-| `Generate(ReportGenerateViewModel)` [POST] | Generate report |
-| `FinancialReport()` | Financial report |
-| `Export(string,string)` | Export report |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | Admin, SuperAdmin, Accountant, Doctor, Nurse | Reports workspace |
+| `DailyTransactionReport` | GET | – | Old links to the converted reports open them in the workspace. |
+| `AllTransactionReport` | GET | – | Shows: all transaction report |
+| `AppointmentReport` | GET | – | Shows: appointment report |
+| `OPDLegacyReport` | GET | – | Shows: opd legacy report |
+| `IPDLegacyReport` | GET | – | Shows: ipd legacy report |
+| `ExportLegacyReport` | GET | Admin, SuperAdmin, Accountant | Shows: export legacy report |
+| `Export` | GET | Admin, SuperAdmin, Accountant, Doctor, Nurse | Export report |
+| `PrintToPrinter` | POST | Admin, SuperAdmin, Accountant, Doctor, Nurse | POST /Report/PrintToPrinter – the report sent straight to a network document printer (Settings → Printers). |
+| `DepartmentReport` | GET | Admin, SuperAdmin, Accountant | Shows: department report |
+| `FinancialReport` | GET | Admin, SuperAdmin, Accountant | Financial report |
+| `OccupancyReport` | GET | Admin, SuperAdmin, Accountant | Shows: occupancy report |
+| `StaffReport` | GET | Admin, SuperAdmin, Accountant | Shows: staff report |
+| `PayrollReport` | GET | Admin, SuperAdmin, Accountant | Shows: payroll report |
+| `Builder` | GET | Admin, SuperAdmin | Shows: builder |
+| `CreateTemplate` | POST | Admin, SuperAdmin | Saves: create template |
+| `DeleteTemplate` | POST | Admin, SuperAdmin | Saves: delete template |
+| `CloneTemplate` | POST | Admin, SuperAdmin | Saves: clone template |
+| `Design` | GET | Admin, SuperAdmin | Shows: design |
+| `SaveTemplate` | POST | Admin, SuperAdmin | Saves: save template |
+| `AddField` | POST | Admin, SuperAdmin | Saves: add field |
+| `RemoveField` | POST | Admin, SuperAdmin | Saves: remove field |
+| `Preview` | GET | Admin, SuperAdmin | Shows: preview |
+| `GeneratedReports` | GET | Admin, SuperAdmin | Shows: generated reports |
+| `DownloadReport` | GET | Admin, SuperAdmin | Shows: download report |
+| `EditReport` | GET | Admin, SuperAdmin | Shows: edit report |
+| `EditReport` | POST | Admin, SuperAdmin | Saves: edit report |
+| `DeleteReport` | POST | Admin, SuperAdmin | Saves: delete report |
+| `ScheduleReport` | GET | Admin, SuperAdmin | Shows: schedule report |
+| `ScheduleReport` | POST | Admin, SuperAdmin | Saves: schedule report |
+| `DeleteSchedule` | POST | Admin, SuperAdmin | Saves: delete schedule |
+| `ImportLegacyPhpReports` | POST | Admin, SuperAdmin | Saves: import legacy php reports |
+
+### SecuritySettingsController
+
+**File:** `Controllers/SecuritySettingsController.cs` · **Roles:** SuperAdmin
+
+Security &amp; Backups (ISO 27001-style controls): two-step login policy, sign-in timeout, audit-log retention and database backups. SuperAdmin only.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Index` | POST | – | Main page of this area |
+| `PurgeAuditLogs` | POST | – | Saves: purge audit logs |
+| `Backups` | GET | – | Shows: backups |
+| `BackupNow` | POST | – | Saves: backup now |
 
 ### SiteController
+
 **File:** `Controllers/SiteController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | Public site home |
+Public-facing website controller â€” no authentication required. Serves CMS pages, notices/news, doctor listings, and the online appointment booking form.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Public site home |
+| `ContactUs` | GET | – | Shows: contact us |
+| `Careers` | GET | – | Shows: careers |
+| `Location` | GET | – | Shows: location |
+| `Page` | GET | – | Shows: page |
+| `Notices` | GET | – | Shows: notices |
+| `NoticeDetail` | GET | – | Shows: notice detail |
+| `Doctors` | GET | – | Shows: doctors |
+| `BookAppointment` | GET | – | Shows: book appointment |
+| `BookAppointment` | POST | – | Saves: book appointment |
+| `BookingConfirmation` | GET | – | Shows: booking confirmation |
+| `GetAvailableSlots` | GET | – | Shows: get available slots |
 
 ### StaffController
-**File:** `Controllers/StaffController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index(string?,int,int)` | List staff with search |
-| `Create()` | Show staff creation form |
-| `Create(StaffCreateViewModel)` [POST] | Create staff |
-| `Edit(string)` | Show edit form |
-| `Edit(StaffEditViewModel)` [POST] | Update staff |
-| `Delete(string)` | Delete staff |
-| `Details(string)` | View staff details |
-| `Profile()` | Staff profile page |
-| `ChangePassword()` | Show password change form |
-| `ChangePassword(StaffPasswordChangeViewModel)` [POST] | Change password |
-| `RoleManagement(string)` | Manage staff roles |
-| `AddRole(StaffRoleManagementViewModel)` [POST] | Add role to staff |
-| `RemoveRole(string,string)` [POST] | Remove role from staff |
+**File:** `Controllers/StaffController.cs` · **Roles:** Admin, SuperAdmin
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List staff with search |
+| `Details` | GET | – | View staff details |
+| `Create` | GET | – | Show staff creation form |
+| `Create` | POST | – | Create staff |
+| `Edit` | GET | – | Show edit form |
+| `Edit` | POST | – | Update staff |
+| `Delete` | GET | – | Delete staff |
+| `DeleteConfirmed` | POST | – | Saves: delete confirmed |
+| `Activate` | POST | – | Saves: activate |
+| `Deactivate` | POST | – | Saves: deactivate |
+| `ChangePassword` | GET | – | Show password change form |
+| `ChangePassword` | POST | – | Change password |
+| `Dashboard` | GET | – | Shows: dashboard |
 
 ### SystemManagementController
-**File:** `Controllers/SystemManagementController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `ReportManagement()` | Report list management |
-| `CreateReport()` | Show report creation form |
-| `CreateReport(...)` [POST] | Create report |
-| `EditReport(int)` | Show report edit form |
-| `EditReport(...)` [POST] | Update report |
-| `DownloadReport(int)` | Download report |
-| `UserManagement()` | User management |
-| `ThemeManagement()` | Theme customization |
-| `ThemeStylesheet()` | Dynamic theme CSS |
+**File:** `Controllers/SystemManagementController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist, Accountant, Receptionist, LabTechnician, Pathologist, Radiologist, Staff
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `ReportManagement` | GET | – | Report list management |
+| `SetReportActive` | POST | SuperAdmin | Saves: set report active |
+| `SetReportRoles` | POST | SuperAdmin | Saves: set report roles |
+| `UpdateReportAccess` | POST | SuperAdmin | Saves: update report access |
+| `CreateReport` | GET | SuperAdmin, Admin | Show report creation form |
+| `CreateReport` | POST | SuperAdmin, Admin | Create report |
+| `EditReport` | GET | SuperAdmin, Admin | Show report edit form |
+| `EditReport` | POST | SuperAdmin, Admin | Update report |
+| `DownloadReport` | GET | – | Download report |
+| `DownloadReport` | POST | – | Download report |
+| `DownloadReportFile` | GET | – | Shows: download report file |
+| `PreviewReportData` | GET | SuperAdmin, Admin | Shows: preview report data |
+| `UserManagement` | GET | SuperAdmin, Admin | User management |
+| `MarkUserInactive` | POST | SuperAdmin, Admin | Saves: mark user inactive |
+| `MarkUserActive` | POST | SuperAdmin, Admin | Saves: mark user active |
+| `UserDetails` | GET | SuperAdmin, Admin | Shows: user details |
+| `ThemeManagement` | GET | – | Theme customization |
+| `SelectTheme` | POST | – | Saves: select theme |
+| `ThemeStylesheet` | GET | without signing in | Dynamic theme CSS |
 
 ### TpaController
-**File:** `Controllers/TpaController.cs`
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | List TPA providers |
-| `Create()` | Show provider form |
-| `Create(TPAProvider)` [POST] | Create TPA provider |
-| `Claims()` | List TPA claims |
-| `CreateClaim()` | Show claim form |
-| `CreateClaim(TPAClaim)` [POST] | Create TPA claim |
+**File:** `Controllers/TpaController.cs` · **Roles:** Admin, SuperAdmin, Staff, Doctor, Receptionist
 
----
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | List TPA providers |
+| `Create` | GET | Admin, SuperAdmin | Show provider form |
+| `Create` | POST | Admin, SuperAdmin | Create TPA provider |
+| `Edit` | GET | Admin, SuperAdmin | Shows: edit |
+| `Edit` | POST | Admin, SuperAdmin | Saves: edit |
+| `Claims` | GET | – | List TPA claims |
+| `CreateClaim` | GET | – | Show claim form |
+| `CreateClaim` | POST | – | Create TPA claim |
+| `UpdateClaimStatus` | POST | – | Saves: update claim status |
 
-## Patient Portal Controllers
+### TrainingController
 
-**Directory:** `Controllers/PatientPortal/`
+**File:** `Controllers/TrainingController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Pathologist, Staff
 
-### AccountController
-**File:** `Areas/PatientPortal/Controllers/AccountController.cs`
+Staff training and certification records with expiry tracking. Staff see their own records.
 
-| Function | Purpose |
-|----------|---------|
-| `Login()` | Patient portal login |
-| `Login(LoginViewModel)` [POST] | Authenticate patient |
-| `Register()` | Patient registration |
-| `Register(RegisterViewModel)` [POST] | Create patient account |
-| `Logout()` [POST] | Sign out patient |
-| `Profile()` | Patient profile |
-| `EditProfile()` | Edit profile form |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Create` | GET | SuperAdmin, Admin | Shows: create |
+| `Create` | POST | SuperAdmin, Admin | Saves: create |
+| `Edit` | GET | SuperAdmin, Admin | Shows: edit |
+| `Edit` | POST | SuperAdmin, Admin | Saves: edit |
+| `Delete` | POST | SuperAdmin, Admin | Saves: delete |
 
-### AppointmentsController
-**File:** `Areas/PatientPortal/Controllers/AppointmentsController.cs`
+### VendorsController
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | My appointments |
-| `Create()` | Book appointment |
-| `Create(AppointmentCreateViewModel)` [POST] | Submit booking |
-| `Cancel(int)` [POST] | Cancel appointment |
+**File:** `Controllers/VendorsController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, LabTechnician, Radiologist, Pathologist, Staff
 
-### MedicalRecordsController
-**File:** `Areas/PatientPortal/Controllers/MedicalRecordsController.cs`
+Vendors / suppliers master shared by all hospitals of the group.
 
-| Function | Purpose |
-|----------|---------|
-| `Index()` | My medical records |
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Details` | GET | – | Shows: details |
+| `Create` | GET | SuperAdmin, Admin | Shows: create |
+| `Create` | POST | SuperAdmin, Admin | Saves: create |
+| `Edit` | GET | SuperAdmin, Admin | Shows: edit |
+| `Edit` | POST | SuperAdmin, Admin | Saves: edit |
+| `ToggleActive` | POST | SuperAdmin, Admin | Saves: toggle active |
 
----
+## Services, middleware and background jobs
 
-## Services (Business Logic)
-
-### Core Entity Services
-
-| Interface | Implementation | File | Purpose |
-|-----------|---------------|------|---------|
-| `ISettingService` | `SettingService` | `Services/Implementations/SettingService.cs` | Hospital settings, feature toggles, language config |
-| `IPatientService` | `PatientService` | `Services/Implementations/PatientService.cs` | Patient CRUD, search |
-| `IAppointmentService` | `AppointmentService` | `Services/Implementations/AppointmentService.cs` | Appointment CRUD, filtering |
-| `IBillingService` | `BillingService` | `Services/Implementations/BillingService.cs` | Bill CRUD, payments, revenue |
-| `IAuditService` | `AuditService` | `Services/Implementations/AuditService.cs` | Activity logging, audit queries |
-| `IFileService` | `FileService` | `Services/Implementations/FileService.cs` | File upload/download/delete |
-| `IStaffService` | `StaffService` | `Services/Implementations/StaffService.cs` | Staff CRUD, passwords, roles, statistics |
-
-### Clinical Module Services
-
-| Interface | Implementation | File | Purpose |
-|-----------|---------------|------|---------|
-| `IOPDService` | `OPDService` | `Services/Implementations/OPDService.cs` | OPD visit CRUD, revenue |
-| `IIPDService` | `IPDService` | `Services/Implementations/IPDService.cs` | IPD admission CRUD, discharge |
-| `IWardService` | `WardService` | `Services/Implementations/WardService.cs` | Ward CRUD, bed tracking |
-| `IBedService` | `BedService` | `Services/Implementations/BedService.cs` | Bed CRUD, assign/release/transfer |
-| `IPrescriptionService` | `PrescriptionService` | `Services/Implementations/PrescriptionService.cs` | Prescriptions, medicines, pharmacy bills |
-
-### Diagnostic Module Services
-
-| Interface | Implementation | File | Purpose |
-|-----------|---------------|------|---------|
-| `ILabService` | `LabService` | `Services/Implementations/LabService.cs` | Lab test catalog, results, revenue |
-| `IRadiologyService` | `RadiologyService` | `Services/Implementations/RadiologyService.cs` | Radiology tests, results, revenue |
-
-### Specialized Module Services
-
-| Interface | Implementation | File | Purpose |
-|-----------|---------------|------|---------|
-| `IBloodBankService` | `BloodBankService` | `Services/Implementations/BloodBankService.cs` | Blood inventory, issuing |
-| `IOperationTheatreService` | `OperationTheatreService` | `Services/Implementations/OperationTheatreService.cs` | OT schedule CRUD |
-| `IReferralService` | `ReferralService` | `Services/Implementations/ReferralService.cs` | Referral CRUD, status |
-
-### Administrative Module Services
-
-| Interface | Implementation | File | Purpose |
-|-----------|---------------|------|---------|
-| `IAttendanceService` | `AttendanceService` | `Services/Implementations/AttendanceService.cs` | Staff attendance, check-in/out |
-| `ILeaveService` | `LeaveService` | `Services/Implementations/LeaveService.cs` | Leave types, requests, balances |
-| `IPayrollService` | `PayrollService` | `Services/Implementations/PayrollService.cs` | Payroll generation, payments |
-| `IFrontOfficeService` | `FrontOfficeService` | `Services/Implementations/FrontOfficeService.cs` | Visitors, complaints, dispatch |
-| `ICertificateService` | `CertificateService` | `Services/Implementations/CertificateService.cs` | Certificates & ID cards |
-| `IReportService` | `ReportService` | `Services/Implementations/ReportService.cs` | Department, financial, occupancy, custom reports |
-| `IReportTemplateService` | `ReportTemplateService` | `Services/Implementations/ReportTemplateService.cs` | Custom report templates |
-
-### Authorization & Modules
-
-| Interface | Implementation | File | Purpose |
-|-----------|---------------|------|---------|
-| `IAuthorizationService` | `AuthorizationService` | `Services/Implementations/AuthorizationService.cs` | Permission checks, role management |
-| `IModuleService` | `ModuleService` | `Services/Implementations/ModuleService.cs` | Module visibility, per-user access |
-
-### Patient Portal Services
-
-| Interface | Implementation | File | Purpose |
-|-----------|---------------|------|---------|
-| `IPatientPortalService` | `PatientPortalService` | `Services/Implementations/PatientPortalService.cs` | Patient self-service operations |
-
-### Chatbot / AI Services
-
-| Interface | Implementation | File | Purpose |
-|-----------|---------------|------|---------|
-| `IChatbotService` | `OpenAiChatbotService` | `Services/Implementations/OpenAiChatbotService.cs` | OpenAI chatbot |
-| `IChatbotModerationService` | `ChatbotModerationService` | `Services/Implementations/ChatbotModerationService.cs` | Content moderation |
-| `IChatbotPromptBuilder` | `ChatbotPromptBuilder` | `Services/Implementations/ChatbotPromptBuilder.cs` | System prompt construction |
-| `IChatbotKnowledgeService` | `ChatbotKnowledgeService` | `Services/Implementations/ChatbotKnowledgeService.cs` | Context retrieval |
-| `IChatbotConsentService` | `ChatbotConsentService` | `Services/Implementations/ChatbotConsentService.cs` | GDPR consent management |
-| `IChatbotPiiRedactionService` | `ChatbotPiiRedactionService` | `Services/Implementations/ChatbotPiiRedactionService.cs` | PII redaction |
-| `IChatbotDataCleanupService` | `ChatbotDataCleanupService` | `Services/Implementations/ChatbotDataCleanupService.cs` | Data cleanup |
-
-### Licensing Services
-
-| Interface | Implementation | File | Purpose |
-|-----------|---------------|------|---------|
-| `ILicenseService` | `LicenseService` | `Services/Implementations/LicenseService.cs` | License status, renewal, reminders |
-| `ILicenseFileService` | `LicenseFileService` | `Services/Implementations/LicenseFileService.cs` | License file validation & crypto |
-
-### Notification Services
-
-| Interface | Implementation | File | Purpose |
-|-----------|---------------|------|---------|
-| `IEmailNotificationProvider` | `SmtpEmailNotificationProvider` | `Services/Implementations/SmtpEmailNotificationProvider.cs` | SMTP email |
-| `ISmsNotificationProvider` | `TwilioSmsNotificationProvider` | `Services/Implementations/TwilioSmsNotificationProvider.cs` | Twilio SMS |
-| `ISmsNotificationProvider` | `SmsNotificationProviderRouter` | `Services/Implementations/SmsNotificationProviderRouter.cs` | SMS router |
-| `INotificationDeliveryAuditService` | `NotificationDeliveryAuditService` | `Services/Implementations/NotificationDeliveryAuditService.cs` | Delivery audit |
-| `ISystemNotificationService` | `SystemNotificationService` | `Services/Implementations/SystemNotificationService.cs` | In-app notifications |
-| `IPublicBookingNotificationService` | `PublicBookingNotificationService` | `Services/Implementations/PublicBookingNotificationService.cs` | Booking confirmations |
-
-### Infrastructure Services
-
-| Interface | Implementation | File | Purpose |
-|-----------|---------------|------|---------|
-| `IExportService` | `ExportService` | `Services/Implementations/ExportService.cs` | CSV, PDF, Excel export |
-| `ICacheService` | `CacheService` | `Services/Implementations/CacheService.cs` | Memory caching |
-| `IConcurrentSessionService` | `ConcurrentSessionService` | `Services/Implementations/ConcurrentSessionService.cs` | Session enforcement |
-| `ISmtpHealthService` | `SmtpHealthService` | `Services/Implementations/SmtpHealthService.cs` | SMTP health check |
-| `IPaymentGatewayService` | `PaymentGatewayService` | `Services/Implementations/PaymentGatewayService.cs` | Multi-gateway payments |
-| `IReportCatalogVisibilityService` | `ReportCatalogVisibilityService` | `Services/Implementations/ReportCatalogVisibilityService.cs` | Report visibility |
-| `IProfileImageService` | `ProfileImageService` | `Services/Implementations/ProfileImageService.cs` | Profile picture upload, delete, display |
-| `IMFAService` | `MFAService` | `Services/Implementations/MFAService.cs` | TOTP MFA with recovery codes |
-
-### UI Components
-
-| Component | File | Purpose |
-|-----------|------|---------|
-| `ProfileImageViewComponent` | `Components/ProfileImageViewComponent.cs` | Navbar profile picture display |
-
-### AccountController (Phase 3 additions)
-
-| Function | Purpose |
-|----------|---------|
-| `Profile()` [GET] | Display user profile with picture upload |
-| `UploadProfileImage(IFormFile)` [POST] | Upload profile picture (JPG/PNG, 2MB max) |
-| `DeleteProfileImage()` [POST] | Remove profile picture |
-
-### AccountController (Phase 4 — MFA)
-
-| Function | Purpose |
-|----------|---------|
-| `EnableMFA()` [GET] | Show QR code for MFA setup |
-| `CompleteMFASetup(string)` [POST] | Verify OTP and enable MFA |
-| `DisableMFA(string)` [POST] | Disable MFA after password verification |
-| `VerifyMFA()` [GET] | Show MFA code entry during login |
-| `VerifyMFA(MFAVerifyViewModel)` [POST] | Validate OTP/recovery code and complete login |
-| `TestMFA(string)` [POST] | AJAX: test OTP code validity |
-
-### AccountController (Forced Password Change)
-
-| Function | Purpose |
-|----------|---------|
-| `ForceChangePassword()` [GET] | Show forced password change page |
-| `ForceChangePassword(string,string,string)` [POST] | Change password and complete login |
-
-### Background & Utility Classes
-**File:** `Services/Implementations/`
-
-| Class | Purpose |
-|-------|---------|
-| `DatabaseInitializer` | Seeds identity roles, users, and initial DB schema on startup |
-| `DemoDataSeeder` | Idempotent seeding of realistic demo/dummy data |
-| `LicenseCryptoUtility` | Cryptographic payload canonicalization, signing, verification |
-| `LicenseReminderHostedService` | Background job: license expiry reminders |
-| `ChatbotDataCleanupHostedService` | Background job: cleanup expired chatbot data |
-| `AfricaTalkingSmsNotificationProvider` | Africa's Talking SMS gateway integration |
-
----
+| Class | Contract | File | Purpose |
+|---|---|---|---|
+| `PageContext` | – | `Services/Assistant/AssistantBrain.cs` | What the browser tells about the page the person is on. |
+| `AssistantPerson` | – | `Services/Assistant/AssistantBrain.cs` | Who asks. |
+| `AssistantPlan` | – | `Services/Assistant/AssistantBrain.cs` | Decides what the assistant answers. |
+| `AssistantBrain` | – | `Services/Assistant/AssistantBrain.cs` | Decides what the assistant answers. |
+| `AssistantModel` | IAssistantModel | `Services/Assistant/AssistantModel.cs` | Talks to the language model. |
+| `HelpIndex` | – | `Services/Assistant/HelpIndex.cs` | The assistant's knowledge. |
+| `PatientChart` | – | `Services/Clinical/ChartService.cs` | The longitudinal chart of a patient: safety information, history, observations, versioned notes and forms, consent, and confidential charts with emergency ("break-glass") access. |
+| `ChartService` | – | `Services/Clinical/ChartService.cs` | The longitudinal chart of a patient: safety information, history, observations, versioned notes and forms, consent, and confidential charts with emergency ("break-glass") access. |
+| `ClinicalRoles` | – | `Services/Clinical/ClinicalCommon.cs` | Shared building blocks of the clinical services: the acting user, role lists, number generation, settings, care-team notifications and errors that are safe to show to the user. |
+| `ClinicalUser` | – | `Services/Clinical/ClinicalCommon.cs` | The signed-in user, for attribution and role checks inside services. |
+| `ClinicalStore` | – | `Services/Clinical/ClinicalCommon.cs` | Data access helpers used by every clinical service. |
+| `ClinicalFormCatalog` | – | `Services/Clinical/ClinicalFormCatalog.cs` | Definitions of the structured clinical forms and of the specialist services that use them. |
+| `SpecialtyCatalog` | – | `Services/Clinical/ClinicalFormCatalog.cs` | Definitions of the structured clinical forms and of the specialist services that use them. |
+| `ClinicalRegistration` | – | `Services/Clinical/ClinicalRegistration.cs` | clinical registration |
+| `ClinicalSchema` | – | `Services/Clinical/ClinicalSchema.cs` | Brings an existing database up to the clinical model. |
+| `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.cs` | Clinical decision support. |
+| `EmergencyService` | – | `Services/Clinical/EmergencyService.cs` | Emergency visits from arrival and triage to discharge, admission or transfer. |
+| `ChartDoseRequest` | – | `Services/Clinical/MedicationAdministrationService.cs` | Electronic medication administration record (eMAR): which doses are due, and what happened to each of them. |
+| `MedicationAdministrationService` | – | `Services/Clinical/MedicationAdministrationService.cs` | Electronic medication administration record (eMAR): which doses are due, and what happened to each of them. |
+| `NursingService` | – | `Services/Clinical/NursingService.cs` | Ward nursing: who looks after whom, tasks, care plans, fluid balance and handovers. |
+| `ClinicalMonitorHostedService` | background job | `Services/Clinical/NursingService.cs` | Runs the safety checks every minute: new results, unanswered critical results and emergency waits. |
+| `OperationsService` | – | `Services/Clinical/OperationsService.cs` | Rules of the operational extensions: bed reservations, theatre team, laboratory quality control and analyser import, imaging workflow with PACS lookup, claim progress, infection surveillance and specialist cases. |
+| `OrderRequest` | – | `Services/Clinical/OrderService.cs` | Clinical orders. |
+| `OrderService` | – | `Services/Clinical/OrderService.cs` | Clinical orders. |
+| `ResultReviewService` | – | `Services/Clinical/ResultReviewService.cs` | Follow-up of completed laboratory and imaging results: every result is reviewed by a doctor, critical ones are notified at once and escalated until somebody answers. |
+| `SupplyService` | – | `Services/Clinical/SupplyAndRosterService.cs` | Purchase requests and orders, stock transfers between hospitals, and the staff roster. |
+| `RosterService` | – | `Services/Clinical/SupplyAndRosterService.cs` | Purchase requests and orders, stock transfers between hospitals, and the staff roster. |
+| `ConfidentialChartFilter` | IAsyncActionFilter | `Services/Filters/ConfidentialChartFilter.cs` | A confidential chart stays confidential on the pages that existed before the chart did: the patient's details and documents, outpatient visits, ward stays, discharge reports and test results. |
+| `LicenseExpiryFilter` | IAsyncActionFilter | `Services/Filters/LicenseExpiryFilter.cs` | Global action filter that enforces license-expiry access rules: - Admin: can only access Account/LicenseExpired, Account/RequestLicenseFile, Account/Logout - Staff who treat patients: keep the care pages (LicenseContinuity); other pages explain why they are closed - Other non-privileged roles: are signed out with a message - SuperAdmin and Patient: always allowed through |
+| `AfricaTalkingSmsNotificationProvider` | – | `Services/Implementations/AfricaTalkingSmsNotificationProvider.cs` | africa talking sms notification provider |
+| `AppointmentService` | IAppointmentService | `Services/Implementations/AppointmentService.cs` | Appointment CRUD, filtering |
+| `AppRoles` | – | `Services/Implementations/AppRoles.cs` | Role lists for [Authorize(Roles = ...)] (compile-time constants). |
+| `AttendanceService` | IAttendanceService | `Services/Implementations/AttendanceService.cs` | Staff attendance, check-in/out |
+| `AuditRetentionHostedService` | background job | `Services/Implementations/AuditRetentionHostedService.cs` | Once a day, deletes audit and user-action logs older than the configured retention period. |
+| `AuditService` | IAuditService | `Services/Implementations/AuditService.cs` | Activity logging, audit queries |
+| `AuthorizationService` | – | `Services/Implementations/AuthorizationService.cs` | Permission checks, role management |
+| `BedService` | IBedService | `Services/Implementations/BedService.cs` | Bed CRUD, assign/release/transfer |
+| `BillingService` | IBillingService | `Services/Implementations/BillingService.cs` | Bill CRUD, payments, revenue |
+| `BloodBankService` | IBloodBankService | `Services/Implementations/BloodBankService.cs` | Blood inventory, issuing |
+| `Branding` | – | `Services/Implementations/Branding.cs` | The Medyx logo on system-generated documents – PDF reports, invoices and lists, Excel exports, printed receipts (HTML) and ESC/POS network receipts (pre-rendered raster image). |
+| `CacheService` | ICacheService | `Services/Implementations/CacheService.cs` | Memory caching |
+| `CertificateService` | ICertificateService | `Services/Implementations/CertificateService.cs` | Certificates & ID cards |
+| `ChatbotConsentService` | IChatbotConsentService | `Services/Implementations/ChatbotConsentService.cs` | GDPR consent management |
+| `ChatbotDataCleanupHostedService` | background job | `Services/Implementations/ChatbotDataCleanupHostedService.cs` | chatbot data cleanup hosted service |
+| `ChatbotDataCleanupService` | IChatbotDataCleanupService | `Services/Implementations/ChatbotDataCleanupService.cs` | Data cleanup |
+| `ChatbotKnowledgeService` | IChatbotKnowledgeService | `Services/Implementations/ChatbotKnowledgeService.cs` | Context retrieval |
+| `ChatbotModerationService` | IChatbotModerationService | `Services/Implementations/ChatbotModerationService.cs` | Content moderation |
+| `ChatbotPiiRedactionService` | IChatbotPiiRedactionService | `Services/Implementations/ChatbotPiiRedactionService.cs` | PII redaction |
+| `ChatbotService` | IChatbotService | `Services/Implementations/ChatbotService.cs` | One question to the assistant from start to end: switches and limits, safety, what the person may see, the answer (AssistantBrain, optionally worded by the local model), and the record of the conversation. |
+| `Code128Barcode` | – | `Services/Implementations/Code128Barcode.cs` | Code 128 (subset B) barcode as inline SVG, generated on the server so labels print without internet access. |
+| `ConcurrentSessionService` | IConcurrentSessionService | `Services/Implementations/ConcurrentSessionService.cs` | Session enforcement |
+| `DatabaseBackupService` | IDatabaseBackupService | `Services/Implementations/DatabaseBackupService.cs` | "Back up now": a full COPY_ONLY backup of the application database to a folder on the database server, verified with RESTORE VERIFYONLY and recorded in DatabaseBackups. |
+| `DatabaseInitializer` | – | `Services/Implementations/DatabaseInitializer.cs` | database initializer |
+| `DemoDataSeeder` | – | `Services/Implementations/DemoDataSeeder.cs` | Seeds realistic demo/dummy data for development and testing. |
+| `DischargeService` | IDischargeService | `Services/Implementations/DischargeService.cs` | Discharging in-patients and their discharge reports. |
+| `ExportService` | IExportService | `Services/Implementations/ExportService.cs` | CSV, PDF, Excel export |
+| `FileService` | IFileService | `Services/Implementations/FileService.cs` | File upload/download/delete |
+| `FrontOfficeService` | IFrontOfficeService | `Services/Implementations/FrontOfficeService.cs` | Visitors, complaints, dispatch |
+| `HospitalContext` | IHospitalContext | `Services/Implementations/HospitalContext.cs` | Per-request holder for the active hospital. |
+| `HospitalSetup` | – | `Services/Implementations/HospitalSetup.cs` | Records every hospital of the group needs from the start (multi-hospital). |
+| `IPDService` | IIPDService | `Services/Implementations/IPDService.cs` | IPD admission CRUD, discharge |
+| `LabService` | ILabService | `Services/Implementations/LabService.cs` | Lab test catalog, results, revenue |
+| `LabTraceabilityService` | – | `Services/Implementations/LabTraceabilityService.cs` | Specimen traceability (ISO 15189): accession numbers, chain-of-custody events and the electronic sign-off signature of lab results. |
+| `LeaveService` | ILeaveService | `Services/Implementations/LeaveService.cs` | Leave types, requests, balances |
+| `LicenseFileService` | ILicenseFileService | `Services/Implementations/LicenseFileService.cs` | License file validation & crypto |
+| `LicenseReminderHostedService` | background job | `Services/Implementations/LicenseReminderHostedService.cs` | license reminder hosted service |
+| `LicenseService` | ILicenseService | `Services/Implementations/LicenseService.cs` | License status, renewal, reminders |
+| `MedicalRecordService` | IMedicalRecordService | `Services/Implementations/MedicalRecordService.cs` | Keeps the patient's medical records (shown to staff and in the patient portal) in step with OPD visits and IPD admissions: one record per visit/admission, created, updated and removed with its source. |
+| `MFAService` | IMFAService | `Services/Implementations/MFAService.cs` | TOTP MFA with recovery codes |
+| `ModuleService` | IModuleService | `Services/Implementations/ModuleService.cs` | Module visibility, per-user access |
+| `NavAccessService` | INavAccessService | `Services/Implementations/NavAccessService.cs` | Decides whether a navigation link should be shown, using the same authorization rules ([Authorize] roles/policies and in-action permission checks) that apply when the link is opened. |
+| `NetworkPrintService` | INetworkPrintService | `Services/Implementations/NetworkPrintService.cs` | Sends print jobs straight to printers on the network: IP printers receive the data on their raw port (9100, "JetDirect"), Windows-shared LAN printers (\\COMPUTER\Printer) receive it through the Windows print share. |
+| `NotificationDeliveryAuditService` | INotificationDeliveryAuditService | `Services/Implementations/NotificationDeliveryAuditService.cs` | Delivery audit |
+| `OPDService` | IOPDService | `Services/Implementations/OPDService.cs` | OPD visit CRUD, revenue |
+| `OperationTheatreService` | IOperationTheatreService | `Services/Implementations/OperationTheatreService.cs` | OT schedule CRUD |
+| `PatientDocumentService` | – | `Services/Implementations/PatientDocumentService.cs` | Stores patient documents outside wwwroot (App_Data/PatientDocuments) after checking type, size and file signature, and records a SHA-256 fingerprint of each file. |
+| `PatientPortalService` | IPatientPortalService | `Services/Implementations/PatientPortalService.cs` | Patient self-service operations |
+| `PatientService` | IPatientService | `Services/Implementations/PatientService.cs` | Patient CRUD, search |
+| `PaymentGatewayService` | IPaymentGatewayService | `Services/Implementations/PaymentGatewayService.cs` | Multi-gateway payments |
+| `PayrollService` | IPayrollService | `Services/Implementations/PayrollService.cs` | Payroll generation, payments |
+| `PrescriptionService` | IPrescriptionService | `Services/Implementations/PrescriptionService.cs` | Prescriptions, medicines, pharmacy bills |
+| `ProfileImageService` | IProfileImageService | `Services/Implementations/ProfileImageService.cs` | Profile picture upload, delete, display |
+| `PublicBookingNotificationService` | IPublicBookingNotificationService | `Services/Implementations/PublicBookingNotificationService.cs` | Booking confirmations |
+| `QualityService` | – | `Services/Implementations/QualityService.cs` | Shared helpers for the quality module: numbering, document file storage and staff look-ups. |
+| `RadiologyService` | IRadiologyService | `Services/Implementations/RadiologyService.cs` | Radiology tests, results, revenue |
+| `ReceiptPrintService` | IReceiptPrintService | `Services/Implementations/ReceiptPrintService.cs` | receipt print service |
+| `ReferralService` | IReferralService | `Services/Implementations/ReferralService.cs` | Referral CRUD, status |
+| `ReportCatalogVisibilityService` | IReportCatalogVisibilityService | `Services/Implementations/ReportCatalogVisibilityService.cs` | Report visibility |
+| `ReportEngine` | IReportEngine | `Services/Implementations/ReportEngine.cs` | The hospital's reports, built from live data. |
+| `ReportService` | IReportService | `Services/Implementations/ReportService.cs` | Department, financial, occupancy, custom reports |
+| `ReportTemplateService` | IReportTemplateService | `Services/Implementations/ReportTemplateService.cs` | Custom report templates |
+| `ScheduledReportRunner` | – | `Services/Implementations/ScheduledReportRunner.cs` | Produces the reports people have scheduled. |
+| `ScheduledReportHostedService` | background job | `Services/Implementations/ScheduledReportRunner.cs` | Produces the reports people have scheduled. |
+| `SecurityPolicyService` | ISecurityPolicyService | `Services/Implementations/SecurityPolicyService.cs` | security policy service |
+| `SettingService` | ISettingService | `Services/Implementations/SettingService.cs` | Hospital settings, feature toggles, language config |
+| `SmsLogNotificationProvider` | ISmsNotificationProvider | `Services/Implementations/SmsLogNotificationProvider.cs` | sms log notification provider |
+| `SmsNotificationProviderRouter` | ISmsNotificationProvider | `Services/Implementations/SmsNotificationProviderRouter.cs` | SMS router |
+| `SmtpEmailNotificationProvider` | IEmailNotificationProvider | `Services/Implementations/SmtpEmailNotificationProvider.cs` | SMTP email |
+| `SmtpHealthService` | ISmtpHealthService | `Services/Implementations/SmtpHealthService.cs` | SMTP health check |
+| `StaffService` | IStaffService | `Services/Implementations/StaffService.cs` | Staff CRUD, passwords, roles, statistics |
+| `SystemNotificationService` | ISystemNotificationService | `Services/Implementations/SystemNotificationService.cs` | In-app notifications |
+| `ThemePalette` | – | `Services/Implementations/ThemePalette.cs` | Readable colours for every workspace theme. |
+| `TwilioSmsNotificationProvider` | ISmsNotificationProvider | `Services/Implementations/TwilioSmsNotificationProvider.cs` | Twilio SMS |
+| `WardService` | IWardService | `Services/Implementations/WardService.cs` | Ward CRUD, bed tracking |
+| `Year2026SampleDataSeeder` | – | `Services/Implementations/Year2026SampleDataSeeder.cs` | Sample records for January to October 2026 in every module (all hospitals of the group), so the dashboards, lists and reports of the current year have data: appointments, OPD visits with bills and payments, admissions with discharge reports and IPD bills, laboratory and radiology, pharmacy, operations, referrals, insurance claims, blood bank, ambulance, births and deaths, front office, HR (leave, payroll, training), quality, equipment, live consultations and website appointment requests. |
+| `PaymentGatewayRequest` | – | `Services/Interfaces/IPaymentGatewayService.cs` | payment gateway request |
+| `DoctorAvailability` | – | `Services/Interfaces/IServices.cs` | doctor availability |
+| `Notification` | – | `Services/Interfaces/IServices.cs` | notification |
+| `BedManagementSummary` | – | `Services/Interfaces/IServices.cs` | bed management summary |
+| `UserModuleAccessRow` | – | `Services/Interfaces/IServices.cs` | Flat projection used in the module-management UI. |
+| `AdminMfaEnforcementMiddleware` | – | `Extensions/AdminMfaEnforcementMiddleware.cs` | Security policy "Require two-step login for Admin and SuperAdmin": a signed-in admin who has not set up two-step login can only open the set-up page (and sign out) until it is done. |
+| `PermissionRequirement` | IAuthorizationRequirement | `Extensions/AuthorizationExtensions.cs` | permission requirement |
+| `PermissionAuthorizationHandler` | – | `Extensions/AuthorizationExtensions.cs` | permission authorization handler |
+| `AuthorizationExtensions` | – | `Extensions/AuthorizationExtensions.cs` | authorization extensions |
+| `PermissionAuthorizationPolicyProvider` | – | `Extensions/AuthorizationExtensions.cs` | permission authorization policy provider |
+| `PermissionAuthorizeAttribute` | – | `Extensions/AuthorizationExtensions.cs` | permission authorize attribute |
+| `PermissionFilter` | IAsyncAuthorizationFilter | `Extensions/AuthorizationExtensions.cs` | permission filter |
+| `ClaimsPrincipalExtensions` | – | `Extensions/AuthorizationExtensions.cs` | claims principal extensions |
+| `ClinicalUi` | – | `Extensions/ClinicalUi.cs` | Small display helpers shared by the clinical pages. |
+| `DateRange` | – | `Extensions/DateRange.cs` | Helpers for date-range filters. |
+| `HospitalContextMiddleware` | – | `Extensions/HospitalContextMiddleware.cs` | Works out which hospital of the group the signed-in staff member is working in and fills the per-request . |
+| `HospitalCurrencyMiddleware` | – | `Extensions/HospitalCurrencyMiddleware.cs` | Shows money in the hospital's currency everywhere. |
+| `HtmlHelperExtensions` | – | `Extensions/HtmlHelperExtensions.cs` | html helper extensions |
+| `HumanizedDisplayNameProvider` | IDisplayMetadataProvider | `Extensions/HumanizedDisplayNameProvider.cs` | Forms show readable field labels and validation messages ("Date of birth", "Doctor") for properties that have no [Display]/[DisplayName] attribute, instead of the raw property name ("DateOfBirth", "DoctorId"). |
+| `LicenseContinuity` | – | `Extensions/LicenseContinuity.cs` | What stays available when a licence lapses. |
+| `LicenseEnforcementMiddleware` | – | `Extensions/LicenseEnforcementMiddleware.cs` | license enforcement middleware |
+| `MinutePrecisionInputTagHelper` | – | `Extensions/MinutePrecisionInputTagHelper.cs` | Date-time and time fields are filled in to the minute. |
+| `ModuleEntitlementMiddleware` | – | `Extensions/ModuleEntitlementMiddleware.cs` | module entitlement middleware |
+| `ProtectedFilesMiddleware` | – | `Extensions/ProtectedFilesMiddleware.cs` | Radiology images and download files lie in the web folder, where every file is public. |
+| `SecurityHeadersExtensions` | – | `Extensions/SecurityHeadersMiddleware.cs` | Security middleware for enforcing HTTP security headers and protections. |
+| `RateLimitingMiddleware` | – | `Extensions/SecurityHeadersMiddleware.cs` | Rate limiting middleware to prevent brute force attacks and DDoS. |
+| `InputValidationMiddleware` | – | `Extensions/SecurityHeadersMiddleware.cs` | Input validation middleware for sanitizing and validating request data. |
+| `ApiSecurityMiddleware` | – | `Extensions/SecurityHeadersMiddleware.cs` | Middleware for validating and enforcing API security policies. |
+| `SecurityMiddlewareExtensions` | – | `Extensions/SecurityHeadersMiddleware.cs` | Extension methods to register security middleware. |
 
 ## Summary
 
-| Category | Count |
-|----------|-------|
-| Main Controllers | 31 |
-| Patient Portal Controllers | 3 |
-| Total Controller Actions | ~300 |
-| Service Interfaces | 49 |
-| Service Implementations | 51 |
-| Background/Hosted Services | 2 |
-| Utility/Seeder Classes | 4 |
+| What | Count |
+|---|---|
+| Controllers | 79 |
+| Actions | 713 |
+| Service classes | 134 |

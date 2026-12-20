@@ -2,7 +2,8 @@
 
 This folder contains the database scripts and the test / automation scripts for MedyxHMS.
 
-The database scripts match the current application: 117 tables, 132 foreign keys, the report
+The database scripts match the current application: the tables of the version before December 2026 (117; the application adds the 39 tables of the
+clinical modules at its first start), 132 foreign keys, the report
 procedures and the reporting indexes (October 2026: discharge reports `DischargeSummaries` and the My Profile
 columns of `AspNetUsers` – gender, date of birth, address, city, emergency contact, about). All of them are **safe to run more than once** and print a
 `Note:` line (instead of stopping) for anything an existing database prevents.
@@ -14,29 +15,33 @@ dashes or accents correctly – no `-f 65001` switch is needed. Keep that encodi
 
 ## 🚀 New installation
 
+With a recent `sqlcmd` (ODBC driver 18) add `-C` when the server has no trusted certificate.
+
 Run these **in order** (SQL Server 2017 or later; `-b` stops at the first error):
 
 | # | Script | Command | What it does |
 |---|--------|---------|--------------|
-| 1 | `New-Database.sql` | `sqlcmd -S <server> -E -b -i New-Database.sql` | Creates the database `MedyxHMS` and the full schema, then the **baseline data** the application needs: 12 roles with their permissions, 30 modules, 120 settings, the default hospital *Main Hospital*, the public website pages/menu and the SuperAdmin account. |
+| 1 | `New-Database.sql` | `sqlcmd -S <server> -E -b -i New-Database.sql` | Creates the database `MedyxHMS` and the full schema, then the **baseline data** the application needs: 12 roles with their permissions, 30 modules (the application adds 7 more), 120 settings, the default hospital *Main Hospital*, the public website pages/menu and the SuperAdmin account. |
 | 1 (alt.) | `New-Database-Empty.sql` | `sqlcmd -S <server> -E -b -i New-Database-Empty.sql` | Same schema, **no data**. The application inserts the baseline data itself the first time it starts. |
 | 2 | `StoredProcedures_Reports.sql` | `sqlcmd -S <server> -E -b -d MedyxHMS -i StoredProcedures_Reports.sql` | Report stored procedures. Optional: the application runs this file at every start-up. |
 | 3 | `CreateIndexes.sql` | `sqlcmd -S <server> -E -b -d MedyxHMS -i CreateIndexes.sql` | Extra indexes for dashboards and reports (dates, business keys). Optional, recommended. |
 | 4 | `SeedDemoData.sql` | `sqlcmd -S <server> -E -b -d MedyxHMS -i SeedDemoData.sql` | Demo data (departments, doctors, patients, appointments, OPD/IPD, bills, pharmacy, lab, radiology, blood bank, front office, HR, OT, referrals), **three hospitals** (Main Hospital – Lahore, City General Hospital – Islamabad, Karachi Care Hospital – Karachi) with their own accounts, wards, beds and recent activity, **inventory** (vendors, stock items per hospital, stock movements, purchase bills), the currency **PKR** and the test account `tester` (every role except SuperAdmin, all three hospitals, no two-step login). Optional — demo / test databases only. |
 
-**SuperAdmin sign-in** (database from `New-Database.sql`): `superadmin` / `SuperAdmin@123!`.
+**SuperAdmin sign-in** (database from `New-Database.sql`): `superadmin` with the initial default password
+(`Services/Implementations/DatabaseInitializer.cs`).
 Change the password after the first sign-in (My Profile); administrators must set up two-step login
 (authenticator app) at the first sign-in. With `New-Database-Empty.sql` the application creates the
 SuperAdmin with the password in `Seeding:SuperAdminInitialPassword` (appsettings), or generates one and
 writes it to the log once.
 
 **Test accounts (development only):** when the application runs with `Seeding:UatAccounts = true`
-(appsettings.Development.json) it creates one account per role, all with the password `UatRole@123!`.
+(appsettings.Development.json) it creates one account per role, all with the test password written in
+`Services/Implementations/DatabaseInitializer.cs`.
 Staff sign in at `/Account/Login`, the patient at `/PatientPortal/Account/Login`.
 
 | User name | Role | Start page |
 |-----------|------|------------|
-| `superadmin` (password `SuperAdmin@123!`) | SuperAdmin | Dashboard |
+| `superadmin` | SuperAdmin | Dashboard |
 | `admin.uat` | Admin | Dashboard |
 | `doctor.uat` | Doctor | OPD |
 | `nurse.uat` | Nurse | IPD |
@@ -44,9 +49,9 @@ Staff sign in at `/Account/Login`, the patient at `/PatientPortal/Account/Login`
 | `receptionist.uat` | Receptionist | Front Office |
 | `multirole.uat` | Doctor + Nurse | OPD |
 | `patient.uat` | Patient (portal) | Patient Portal |
-| `tester` (password `Tester@123!`) | **every role except SuperAdmin** (Admin, Doctor, Nurse, Staff, Receptionist, Pharmacist, LabTechnician, Pathologist, Radiologist, Accountant) – created by `SeedDemoData.sql`; works in all three hospitals and chooses one on the sign-in page | Dashboard |
+| `tester` (password in the header of `SeedDemoData.sql`) | **every role except SuperAdmin** (Admin, Doctor, Nurse, Staff, Receptionist, Pharmacist, LabTechnician, Pathologist, Radiologist, Accountant) – created by `SeedDemoData.sql`; works in all three hospitals and chooses one on the sign-in page | Dashboard |
 
-**Hospital accounts (demo data, `SeedDemoData.sql`):** password `Hospital@123!` for all of them.
+**Hospital accounts (demo data, `SeedDemoData.sql`):** one password for all of them, written in that script.
 Each account works only in its own hospital; the hospital is chosen on the sign-in page when an account
 has more than one.
 

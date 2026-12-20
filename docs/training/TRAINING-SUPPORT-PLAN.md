@@ -55,7 +55,7 @@ This document covers the remaining Step 5.2 non-code operational tasks:
 - understand one-time verification key consumption policy
 
 Reference guide:
-- [user guides/MedyxHMS-LIC.md](../user%20guides/MedyxHMS-LIC.md) — Licensing tool guide
+- [LICENCE-TOOL.md](../reference/LICENCE-TOOL.md) — Licensing tool guide
 
 ## Support Escalation Model
 

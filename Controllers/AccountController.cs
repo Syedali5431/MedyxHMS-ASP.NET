@@ -378,6 +378,12 @@ namespace MedyxHMS.Controllers
                                 // Admin may log in but is limited to the license-expired page
                                 return RedirectToAction(nameof(LicenseExpired));
                             }
+                            else if (snapshot.License.Id > 0 && MedyxHMS.Extensions.LicenseContinuity.IsCareRole(model.SelectedRole))
+                            {
+                                // Patients must be cared for: care staff work on with the care pages only.
+                                await _auditService.LogActivityAsync(user.Id, "LOGIN_LICENSE_CONTINUITY", "User", user.Id);
+                                return await RedirectToLocalAsync(user, model.SelectedRole, returnUrl, careOnly: true);
+                            }
                             else
                             {
                                 // All other roles cannot log in when license is expired
@@ -486,7 +492,7 @@ namespace MedyxHMS.Controllers
             return View();
         }
 
-        private async Task<IActionResult> RedirectToLocalAsync(ApplicationUser user, string? selectedRole, string? returnUrl)
+        private async Task<IActionResult> RedirectToLocalAsync(ApplicationUser user, string? selectedRole, string? returnUrl, bool careOnly = false)
         {
             // Resolve active role first so we can validate the returnUrl against it.
             var roleToUse = selectedRole;
@@ -513,13 +519,14 @@ namespace MedyxHMS.Controllers
                 "SuperAdmin"    => LocalRedirect("/Dashboard"),
                 "Admin"         => LocalRedirect("/Dashboard"),
                 "Patient"       => LocalRedirect("/PatientPortal/Dashboard"),
-                "Receptionist"  => LocalRedirect("/FrontOffice"),
+                "Receptionist"  => LocalRedirect(careOnly ? "/Emergency" : "/FrontOffice"),
                 "Accountant"    => LocalRedirect("/Billing"),
                 "Pharmacist"    => LocalRedirect("/Prescription"),
                 "Nurse"         => LocalRedirect("/IPD"),
                 "Doctor"        => LocalRedirect("/OPD"),
                 "LabTechnician" => LocalRedirect("/Lab"),
                 "Radiologist"   => LocalRedirect("/Radiology"),
+                "Pathologist"   => LocalRedirect("/Lab"),
                 "Staff"         => LocalRedirect("/Dashboard"),
                 _               => LocalRedirect("/Dashboard"),
             };

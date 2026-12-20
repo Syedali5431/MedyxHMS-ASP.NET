@@ -10,6 +10,7 @@ namespace MedyxHMS.Services.Filters
     /// <summary>
     /// Global action filter that enforces license-expiry access rules:
     /// - Admin: can only access Account/LicenseExpired, Account/RequestLicenseFile, Account/Logout
+    /// - Staff who treat patients: keep the care pages (LicenseContinuity); other pages explain why they are closed
     /// - Other non-privileged roles: are signed out with a message
     /// - SuperAdmin and Patient: always allowed through
     /// </summary>
@@ -91,6 +92,18 @@ namespace MedyxHMS.Services.Filters
 
                 // Redirect Admin to LicenseExpired for all other requests
                 context.Result = new RedirectToActionResult("LicenseExpired", "Account", null);
+                return;
+            }
+            else if (snapshot.License.Id > 0 && MedyxHMS.Extensions.LicenseContinuity.IsCareUser(user))
+            {
+                var path = context.HttpContext.Request.Path.Value ?? string.Empty;
+                if (MedyxHMS.Extensions.LicenseContinuity.Allows(user, path))
+                {
+                    context.HttpContext.Items["LicenseContinuity"] = true;
+                    await next();
+                    return;
+                }
+                context.Result = new RedirectResult("/License/Expired");
                 return;
             }
             else

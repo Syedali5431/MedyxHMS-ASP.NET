@@ -1,0 +1,22 @@
+@model List<ResultReview>
+@{ ViewData["Title"] = "Results to Review"; string show = ViewBag.Show; int critical = ViewBag.CriticalWaiting; var restricted = (HashSet<int>)ViewBag.Restricted; }
+<div class="container-fluid mt-3">
+    <h1 class="h4"><i class="fas fa-inbox text-primary me-2"></i>Results</h1>
+    <p class="text-muted">Every finished laboratory and imaging result waits here until a doctor has reviewed it. Critical results that nobody answers are escalated.</p>
+    <div class="d-flex gap-2 mb-3">@foreach (var s in new[] { ("waiting", "To review"), ("critical", $"Critical ({critical})"), ("reviewed", "Reviewed") }) { <a class="btn btn-sm @(show == s.Item1 ? "btn-primary" : "btn-outline-primary")" href="?show=@s.Item1">@s.Item2</a> }</div>
+    @foreach (var r in Model)
+    {
+        var hidden = restricted.Contains(r.PatientId);
+        <div class="card shadow-sm mb-2 @(r.IsCritical && r.Status == ResultReview.AwaitingReview ? "border-danger border-2" : "")"><div class="card-body row g-2 align-items-center">
+            <div class="col-lg-7"><strong>@(r.LabResult?.LabTest?.TestName ?? r.RadiologyResult?.RadiologyTest?.TestName)</strong> @if (r.IsCritical) { @ClinicalUi.Badge("Critical") } @if (r.EscalationLevel > 0) { <span class="badge bg-dark">Escalated</span> }
+                @if (hidden) { <div><a href="/ClinicalChart/Chart/@r.PatientId">Confidential chart @r.Patient.PatientId</a></div> }
+                else { <div><a href="/ClinicalChart/Chart/@r.PatientId">@r.Patient.FirstName @r.Patient.LastName</a> <span class="small text-muted">@r.Patient.PatientId</span></div>
+                    @if (r.LabResult != null) { <div class="fs-5">@r.LabResult.ResultValue @r.LabResult.Unit <span class="small text-muted">normal @r.LabResult.NormalRange · @r.LabResult.Interpretation</span></div> } else { <div class="note-body">@r.RadiologyResult?.Findings</div><div>@r.RadiologyResult?.Impression</div> } }
+                @if (r.IsCritical) { <div class="text-danger">@r.CriticalReason</div> }<div class="small text-muted">Ready since @ClinicalUi.When(r.CreatedAt)</div></div>
+            <div class="col-lg-5">@if (r.Status == ResultReview.Acknowledged) { <div>@r.ActionTaken</div><div class="small text-muted">Reviewed by @r.AcknowledgedBy, @ClinicalUi.When(r.AcknowledgedAt)</div> }
+                else if (User.IsInRole("Doctor") && !hidden) { <form method="post" asp-action="Acknowledge" class="input-group"><input type="hidden" name="id" value="@r.Id" /><input name="actionTaken" required="@r.IsCritical" maxlength="1000" class="form-control" placeholder="@(r.IsCritical ? "What will you do? (needed)" : "Comment")" aria-label="Action" /><button class="btn btn-success" type="submit">Reviewed</button></form> }
+                else { <span class="text-muted">Waiting for a doctor</span> }</div>
+        </div></div>
+    }
+    @if (!Model.Any()) { <div class="alert alert-light border text-center">No results here.</div> }
+</div>

@@ -34,7 +34,8 @@ namespace MedyxHMS.Services.Implementations
                 Provider = (provider ?? string.Empty).Trim(),
                 Recipient = (recipient ?? string.Empty).Trim(),
                 Subject = string.IsNullOrWhiteSpace(subject) ? null : subject.Trim(),
-                MessageBody = messageBody ?? string.Empty,
+                // A password link in the log would let a reader take over the account.
+                MessageBody = System.Text.RegularExpressions.Regex.Replace(messageBody ?? string.Empty, @"(?i)([?&](?:token|code)=)[^&\s""<]+", "$1[removed]"),
                 Status = (status ?? string.Empty).Trim(),
                 ProviderResponse = string.IsNullOrWhiteSpace(providerResponse)
                     ? null

@@ -400,11 +400,31 @@ namespace MedyxHMS.Controllers
         [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> GeneratedReports(string? reportType, DateTime? startDate, DateTime? endDate)
         {
-            var model = await _reportService.GetGeneratedReportsAsync(reportType, startDate, endDate);
+            var model = (await _reportService.GetGeneratedReportsAsync(reportType, startDate, endDate)).Where(OwnsReport).ToList();
             ViewData["ReportType"] = reportType;
             ViewData["StartDate"] = startDate;
             ViewData["EndDate"] = endDate;
             return View(model);
+        }
+
+        // The archive holds figures of the owner's hospital, so only the owner and a SuperAdmin see them.
+        private bool OwnsReport(GeneratedReport report) => User.IsInRole("SuperAdmin") || report.GeneratedBy == User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        private string StoredFile(int id)
+        {
+            var path = MedyxHMS.Services.Implementations.ScheduledReportRunner.FileOf(HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>(), id);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            return path;
+        }
+
+        [HttpGet]
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        public async Task<IActionResult> DownloadReport(int id)
+        {
+            var report = await _reportService.GetGeneratedReportByIdAsync(id);
+            if (report == null || !OwnsReport(report) || !System.IO.File.Exists(StoredFile(id))) return NotFound();
+            await _audit.LogActivityAsync(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty, "REPORT_DOWNLOADED", nameof(GeneratedReport), id.ToString());
+            return PhysicalFile(StoredFile(id), "application/pdf", $"{report.ReportType}-{report.ToDate:yyyy-MM-dd}.pdf");
         }
 
         [HttpGet]
@@ -412,7 +432,7 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> EditReport(int id)
         {
             var model = await _reportService.GetGeneratedReportByIdAsync(id);
-            if (model == null)
+            if (model == null || !OwnsReport(model))
             {
                 return NotFound();
             }
@@ -425,7 +445,13 @@ namespace MedyxHMS.Controllers
         [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> EditReport(GeneratedReport model)
         {
-            await _reportService.SaveReportAsync(model);
+            // Only what the form shows can be changed: not the owner and not where the file lies.
+            var report = await _reportService.GetGeneratedReportByIdAsync(model.Id);
+            if (report == null || !OwnsReport(report)) return NotFound();
+            report.ReportName = model.ReportName;
+            report.Description = model.Description ?? string.Empty;
+            report.Status = model.Status;
+            await _reportService.SaveReportAsync(report);
             TempData["SuccessMessage"] = "Report updated successfully.";
             return RedirectToAction(nameof(GeneratedReports));
         }
@@ -435,6 +461,9 @@ namespace MedyxHMS.Controllers
         [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> DeleteReport(int id)
         {
+            var report = await _reportService.GetGeneratedReportByIdAsync(id);
+            if (report == null || !OwnsReport(report)) return NotFound();
+            System.IO.File.Delete(StoredFile(id));
             var deleted = await _reportService.DeleteGeneratedReportAsync(id);
             TempData[deleted ? "SuccessMessage" : "ErrorMessage"] = deleted
                 ? "Report deleted successfully."

@@ -1,0 +1,29 @@
+using MedyxHMS.Data;
+using MedyxHMS.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+// Purpose: The strip at the top of every clinical page: who the patient is and which allergies they have, so that nobody
+// works on the wrong chart.
+namespace MedyxHMS.Components
+{
+    public sealed record PatientBannerModel(Patient Patient, List<PatientAllergy> Allergies, List<string> LegacyAllergies, bool Restricted, IPDAdmission? Admission, int OpenAlerts);
+
+    public class PatientBannerViewComponent : ViewComponent
+    {
+        private readonly ApplicationDbContext _db;
+        public PatientBannerViewComponent(ApplicationDbContext db) => _db = db;
+
+        public async Task<IViewComponentResult> InvokeAsync(int patientId, bool allergiesOnly = false)
+        {
+            var patient = await _db.Patients.AsNoTracking().FirstOrDefaultAsync(p => p.Id == patientId);
+            if (patient == null) return Content("");
+            return View(allergiesOnly ? "Allergies" : "Default", new PatientBannerModel(patient,
+                await _db.PatientAllergies.AsNoTracking().Where(a => a.PatientId == patientId && a.Status == "Active").OrderBy(a => a.Substance).ToListAsync(),
+                MedyxHMS.Services.Clinical.DecisionSupportService.LegacyAllergies(patient.Allergies).ToList(),
+                await _db.PatientRestrictions.AnyAsync(r => r.PatientId == patientId && r.IsActive),
+                await _db.IPDAdmissions.AsNoTracking().Include(a => a.Bed).ThenInclude(b => b.Ward).Include(a => a.Doctor).FirstOrDefaultAsync(a => a.PatientId == patientId && a.Status == "Admitted"),
+                await _db.ClinicalAlerts.CountAsync(a => a.PatientId == patientId && a.Status == ClinicalAlert.Open)));
+        }
+    }
+}

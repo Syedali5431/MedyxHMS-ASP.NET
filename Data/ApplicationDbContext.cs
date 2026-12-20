@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 // Purpose: Contains application code for ApplicationDbContext and its related runtime behavior.
 namespace MedyxHMS.Data
 {
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+    public partial class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         private readonly IHospitalContext? _hospitalContext;
 
@@ -221,6 +221,9 @@ namespace MedyxHMS.Data
 
             // Discharge reports of in-patient admissions
             ConfigureDischargeSummaries(modelBuilder);
+
+            // Clinical chart, emergency, nursing, orders, results and operations (ApplicationDbContext.Clinical.cs)
+            ConfigureClinical(modelBuilder);
 
             // Seed initial data
             SeedInitialData(modelBuilder);
@@ -1016,6 +1019,7 @@ namespace MedyxHMS.Data
         {
             CoalesceNullStringsToEmpty();
             KeepCreationDates();
+            RecordBedEvents();
             await AssignHospitalAsync(async: true, cancellationToken);
             return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }

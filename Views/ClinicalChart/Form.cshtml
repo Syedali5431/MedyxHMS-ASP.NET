@@ -1,0 +1,35 @@
+@model MedyxHMS.Controllers.FormPage
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = Model.Form.Title;
+    string Value(string key) => Model.Answers.TryGetValue(key, out var v) ? v : "";
+}
+<div class="container-fluid mt-3" style="max-width:1000px">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = Model.PatientId })
+    <h1 class="h4">@Model.Form.Title</h1>
+    <p class="text-muted">@Model.Form.Purpose Fields marked <span class="text-danger">*</span> are needed.</p>
+    @if (Model.Error != null) { <div class="alert alert-danger" role="alert">@Model.Error Nothing was saved yet.</div> }
+    <form method="post" asp-action="SaveForm" class="card shadow-sm"><div class="card-body row g-3">
+        <input type="hidden" name="key" value="@Model.Form.Key" /><input type="hidden" name="patientId" value="@Model.PatientId" /><input type="hidden" name="encounterType" value="@Model.EncounterType" /><input type="hidden" name="encounterId" value="@Model.EncounterId" /><input type="hidden" name="scheduleId" value="@Model.ScheduleId" /><input type="hidden" name="amendId" value="@Model.AmendId" /><input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        @foreach (var f in Model.Form.Fields)
+        {
+            var name = "f_" + f.Key; var value = Value(f.Key);
+            <div class="@(f.Type == FieldType.LongText ? "col-12" : "col-md-6")">
+                <label class="form-label" for="@name">@f.Label @if (f.Required) { <span class="text-danger" aria-hidden="true">*</span> }</label>
+                @switch (f.Type)
+                {
+                    case FieldType.LongText: <textarea id="@name" name="@name" rows="3" maxlength="5000" required="@f.Required" class="form-control">@value</textarea> break;
+                    case FieldType.Number: <input id="@name" name="@name" type="number" step="any" min="@f.Min" max="@f.Max" required="@f.Required" value="@value" class="form-control" /> break;
+                    case FieldType.Date: <input id="@name" name="@name" type="date" required="@f.Required" value="@value" class="form-control" /> break;
+                    case FieldType.DateTime: <input id="@name" name="@name" type="datetime-local" required="@f.Required" value="@value" class="form-control" /> break;
+                    case FieldType.YesNo:
+                    case FieldType.Select:
+                        <select id="@name" name="@name" required="@f.Required" class="form-select"><option value="">Choose…</option>@foreach (var o in f.Options ?? new[] { "Yes", "No" }) { <option selected="@(o == value)">@o</option> }</select> break;
+                    default: <input id="@name" name="@name" maxlength="300" required="@f.Required" value="@value" class="form-control" /> break;
+                }
+            </div>
+        }
+        @if (Model.AmendId.HasValue) { <div class="col-12"><label class="form-label" for="reason">Why are you changing this form? <span class="text-danger">*</span></label><input id="reason" name="reason" required maxlength="300" class="form-control" /></div> }
+        <div class="col-12 d-flex gap-2"><button class="btn btn-primary" type="submit"><i class="fas fa-save me-1"></i>Save form</button><a class="btn btn-outline-secondary" href="@Model.ReturnUrl">Cancel</a></div>
+    </div></form>
+</div>

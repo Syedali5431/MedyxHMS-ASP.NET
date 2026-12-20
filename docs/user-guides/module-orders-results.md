@@ -1,0 +1,206 @@
+# Orders, results and clinical alerts
+
+[All guides](INDEX.md) · [Getting started](module-getting-started.md)
+
+## 1. Module overview
+
+Order laboratory, imaging, medicines and procedures. Review results. Answer alerts. Maintain the alert rules.
+
+## 2. Purpose
+
+Every request has an owner and a status, and no critical result stays unseen.
+
+## 3. Who can access it
+
+These roles have the pages in their menu. Your hospital can give one person several roles.
+
+| Page | In the menu under | Roles |
+|---|---|---|
+| Clinical Orders | Patient Charts > Orders | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, Lab Technician, Pathologist, Radiologist |
+| Results to Review | Patient Charts > Results to Review | SuperAdmin, Admin, Doctor, Nurse, Lab Technician, Pathologist, Radiologist |
+| Clinical Alerts | Patient Charts > Clinical Alerts | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Decision Support Rules | Patient Charts > Alert Rules | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+
+## 4. Required permissions
+
+- A role from the table above.
+- The module is switched on for the hospital and for you, and is part of the licence.
+- Access to the hospital whose records you want to see.
+- Authorising an order and continuing past an alert: doctors.
+- Validating an alert rule: a second doctor, not the one who wrote it.
+
+## 5. How to open it
+
+1. Sign in and look at the menu on the left.
+2. Click **Patient Charts**, then the page you need (see the table above).
+3. Not in your menu? Then your role does not include it. Ask your administrator.
+
+## 6. The main screen
+
+- **Orders** has tabs by status: to authorise, open, finished.
+- **Results to Review** lists results that no doctor has seen, critical ones first.
+- **Clinical Alerts** lists open warnings.
+- **Alert Rules** holds the hospital's own rules.
+
+## 7. Step by step
+
+### How do I order a lab test, an X-ray, a medicine or a procedure?
+
+1. Open **Patient Charts > Orders** and click **New order**, or click **New order** on the patient's chart.
+2. Find the patient and choose what you want to order: laboratory, imaging, medication or procedure.
+3. Choose the test, examination, procedure or medicine. For a medicine also enter dose, route and how often.
+4. Enter the priority and the reason, and click **Place order**.
+
+A doctor's order goes straight to the laboratory, radiology or the ward. An order entered by a nurse waits until a doctor authorises it. If an alert appears, choose another medicine or, as a doctor, enter the reason why you continue.
+
+### How do I authorise or cancel an order?
+
+Open **Patient Charts > Orders**. **To authorise** lists orders that wait for a doctor. Open one with a click and authorise or reject it. To cancel an open order, open it, enter the reason and click **Cancel order**. A running medicine is stopped on the medication chart with **Stop** and a reason.
+
+### How do I review laboratory and imaging results?
+
+1. Open **Patient Charts > Results to Review**. Critical results are listed under **Critical**.
+2. Open the result and check it.
+3. Enter what you did about it. This is required for critical results. Then click **Reviewed**.
+
+Only doctors can review results. A critical result that nobody reviews in time is brought to attention again.
+
+### What are clinical alerts?
+
+Alerts warn about recorded allergies, the same medicine ordered twice, and the rules your hospital has approved (interactions, duplicate therapy, limits for vital signs and laboratory values). They support the clinician and never decide. Open **Patient Charts > Clinical Alerts** to see open alerts and answer them.
+
+### How do I add a clinical alert rule?
+
+1. Open **Patient Charts > Alert Rules**.
+2. Choose the type, enter the medicines, test or limits, the message and the source (guideline, formulary or policy).
+3. Click **Save for validation**.
+4. A second doctor checks the rule and clicks **Validate**. Only then is it in force.
+
+MedyxHMS comes without medical rules. Each hospital enters and validates its own.
+
+## 8. Important buttons
+
+| Button | On the page | What it does |
+|---|---|---|
+| **Open** | Clinical Orders | Opens the entry. |
+| **All types** | Clinical Orders | Goes to the list. |
+| **New order** | Clinical Orders | Opens the form for a new entry, or saves it when you are already on the form. |
+| **All orders** | Order | Goes to the list. |
+| **Cancel order** | Order | Stops the entry. A reason is usually required. |
+| **Reviewed** | Results to Review | Records your decision with your name and the time. |
+| **Save for validation** | Decision Support Rules | Saves this step with your name and the time. |
+
+## 9. Important form fields
+
+**New Order**
+
+| Field | Required | Kind |
+|---|---|---|
+| Laboratory test | Yes | choose from a list |
+| Examination | Yes | choose from a list |
+| Procedure | Yes | text |
+| Medicine | Yes | choose from a list |
+| Dose | Yes | text |
+| How often | Yes | text |
+| Reason for the order | Yes | text |
+| Find a patient | No | text |
+| What do you want to order? | No | choose from a list |
+| Priority | No | choose from a list |
+| Route | No | choose from a list |
+| At which times | No | text |
+| Only as needed, without fixed times | No | tick box |
+| Start | No | date and time |
+
+The form has 2 more optional or less used fields.
+
+**Order**
+
+| Field | Required | Kind |
+|---|---|---|
+| Reason for cancelling | Yes | text |
+
+**Decision Support Rules**
+
+| Field | Required | Kind |
+|---|---|---|
+| Name | Yes | text |
+| First medicine | Yes | text |
+| Second medicine | Yes | text |
+| Medicines of the group, separated by commas | Yes | text |
+| Laboratory test | Yes | choose from a list |
+| Message shown to the clinician | Yes | text |
+| Source (guideline, formulary, policy) | Yes | text |
+| Type | No | choose from a list |
+| Severity | No | choose from a list |
+| Vital sign | No | choose from a list |
+| Alert below | No | number |
+| Alert above | No | number |
+
+## 10. Example
+
+1. A nurse enters an order by telephone. It waits under **To authorise**.
+2. The doctor authorises it. The laboratory sees it in its own list.
+3. The laboratory enters a result outside the approved limits. The doctor gets a notification.
+4. The doctor opens **Results to Review**, enters what was done and clicks **Reviewed**.
+
+## 11. Screenshots
+
+All pictures come from the running application with invented patients.
+
+![Clinical orders](../screenshots/clinical-orders.png)
+
+*Clinical orders. Page `/Orders`, signed in as Doctor.*
+
+![Writing an order](../screenshots/clinical-order-form.png)
+
+*Writing an order. Page `/Orders/Create?patientId={id}`, signed in as Doctor.*
+
+![An order with its history](../screenshots/order-details.png)
+
+*An order with its history. Page `/Orders/Details/{id}`, signed in as Doctor.*
+
+![Results waiting for review](../screenshots/results-review.png)
+
+*Results waiting for review. Page `/Results`, signed in as Doctor.*
+
+![Clinical alerts](../screenshots/clinical-alerts.png)
+
+*Clinical alerts. Page `/DecisionSupport`, signed in as Doctor.*
+
+![Alert rules of the hospital](../screenshots/alert-rules.png)
+
+*Alert rules of the hospital. Page `/DecisionSupport/Rules`, signed in as Doctor.*
+
+## 12. Common errors
+
+| Message or problem | What to do |
+|---|---|
+| "An alert needs your decision" | An allergy or a critical rule applies. Choose another medicine, or as a doctor enter the reason for continuing. |
+| "… is already ordered for this patient and not finished" | The same test is open. Use that order. |
+| "This order is not waiting for authorisation" | Somebody already decided. Reload the page. |
+
+## 13. Troubleshooting
+
+- A list is empty or a record is missing: check the hospital at the top of the page and clear the filters.
+- A form does not save: look for red messages, also in folded parts of the form.
+- A page is closed to you: ask an administrator whether your role or the module is missing.
+- Still stuck: click the round **Help** button and ask the assistant (see [Help assistant (AI chatbot)](module-assistant.md)).
+
+## 14. Frequently asked questions
+
+**Why are there no interaction alerts?**
+
+MedyxHMS is delivered without medical rules. Your hospital enters rules from its formulary or a licensed source, and a second doctor validates them.
+
+**Can I switch an alert off?**
+
+A doctor can switch a rule off. Allergy checks always run.
+
+> **Safety:** Alerts support the clinician. No alert does not mean that an order is safe.
+
+## 15. Related modules
+
+- [Patient chart (electronic health record)](module-patient-chart.md)
+- [Laboratory (pathology)](module-laboratory.md)
+- [Radiology and imaging](module-radiology.md)
+- [Medication administration (eMAR)](module-medication-chart.md)

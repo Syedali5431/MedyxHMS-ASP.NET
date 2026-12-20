@@ -1,0 +1,23 @@
+@model List<ClinicalFormEntry>
+@using MedyxHMS.Services.Clinical
+@{
+    var e = Model.First();
+    var f = ClinicalFormCatalog.Find(e.FormKey);
+    ViewData["Title"] = f?.Title ?? "Form";
+}
+<div class="container-fluid mt-3" style="max-width:1000px">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = e.PatientId })
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+        <h1 class="h4 mb-0">@(f?.Title ?? e.FormKey)</h1>
+        <div class="no-print"><button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="fas fa-print me-1"></i>Print</button>
+            @if (f != null && f.Roles.Any(User.IsInRole)) { <a class="btn btn-sm btn-outline-primary" href="/ClinicalChart/Form?key=@e.FormKey&patientId=@e.PatientId&amendId=@e.Id&returnUrl=/ClinicalChart/Chart/@e.PatientId">Change</a> }</div>
+    </div>
+    @foreach (var v in Model)
+    {
+        var answers = ChartService.Answers(v);
+        <div class="card shadow-sm mb-3 @(v.IsCurrent ? "" : "opacity-75")">
+            <div class="card-header bg-light small">Version @v.Version · @v.AuthorName · @ClinicalUi.When(v.WrittenAt) @(v.IsCurrent ? "" : "· replaced") @(v.AmendReason == "" ? "" : $"· changed because: {v.AmendReason}")</div>
+            <div class="card-body"><dl class="row mb-0">@foreach (var a in f?.Fields.Where(x => answers.ContainsKey(x.Key)).Select(x => (x.Label, Text: answers[x.Key])) ?? answers.Select(x => (Label: x.Key, Text: x.Value))) { <dt class="col-sm-5">@a.Label</dt><dd class="col-sm-7 note-body">@a.Text.Replace("T", a.Text.Length == 16 && a.Text[10] == 'T' ? " " : "T")</dd> }</dl></div>
+        </div>
+    }
+</div>

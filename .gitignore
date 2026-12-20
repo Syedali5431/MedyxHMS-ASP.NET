@@ -45,3 +45,4 @@ wwwroot/uploads/
 
 # Signed licence files are issued per installation by the vendor - never commit
 *.lic
+*.lscache

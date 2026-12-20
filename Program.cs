@@ -23,6 +23,9 @@ builder.Services.AddControllersWithViews(options =>
 {
     // Centralized license gate for MVC actions. Middleware also enforces license for non-MVC paths.
     options.Filters.Add<MedyxHMS.Services.Filters.LicenseExpiryFilter>();
+    options.Filters.Add<MedyxHMS.Services.Filters.ConfidentialChartFilter>();
+    // Every form post needs the token of its own page. Exceptions are marked at the action (mobile API, payment gateways).
+    options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
 })
 .AddMvcOptions(options =>
 {
@@ -37,6 +40,7 @@ builder.Services.AddControllersWithViews(options =>
     options.ModelMetadataDetailsProviders.Add(new MedyxHMS.Extensions.HumanizedDisplayNameProvider());
 });
 builder.Services.AddTransient<MedyxHMS.Services.Filters.LicenseExpiryFilter>();
+builder.Services.AddScoped<MedyxHMS.Services.Filters.ConfidentialChartFilter>();
 builder.Services.AddHttpClient();
 
 // Configure Database Context
@@ -109,6 +113,10 @@ builder.Services.AddScoped<INetworkPrintService, NetworkPrintService>();
 builder.Services.AddScoped<ISecurityPolicyService, SecurityPolicyService>();
 builder.Services.AddScoped<IDatabaseBackupService, DatabaseBackupService>();
 builder.Services.AddHostedService<AuditRetentionHostedService>();
+builder.Services.AddHostedService<LicenseReminderHostedService>();
+builder.Services.AddHostedService<ChatbotDataCleanupHostedService>();
+builder.Services.AddScoped<ScheduledReportRunner>();
+builder.Services.AddHostedService<ScheduledReportHostedService>();
 // Quality management (incidents + CAPA, controlled documents, internal audits, training records).
 builder.Services.AddScoped<QualityService>();
 // Lab traceability (accession numbers, chain of custody, electronic sign-off).
@@ -130,9 +138,11 @@ builder.Services.AddScoped<IConcurrentSessionService, ConcurrentSessionService>(
 builder.Services.AddScoped<IModuleService, ModuleService>();
 builder.Services.AddScoped<IChatbotModerationService, ChatbotModerationService>();
 builder.Services.AddScoped<IChatbotPiiRedactionService, ChatbotPiiRedactionService>();
-builder.Services.AddScoped<IChatbotPromptBuilder, ChatbotPromptBuilder>();
+builder.Services.AddSingleton(sp => new MedyxHMS.Services.Assistant.HelpIndex(Path.Combine(builder.Environment.ContentRootPath, "Help"), sp.GetRequiredService<ILogger<MedyxHMS.Services.Assistant.HelpIndex>>()));
+builder.Services.AddSingleton<MedyxHMS.Services.Assistant.AssistantBrain>();
+builder.Services.AddSingleton<MedyxHMS.Services.Assistant.IAssistantModel, MedyxHMS.Services.Assistant.AssistantModel>();
 builder.Services.AddScoped<IChatbotKnowledgeService, ChatbotKnowledgeService>();
-builder.Services.AddScoped<IChatbotService, OpenAiChatbotService>();
+builder.Services.AddScoped<IChatbotService, ChatbotService>();
 builder.Services.AddScoped<IChatbotConsentService, ChatbotConsentService>();
 builder.Services.AddScoped<IChatbotDataCleanupService, ChatbotDataCleanupService>();
 builder.Services.AddScoped<ISmtpHealthService, SmtpHealthService>();
@@ -173,6 +183,9 @@ builder.Services.AddScoped<ICertificateService, CertificateService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IReportTemplateService, ReportTemplateService>();
 builder.Services.AddScoped<IReportCatalogVisibilityService, ReportCatalogVisibilityService>();
+
+// Chart, orders, eMAR, results, emergency, nursing, operations and the safety monitor
+MedyxHMS.Services.Clinical.ClinicalRegistration.AddClinicalServices(builder.Services);
 
 builder.Services.AddScoped<DatabaseInitializer>();
 builder.Services.AddScoped<DemoDataSeeder>();
@@ -319,6 +332,7 @@ app.UseWhen(
 // Enhanced Security Middleware (STEP 5.5 - Enhanced Security)
 app.UseEnhancedSecurity();
 
+app.UseMiddleware<ProtectedFilesMiddleware>();
 app.UseStaticFiles();
 
 app.UseRouting();

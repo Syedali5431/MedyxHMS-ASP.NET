@@ -224,7 +224,7 @@
 
         function deactivateUser(userId, email) {
             if (confirm(`Deactivate user ${email}? They will not be able to log in.`)) {
-                $.post('/SystemManagement/MarkUserInactive', { userId: userId }, function (response) {
+                $.post('/SystemManagement/MarkUserInactive', { userId: userId, __RequestVerificationToken: $('input[name=__RequestVerificationToken]').first().val() }, function (response) {
                     if (response.success) {
                         showAlert(response.message, 'success');
                         setTimeout(() => location.reload(), 1500);
@@ -239,7 +239,7 @@
 
         function activateUser(userId, email) {
             if (confirm(`Activate user ${email}? They will need to reset their password before logging in.`)) {
-                $.post('/SystemManagement/MarkUserActive', { userId: userId }, function (response) {
+                $.post('/SystemManagement/MarkUserActive', { userId: userId, __RequestVerificationToken: $('input[name=__RequestVerificationToken]').first().val() }, function (response) {
                     if (response.success) {
                         showAlert('User activated. Showing password reset details...', 'success');
                         $('#tempPasswordText').text(response.tempPassword);

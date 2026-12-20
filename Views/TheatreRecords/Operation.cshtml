@@ -1,0 +1,11 @@
+@model OTSchedule
+@using MedyxHMS.Services.Clinical
+@{ ViewData["Title"] = "Operation Record"; var team = (List<SurgicalTeamMember>)ViewBag.Team; var consents = (List<PatientConsent>)ViewBag.Consents; var open = Model.Status != "Cancelled"; }
+<div class="container-fluid mt-3">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = Model.PatientId })
+    <h1 class="h4">@Model.ProcedureName @ClinicalUi.Badge(Model.Status)</h1><p class="text-muted">@ClinicalUi.When(Model.ScheduledDate) · @(Model.Theatre?.DisplayName ?? Model.OperationTheatreNumber) · surgeon @Model.SurgeonName · <a href="/OperationTheatre/Details/@Model.Id">booking</a></p>
+    @if (!consents.Any(c => c.Decision == "Given")) { <div class="alert alert-warning">No consent for surgery is recorded. Record it on the <a href="/ClinicalChart/Chart/@Model.PatientId#consent">patient's chart</a>.</div> }
+    <div class="row g-3"><div class="col-lg-8"><partial name="_FormLinks" model="(ClinicalFormCatalog.TheatreForms, (IEnumerable<ClinicalFormEntry>)ViewBag.Forms, Model.PatientId, EncounterTypes.Chart, (int?)null, (int?)Model.Id, open)" /></div>
+    <div class="col-lg-4"><div class="card shadow-sm"><div class="card-header bg-light fw-semibold">Team</div><ul class="list-group list-group-flush"><li class="list-group-item">Surgeon: <strong>@Model.SurgeonName</strong></li>@foreach (var m in team) { <li class="list-group-item d-flex justify-content-between">@m.TeamRole: @m.Name<form method="post" asp-action="RemoveMember"><input type="hidden" name="id" value="@m.Id" /><button class="btn btn-sm btn-link text-danger p-0" type="submit">Remove</button></form></li> }</ul>
+        <form method="post" asp-action="AddMember" class="card-body row g-2"><input type="hidden" name="scheduleId" value="@Model.Id" /><div class="col-6"><select name="teamRole" class="form-select form-select-sm" aria-label="Role">@foreach (var r in SurgicalTeamMember.Roles) { <option>@r</option> }</select></div><div class="col-6"><input name="name" required maxlength="200" class="form-control form-control-sm" placeholder="Name" aria-label="Name" /></div><div class="col-12"><button class="btn btn-sm btn-primary w-100" type="submit">Add to the team</button></div></form></div></div></div>
+</div>

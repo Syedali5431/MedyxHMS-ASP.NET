@@ -24,6 +24,7 @@ namespace MedyxHMS.Controllers.PatientPortal
         }
 
         // GET: /PatientPortal/Appointments/Index
+        [HttpGet, HttpGet("/PatientPortal/Appointments")]
         public async Task<IActionResult> Index(string filter = "all", int page = 1, int pageSize = 10)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -189,6 +190,10 @@ namespace MedyxHMS.Controllers.PatientPortal
 
             // The doctor may already be booked at that time (by staff or another patient, in any hospital).
             var requestedTime = TimeSpan.TryParse(viewModel.SelectedTime, out var requested) ? requested : new TimeSpan(9, 0, 0);
+            if (viewModel.SelectedDate.Date.Add(requestedTime) <= DateTime.Now)
+            {
+                ModelState.AddModelError(nameof(viewModel.SelectedDate), "Please choose a date and time in the future.");
+            }
             if (ModelState.IsValid
                 && await _patientPortalService.IsDoctorSlotTakenAsync(viewModel.Appointment.DoctorId, viewModel.SelectedDate.Date, requestedTime))
             {
@@ -330,7 +335,12 @@ namespace MedyxHMS.Controllers.PatientPortal
                 return NotFound();
             }
 
-            var newDateTime = viewModel.Appointment?.AppointmentDate ?? DateTime.Now;
+            var newDateTime = viewModel.Appointment?.AppointmentDate ?? DateTime.MinValue;
+            if (newDateTime <= DateTime.Now)
+            {
+                TempData["ErrorMessage"] = "Please choose a date and time in the future.";
+                return RedirectToAction("Reschedule", new { id });
+            }
             if (await _patientPortalService.IsDoctorSlotTakenAsync(own.DoctorId, newDateTime.Date, newDateTime.TimeOfDay, own.Id))
             {
                 TempData["ErrorMessage"] = "The doctor is already booked at that time. Please choose another time.";

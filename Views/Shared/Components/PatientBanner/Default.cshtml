@@ -1,0 +1,25 @@
+@model MedyxHMS.Components.PatientBannerModel
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
+@{
+    var p = Model.Patient;
+    var chart = await Nav.CanAccessAsync("/ClinicalChart/Chart/1");
+    var any = Model.Allergies.Any() || Model.LegacyAllergies.Any();
+}
+<section class="patient-banner @(any ? "has-allergy" : "")" aria-label="Patient">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+        <div>
+            <span class="fs-5 fw-bold">@p.FirstName @p.LastName</span>
+            <span class="text-muted ms-2">@p.PatientId</span>
+            <span class="ms-2">@ClinicalUi.Age(p.DateOfBirth) years · @p.Gender · born @ClinicalUi.Day(p.DateOfBirth)@(string.IsNullOrEmpty(p.BloodGroup) ? "" : $" · blood group {p.BloodGroup}")</span>
+            @if (Model.Restricted) { <span class="badge bg-dark ms-2"><i class="fas fa-lock me-1"></i>Confidential chart</span> }
+        </div>
+        <div class="no-print">
+            @if (Model.OpenAlerts > 0) { <a class="badge bg-danger text-decoration-none" href="/DecisionSupport">@Model.OpenAlerts open alert(s)</a> }
+            @if (chart) { <a class="btn btn-sm btn-outline-primary" href="/ClinicalChart/Chart/@p.Id"><i class="fas fa-notes-medical me-1"></i>Chart</a> }
+        </div>
+    </div>
+    <div class="mt-2">
+        <partial name="/Views/Shared/Components/PatientBanner/Allergies.cshtml" model="Model" />
+        @if (Model.Admission != null) { <span class="ms-3 small text-muted">Admitted @ClinicalUi.Day(Model.Admission.AdmissionDate) · @(Model.Admission.Bed == null ? "no bed" : $"{Model.Admission.Bed.Ward?.Name}, bed {Model.Admission.Bed.BedNumber}") · Dr @Model.Admission.Doctor?.Name</span> }
+    </div>
+</section>

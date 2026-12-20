@@ -12,6 +12,10 @@
                     Access to staff and admin workflows is currently restricted because the active MedyxHMS license expired on
                     <strong>@Model.Snapshot.License.ExpiresAtUtc.ToString("yyyy-MM-dd")</strong>.
                 </p>
+                @if (MedyxHMS.Extensions.LicenseContinuity.IsCareUser(User))
+                {
+                    <p class="mb-3">Pages needed for patient care stay open for you: charts, emergency, wards, medicines, orders, results, laboratory, imaging, theatre and appointments.</p>
+                }
                 <p class="mb-3">
                     Please complete payment and contact a SuperAdmin user to renew the license.
                 </p>
@@ -23,6 +27,10 @@
                 </dl>
 
                 <div class="d-flex gap-2 flex-wrap">
+                    @if (MedyxHMS.Extensions.LicenseContinuity.IsCareUser(User))
+                    {
+                        <a class="btn btn-primary" href="/ClinicalChart">Continue with patient care</a>
+                    }
                     <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Go Home</a>
                     @if (!string.IsNullOrWhiteSpace(Model.ReturnUrl))
                     {

@@ -1,0 +1,15 @@
+@* Forms that can be completed here, and those already completed. *@
+@model (string[] Keys, IEnumerable<ClinicalFormEntry> Entries, int PatientId, string EncounterType, int? EncounterId, int? ScheduleId, bool Open)
+@{ var back = Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString); }
+@foreach (var key in Model.Keys)
+{
+    var f = MedyxHMS.Services.Clinical.ClinicalFormCatalog.Find(key)!;
+    var done = Model.Entries.Where(e => e.FormKey == key).ToList();
+    <div class="border rounded p-2 mb-2">
+        <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center">
+            <div><strong>@f.Title</strong><div class="small text-muted">@f.Purpose</div></div>
+            @if (Model.Open && f.Roles.Any(User.IsInRole)) { <a class="btn btn-sm btn-outline-primary" href="/ClinicalChart/Form?key=@key&patientId=@Model.PatientId&encounterType=@Model.EncounterType&encounterId=@Model.EncounterId&scheduleId=@Model.ScheduleId&returnUrl=@back"><i class="fas fa-plus me-1"></i>Complete form</a> }
+        </div>
+        @foreach (var e in done) { <div class="small mt-1"><i class="fas fa-file-medical me-1"></i><a href="/ClinicalChart/FormEntry/@e.Id">@ClinicalUi.When(e.WrittenAt)</a> by @e.AuthorName@(e.Version > 1 ? $" (version {e.Version})" : "")</div> }
+    </div>
+}

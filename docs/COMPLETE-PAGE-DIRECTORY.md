@@ -1,1293 +1,2071 @@
-# Medyx HMS — Complete Page Directory & Documentation
-
-> **Generated:** 2026-07-29  
-> **Application:** Medyx Hospital Management System (ASP.NET Core MVC)  
-> **Scope:** All pages/routes across the staff portal, public website, patient portal, and API endpoints.
-
----
-
-## Table of Contents
-
-1. [Authentication & Account Management](#1-authentication--account-management)
-2. [Dashboard](#2-dashboard)
-3. [Patient Management](#3-patient-management)
-4. [Appointment Management](#4-appointment-management)
-5. [OPD (Outpatient Department)](#5-opd-outpatient-department)
-6. [IPD (Inpatient Department)](#6-ipd-inpatient-department)
-7. [Billing & Payments](#7-billing--payments)
-8. [Prescription & Pharmacy](#8-prescription--pharmacy)
-9. [Laboratory (Lab)](#9-laboratory-lab)
-10. [Radiology](#10-radiology)
-11. [Blood Bank](#11-blood-bank)
-12. [Operation Theatre](#12-operation-theatre)
-13. [Bed Management](#13-bed-management)
-14. [Ambulance Management](#14-ambulance-management)
-15. [Front Office](#15-front-office)
-16. [Staff Management](#16-staff-management)
-17. [Attendance](#17-attendance)
-18. [Leave Management](#18-leave-management)
-19. [Payroll](#19-payroll)
-20. [Certificates & ID Cards](#20-certificates--id-cards)
-21. [Referral Management](#21-referral-management)
-22. [Reports & Analytics](#22-reports--analytics)
-23. [Messaging (Internal)](#23-messaging-internal)
-24. [Inventory Management](#24-inventory-management)
-25. [Download Center](#25-download-center)
-26. [Live Consultation (Telemedicine)](#26-live-consultation-telemedicine)
-27. [Birth & Death Records](#27-birth--death-records)
-28. [TPA (Third Party Administrator)](#28-tpa-third-party-administrator)
-29. [Chatbot / AI Assistant](#29-chatbot--ai-assistant)
-30. [CMS (Content Management System)](#30-cms-content-management-system)
-31. [Public Website (Site)](#31-public-website-site)
-32. [Patient Portal](#32-patient-portal)
-33. [System Management](#33-system-management)
-34. [License Management](#34-license-management)
-35. [Notifications](#35-notifications)
-36. [Audit Logs](#36-audit-logs)
-37. [Module Management](#37-module-management)
-38. [Account Approvals](#38-account-approvals)
-39. [Public Site Admin](#39-public-site-admin)
-40. [Mobile API Endpoints](#40-mobile-api-endpoints)
-
----
-
-## 1. Authentication & Account Management
-
-**Controller:** `AccountController`  
-**Route:** `/Account/{action}`
-
-### Pages
-
-#### Login (`/Account/Login`)
-- **Access:** AllowAnonymous
-- **Description:** Main login page for all staff and admin roles. Accepts email or Employee ID with password. Supports role selection for multi-role users. Includes bcrypt password migration for legacy accounts, concurrent session enforcement, and license expiry gating. On success, redirects to the appropriate dashboard based on the user's role.
-
-#### Register (`/Account/Register`)
-- **Access:** AllowAnonymous (or SuperAdmin for elevated roles)
-- **Description:** User self-registration page. Allows users to sign up with username, email, password, Employee ID, and role selection (Staff, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Patient). Admin/SuperAdmin creation requires an authenticated SuperAdmin. New accounts are created as inactive and must be approved via Accounts Approval workflow.
-
-#### Logout (`/Account/Logout`)
-- **Access:** Authenticated
-- **Description:** Logs out the current user, ends the concurrent session, removes the ActiveRole from session, and redirects to the login page.
-
-#### License Expired (`/Account/LicenseExpired`)
-- **Access:** Admin, SuperAdmin
-- **Description:** Shown when the system license has expired. Admin users are redirected here instead of the dashboard. Provides a way to request a new license file.
-
-#### ValidateCredentials (AJAX endpoint)
-- **Access:** AllowAnonymous (POST)
-- **Description:** AJAX endpoint that validates login credentials without signing in. Returns the user's roles for the UI to display role selection options. Used by the login page for role-aware UX.
-
----
-
-## 2. Dashboard
-
-**Controller:** `DashboardController`  
-**Route:** `/Dashboard/{action}`  
-**Access:** Authorized (all authenticated users)
-
-### Pages
-
-#### Dashboard Overview (`/Dashboard/Index`)
-- **Description:** The main landing page after login. Displays a comprehensive KPI dashboard with:
-  - Total Patients count
-  - Today's Appointments count
-  - Monthly Revenue summary
-  - Pending Bills count
-  - Recent Appointments list (last 5)
-  - Last 7 days charts (appointments per day, revenue per day)
-  - Module Explorer navigation grid (role-aware, permission-filtered modules)
-  - Hospital settings and feature toggles
-  - User permissions and roles overview
+# MedyxHMS page directory
 
-#### Admin Dashboard View (`/Dashboard/Admin`)
-- **Access:** ManageUsers permission
-- **Description:** Admin-focused dashboard view.
+> Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-#### Patient Dashboard View (`/Dashboard/Patient`)
-- **Access:** ViewPatients permission
-- **Description:** Patient-focused dashboard view.
+269 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
-#### Appointment Dashboard View (`/Dashboard/Appointment`)
-- **Access:** ViewAppointments permission
-- **Description:** Appointment-focused dashboard view.
+## Account
 
-#### Billing Dashboard View (`/Dashboard/Billing`)
-- **Access:** ViewBills permission
-- **Description:** Billing-focused dashboard view.
+### My Profile
 
----
+- **Address:** `/Account/Profile`
+- **In the menu of:** opened from another page
+- **Fields:** First name \*, Last name \*, Phone, Gender, Date of birth, Address, City, Emergency contact, Emergency contact phone, About me, Enter password to disable MFA \*
+- **Buttons:** Upload picture, Save changes, Disable MFA, Enable MFA
 
-## 3. Patient Management
+## Accounts Approval
 
-**Controller:** `PatientController`  
-**Route:** `/Patient/{action}`  
-**Access:** Authorized (ViewPatients permission required)
+### Accounts Approval
 
-### Pages
+- **Address:** `/AccountsApproval`
+- **In the menu of:** SuperAdmin, Admin
+- **Buttons:** Password Management, Filter
+- **Table columns:** NAME, EMAIL, EMPLOYEE ID, ROLE, STATUS, REQUESTED, APPROVED BY, NOTES, ACTIONS
 
-#### Patient List (`/Patient/Index`)
-- **Description:** Displays a searchable, filterable list of all registered patients. Shows Patient ID, Name, Email, Phone, Gender, Blood Group, Status (Active/Inactive), and Created date. Provides search functionality by name, ID, or contact. Displays total, active, and inactive patient counts.
+### Password Management
 
-#### Create Patient (`/Patient/Create`)
-- **Description:** Registration form for adding a new patient to the system. Collects personal details, contact information, medical history, and demographics.
+- **Address:** `/AccountsApproval/Passwords`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Search by name, email, employee ID
+- **Buttons:** Accounts Approval, Search, Reset Password
+- **Table columns:** NAME, EMAIL, EMPLOYEE ID, ROLES, STATUS, ACTION
 
-#### Patient Details (`/Patient/Details/{id}`)
-- **Description:** Full patient profile view showing all registered information, medical history, appointments, bills, and visit history.
+### Reset User Password
 
-#### Edit Patient (`/Patient/Edit/{id}`)
-- **Description:** Edit form to update existing patient information.
+- **Address:** `/AccountsApproval/ResetPassword`
+- **In the menu of:** opened from another page
+- **Fields:** New password \*, Confirm password \*
+- **Buttons:** Cancel, Update Password
 
-#### Delete Patient (`/Patient/Delete/{id}`)
-- **Description:** Delete confirmation and removal of a patient record.
+## Ambulance
 
-#### Export Patients (`/Patient/Export`)
-- **Description:** Export patient data in CSV or PDF format. Supports filtering by search term.
+### Ambulance Management
 
----
+- **Address:** `/Ambulance`
+- **In the menu of:** All staff
+- **Buttons:** Dispatches, Add Vehicle, Edit, Dispatch Ambulance
 
-## 4. Appointment Management
+### Add Ambulance Vehicle
 
-**Controller:** `AppointmentController`  
-**Route:** `/Appointment/{action}`  
-**Access:** Authorized (ViewAppointments permission required)
+- **Address:** `/Ambulance/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Vehicle Number \*, Model, Status, Driver Name, Driver Contact, Notes
+- **Buttons:** Save, Cancel
 
-### Pages
+### Dispatch Ambulance
 
-#### Appointment List (`/Appointment/Index`)
-- **Description:** Comprehensive appointment management page with filtering by:
-  - Search term (patient name/ID, doctor name)
-  - Status filter (All, Scheduled, Completed, Cancelled, etc.)
-  - Date filter (specific date)
-  - Doctor filter
-- Displays total, today's, upcoming, and completed appointment counts.
+- **Address:** `/Ambulance/Dispatch`
+- **In the menu of:** All staff
+- **Fields:** Vehicle \*, Patient (optional), Patient Name (if external), Contact Number \*, Pickup Address \*, Purpose, Charges (optional), Notes
+- **Buttons:** Dispatch, Cancel
 
-#### Appointment Calendar (`/Appointment/Calendar`)
-- **Description:** Calendar view for visual appointment planning and scheduling.
+### Ambulance Dispatches
 
-#### Create Appointment (`/Appointment/Create`)
-- **Description:** Form to schedule a new appointment. Selects patient, doctor, date, time, type, and records symptoms/notes.
+- **Address:** `/Ambulance/Dispatches`
+- **In the menu of:** All staff
+- **Fields:** From, To, Vehicle
+- **Buttons:** Vehicles, New Dispatch, Filter, Clear
+- **Table columns:** VEHICLE, PATIENT, PICKUP ADDRESS, PURPOSE, DISPATCHED, STATUS, ACTION
 
-#### Appointment Details (`/Appointment/Details/{id}`)
-- **Description:** Detailed view of a specific appointment including patient info, doctor, date/time, status, symptoms, and notes.
+### Edit Vehicle
 
-#### Edit Appointment (`/Appointment/Edit/{id}`)
-- **Description:** Modify an existing appointment's details.
+- **Address:** `/Ambulance/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Vehicle Number, Model, Status, Driver Name, Driver Contact, Notes
+- **Buttons:** Update, Cancel
 
-#### Delete Appointment (`/Appointment/Delete/{id}`)
-- **Description:** Cancel or remove an appointment.
+## Appointment
 
-#### Export Appointments (`/Appointment/Export`)
-- **Description:** Export appointment data in CSV or PDF format with current filters applied.
+### Appointment Management
 
----
+- **Address:** `/Appointment`
+- **In the menu of:** Admin, Doctor, Nurse, Receptionist
+- **Fields:** Search, Status, Date, Doctor, Show 10 25 50 100 entries
+- **Buttons:** Schedule Appointment, Calendar View, Dashboard, Filter, Export CSV, Export PDF, View Details, Update Status, Edit Appointment, Cancel, Delete Appointment
+- **Table columns:** PATIENT, DOCTOR, DATE & TIME, TYPE, STATUS, ACTIONS
 
-## 5. OPD (Outpatient Department)
+### Appointment Calendar
 
-**Controller:** `OPDController`  
-**Route:** `/OPD/{action}`  
-**Access:** Admin, SuperAdmin, Staff, Doctor
+- **Address:** `/Appointment/Calendar`
+- **In the menu of:** Admin, Doctor, Nurse, Receptionist
+- **Fields:** View Type, Doctor Filter, Status Filter
+- **Buttons:** Schedule Appointment, List View, Dashboard, Today, Previous week, Next week, today, month, week, day, Close
 
-### Pages
+### Schedule Appointment
 
-#### OPD Visits List (`/OPD/Index`)
-- **Description:** Paginated, filterable list of OPD visits. Filters include:
-  - Payment status (all, paid, unpaid, pending)
-  - Date range (start/end date)
-  - Doctor filter
-  - Patient filter
-- Displays visit details: Patient, Doctor, Visit Date, Symptoms, Diagnosis, Treatment, Prescription, Consultation Fee, Payment Status.
+- **Address:** `/Appointment/Create`
+- **In the menu of:** Admin, Doctor, Receptionist
+- **Fields:** Enter patient name or ID..., Doctor \*, Appointment Type \*, Appointment Date \*, Appointment Time \*, Symptoms, Notes
+- **Buttons:** Back to Appointments, Search, Schedule Appointment, Cancel, View All Appointments, Calendar View, Dashboard
 
-#### OPD Visit Details (`/OPD/Details/{id}`)
-- **Description:** Full details of a single OPD visit including patient info, doctor info, medical notes, diagnosis, treatment plan, and payment status.
+### Appointment Dashboard
 
-#### Create OPD Visit (`/OPD/Create`)
-- **Description:** Form to record a new OPD consultation. Includes patient selection, doctor assignment, symptoms, diagnosis, treatment, prescription, and consultation fee.
+- **Address:** `/Appointment/Dashboard`
+- **In the menu of:** opened from another page
+- **Buttons:** Schedule Appointment, List View, Calendar View
+- **Table columns:** DOCTOR, SPECIALIZATION, TOTAL APPOINTMENTS, COMPLETED, COMPLETION RATE, AVERAGE WAIT TIME, NO-SHOW RATE, TIME, ACTION, PATIENT, DETAILS, USER
 
-#### Edit OPD Visit (`/OPD/Edit/{id}`)
-- **Description:** Update an existing OPD visit record.
+### Appointment Details
 
-#### Delete OPD Visit (`/OPD/Delete/{id}`)
-- **Description:** Remove an OPD visit record.
+- **Address:** `/Appointment/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** Update Status, Edit Details, Print Slip, Back to Appointments, View Patient, New Appointment, View Full Profile
 
----
+### Edit Appointment
 
-## 6. IPD (Inpatient Department)
+- **Address:** `/Appointment/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Doctor \*, Appointment Type \*, Appointment Date \*, Appointment Time \*, Symptoms, Notes
+- **Buttons:** View Details, Back to Appointments, Update Appointment, Cancel, Update Status, New Appointment
 
-**Controller:** `IPDController`  
-**Route:** `/IPD/{action}`  
-**Access:** Admin, SuperAdmin, Staff, Doctor, Nurse
+### Update Appointment Status
 
-### Pages
+- **Address:** `/Appointment/UpdateStatus`
+- **In the menu of:** opened from another page
+- **Fields:** Select New Status, Status Update Notes
+- **Buttons:** View Details, Back to Appointments, Update Status, Cancel, Edit Details, New Appointment
 
-#### IPD Admissions List (`/IPD/Index`)
-- **Description:** Paginated list of all IPD admissions with filters:
-  - Status (all, admitted, discharged, transferred)
-  - Date range (admission date)
-  - Doctor filter
-  - Patient filter
-- Displays admission details including patient, doctor, admission date, discharge date, ward/bed info, status, and charges.
+## Attendance
 
-#### IPD Admission Details (`/IPD/Details/{id}`)
-- **Description:** Comprehensive view of an IPD admission including:
-  - Patient and doctor information
-  - Assigned bed and ward details
-  - Daily charges and total charges calculation
-  - Related IPD bills
-  - Admission and discharge dates
+### Staff Attendance
 
-#### Create IPD Admission (`/IPD/Create`)
-- **Description:** Admission form to admit a patient to IPD. Selects patient, doctor, ward, bed, admission type (planned/emergency), and sets initial status.
+- **Address:** `/Attendance`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** Date, Staff, Status, Check-In, Check-Out, Notes
+- **Buttons:** Self Check-In, Self Check-Out, Apply, Reset, Save Attendance
+- **Table columns:** STAFF, DATE, STATUS, CHECK-IN, CHECK-OUT, NOTES
 
-#### Discharge Patient (`/IPD/Discharge/{id}`)
-- **Description:** Discharge workflow for an admitted patient, calculating final charges and updating bed availability.
+## Audit
 
-#### Edit IPD Admission (`/IPD/Edit/{id}`)
-- **Description:** Modify an existing IPD admission record.
+### Audit Logs
 
----
+- **Address:** `/Audit`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Start Date, End Date, Entity, User Id
+- **Buttons:** CSV, Apply, Reset
+- **Table columns:** TIME, USER, ACTION, ENTITY, ENTITY ID, IP, DETAILS
 
-## 7. Billing & Payments
+## Bed Flow
 
-**Controller:** `BillingController`  
-**Route:** `/Billing/{action}`  
-**Access:** Admin, SuperAdmin, Staff, Accountant, Receptionist
+### Bed Reservations and History
 
-### Pages
+- **Address:** `/BedFlow`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist
+- **Fields:** Find a patient, Bed \*, Keep until \*, Reason \*
+- **Buttons:** Reserve
+- **Table columns:** WARD, BEDS, OCCUPIED, FREE, RESERVED, CLEANING, OUT OF USE, OCCUPANCY
 
-#### Billing Dashboard (`/Billing/Index`)
-- **Description:** Paginated list of all bills with payment status filter (all, paid, unpaid, partially paid). Displays:
-  - Bill number, patient name, bill date, due date
-  - Total amount, paid amount, pending amount
-  - Status indicator
-  - Bill items and breakdown
-  - Payment records with methods and transaction IDs
+## Bed Management
 
-#### Create Bill (`/Billing/Create`)
-- **Description:** Generate a new bill for a patient. Add bill items with descriptions, quantities, unit prices, and categories. Links to patient and appointment.
+### Bed Management
 
-#### Bill Details (`/Billing/Details/{id}`)
-- **Description:** Complete bill view with all items, payments, and payment history.
+- **Address:** `/BedManagement`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist
+- **Fields:** Block Name, Floor No, Ward Name, Room Number, Select Patient \*, Target Bed (Available only) \*
+- **Buttons:** Refresh, Wards, Add Beds, Clear Filters, Cancel, Mark Occupied, Confirm Release, Transfer
+- **Table columns:** BLOCK, FLOOR, WARD, ROOM NO., TOTAL BEDS, AVAILABLE, OCCUPIED, CLEANING, MAINT./BLOCKED
 
-#### Edit Bill (`/Billing/Edit/{id}`)
-- **Description:** Modify an existing bill's items and amounts.
+### Add New Bed
 
-#### Record Payment (`/Billing/RecordPayment/{id}`)
-- **Description:** Record a payment against a bill. Supports multiple payment methods (cash, card, online, insurance).
+- **Address:** `/BedManagement/Create`
+- **In the menu of:** SuperAdmin, Admin, Nurse
+- **Fields:** Ward \*, Block Name \*, Floor No \*, Room Number \*, Number of Beds to Add \*, Bed Type \*, Daily Charges \*, Active
+- **Buttons:** Back to Beds, Create Beds, Cancel
 
-#### Download Receipt (`/Billing/DownloadReceipt/{id}`)
-- **Description:** Download a printable PDF receipt for a paid bill.
+### Add Ward
 
-#### Export Bills (`/Billing/Export`)
-- **Description:** Export billing data in CSV or PDF format.
+- **Address:** `/BedManagement/CreateWard`
+- **In the menu of:** opened from another page
+- **Fields:** Ward name \*, Description, Active
+- **Buttons:** Save, Cancel
 
----
+### Edit Ward
 
-## 8. Prescription & Pharmacy
+- **Address:** `/BedManagement/EditWard`
+- **In the menu of:** opened from another page
+- **Fields:** Ward name \*, Description, Active
+- **Buttons:** Save, Cancel
 
-**Controller:** `PrescriptionController`  
-**Route:** `/Prescription/{action}`  
-**Access:** Admin, SuperAdmin, Doctor, Nurse, Staff, Pharmacist
+### Wards
 
-### Pages
+- **Address:** `/BedManagement/Wards`
+- **In the menu of:** opened from another page
+- **Buttons:** Beds, Add Ward, Edit
+- **Table columns:** WARD, DESCRIPTION, BEDS, OCCUPIED, STATUS
 
-#### Prescriptions List (`/Prescription/Index`)
-- **Description:** Paginated list of all prescriptions with optional patient filter. Shows medicine name, dosage, frequency, duration, quantity, unit price, total price, and instructions.
+## Billing
 
-#### Prescription Details (`/Prescription/Details/{id}`)
-- **Description:** Full prescription details including medicine information, dosage instructions, and pricing.
+### Billing Overview
 
-#### Create Prescription (`/Prescription/Create`)
-- **Description:** Form to write a new prescription for a patient. Select medicine, specify dosage, frequency, duration, quantity, and special instructions.
+- **Address:** `/Billing`
+- **In the menu of:** SuperAdmin, Admin, Receptionist, Accountant
+- **Fields:** Filter Status
+- **Buttons:** Create Bill, Export CSV, Export PDF, Apply Filter, Thermal receipt, Download Receipt PDF
+- **Table columns:** BILL #, PATIENT, DATE, TOTAL, PAID, STATUS, DUE
 
-#### Edit Prescription (`/Prescription/Edit/{id}`)
-- **Description:** Modify an existing prescription.
+### Create Bill
 
-#### Medicines Catalog (`/Prescription/Medicines`)
-- **Description:** Medicine catalog management — view, add, edit, and manage the pharmacy's medicine inventory.
+- **Address:** `/Billing/Create`
+- **In the menu of:** SuperAdmin, Admin, Receptionist, Accountant
+- **Fields:** Patient \*, Bill date \*, Due date, Appointment ID, Notes
+- **Buttons:** Add Item, Create Bill
 
----
+### Bill Details
 
-## 9. Laboratory (Lab)
+- **Address:** `/Billing/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** Thermal Receipt, Download Invoice, Pay Bill
+- **Table columns:** DESCRIPTION, QUANTITY, UNIT PRICE, TOTAL
 
-**Controller:** `LabController`  
-**Route:** `/Lab/{action}`  
-**Access:** Admin, SuperAdmin, Staff, Doctor, LabTechnician
+### Pay Bill
 
-### Pages
+- **Address:** `/Billing/Pay`
+- **In the menu of:** opened from another page
+- **Fields:** Bill Number, Patient Name, Bill Amount, Pending Amount, Amount \*, Payment method \*, Notes
+- **Buttons:** Pay Now
 
-#### Lab Tests (`/Lab/Index`)
-- **Description:** Paginated catalog of all lab tests. Lists test names, categories, and prices. Supports creating, editing, and deleting lab test definitions.
+## Birth Death
 
-#### Create Lab Test (`/Lab/CreateTest`)
-- **Description:** Define a new lab test type (name, category, price, normal ranges).
+### Birth Records
 
-#### Edit Lab Test (`/Lab/EditTest/{id}`)
-- **Description:** Modify an existing lab test definition.
+- **Address:** `/BirthDeath`
+- **In the menu of:** All staff
+- **Buttons:** Death Records, New Birth Record, View
+- **Table columns:** CERT #, BABY NAME, GENDER, DATE OF BIRTH, WEIGHT (KG), MOTHER, DELIVERY TYPE, DOCTOR, CERT ISSUED
 
-#### Delete Lab Test (`/Lab/DeleteTest/{id}`)
-- **Description:** Remove a lab test type.
+### Birth Record
 
-#### Lab Results (`/Lab/Results`)
-- **Description:** Paginated list of lab test results with status filtering (All, Pending, Completed, Reviewed). Tracks the workflow from order to result.
+- **Address:** `/BirthDeath/BirthDetails`
+- **In the menu of:** opened from another page
+- **Buttons:** Birth Records, Print
 
-#### Create Lab Result (`/Lab/CreateResult`)
-- **Description:** Record lab test results for a patient. Associate with a lab test order, enter result values, add notes.
+### New Birth Record
 
-#### Edit Lab Result (`/Lab/EditResult/{id}`)
-- **Description:** Update existing lab result entries.
+- **Address:** `/BirthDeath/CreateBirth`
+- **In the menu of:** All staff
+- **Fields:** Baby Name \*, Gender \*, Weight (kg) \*, Date of Birth \*, Time of Birth, Mother's Name \*, Father's Name, Guardian Contact, Delivery Type, Attending Doctor, Yes, issue certificate, Notes
+- **Buttons:** Save Birth Record, Cancel
 
----
+### New Death Record
 
-## 10. Radiology
+- **Address:** `/BirthDeath/CreateDeath`
+- **In the menu of:** All staff
+- **Fields:** Patient Name \*, Gender, Date of Death \*, Time of Death, Cause of Death \*, Attending Doctor, Next of Kin Name, Next of Kin Contact, Yes, issue death certificate, Notes
+- **Buttons:** Save Death Record, Cancel
 
-**Controller:** `RadiologyController`  
-**Route:** `/Radiology/{action}`  
-**Access:** Admin, SuperAdmin, Staff, Doctor, Radiologist
+### Death Record
 
-### Pages
+- **Address:** `/BirthDeath/DeathDetails`
+- **In the menu of:** opened from another page
+- **Buttons:** Death Records, Print
 
-#### Radiology Tests (`/Radiology/Index`)
-- **Description:** Paginated catalog of radiology tests (X-ray, MRI, CT Scan, Ultrasound, etc.). Manage test definitions, categories, and prices.
+### Death Records
 
-#### Create Radiology Test (`/Radiology/CreateTest`)
-- **Description:** Define a new radiology test type.
+- **Address:** `/BirthDeath/Deaths`
+- **In the menu of:** All staff
+- **Buttons:** Birth Records, New Death Record, View
+- **Table columns:** CERT #, PATIENT NAME, GENDER, DATE OF DEATH, CAUSE OF DEATH, ATTENDING DOCTOR, NEXT OF KIN, CERT ISSUED
 
-#### Edit Radiology Test (`/Radiology/EditTest/{id}`)
-- **Description:** Modify existing radiology test definitions.
+## Blood Bank
 
-#### Radiology Results (`/Radiology/Results`)
-- **Description:** Manage radiology reports and results. Track status from order to report delivery.
+### Blood Bank
 
-#### Create Radiology Result (`/Radiology/CreateResult`)
-- **Description:** Record radiology findings and upload associated images/files.
+- **Address:** `/BloodBank`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** Units available, Minimum level
+- **Buttons:** Issue Blood, Save
+- **Table columns:** BLOOD GROUP, UNITS AVAILABLE, RESERVED, MINIMUM LEVEL, LAST UPDATED, UPDATE, DATE, PATIENT, GROUP, UNITS, CROSS MATCH, BILL
 
----
+### Issue Blood
 
-## 11. Blood Bank
+- **Address:** `/BloodBank/Issue`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** Patient \*, Blood Group \*, Units issued \*, Cross match status, Requested by, Notes
+- **Buttons:** Back, Issue and Bill
 
-**Controller:** `BloodBankController`  
-**Route:** `/BloodBank/{action}`  
-**Access:** Admin, SuperAdmin, Staff, Doctor, Nurse
+## Certificate
 
-### Pages
+### Certificates and ID Cards
 
-#### Blood Inventory (`/BloodBank/Index`)
-- **Description:** Blood stock management page. Displays inventory by blood group (A+, A-, B+, B-, AB+, AB-, O+, O-) with units available and minimum level thresholds. Shows recent blood issue history. Allows updating inventory levels.
+- **Address:** `/Certificate`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist
+- **Fields:** Staff
+- **Buttons:** Generate Certificate, Generate ID Card, Apply, Reset
+- **Table columns:** STAFF, TYPE, TITLE, ISSUE DATE, CARD NUMBER, STATUS
 
-#### Issue Blood (`/BloodBank/Issue`)
-- **Description:** Form to issue blood units to a patient. Selects patient, blood group, units to issue, and records the issue. Automatically creates a billing entry.
+### Birth Certificate Management
 
----
+- **Address:** `/Certificate/Birth`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist
+- **Fields:** Baby Name \*, Gender \*, Weight (kg) \*, Date of Birth \*, Time of Birth, Mother's Name \*, Father's Name, Guardian Contact, Delivery Type, Attending Doctor, Yes, issue certificate, Notes
+- **Buttons:** New Birth Certificate, Close, Save Birth Record, Cancel
 
-## 12. Operation Theatre
+### Death Certificate Management
 
-**Controller:** `OperationTheatreController`  
-**Route:** `/OperationTheatre/{action}`  
-**Access:** Admin, SuperAdmin, Staff, Doctor, Nurse
+- **Address:** `/Certificate/Death`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist
+- **Fields:** Patient Name \*, Gender, Date of Death \*, Time of Death, Cause of Death \*, Attending Doctor, Next of Kin Name, Next of Kin Contact, Yes, issue death certificate, Notes
+- **Buttons:** New Death Certificate, Close, Save Death Record, Cancel
 
-### Pages
+### Generate Certificate
 
-#### OT Schedule (`/OperationTheatre/Index`)
-- **Description:** List of all operation theatre schedules. Shows patient, procedure, scheduled date/time, status, and assigned surgical team.
+- **Address:** `/Certificate/GenerateCertificate`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Staff \*, Type \*, Issue Date \*, Title \*, Content
+- **Buttons:** Back, Generate
 
-#### Create OT Booking (`/OperationTheatre/Create`)
-- **Description:** Schedule a new operation. Select patient, procedure name, date/time, theatre number, surgeon, anaesthetist, and notes. Automatically generates billing entry.
+### Generate ID Card
 
-#### Update OT Status (`/OperationTheatre/UpdateStatus`)
-- **Description:** Update the status of a scheduled operation (Scheduled, In Progress, Completed, Cancelled).
+- **Address:** `/Certificate/GenerateIdCard`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Staff \*, Card Number, Issue Date \*, Expiry Date, Status, Notes
+- **Buttons:** Back, Generate ID Card
 
----
+## Chatbot Admin
 
-## 13. Bed Management
+### Chatbot Analytics
 
-**Controller:** `BedManagementController`  
-**Route:** `/BedManagement` and `/bed-management`  
-**Access:** All roles (management actions: Admin, SuperAdmin, Nurse)
+- **Address:** `/ChatbotAdmin/Analytics`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Window (days)
+- **Buttons:** Refresh
+- **Table columns:** CATEGORY, COUNT
 
-### Pages
+### Chatbot Escalations
 
-#### Bed Overview (`/BedManagement/Index`)
-- **Description:** Comprehensive bed management dashboard showing:
-  - All beds organized by block, floor, ward, room, and bed number
-  - Bed status indicators (Available, Occupied, Cleaning, Maintenance)
-  - Occupied beds show assigned patient information
-  - Summary statistics (total beds, available, occupied, maintenance)
-  - Ward list with counts
-  - Patient lookup for bed assignment
-  - Filter by block, floor, room
+- **Address:** `/ChatbotAdmin/Escalations`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Status
+- **Buttons:** Filter, Resolve
+- **Table columns:** ID, SESSION, TYPE, STATUS, REASON, CREATED, ACTION
 
-#### Assign Bed (`/BedManagement/Assign`)
-- **Description:** Assign an available bed to a patient. Enforces ICU bed assignment rules based on user role.
+### Help Assistant Settings
 
-#### Update Bed Status
-- **Description:** Change bed status to Available, Cleaning, or Maintenance.
+- **Address:** `/ChatbotAdmin/Settings`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Assistant is on, Offer "Ask a person", Answer in other languages (needs the model), Enabled For Patients, Enabled For Staff, Enabled For Admins, Model, Temperature \*, Max Tokens \*, Certainty needed (0 to 1) \*, Hourly Usage Limit \*, Languages (codes, with commas), Default Language, Transcript Retention (days) \*, Event Log Retention (days) \*, Remove numbers, emails and phone numbers, Redaction Level, Delete Data When Consent Is Revoked
+- **Buttons:** Read help again, Save Settings
 
----
+## Claims
 
-## 14. Ambulance Management
+### Insurance Claims
 
-**Controller:** `AmbulanceController`  
-**Route:** `/Ambulance/{action}`  
-**Access:** Authorized
+- **Address:** `/Claims`
+- **In the menu of:** SuperAdmin, Admin, Receptionist, Accountant
+- **Buttons:** New claim
+- **Table columns:** CLAIM, PATIENT, INSURER, DATE, CLAIMED, APPROVED, SETTLED, STATUS
 
-### Pages
+### Claim details
 
-#### Ambulance Vehicles (`/Ambulance/Index`)
-- **Description:** Fleet management page listing all ambulance vehicles with vehicle numbers, status (Available, On Dispatch, Maintenance), driver info, and last service date.
+- **Address:** `/Claims/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** All claims
 
-#### Add Vehicle (`/Ambulance/Create`)
-- **Access:** Admin, SuperAdmin
-- **Description:** Register a new ambulance vehicle.
+## Clinical Chart
 
-#### Edit Vehicle (`/Ambulance/Edit/{id}`)
-- **Access:** Admin, SuperAdmin
-- **Description:** Modify vehicle details.
+### Patient Charts
 
-#### Dispatch Log (`/Ambulance/Dispatches`)
-- **Description:** History of all ambulance dispatches including patient, vehicle, dispatch time, return time, destination, and driver.
+- **Address:** `/ClinicalChart`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist
+- **Fields:** Find a patient
+- **Table columns:** PATIENT, WARD AND BED, DOCTOR, ADMITTED, DIAGNOSIS
 
-#### New Dispatch (`/Ambulance/Dispatch`)
-- **Description:** Dispatch an available ambulance. Select vehicle, patient, driver, destination, and record dispatch time.
+### Emergency Access Review
 
----
+- **Address:** `/ClinicalChart/AccessReview`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Review note \*
+- **Buttons:** Save
+- **Table columns:** WHEN, WHO, PATIENT, REASON, REVIEW
 
-## 15. Front Office
+### Chart
 
-**Controller:** `FrontOfficeController`  
-**Route:** `/FrontOffice/{action}`  
-**Access:** Admin, SuperAdmin, Staff, Receptionist
+- **Address:** `/ClinicalChart/Chart`
+- **In the menu of:** opened from another page
+- **Fields:** New status, Reason \*, Substance \*, Type, Reaction, Severity, Problem \*, Code system, Code, Onset date, Notes, Category, Description \*, When, Vaccine \*, Dose, Given on \*, Batch, Next dose due, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Reason for striking out \*, Note type, Title \*, Note \*, Consent for, Decision, Given by, if not the patient, Details, Valid until
+- **Buttons:** Chart, New order, Medication chart, Documents, Open to all clinical staff, Overview, History, Medicines, Vital signs, Notes and forms, Orders, Results, Visits and referrals, Consent, Save, Add, Add history, Save observations, Strike out, Save note, Record consent
+- **Table columns:** Vaccine, Dose, Given, Batch, Next due, Medicine, How often, From, Prescriber, Status, Instructions, Date, Bill, Time, Observations, Notes, Recorded by, Order, What, Priority, Ordered, Test, Result, Normal range, Comment
 
-### Pages
+### Anaesthesia record
 
-#### Front Office Home (`/FrontOffice/Index`)
-- **Description:** Daily front office dashboard showing:
-  - Visitor logs for the selected date
-  - Recent complaints (last 10)
-  - Recent dispatch/receive records (last 10)
+- **Address:** `/ClinicalChart/Form?key=ot-anaesthesia`
+- **In the menu of:** opened from another page
+- **Fields:** Type of anaesthesia \*, Anaesthetist \*, Started \*, Ended, Medicines given, with doses and times \*, Airway management, Monitoring and readings, Fluids and blood products, Events and problems
+- **Buttons:** Chart, Save form, Cancel
 
-#### Visitors (`/FrontOffice/Visitors`)
-- **Description:** Manage visitor logs — record visitor check-in/check-out, visitor name, contact, person to visit, purpose, and time.
+### Surgical safety checklist
 
-#### Add Visitor (`/FrontOffice/AddVisitor`)
-- **Description:** Log a new visitor entry.
+- **Address:** `/ClinicalChart/Form?key=ot-checklist`
+- **In the menu of:** opened from another page
+- **Fields:** SIGN IN – identity, site, procedure and consent confirmed \*, SIGN IN – site marked or not applicable \*, SIGN IN – anaesthesia equipment and medicines checked \*, SIGN IN – allergies known to the team \*, SIGN IN – airway risk considered \*, SIGN IN – blood loss risk considered \*, TIME OUT – team members introduced by name and role \*, TIME OUT – patient, site and procedure confirmed \*, TIME OUT – antibiotic prophylaxis considered \*, TIME OUT – critical steps and concerns discussed \*, TIME OUT – essential imaging displayed or not applicable \*, SIGN OUT – procedure recorded \*, SIGN OUT – instrument, sponge and needle counts correct \*, SIGN OUT – specimens labelled or none \*, SIGN OUT – recovery concerns discussed \*, Any item answered No: what was done
+- **Buttons:** Chart, Save form, Cancel
 
-#### Check Out Visitor (`/FrontOffice/CheckOutVisitor`)
-- **Description:** Record visitor departure time.
+### Pre-operative assessment
 
-#### Complaints (`/FrontOffice/Complaints`)
-- **Description:** Manage complaint records. Filter by status (Open, In Progress, Resolved, Closed). View complaint details and resolution history.
+- **Address:** `/ClinicalChart/Form?key=ot-preop`
+- **In the menu of:** opened from another page
+- **Fields:** Relevant history \*, Current medicines (including blood thinners) \*, Allergies confirmed with the patient \*, Examination findings, Investigations reviewed, ASA grade given by the anaesthetist, Fasting since, Signed consent in the record \*, Operation site marked \*, Outcome \*, Plan and notes
+- **Buttons:** Chart, Save form, Cancel
 
-#### Add Complaint (`/FrontOffice/AddComplaint`)
-- **Description:** Register a new complaint from a patient or visitor.
+### Surgical procedure record
 
-#### Dispatch/Receive (`/FrontOffice/DispatchReceive`)
-- **Description:** Track outgoing dispatches and incoming deliveries (documents, parcels, etc.).
+- **Address:** `/ClinicalChart/Form?key=ot-procedure`
+- **In the menu of:** opened from another page
+- **Fields:** Procedure performed \*, Surgeon \*, Incision, Closure, Findings \*, What was done \*, Estimated blood loss (ml), Implants (type, size, lot number), Specimens sent, Complications, Instructions after the operation \*
+- **Buttons:** Chart, Save form, Cancel
 
----
+### Recovery room record
 
-## 16. Staff Management
+- **Address:** `/ClinicalChart/Form?key=ot-recovery`
+- **In the menu of:** opened from another page
+- **Fields:** Arrived in recovery \*, Consciousness on arrival \*, Airway and oxygen \*, Pain (0-10), Nausea or vomiting, Wound and drains, Treatment given in recovery, Left recovery, Handed over to, Notes
+- **Buttons:** Chart, Save form, Cancel
 
-**Controller:** `StaffController`  
-**Route:** `/Staff/{action}`  
-**Access:** Authorized (ManageUsers permission)
+### Wound care record
 
-### Pages
+- **Address:** `/ClinicalChart/Form?key=wound-care`
+- **In the menu of:** opened from another page
+- **Fields:** Where on the body \*, Type of wound \*, Length (cm), Width (cm), Depth (cm), Appearance of wound bed and edges \*, Exudate \*, Signs of infection seen \*, Dressing used \*, Next dressing change, Notes
+- **Buttons:** Chart, Save form, Cancel
 
-#### Staff List (`/Staff/Index`)
-- **Description:** Comprehensive staff directory with filtering by:
-  - Search term (name, Employee ID, email)
-  - Department filter
-  - Role filter
-  - Active/Inactive status filter
-- Paginated display with staff photo, name, department, role, contact, and status.
+### Completed form
 
-#### Create Staff (`/Staff/Create`)
-- **Description:** Register a new staff member. Links to user account creation.
+- **Address:** `/ClinicalChart/FormEntry`
+- **In the menu of:** opened from another page
+- **Buttons:** Chart, Print
 
-#### Staff Details (`/Staff/Details/{id}`)
-- **Description:** Full staff profile with personal info, employment details, role assignments, and activity log.
+### Clinical Note
 
-#### Edit Staff (`/Staff/Edit/{id}`)
-- **Description:** Update staff member information and role.
+- **Address:** `/ClinicalChart/Note`
+- **In the menu of:** opened from another page
+- **Fields:** Title \*
+- **Buttons:** Chart, Save new version
 
-#### Delete Staff (`/Staff/Delete/{id}`)
-- **Description:** Deactivate or remove a staff record.
+## Cms
 
----
+### CMS Pages
 
-## 17. Attendance
+- **Address:** `/Cms`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Search title or slug...
+- **Buttons:** Export CSV, Export PDF, + New Page, Filter, Clear, Edit, View, Delete, Manage Notices, Manage Menu, Appointment Requests
+- **Table columns:** TITLE, SLUG, STATUS, IN MENU, ORDER, CREATED, ACTIONS
 
-**Controller:** `AttendanceController`  
-**Route:** `/Attendance/{action}`  
-**Access:** Admin, SuperAdmin, Staff, Nurse, Doctor
+### Public Appointment Requests
 
-### Pages
+- **Address:** `/Cms/AppointmentRequests`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Patient, phone, or doctor..., Duplicates only
+- **Buttons:** Filter, Clear, Export CSV, Export PDF, Manage Pages, Manage Notices
+- **Table columns:** #, PATIENT, PATIENT ID, PHONE, DOCTOR, PREF. DATE, PREF. TIME, STATUS, SUBMITTED, DUPLICATES, ACTION
 
-#### Attendance Records (`/Attendance/Index`)
-- **Description:** Daily attendance management page. Shows:
-  - Date selector
-  - Staff filter (individual or all)
-  - Attendance records for selected date/staff
-  - Summary statistics (present, absent, late, leave counts)
-  - Manual attendance marking form
+### Add Menu Item
 
-#### Mark Attendance (`/Attendance/MarkAttendance`)
-- **Description:** Record attendance for a staff member (Present, Absent, Late, Half-Day).
+- **Address:** `/Cms/CreateMenuItem`
+- **In the menu of:** opened from another page
+- **Fields:** Label \*, Link to CMS Page, URL (override or custom external link), Sort order \*, Active, New Tab
+- **Buttons:** Add Item, Cancel
 
-#### Check In (`/Attendance/CheckIn`)
+### Create Notice
 
-- **Description:** Self-service check-in for staff members.
+- **Address:** `/Cms/CreateNotice`
+- **In the menu of:** opened from another page
+- **Fields:** Title \*, my-notice-slug \*, Type \*, Published At, Summary (shown in listing cards), Content (HTML), Active (visible on public site)
+- **Buttons:** Create Notice, Cancel
 
-#### Check Out (`/Attendance/CheckOut`)
-- **Description:** Self-service check-out for staff members.
+### Create Page
 
----
+- **Address:** `/Cms/CreatePage`
+- **In the menu of:** opened from another page
+- **Fields:** Page Title \*, my-page-slug \*, Meta Description, Upload Featured Image, Font Family, Font Size (px), Content (HTML), Status \*, Sort order \*, Show in Public Menu
+- **Buttons:** Create Page, Cancel
 
-## 18. Leave Management
+### Notification Delivery Logs
 
-**Controller:** `LeaveController`  
-**Route:** `/Leave/{action}`  
-**Access:** Admin, SuperAdmin, Staff, Nurse, Doctor
+- **Address:** `/Cms/DeliveryLogs`
+- **In the menu of:** opened from another page
+- **Fields:** Recipient...
+- **Buttons:** Filter, Clear, Export CSV, Export PDF
+- **Table columns:** WHEN, CHANNEL, PROVIDER, RECIPIENT, STATUS, TYPE, SUBJECT, RESPONSE
 
-### Pages
+### Edit Notice
 
-#### Leave Requests (`/Leave/Index`)
-- **Description:** Leave management dashboard with filters:
-  - Date range (start/end)
-  - Staff filter
-  - Status filter (Pending, Approved, Rejected, Cancelled)
-- Lists all leave requests with staff name, leave type, dates, duration, status, and notes.
+- **Address:** `/Cms/EditNotice`
+- **In the menu of:** opened from another page
+- **Fields:** Title \*, my-notice-slug \*, Type \*, Published At, Summary (shown in listing cards), Content (HTML), Active (visible on public site)
+- **Buttons:** Save Changes, Cancel
 
-#### Request Leave (`/Leave/Request`)
-- **Description:** Form to submit a new leave request. Select staff, leave type, dates, reason, and attach supporting documents.
+### Edit Page
 
-#### Leave Types (`/Leave/Types`)
-- **Access:** Admin
-- **Description:** Configure leave types (Annual, Sick, Personal, Maternity, etc.) with default allowances.
+- **Address:** `/Cms/EditPage`
+- **In the menu of:** opened from another page
+- **Fields:** Page Title \*, my-page-slug \*, Meta Description, Upload Featured Image, Font Family, Font Size (px), Content (HTML), Status \*, Sort order \*, Show in Public Menu
+- **Buttons:** Save Changes, Cancel
 
-#### Leave Balances (`/Leave/Balances`)
-- **Access:** Admin
-- **Description:** Track and manage staff leave balances by leave type.
+### Public Navigation Menu
 
-#### Approve/Reject Leave (`/Leave/Review/{id}`)
-- **Description:** Approve or reject pending leave requests.
+- **Address:** `/Cms/Menu`
+- **In the menu of:** SuperAdmin, Admin
+- **Buttons:** Export CSV, Export PDF, + Add Menu Item, Remove, Manage Pages, Manage Notices
+- **Table columns:** ORDER, LABEL, URL, LINKED PAGE, NEW TAB, ACTIVE, ACTIONS
 
----
+### CMS Notices
 
-## 19. Payroll
+- **Address:** `/Cms/Notices`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Search title...
+- **Buttons:** Export CSV, Export PDF, + New Notice, Filter, Clear, Edit, View, Delete, Manage Pages, Manage Menu, Appointment Requests
+- **Table columns:** TITLE, SLUG, TYPE, ACTIVE, PUBLISHED, ACTIONS
 
-**Controller:** `PayrollController`  
-**Route:** `/Payroll/{action}`  
-**Access:** Admin, SuperAdmin, Staff, Accountant
+### Notification Settings
 
-### Pages
+- **Address:** `/Cms/NotificationSettings`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Enable Email Notifications, Enable SMS Notifications, SMS Provider, Twilio Account SID, Twilio From Phone, Twilio Auth Token, Enable Twilio Live Send, Africa's Talking Username, Africa's Talking Sender ID, Africa's Talking API Key, Enable Africa's Talking Live Send, Email Opt-Out List, SMS Opt-Out List, Appointment Email Subject Template, Appointment Email Body Template, Appointment SMS Body Template, Test SMS Phone, Test Email Address
+- **Buttons:** Back to Requests, Clear Test History, Run SMTP Health Check, Reset, Save Settings, Send Test SMS, Send Test Email
 
-#### Payroll Records (`/Payroll/Index`)
-- **Description:** Monthly payroll records view. Filter by month and staff member. Displays salary components, allowances, deductions, net pay, and payment status.
+## Dashboard
 
-#### Generate Payroll (`/Payroll/Generate`)
-- **Access:** Admin, SuperAdmin
-- **Description:** Generate payroll for a staff member for a specific month. Configure allowances, deductions, and add notes.
+### Dashboard
 
-#### Payroll Details (`/Payroll/Details/{id}`)
-- **Description:** Detailed breakdown of a payroll record including all salary components.
+- **Address:** `/Dashboard`
+- **In the menu of:** All staff
+- **Buttons:** Add New Patient, Schedule Appointment, Create Bill, OPD Visit
+- **Table columns:** PATIENT, DOCTOR, DATE & TIME, STATUS
 
-#### Edit Payroll (`/Payroll/Edit/{id}`)
-- **Description:** Modify an existing payroll record.
+## Decision Support
 
----
+### Clinical Alerts
 
-## 20. Certificates & ID Cards
+- **Address:** `/DecisionSupport`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+- **Buttons:** Open, Answered, Rules
+- **Table columns:** SEVERITY, PATIENT, ALERT, RAISED, ANSWER
 
-**Controller:** `CertificateController`  
-**Route:** `/Certificate/{action}`  
-**Access:** Admin, SuperAdmin, Doctor, Nurse, Pharmacist, Accountant, Receptionist, LabTechnician, Radiologist, Staff
+### Decision Support Rules
 
-### Pages
+- **Address:** `/DecisionSupport/Rules`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+- **Fields:** Type, Name \*, Severity, First medicine \*, Second medicine \*, Medicines of the group, separated by commas \*, Vital sign, Laboratory test \*, Alert below, Alert above, Message shown to the clinician \*, Source (guideline, formulary, policy) \*
+- **Buttons:** Save for validation, Validate
+- **Table columns:** RULE, CHECKS, SEVERITY, MESSAGE AND SOURCE, STATE
 
-#### Certificates List (`/Certificate/Index`)
-- **Description:** Management page for certificates and ID cards. Filter by staff member. Shows all issued certificates and ID cards with their status.
+## Discharge
 
-#### Birth Certificate (`/Certificate/Birth`)
-- **Description:** Birth certificate landing page and generator. Create printable birth certificates.
+### Discharge Reports
 
-#### Death Certificate (`/Certificate/Death`)
-- **Description:** Death certificate page.
+- **Address:** `/Discharge`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** Patient, Search by name, patient ID or phone, Discharged from, to, Status
+- **Buttons:** Clear, Show reports, View, Complete, Download PDF, Discharge Patient
+- **Table columns:** REPORT NO., PATIENT, ADMITTED, DISCHARGED, CONDITION, FINAL DIAGNOSIS, STATUS, ACTIONS, WARD / BED, DOCTOR, DIAGNOSIS
 
-#### Generate Certificate (`/Certificate/GenerateCertificate`)
-- **Access:** Admin
-- **Description:** Create a printable certificate (experience, character, etc.) for a staff member.
+### Discharge Report
 
-#### Generate ID Card (`/Certificate/GenerateIdCard`)
-- **Access:** Admin
-- **Description:** Generate printable staff ID cards with photo and details.
+- **Address:** `/Discharge/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** Complete report, Download PDF, Print, Admission
+- **Table columns:** Name, Patient ID, Age / gender, Blood group, Phone, Allergies, Ward / bed, Admission type, Attending doctor, Admitted, Discharged, Item, Details
 
----
+### Edit Discharge Report
 
-## 21. Referral Management
+- **Address:** `/Discharge/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Discharge date and time \*, Condition at discharge \*, Attending doctor, Reason for admission, Final diagnosis \*, Course in hospital and treatment given, Procedures / operations, Investigations and results, Medicines on discharge, Advice (diet, activity, wound care), Follow-up instructions, Follow-up date
+- **Buttons:** Back to report, Cancel, Save draft, Save and complete
 
-**Controller:** `ReferralController`  
-**Route:** `/Referral/{action}`  
-**Access:** Admin, SuperAdmin, Staff, Doctor
+### Discharge Patient
 
-### Pages
+- **Address:** `/Discharge/Patient`
+- **In the menu of:** opened from another page
+- **Fields:** Discharge date and time \*, Condition at discharge \*, Attending doctor, Reason for admission, Final diagnosis \*, Course in hospital and treatment given, Procedures / operations, Investigations and results, Medicines on discharge, Advice (diet, activity, wound care), Follow-up instructions, Follow-up date
+- **Buttons:** Back to admission, Cancel, Discharge and save draft, Discharge and complete report
 
-#### Referrals List (`/Referral/Index`)
-- **Description:** List of all patient referrals. Shows patient, referral type (Internal/External), referred to, referral date, status, and notes.
+## Download Center
 
-#### Create Referral (`/Referral/Create`)
-- **Description:** Create a new patient referral. Select patient, referral type, referred doctor/institution, reason, and notes.
+### Download Center
 
-#### Update Referral Status (`/Referral/UpdateStatus`)
-- **Description:** Update referral status (Pending, Accepted, Declined, Completed).
+- **Address:** `/DownloadCenter`
+- **In the menu of:** All staff
+- **Buttons:** Upload File, All, Form, Policy, SOP, Report, All discharge reports · find a patient, PDF
+- **Table columns:** REPORT NO., PATIENT, DISCHARGED, STATUS
 
----
+### Upload File
 
-## 22. Reports & Analytics
+- **Address:** `/DownloadCenter/Upload`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Title \*, Description, Category, Visible to all users (not just admins), File \*
+- **Buttons:** Upload, Cancel
 
-**Controller:** `ReportController`  
-**Route:** `/Report/{action}`  
-**Access:** Authorized
+## Emar
 
-### Pages
+### Medicine Round
 
-#### Reports Dashboard (`/Report/Index`)
-- **Access:** Admin, SuperAdmin, Accountant
-- **Description:** Consolidated report hub. Lists all available report types from the report catalog. Supports selecting a report, applying date filters, and generating output. Integrates with legacy PHP report templates.
+- **Address:** `/Emar`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+- **Buttons:** Open chart, Checked
+- **Table columns:** DUE, PATIENT, MEDICINE, DOSE, STATE, DOSE AND SCHEDULE, PRESCRIBER
 
-#### Department Report (`/Report/DepartmentReport`)
-- **Description:** Department-wise analytics and performance metrics.
+### Medication Chart
 
-#### Financial Report (`/Report/FinancialReport`)
-- **Description:** Revenue and financial analysis reports.
+- **Address:** `/Emar/Chart`
+- **In the menu of:** opened from another page
+- **Fields:** Reason for stopping \*
+- **Buttons:** Chart, Previous day, Today, Next day, Labels, Order medicine, Stop
+- **Table columns:** TIME, MEDICINE, STATE, RECORD
 
-#### Occupancy Report (`/Report/OccupancyReport`)
-- **Description:** Bed and ward occupancy analytics over time.
+### Wristband and Dose Labels
 
-#### Staff Report (`/Report/StaffReport`)
-- **Description:** Staff attendance and staffing trend analysis.
+- **Address:** `/Emar/Labels`
+- **In the menu of:** opened from another page
+- **Buttons:** Print
 
-#### Payroll Report (`/Report/PayrollReport`)
-- **Description:** Payroll summary reports and cost trends.
+## Emergency
 
-#### Generated Reports (`/Report/GeneratedReports`)
-- **Description:** Review previously generated report history and output.
+### Emergency Department
 
-#### Report Builder (`/Report/Builder`)
-- **Access:** Admin
-- **Description:** Create and edit custom report templates with the built-in report editor.
+- **Address:** `/Emergency`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist
+- **Buttons:** Register arrival, Visits and report, Triage categories
 
----
+### Triage Categories
 
-## 23. Messaging (Internal)
+- **Address:** `/Emergency/Categories`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Level \*, Name \*, Colour, See within (min) \*, Description, In use
+- **Buttons:** Save, Add
 
-**Controller:** `MessagingController`  
-**Route:** `/Messaging/{action}`  
-**Access:** Authorized
+### Emergency Visit
 
-### Pages
+- **Address:** `/Emergency/Details`
+- **In the menu of:** opened from another page
+- **Fields:** Category \*, Triage findings \*, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Notes, Reason for striking out \*, Note type, Title \*, Note \*, Doctor responsible \*, Diagnosis \*, Destination \*, What is known \*
+- **Buttons:** Chart, Back to the board, Save, Save observations, Strike out, New order, Save note, Keep under observation, Assign, Admit, Discharge, Transfer, Record
+- **Table columns:** TIME, OBSERVATIONS, NOTES, RECORDED BY, ORDER, WHAT, PRIORITY, STATUS, ORDERED
 
-#### Inbox (`/Messaging/Index`)
-- **Description:** Internal messaging inbox. Shows received messages (personal and broadcast). Messages display sender, subject, timestamp, and read status.
+### Register Emergency Arrival
 
-#### Sent Messages (`/Messaging/Sent`)
-- **Description:** List of sent messages. Shows recipients, subject, timestamp, and delivery status.
+- **Address:** `/Emergency/Register`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist
+- **Fields:** Find a patient, Arrived by, Accompanied by, What is the problem? \*
+- **Buttons:** Register arrival, Cancel
 
-#### Compose Message (`/Messaging/Compose`)
-- **Description:** Compose and send an internal message. Select recipient(s) from staff list, add subject and body. Supports replying to existing messages (auto-populates "Re:" subject).
+### Emergency Visits Report
 
-#### Broadcast (`/Messaging/Broadcast`)
-- **Access:** Admin
-- **Description:** Send a broadcast message to all staff members simultaneously.
+- **Address:** `/Emergency/Report`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** From, To
+- **Buttons:** Show, Print
+- **Table columns:** VISIT, PATIENT, ARRIVED, CATEGORY, PROBLEM, SEEN AFTER, OUTCOME
 
----
+## Equipment
 
-## 24. Inventory Management
+### Equipment Register
 
-**Controller:** `InventoryController`  
-**Route:** `/Inventory/{action}`  
-**Access:** Authorized
+- **Address:** `/Equipment`
+- **In the menu of:** All staff
+- **Fields:** Search name, asset tag, serial no., location
+- **Buttons:** Add Equipment, Search
+- **Table columns:** ASSET TAG, EQUIPMENT, LOCATION, RISK, NEXT MAINTENANCE, NEXT CALIBRATION, STATUS
 
-### Pages
+### Add Equipment
 
-#### Inventory Items (`/Inventory/Index`)
-- **Description:** Browse and search inventory items by name, code, or category. Shows stock levels, reorder levels, and supplier info. Highlights low-stock items.
+- **Address:** `/Equipment/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Asset tag, Name \*, Category \*, Manufacturer, Model, Serial no., Location / department, Supplier / service vendor, Risk class, Status, Purchase / commissioning date, Warranty until, Preventive maintenance every (days) \*, Last maintenance, Calibration every (days) \*, Last calibration, Notes
+- **Buttons:** Save, Cancel
 
-#### Add Item (`/Inventory/Create`)
-- **Access:** Admin, SuperAdmin
-- **Description:** Register a new inventory item with name, code, category, unit, stock level, reorder level, and supplier.
+### Equipment details
 
-#### Edit Item (`/Inventory/Edit/{id}`)
-- **Access:** Admin, SuperAdmin
-- **Description:** Modify existing inventory item details.
+- **Address:** `/Equipment/Details`
+- **In the menu of:** opened from another page
+- **Fields:** Report a fault, Performed by (engineer / vendor), Certificate / job no., Cost, Notes
+- **Buttons:** Edit, Register, Report fault, Save
+- **Table columns:** DATE, TYPE, RESULT, BY, CERT. / JOB, COST, NOTES
 
-#### Transactions (`/Inventory/Transactions`)
-- **Description:** Review stock movement history — incoming (purchase/receive) and outgoing (issue/consumption) transactions.
+### Edit Equipment
 
-#### Low Stock (`/Inventory/LowStock`)
-- **Description:** View all items that are at or below their reorder level for prioritized restocking.
+- **Address:** `/Equipment/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Asset tag, Name \*, Category \*, Manufacturer, Model, Serial no., Location / department, Supplier / service vendor, Risk class, Status, Purchase / commissioning date, Warranty until, Preventive maintenance every (days) \*, Last maintenance, Calibration every (days) \*, Last calibration, Notes
+- **Buttons:** Save, Cancel
 
----
+## Front Office
 
-## 25. Download Center
+### Front Office
 
-**Controller:** `DownloadCenterController`  
-**Route:** `/DownloadCenter/{action}`  
-**Access:** Authorized
+- **Address:** `/FrontOffice`
+- **In the menu of:** SuperAdmin, Admin, Receptionist
+- **Buttons:** Visitors, Complaints, Dispatch/Receive
 
-### Pages
+### Complaints Management
 
-#### Download Center (`/DownloadCenter/Index`)
-- **Description:** Browse shared files and documents organized by category. Public files available to all staff; admin-only files visible to Admin/SuperAdmin roles. Supports downloading uploaded documents.
+- **Address:** `/FrontOffice/Complaints`
+- **In the menu of:** SuperAdmin, Admin, Receptionist
+- **Fields:** Name \*, Phone, Subject \*, Description, Resolution notes
+- **Buttons:** Back, Add, Save
+- **Table columns:** DATE, NAME, SUBJECT, STATUS, RESOLUTION, ACTION
 
-#### Upload File (`/DownloadCenter/Upload`)
-- **Access:** Admin, SuperAdmin
-- **Description:** Upload a new file/document for staff. Set category, visibility (public/admin), and file description.
+### Dispatch and Receive
 
----
+- **Address:** `/FrontOffice/DispatchReceive`
+- **In the menu of:** opened from another page
+- **Fields:** Type, Ref No, Party, Contact, Summary
+- **Buttons:** Back, Add
+- **Table columns:** DATE, TYPE, REFERENCE, PARTY, CONTACT, SUMMARY
 
-## 26. Live Consultation (Telemedicine)
+### Visitor Tracking
 
-**Controller:** `LiveConsultationController`  
-**Route:** `/LiveConsultation/{action}`  
-**Access:** Authorized
+- **Address:** `/FrontOffice/Visitors`
+- **In the menu of:** SuperAdmin, Admin, Receptionist
+- **Fields:** Name \*, Phone, Purpose, Meet, Visit Date \*
+- **Buttons:** Back, Add
+- **Table columns:** NAME, PHONE, PURPOSE, MEET, IN, OUT, STATUS, ACTION
 
-### Pages
+## Home
 
-#### Consultations List (`/LiveConsultation/Index`)
-- **Description:** List of all scheduled live consultation sessions. Shows patient, doctor/specialist, scheduled date/time, duration, platform (Zoom, etc.), and status.
+### Privacy Policy
 
-#### Schedule Session (`/LiveConsultation/Schedule`)
-- **Description:** Schedule a new telemedicine/live consultation. Select patient, doctor, date/time, duration, platform, and provide meeting link or details.
+- **Address:** `/Home/Privacy`
+- **In the menu of:** opened from another page
 
----
+## Hospital
 
-## 27. Birth & Death Records
+### Hospitals / Branches
 
-**Controller:** `BirthDeathController`  
-**Route:** `/BirthDeath/{action}`  
-**Access:** Authorized
+- **Address:** `/Hospital`
+- **In the menu of:** SuperAdmin, Admin
+- **Buttons:** Add Hospital, Edit, Staff Access
+- **Table columns:** CODE, HOSPITAL, CITY, PHONE, STAFF ASSIGNED, WARDS, APPOINTMENTS, ADMITTED NOW, BILLS, STATUS
 
-### Pages
+### Staff Access
 
-#### Birth Records (`/BirthDeath/Index`)
-- **Description:** List of all birth records. Shows baby name, date of birth,性别, mother's name, father's name, certificate number, and attending doctor.
+- **Address:** `/Hospital/Access`
+- **In the menu of:** opened from another page
+- **Buttons:** Hospitals, Save Access, Cancel
+- **Table columns:** ACCESS, DEFAULT, NAME, USERNAME, ROLES, OTHER HOSPITALS
 
-#### Create Birth Record (`/BirthDeath/CreateBirth`)
-- **Description:** Register a new birth. Enter baby details, parent information, birth weight, delivery type, and auto-generates certificate number.
+### Add Hospital
 
-#### Birth Details (`/BirthDeath/BirthDetails/{id}`)
-- **Description:** View full birth record details with certificate information.
+- **Address:** `/Hospital/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Hospital name \*, Code \*, Address, City, Phone, Email, Registration / licence no., Active, Default hospital
+- **Buttons:** Save, Cancel
 
-#### Death Records (`/BirthDeath/Deaths`)
-- **Description:** List of all death records. Shows deceased name, date of death, cause, and certificate details.
+### Edit Hospital
 
-#### Create Death Record (`/BirthDeath/CreateDeath`)
-- **Description:** Register a death record with deceased details, cause of death, date, and attending physician.
+- **Address:** `/Hospital/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Hospital name \*, Code \*, Address, City, Phone, Email, Registration / licence no., Active, Default hospital
+- **Buttons:** Save, Staff Access, Cancel
 
-#### Death Details (`/BirthDeath/DeathDetails/{id}`)
-- **Description:** View full death record details.
+### Hospitals
 
----
+- **Address:** `/Hospital/UserAccess`
+- **In the menu of:** opened from another page
+- **Buttons:** User Management, Hospitals, Save Hospitals, Cancel
+- **Table columns:** ACCESS, DEFAULT, CODE, HOSPITAL, CITY, STATUS
 
-## 28. TPA (Third Party Administrator)
+## Imaging
 
-**Controller:** `TpaController`  
-**Route:** `/Tpa/{action}`  
-**Access:** Admin, SuperAdmin, Staff, Doctor, Receptionist
+### Imaging Worklist
 
-### Pages
+- **Address:** `/Imaging`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Radiologist
+- **Buttons:** Open, All
+- **Table columns:** PATIENT, EXAMINATION, ORDERED, PLANNED, PROGRESS
 
-#### TPA Providers (`/Tpa/Index`)
-- **Description:** List of registered Third Party Administrator (insurance) providers. Shows provider name, contact details, coverage types, and status.
+### Imaging Examination
 
-#### Create TPA Provider (`/Tpa/Create`)
-- **Access:** Admin, SuperAdmin
-- **Description:** Register a new TPA/insurance provider.
+- **Address:** `/Imaging/Study`
+- **In the menu of:** opened from another page
+- **Fields:** Date and time \*, Room \*, DICOM study UID
+- **Buttons:** Chart, Write or complete the report, Plan, Arrived, In progress, Images acquired, Link images, Authorise report
 
-#### Edit TPA Provider (`/Tpa/Edit/{id}`)
-- **Access:** Admin, SuperAdmin
-- **Description:** Modify TPA provider details.
+## Infection Control
 
-#### TPA Claims (`/Tpa/Claims`)
-- **Description:** Track insurance and TPA claims. Shows patient, provider, claim amount, status, and dates.
+### Infection Control
 
-#### Create Claim (`/Tpa/CreateClaim`)
-- **Description:** Submit a new TPA claim for a patient's treatment.
+- **Address:** `/InfectionControl`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist
+- **Fields:** Find a patient, Type, Organism, if known, Detected on \*, Origin, Notes, Isolation needed, Organism
+- **Buttons:** Quality indicators, Report infection, Save, Close
+- **Table columns:** DETECTED, PATIENT, INFECTION, ORIGIN, STATUS
 
----
+### Quality Indicators
 
-## 29. Chatbot / AI Assistant
+- **Address:** `/InfectionControl/Indicators`
+- **In the menu of:** SuperAdmin, Admin, Doctor
+- **Fields:** From, To
+- **Buttons:** Show
 
-**Controller:** `ChatbotController`  
-**Route:** `/Chatbot/{action}`  
-**Access:** AllowAnonymous (feature-gated per role)
+## Internal Audit
 
-### Pages
+### Internal Audits
 
-#### Chatbot Interface (`/Chatbot/Index`)
-- **Description:** AI-powered hospital assistant chatbot interface. Features:
-  - Session-based conversations
-  - History retrieval for authenticated users
-  - Consent management for data usage
-  - Supports appointment guidance, billing guidance, and general inquiries
-  - Multilingual support
-  - Role-based access (patients, staff, admins)
+- **Address:** `/InternalAudit`
+- **In the menu of:** SuperAdmin, Admin
+- **Buttons:** Quality dashboard, Plan Audit
+- **Table columns:** NO., TITLE, AREA, STANDARD, PLANNED, LEAD AUDITOR, FINDINGS, STATUS
 
-#### Consent Request (`/Chatbot/RequestConsent`)
-- **Description:** Page to request/renew user consent for chatbot data usage.
+### Plan Internal Audit
 
-### Chatbot Admin
+- **Address:** `/InternalAudit/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Title \*, Scope \*, Standard / criteria, Planned date \*, Lead auditor
+- **Buttons:** Save, Cancel
 
-**Controller:** `ChatbotAdminController`  
-**Route:** `/ChatbotAdmin/{action}`  
-**Access:** Admin, SuperAdmin
+## Inventory
 
-#### Chatbot Settings (`/ChatbotAdmin/Settings`)
-- **Description:** Full chatbot configuration page:
-  - Enable/disable chatbot globally
-  - Enable escalation to human support
-  - Enable appointment and billing guidance
-  - Multilingual support toggle
-  - Role-based enablement (patients, staff, admins)
-  - AI model selection and parameters (temperature, max tokens)
-  - Usage limits (hourly, unresolved threshold)
-  - Data retention policies
-  - PII redaction settings and levels
-  - Supported languages configuration
+### Inventory
 
----
+- **Address:** `/Inventory`
+- **In the menu of:** All staff
+- **Fields:** Search by name, code, supplier…
+- **Buttons:** Low Stock, Transactions, Add Item, Filter, Reset, Txns, Stock In/Out, Edit
+- **Table columns:** CODE, NAME, CATEGORY, UNIT, STOCK, REORDER AT, UNIT COST, SUPPLIER
 
-## 30. CMS (Content Management System)
+### Add Transaction
 
-**Controller:** `CmsController`  
-**Route:** `/Cms/{action}`  
-**Access:** Admin (RequireAdminRole policy)
+- **Address:** `/Inventory/AddTransaction`
+- **In the menu of:** opened from another page
+- **Fields:** Item \*, Transaction Type \*, Quantity \*, Unit Cost \*, Reference #, Remarks
+- **Buttons:** Record Transaction, Cancel
 
-### Pages
+### Record Consumption
 
-#### CMS Pages (`/Cms/Index`)
-- **Description:** Manage all public website CMS pages. Lists pages with title, slug, status (Draft/Published), menu visibility, sort order, and dates. Supports search and status filtering.
+- **Address:** `/Inventory/Consume`
+- **In the menu of:** All staff
+- **Fields:** Item \*, Quantity \*, Department / ward \*, Patient (optional), Charge to the patient's bill, Price per unit (if charged), Notes
+- **Buttons:** Issue items, Consumption report
 
-#### Create CMS Page (`/Cms/CreatePage`)
-- **Description:** Create a new public website page with title, slug, content (rich text), meta description, featured image, font settings, status, and menu options.
+### Consumption Report
 
-#### Edit CMS Page (`/Cms/EditPage/{id}`)
-- **Description:** Modify an existing CMS page's content and settings.
+- **Address:** `/Inventory/Consumption`
+- **In the menu of:** All staff
+- **Buttons:** Record Consumption, Show
+- **Table columns:** DATE, ITEM, QTY, DEPARTMENT, PATIENT, VALUE, CHARGED
 
-#### Delete CMS Page (`/Cms/DeletePage/{id}`)
-- **Description:** Remove a CMS page and its linked menu items.
+### Add Inventory Item
 
-#### Export CMS Pages (`/Cms/IndexExport`)
-- **Description:** Export CMS pages list in CSV or PDF format.
+- **Address:** `/Inventory/Create`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Item Code, Name \*, Category, Unit, Current Stock \*, Minimum Stock \*, Reorder Level \*, Unit Cost \*, Vendor, Storage Location, Active
+- **Buttons:** Save, Cancel
 
-#### CMS Notices (`/Cms/Notices`)
-- **Description:** Manage notices, news, events, and programs for the public website. Filterable by type and search term. Lists title, slug, type, active status, and publish date.
+### Edit Inventory Item
 
-#### Create Notice (`/Cms/CreateNotice`)
-- **Description:** Create a new notice/news/event with title, slug, summary, content, type, active status, and publish date.
+- **Address:** `/Inventory/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Item Code, Name \*, Category, Unit, Current Stock \*, Minimum Stock \*, Reorder Level \*, Unit Cost \*, Vendor, Storage Location, Active
+- **Buttons:** Update, Cancel
 
-#### Edit Notice (`/Cms/EditNotice/{id}`)
-- **Description:** Modify an existing notice.
+### Low Stock Items
 
-#### Delete Notice (`/Cms/DeleteNotice/{id}`)
-- **Description:** Remove a notice.
+- **Address:** `/Inventory/LowStock`
+- **In the menu of:** All staff
+- **Buttons:** All Items, Restock
+- **Table columns:** CODE, NAME, CATEGORY, CURRENT STOCK, MIN STOCK, REORDER LEVEL, SUPPLIER
 
-#### Export Notices (`/Cms/NoticesExport`)
-- **Description:** Export notices list in CSV or PDF format.
+### Inventory Transactions
 
-#### CMS Menu (`/Cms/Menu`)
-- **Description:** Manage the public website navigation menu. View all menu items with order, label, URL, linked page, and active status.
+- **Address:** `/Inventory/Transactions`
+- **In the menu of:** All staff
+- **Buttons:** Add Transaction, Inventory
+- **Table columns:** DATE, ITEM, TYPE, QTY, UNIT COST, REFERENCE, REMARKS
 
-#### Create Menu Item (`/Cms/CreateMenuItem`)
-- **Description:** Add a new navigation menu item. Can link to a CMS page or external URL. Configure sort order, open-in-new-tab, and active status.
+## IPD
 
-#### Delete Menu Item (`/Cms/DeleteMenuItem/{id}`)
-- **Description:** Remove a menu item.
+### IPD
 
-#### Export Menu (`/Cms/MenuExport`)
-- **Description:** Export menu items in CSV or PDF format.
+- **Address:** `/IPD`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** Status
+- **Buttons:** New Admission, Filter, Discharge Patient, Discharge report
+- **Table columns:** ADMISSION DATE, PATIENT, DOCTOR, BED/WARD, STATUS, DAYS, ACTIONS
 
-#### Notification Settings (`/Cms/NotificationSettings`)
-- **Description:** Comprehensive notification configuration page:
-  - Email notification enable/disable
-  - SMS notification enable/disable
-  - SMS provider selection (Twilio, Africa's Talking)
-  - Twilio account configuration (Account SID, Auth Token, From Phone)
-  - Africa's Talking configuration (Username, API Key, Sender ID)
-  - Live send toggles (test mode vs production)
-  - Opt-out lists for email and SMS
-  - Appointment notification templates (email subject/body, SMS body)
-  - Test SMS/email sending functionality
-  - SMTP health check
-  - Test history management
+### Create IPD Admission
 
-#### Delivery Logs (`/Cms/DeliveryLogs`)
-- **Description:** View notification delivery logs filtered by channel (email/SMS), status, recipient, test flag, and date range.
+- **Address:** `/IPD/Create`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** Patient \*, Doctor \*, Admission Type \*, Ward \*, Bed \*, Daily Charges \*, Diagnosis \*, Treatment, Notes
+- **Buttons:** Cancel, Create Admission
 
-#### Page Builder
-- **Description:** Rich page editing interface for CMS content management.
+### IPD Admission Details
 
----
+- **Address:** `/IPD/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** Chart, Back to List, Edit, Discharge Patient
 
-## 31. Public Website (Site)
+### Edit IPD Admission
 
-**Controller:** `SiteController`  
-**Route:** `/` and `/Site/{action}`  
-**Access:** AllowAnonymous (public)
+- **Address:** `/IPD/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Bed Assignment, Status, Discharge Date, Diagnosis, Treatment Plan, Notes
+- **Buttons:** Cancel, Save Changes
 
-### Pages
+## Lab
 
-#### Homepage (`/` or `/Site/Index`)
-- **Description:** Public-facing hospital website homepage. Displays:
-  - Recent notices and announcements
-  - Latest news articles
-  - Upcoming events
-  - Hero section with customizable content
-  - Navigation menu with CMS-managed items
-  - Careers content and contact information
-  - Configurable colors, fonts, and images
+### Lab Test Catalog
 
-#### About Us (`/Site/About`)
-- **Description:** Hospital information page with configurable content from CMS.
+- **Address:** `/Lab`
+- **In the menu of:** SuperAdmin, Admin, Doctor, LabTechnician, Pathologist
+- **Fields:** Search by name or code...
+- **Buttons:** New Test, Order Test, View Results, Search, Clear
+- **Table columns:** TEST NAME, CODE, CATEGORY, PRICE, PREP TIME, STATUS, ACTIONS
 
-#### Contact Us (`/Site/Contact`)
-- **Description:** Contact page displaying hospital phone, email, address, and a contact form. Configurable via Public Site Admin.
+### Create Lab Test
 
-#### Location (`/Site/Location`)
-- **Description:** Hospital location page with embedded Google Map, address, and contact details.
+- **Address:** `/Lab/CreateTest`
+- **In the menu of:** opened from another page
+- **Fields:** Test Name \*, Test Code \*, Category \*, Price (PKR) \*, Unit, Preparation Time (Hours) \*, Normal Range, Description, Active
+- **Buttons:** Back to Tests, Create Test, Cancel
 
-#### Careers (`/Site/Careers`)
-- **Description:** Careers/jobs page showing available positions and application instructions.
+### Edit Lab Result
 
-#### CMS Page by Slug (`/Site/Page/{slug}`)
-- **Description:** Dynamic page rendering for any published CMS page by its URL slug.
+- **Address:** `/Lab/EditResult`
+- **In the menu of:** opened from another page
+- **Fields:** Result value, Status, Result date, Interpretation, Notes
+- **Buttons:** Cancel, Save
 
-#### Notices / News / Events (`/Site/Notices`)
-- **Description:** Public listing of notices, news, events, or programs. Filterable by type. Paginated display with search functionality.
+### Edit Lab Test
 
-#### Notice Detail (`/Site/Notice/{slug}`)
-- **Description:** Full view of a single notice, news article, or event.
+- **Address:** `/Lab/EditTest`
+- **In the menu of:** opened from another page
+- **Fields:** Test Name \*, Test Code \*, Category \*, Price (PKR) \*, Unit, Preparation Time (Hours) \*, Normal Range, Description, Active
+- **Buttons:** Back to Tests, Save Changes, Cancel
 
-#### Doctors Listing (`/Site/Doctors`)
-- **Description:** Public directory of hospital doctors. Filterable by department. Shows doctor name, photo, qualifications, specialization, and available shift timings.
+### Order Lab Test
 
-#### Book Appointment (`/Site/BookAppointment`)
-- **Description:** Public online appointment booking form. Select doctor, date, time, and provide patient details. Includes CAPTCHA challenge for spam prevention.
+- **Address:** `/Lab/OrderTest`
+- **In the menu of:** opened from another page
+- **Fields:** Patient \*, Lab Test \*, Preparation Time, Normal Range, Order Number (Optional)
+- **Buttons:** Back to Results, Place Order, Cancel
 
----
+### Lab Result Details
 
-## 32. Patient Portal
+- **Address:** `/Lab/ResultDetails`
+- **In the menu of:** opened from another page
+- **Fields:** Rejection reason, I have reviewed this result and authorise its release. My password counts as my signature., Your password
+- **Buttons:** Print Label, Edit Result, Back to Results, Reject, Sign off result
 
-**Area:** `PatientPortal`  
-**Route Prefix:** `/PatientPortal/{controller}/{action}`  
-**Access:** Patient role (except Login)
+### Lab Results
 
-### Pages
+- **Address:** `/Lab/Results`
+- **In the menu of:** SuperAdmin, Admin, Doctor, LabTechnician, Pathologist
+- **Buttons:** Order Test, Test Catalog, Ordered, In Progress, Completed
+- **Table columns:** ORDER #, PATIENT, TEST, ORDER DATE, RESULT DATE, RESULT VALUE, STATUS, ACTIONS
 
-#### Login (`/PatientPortal/Account/Login`)
-- **Access:** AllowAnonymous
-- **Description:** Patient-specific login page. Authenticates patients and redirects to the patient dashboard.
+### Specimen Tracking
 
-#### Dashboard (`/PatientPortal/Dashboard`)
-- **Description:** Patient portal home page showing:
-  - Welcome message with patient name
-  - Patient profile information
-  - Upcoming appointments count
-  - Pending bills count and outstanding amount
-  - Recent appointments list (last 5)
-  - Quick links to appointments, bills, and medical records
+- **Address:** `/Lab/Samples`
+- **In the menu of:** SuperAdmin, Admin, Doctor, LabTechnician, Pathologist
+- **Fields:** Scan / type accession no.
+- **Buttons:** Print label, Collected
+- **Table columns:** ACCESSION, PATIENT, TEST, SAMPLE, ORDERED, STATUS
 
-#### My Appointments (`/PatientPortal/Appointments/Index`)
-- **Description:** Patient's appointment list with filtering (all, upcoming, past, cancelled). Paginated display with appointment details, doctor name, department, date, time, status, and notes.
+## Lab Quality
 
-#### Appointment Details (`/PatientPortal/Appointments/Details/{id}`)
-- **Description:** Full details of a specific appointment for the patient.
+### Laboratory Quality Control
 
-#### My Bills (`/PatientPortal/Bills/Index`)
-- **Description:** Patient's billing history with filtering (all, paid, unpaid). Paginated list showing bill number, date, total amount, paid amount, status, and due date.
+- **Address:** `/LabQuality`
+- **In the menu of:** SuperAdmin, Admin, LabTechnician, Pathologist
+- **Fields:** Test \*, Level \*, Lot \*, Analyser, Target mean \*, Standard deviation \*, Measured \*, Corrective action, CSV file \*
+- **Buttons:** Save run, Import
+- **Table columns:** TIME, TEST, LEVEL AND LOT, MEASURED, TARGET, DEVIATION, OUTCOME, CORRECTIVE ACTION, BY
 
-#### Bill Details (`/PatientPortal/Bills/Details/{id}`)
-- **Description:** Detailed bill view for the patient with itemized charges.
+## Leave
 
-#### Medical Records (`/PatientPortal/MedicalRecords/Index`)
-- **Description:** Patient's medical records with date range filtering. Shows diagnosis, treatment, prescriptions, doctor name, department, and visit notes.
+### Leave Management
 
-#### Settings (`/PatientPortal/Settings/Index`)
-- **Description:** Patient account settings page:
-  - View and edit profile information
-  - Update contact details
-  - Notification preferences (email, SMS, appointment reminders, bill notifications, test results)
-  - Preferred language and timezone
-  - Profile image upload
+- **Address:** `/Leave`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** Start Date, End Date, Staff, Status, Remarks
+- **Buttons:** New Leave Request, Leave Balances, Leave Types, Apply, Reset, Approve, Reject
+- **Table columns:** STAFF, TYPE, DATES, DAYS, STATUS, REASON, REMARKS, ACTION
 
-#### Update Settings (`/PatientPortal/Settings/Update`)
-- **Description:** Save changes to patient profile and notification preferences.
+### Leave Balances
 
----
+- **Address:** `/Leave/Balances`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Year, Staff
+- **Buttons:** Back to Leave Requests, Apply, Reset
+- **Table columns:** STAFF, LEAVE TYPE, ALLOCATED, USED, REMAINING, YEAR
 
-## 33. System Management
+### Leave Request
 
-**Controller:** `SystemManagementController`  
-**Route:** `/SystemManagement/{action}`  
-**Access:** Admin, SuperAdmin, and staff roles
+- **Address:** `/Leave/CreateRequest`
+- **In the menu of:** opened from another page
+- **Fields:** Staff \*, Leave Type \*, Start Date \*, End Date \*, Reason \*
+- **Buttons:** Back, Submit Request
 
-### Pages
+### Leave Types
 
-#### Report Management (`/SystemManagement/ReportManagement`)
-- **Description:** Report catalog management page. Allows searching and managing report visibility settings for different user roles. Supports toggling report items on/off per role, and exporting the report catalog.
+- **Address:** `/Leave/Types`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Name \*, Description, Default Days Per Year \*, Active
+- **Buttons:** Back to Leave Requests, Create
+- **Table columns:** NAME, DESCRIPTION, DAYS/YEAR, STATUS
 
-#### Theme Settings (`/SystemManagement/Themes`)
-- **Description:** Staff UI theme configuration. Offers 23 themes:
-  - Dark, Light, Sunflower, Snowflake, Ocean, Forest, Midnight, Sunset, Lavender, Graphite, Emerald, Peach, Sky, Rose, Sand, Plum, Aqua, Crimson, Amber, Arctic, Chocolate, Indigo, Lime
-- Each theme has a preview and description. Users can select their preferred theme for the staff portal interface.
+## License
 
-#### Role Permissions (`/SystemManagement/RolePermissions`)
-- **Description:** Manage role-based permissions for all system modules. Assign which roles can access which features/pages.
+### License Management
 
-#### Hospital Settings (`/SystemManagement/HospitalSettings`)
-- **Description:** Configure global hospital settings including name, address, contact info, default language, supported languages, and feature toggles.
+- **Address:** `/License`
+- **In the menu of:** SuperAdmin
+- **Fields:** Public Key Modulus (Hex), Public Key Exponent (Hex), Verification Key, Signed License File \*, Public Key File (.json) (Optional for key rotation)
+- **Buttons:** Save Verification Key, Validate and Activate, Load from MedyxHMS.lic, Send Manual Reminder, Export CSV
+- **Table columns:** MODULE, KEY, STATUS, WHEN, ACTION, TERM, DETAILS
 
----
+## Live Consultation
 
-## 34. License Management
+### Live Consultations
 
-**Controller:** `LicenseController`  
-**Route:** `/License/{action}`  
-**Access:** SuperAdmin
+- **Address:** `/LiveConsultation`
+- **In the menu of:** All staff
+- **Buttons:** Schedule Session, Details
+- **Table columns:** DOCTOR, PATIENT, SCHEDULED, DURATION, PLATFORM, STATUS
 
-### Pages
+### Session Details
 
-#### License Management (`/License/Index`)
-- **Description:** Complete license lifecycle management page:
-  - Current license snapshot (reference, status, expiry, state)
-  - License file upload and validation
-  - Module entitlement matrix (which modules are licensed)
-  - Legacy full-access license mode indicator
-  - Audit history of license changes
-  - Reminder history for license expiry
-  - Public key configuration (modulus, exponent, verification key)
-  - Export entitlement matrix as CSV
+- **Address:** `/LiveConsultation/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** All Sessions
 
----
+### Schedule Consultation
 
-## 35. Notifications
+- **Address:** `/LiveConsultation/Schedule`
+- **In the menu of:** All staff
+- **Fields:** Doctor User \*, Patient Record, Doctor Name \*, Patient Name \*, Scheduled At \*, Duration (minutes) \*, Platform, Meeting Link \*, Meeting ID, Meeting Password, Notes
+- **Buttons:** Schedule, Cancel
 
-**Controller:** `NotificationsController`  
-**Route:** `/Notifications/{action}`  
-**Access:** Authorized
+## Messaging
 
-### Pages
+### Inbox
 
-#### Notifications List (`/Notifications/Index`)
-- **Description:** User's system notifications page. Shows all notifications with title, message, timestamp, and read/unread status.
+- **Address:** `/Messaging`
+- **In the menu of:** All staff
+- **Buttons:** Sent, Broadcast, Compose
+- **Table columns:** SUBJECT, FROM, RECEIVED
 
-#### Unread Count (AJAX)
-- **Description:** JSON endpoint returning the count of unread notifications for the current user.
+### Broadcast Message
 
-#### Mark as Read (`/Notifications/MarkRead/{id}`)
-- **Description:** Mark a single notification as read. Supports AJAX and normal POST.
+- **Address:** `/Messaging/Broadcast`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Subject \*, Message \*
+- **Buttons:** Send Broadcast, Cancel
 
-#### Mark All Read (`/Notifications/MarkAllRead`)
-- **Description:** Mark all notifications as read for the current user.
+### Compose Message
 
----
+- **Address:** `/Messaging/Compose`
+- **In the menu of:** All staff
+- **Fields:** To \*, Subject \*, Message \*
+- **Buttons:** Send, Cancel
 
-## 36. Audit Logs
+### Sent Messages
 
-**Controller:** `AuditController`  
-**Route:** `/Audit/{action}`  
-**Access:** Authorized (Permission:* policy)
+- **Address:** `/Messaging/Sent`
+- **In the menu of:** All staff
+- **Buttons:** Inbox
+- **Table columns:** SUBJECT, TO, SENT, READ
 
-### Pages
+## Module Management
 
-#### Audit Logs (`/Audit/Index`)
-- **Description:** Comprehensive audit trail viewer with filters:
-  - Date range (start/end)
-  - Entity type filter (Patient, Appointment, Bill, User, etc.)
-  - User filter
-- Displays timestamp, user, action type (Create, Update, Delete, Login, etc.), entity name/ID, old values, and new values.
+### System Modules
 
-#### Audit Log Details (`/Audit/Details/{id}`)
-- **Description:** Detailed view of a single audit log entry with formatted old/new value JSON comparison.
+- **Address:** `/ModuleManagement`
+- **In the menu of:** SuperAdmin
+- **Fields:** Enabled
+- **Buttons:** Per-User Access
+- **Table columns:** #, MODULE, DESCRIPTION, GLOBAL STATUS
 
----
+### Module Access
 
-## 37. Module Management
+- **Address:** `/ModuleManagement/UserAccess`
+- **In the menu of:** opened from another page
+- **Fields:** Allowed
+- **Buttons:** Back to Users
+- **Table columns:** #, MODULE, DESCRIPTION, GLOBAL, ACCESS FOR THIS USER
 
-**Controller:** `ModuleManagementController`  
-**Route:** `/ModuleManagement/{action}`  
-**Access:** SuperAdmin (most actions)
+### Users
 
-### Pages
+- **Address:** `/ModuleManagement/Users`
+- **In the menu of:** SuperAdmin
+- **Fields:** Search by name, email, or employee ID…
+- **Buttons:** Global Modules, Configure
+- **Table columns:** NAME, EMAIL, EMPLOYEE ID, ROLES, STATUS, MODULES
 
-#### System Modules (`/ModuleManagement/Index`)
-- **Access:** SuperAdmin
-- **Description:** Lists all system modules with global enable/disable toggle. SuperAdmin can enable or disable entire modules (Patient, Appointment, OPD, IPD, Billing, Lab, Radiology, etc.) across the system.
+## Notifications
 
-#### Toggle Module (AJAX) (`/ModuleManagement/ToggleGlobal`)
-- **Access:** SuperAdmin
-- **Description:** AJAX endpoint to toggle a module's global enabled state.
+### Notifications
 
-#### Users for Module Assignment (`/ModuleManagement/Users`)
-- **Access:** SuperAdmin
-- **Description:** Searchable list of active users for per-user module assignment configuration.
+- **Address:** `/Notifications`
+- **In the menu of:** All staff
+- **Buttons:** Mark all as read, Open, Mark as read, Delete
 
-#### User Module Map (`/ModuleManagement/UserModuleMap/{userId}`)
-- **Access:** SuperAdmin
-- **Description:** Configure which modules a specific user can access, overriding global settings.
+## Nursing
 
----
+### Ward Nursing
 
-## 38. Account Approvals
+- **Address:** `/Nursing`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** Ward, Patients, Nurse \*, Date \*, Shift
+- **Buttons:** Show, Medicine round, Assign
+- **Table columns:** BED, PATIENT, LAST OBSERVATIONS, TASKS, MEDICINES, ALERTS, NURSE THIS SHIFT
 
-**Controller:** `AccountsApprovalController`  
-**Route:** `/AccountsApproval/{action}`  
-**Access:** Admin, SuperAdmin
+### Nursing
 
-### Pages
+- **Address:** `/Nursing/Patient`
+- **In the menu of:** opened from another page
+- **Fields:** Task \*, Due \*, Priority, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Notes, Reason for striking out \*, Direction, Type \*, Volume in ml \*, Time \*, Problem \*, Goal \*, What will be done \*, Review on, Evaluation \*, Status, Next review, Note type, Title \*, Note \*, For, Situation: what is happening now \*, Background: why the patient is here \*, Assessment: how the patient is doing \*, Recommendation: what must be done next \*
+- **Buttons:** Chart, Ward list, Medication chart, New order, Tasks, Observations, Fluid balance, Care plans, Assessments and wound care, Notes, Handover, Add, Save observations, Strike out, Add plan, Save, Complete form, Save note, Save handover
+- **Table columns:** TASK, DUE, STATUS, Time, Observations, Notes, Recorded by
 
-#### Approval Requests (`/AccountsApproval/Index`)
-- **Description:** Lists all pending/reviewed account approval requests from user self-registrations. Shows:
-  - User full name, email, Employee ID
-  - Requested role
-  - Status (Pending, Approved, Rejected)
-  - Request date
-  - Approval/rejection details
-- Filterable by status (Pending, Approved, Rejected, All).
+## OPD
 
-#### Approve Request (`/AccountsApproval/Approve/{id}`)
-- **Description:** Approve a pending account request, activating the user.
+### OPD
 
-#### Reject Request (`/AccountsApproval/Reject/{id}`)
-- **Description:** Reject a pending account request with optional notes.
+- **Address:** `/OPD`
+- **In the menu of:** SuperAdmin, Admin, Doctor
+- **Fields:** Payment Status, Start Date, End Date
+- **Buttons:** New OPD Visit, Filter, Reset, View Details, Edit, Delete
+- **Table columns:** VISIT DATE, PATIENT, DOCTOR, DIAGNOSIS, CONSULTATION FEE, PAYMENT STATUS, ACTIONS
 
----
+### Create OPD Visit
 
-## 39. Public Site Admin
+- **Address:** `/OPD/Create`
+- **In the menu of:** SuperAdmin, Admin, Doctor
+- **Fields:** Patient \*, Doctor \*, Visit Date \*, Consultation Fee \*, Symptoms \*, Diagnosis, Treatment, Prescription, Notes, Payment Status \*
+- **Buttons:** Cancel, Create Visit
 
-**Controller:** `PublicSiteAdminController`  
-**Route:** `/PublicSiteAdmin/{action}`  
-**Access:** Admin, SuperAdmin
+### OPD Visit Details
 
-### Pages
+- **Address:** `/OPD/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** Chart, Back to List, Print Slip, Edit
 
-#### Public Site Settings (`/PublicSiteAdmin/Settings`)
-- **Description:** Configure the public-facing hospital website:
-  - Contact information (address, phone, email)
-  - Google Maps embed URL
-  - Careers page content
-  - Homepage content (title, tagline, description, font)
-  - Contact page content (description, font)
-  - Location page content (description, font)
-  - Hero images for home, contact, and location pages
-  - Color scheme (primary, accent, surface colors)
-  - Theme preset selection
-  - Heading and button style configuration
-  - Image upload for various sections
+### Edit OPD Visit
 
----
+- **Address:** `/OPD/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Diagnosis, Treatment, Prescription, Notes, Payment Status
+- **Buttons:** Cancel, Update Visit
 
-## 40. Mobile API Endpoints
+## Operation Theatre
 
-**Controller:** `AppController`  
-**Route:** API endpoints  
-**Access:** AllowAnonymous (feature-gated)
+### Operation Theatre
 
-### API Endpoints
+- **Address:** `/OperationTheatre`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** From, To, Theatre, Status
+- **Buttons:** Availability, Theatres, Book OT, Filter, Open, Start
+- **Table columns:** DATE, PATIENT, PROCEDURE, SURGEON, THEATRE, DURATION, STATUS, BILL, ACTION
 
-#### App Index (`/App/Index` or `/api/v1/app`)
-- **Description:** Mobile API v1 endpoint. Returns hospital app configuration including:
-  - API base URL
-  - Site URL
-  - App logo URL
-  - Primary and secondary color codes
-  - Default language code
-- Feature-gated by MobileAPI toggle.
+### Theatre Availability
 
-#### App Config (`/api/v2/app/config`)
-- **Description:** Mobile API v2 endpoint. Returns enhanced app configuration including:
-  - Base URL and site URL
-  - App logo URL
-  - Primary and secondary colors
-  - Default and supported languages
-  - Feature capabilities (Patient Portal, Appointment System, Billing Module, Public Website, Mobile API)
-- Feature-gated by MobileAPI toggle.
+- **Address:** `/OperationTheatre/Availability`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** Date, Case length
+- **Buttons:** OT schedule, Theatres, Book OT, Show, Today
+- **Table columns:** THEATRE
 
----
+### Book OT
 
-## Home & Utility Pages
+- **Address:** `/OperationTheatre/Create`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** Patient \*, Procedure \*, Surgeon \*, Visiting surgeon (not in the doctors list), Theatre \*, Start \*, Duration (min) \*, Emergency case (may be booked outside opening hours), Notes
+- **Buttons:** Availability, Back, Create Booking
 
-**Controller:** `HomeController`  
-**Route:** `/Home/{action}`
+### OT Booking
 
-### Pages
+- **Address:** `/OperationTheatre/Details`
+- **In the menu of:** opened from another page
+- **Fields:** Reason for cancelling
+- **Buttons:** Chart, Checklist and theatre records, OT schedule, Reschedule / change theatre, Cancel booking, Theatre availability that day
 
-#### Home/Index (`/Home/Index`)
-- **Description:** Default application home page (may be used as a splash/landing page).
+### Reschedule OT Booking
 
-#### Privacy Policy (`/Home/Privacy`)
-- **Description:** Privacy policy page.
+- **Address:** `/OperationTheatre/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Patient \*, Procedure \*, Surgeon \*, Visiting surgeon (not in the doctors list), Theatre \*, Start \*, Duration (min) \*, Emergency case (may be booked outside opening hours), Notes
+- **Buttons:** Availability, Back, Save changes
 
-#### Error Page (`/Home/Error`)
-- **Description:** Generic error page displaying the Request ID for debugging.
+### Add Theatre
 
----
+- **Address:** `/OperationTheatre/TheatreCreate`
+- **In the menu of:** opened from another page
+- **Fields:** Code \*, Name \*, Theatre type \*, Location / floor, Turnover time (minutes) \*, Opens at \*, Closes at \*, Open 24 hours (e.g. emergency theatre), Equipment / features
+- **Buttons:** Back, Add theatre
 
-## Component: Sidebar Navigation
+### Theatre details
 
-**File:** `Components/SidebarNavViewComponent.cs`
+- **Address:** `/OperationTheatre/TheatreDetails`
+- **In the menu of:** opened from another page
+- **Fields:** From, To, Reason
+- **Buttons:** Edit, Deactivate, Theatres, Book this theatre, Block
+- **Table columns:** WHEN, PROCEDURE, PATIENT, SURGEON, STATUS
 
-- **Description:** A view component that renders the sidebar navigation for the staff portal. Dynamically generates navigation items based on the user's role, permissions, and module access. Integrates with the Dashboard's Module Explorer to show only accessible modules and actions.
+### Edit Theatre
 
----
+- **Address:** `/OperationTheatre/TheatreEdit`
+- **In the menu of:** opened from another page
+- **Fields:** Code \*, Name \*, Theatre type \*, Location / floor, Turnover time (minutes) \*, Opens at \*, Closes at \*, Open 24 hours (e.g. emergency theatre), Equipment / features
+- **Buttons:** Back, Save changes
 
-## Summary
+### Operation Theatres
 
-| Category | Controller | Key Pages |
-|---|---|---|
-| Auth | AccountController | Login, Register, Logout, LicenseExpired |
-| Dashboard | DashboardController | Overview, Admin, Patient, Appointment, Billing |
-| Patient | PatientController | List, Create, Details, Edit, Export |
-| Appointment | AppointmentController | List, Calendar, Create, Details, Export |
-| OPD | OPDController | List, Details, Create, Edit |
-| IPD | IPDController | Admissions, Details, Create, Discharge |
-| Billing | BillingController | Dashboard, Create, Details, Payment, Receipt, Export |
-| Prescription | PrescriptionController | List, Details, Create, Medicines |
-| Lab | LabController | Tests, Results, Create/Edit/Delete |
-| Radiology | RadiologyController | Tests, Results, Create/Edit |
-| Blood Bank | BloodBankController | Inventory, Issue Blood |
-| Operation Theatre | OperationTheatreController | Schedule, Create, Update Status |
-| Bed Management | BedManagementController | Overview, Assign, Update Status |
-| Ambulance | AmbulanceController | Vehicles, Dispatches, Dispatch |
-| Front Office | FrontOfficeController | Dashboard, Visitors, Complaints |
-| Staff | StaffController | List, Create, Details, Edit |
-| Attendance | AttendanceController | Records, Check In/Out |
-| Leave | LeaveController | Requests, Types, Balances |
-| Payroll | PayrollController | Records, Generate |
-| Certificates | CertificateController | List, Birth, Death, Generate |
-| Referral | ReferralController | List, Create, Status |
-| Reports | ReportController | Dashboard, Dept/Financial/Occupancy/Staff/Payroll Reports |
-| Messaging | MessagingController | Inbox, Sent, Compose, Broadcast |
-| Inventory | InventoryController | Items, Transactions, Low Stock |
-| Download Center | DownloadCenterController | Browse, Upload |
-| Live Consultation | LiveConsultationController | Consultations, Schedule |
-| Birth/Death | BirthDeathController | Birth Records, Death Records |
-| TPA | TpaController | Providers, Claims |
-| Chatbot | ChatbotController | Interface |
-| Chatbot Admin | ChatbotAdminController | Settings |
-| CMS | CmsController | Pages, Notices, Menu, Notification Settings, Delivery Logs |
-| Site (Public) | SiteController | Home, About, Contact, Location, Notices, Doctors, Book Appointment |
-| Patient Portal | Area: PatientPortal | Dashboard, Appointments, Bills, Medical Records, Settings |
-| System Mgmt | SystemManagementController | Report Mgmt, Themes, Role Permissions, Hospital Settings |
-| License | LicenseController | License Management |
-| Notifications | NotificationsController | List, Mark Read |
-| Audit | AuditController | Logs, Details |
-| Module Mgmt | ModuleManagementController | System Modules, User Module Map |
-| Account Approvals | AccountsApprovalController | Approval Requests |
-| Public Site Admin | PublicSiteAdminController | Settings |
-| Mobile API | AppController | API v1, API v2 Config |
+- **Address:** `/OperationTheatre/Theatres`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Buttons:** OT schedule, Availability, Add Theatre
+- **Table columns:** CODE, NAME, TYPE, LOCATION, HOURS, TURNOVER, UPCOMING CASES, BLOCKS, STATUS
 
-**Total Controllers:** 40 (38 MVC + 2 API)  
-**Total Distinct Pages/Views:** ~180+
+## Orders
+
+### Clinical Orders
+
+- **Address:** `/Orders`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist
+- **Buttons:** Open, To authorise, Finished, All types, Laboratory, Imaging, Medication, Procedure, New order
+- **Table columns:** ORDER, PATIENT, WHAT, PRIORITY, STATUS, ORDERED
+
+### New Order
+
+- **Address:** `/Orders/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Find a patient, What do you want to order?, Priority, Laboratory test \*, Examination \*, Procedure \*, Medicine \*, Dose \*, Route, How often \*, At which times, Only as needed, without fixed times, Start, End (empty: until stopped), Instructions, Reason for the order \*
+- **Buttons:** Place order
+
+### Order
+
+- **Address:** `/Orders/Details`
+- **In the menu of:** opened from another page
+- **Fields:** Reason for cancelling \*
+- **Buttons:** Chart, All orders, Cancel order
+
+## Patient
+
+### Patient Management
+
+- **Address:** `/Patient`
+- **In the menu of:** Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Pathologist, Radiologist
+- **Fields:** Search by name, email, phone, or patient ID..., Show 10 25 50 100 entries, Search
+- **Buttons:** Add New Patient, Search, Export CSV, Export PDF, View Details, Edit Patient
+- **Table columns:** PATIENT ID, NAME, AGE/GENDER, CONTACT, BLOOD GROUP, STATUS, CREATED, ACTIONS
+
+### Add New Patient
+
+- **Address:** `/Patient/Create`
+- **In the menu of:** Admin, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Pathologist, Radiologist
+- **Fields:** First name \*, Last name \*, Email \*, Phone \*, Date of Birth \*, Gender \*, Address, City, State, Country, Postal Code, Blood Group, Medical History, Allergies, Emergency Contact Name, Emergency Contact Phone
+- **Buttons:** Back to Patients, Create Patient, Cancel
+
+### Patient Details
+
+- **Address:** `/Patient/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** Edit Patient, Insurance, Patient chart, Records & Documents, Back to Patients
+
+### Edit Patient
+
+- **Address:** `/Patient/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** First name \*, Last name \*, Email \*, Phone \*, Date of Birth \*, Gender \*, Address, City, State, Country, Postal Code, Blood Group, Medical History, Allergies, Emergency Contact Name, Emergency Contact Phone, Active Patient
+- **Buttons:** View Details, Back to Patients, Update Patient, Cancel
+
+### Add Insurance
+
+- **Address:** `/Patient/InsuranceCreate`
+- **In the menu of:** opened from another page
+- **Fields:** Provider name, Policy number, Insurance plan, Holder name, Valid from, Valid to, Contact number, Notes, Active
+- **Buttons:** Cancel, Save
+
+### Insurance
+
+- **Address:** `/Patient/InsuranceList`
+- **In the menu of:** opened from another page
+- **Buttons:** Add Insurance, Back to Patient
+
+## Patient portal
+
+### My Appointments
+
+- **Address:** `/PatientPortal/Appointments`
+- **In the menu of:** Patient
+- **Fields:** Filter By Status, Reason for Cancellation (Optional), New Date & Time \*
+- **Buttons:** Book New Appointment, Filter, View Details, Reschedule, Cancel, Close, Cancel Appointment, Reschedule Appointment
+
+### Book Appointment
+
+- **Address:** `/PatientPortal/Appointments/Book`
+- **In the menu of:** Patient
+- **Fields:** Which hospital would you like to visit? \*, Preferred Date \*, Preferred Time \*, What are your symptoms? \*, Additional Notes (Optional), Appointment Priority, I agree to the appointment terms and conditions
+- **Buttons:** Back, Book Appointment
+
+### Appointment Details
+
+- **Address:** `/PatientPortal/Appointments/Details`
+- **In the menu of:** Patient
+- **Fields:** Reason for cancellation (optional)
+- **Buttons:** My Appointments, Reschedule, Cancel appointment
+
+### Reschedule Appointment
+
+- **Address:** `/PatientPortal/Appointments/Reschedule`
+- **In the menu of:** Patient
+- **Fields:** New date & time \*
+- **Buttons:** Reschedule, Back
+
+### Bills & Payments
+
+- **Address:** `/PatientPortal/Bills`
+- **In the menu of:** Patient
+- **Fields:** Filter By Status
+- **Buttons:** Export CSV, Export Excel, Export PDF, Filter, View Details, Pay Bill, Download, Pay Outstanding Balance
+- **Table columns:** Bill #, Date, Total Amount, Paid Amount, Due Date, Status
+
+### Bill Details
+
+- **Address:** `/PatientPortal/Bills/Details`
+- **In the menu of:** Patient
+- **Buttons:** Download invoice (PDF), My Bills, Pay this bill
+- **Table columns:** Description, Category, Amount
+
+### Pay Bill
+
+- **Address:** `/PatientPortal/Bills/Pay`
+- **In the menu of:** Patient
+- **Buttons:** View bill, Download PDF, My Bills
+
+### Patient Dashboard
+
+- **Address:** `/PatientPortal/Dashboard`
+- **In the menu of:** Patient
+- **Buttons:** CSV, Excel, PDF, View All Appointments, View All Bills, Book Appointment, View Medical Records, Pay Bills, Edit Profile
+- **Table columns:** Date & Time, Doctor, Status, Bill #, Date, Amount
+
+### Change Password
+
+- **Address:** `/PatientPortal/Dashboard/ChangePassword`
+- **In the menu of:** Patient
+- **Fields:** Current password \*, New password \*, Confirm new password \*
+- **Buttons:** Change password, Cancel
+
+### My Profile
+
+- **Address:** `/PatientPortal/Dashboard/Profile`
+- **In the menu of:** Patient
+- **Fields:** Profile picture (JPG or PNG, at most 2 MB) \*, First name \*, Last name \*, Phone \*, Date of birth \*, Gender \*, Blood group, Marital status, Occupation, Address, Guardian name, Guardian phone, Emergency contact, Emergency phone, Relationship
+- **Buttons:** Upload, Save changes, Change password
+
+### Discharge Reports
+
+- **Address:** `/PatientPortal/DischargeReports`
+- **In the menu of:** Patient
+- **Buttons:** Medical Records, View, Download PDF
+- **Table columns:** Report, Admitted, Discharged, Diagnosis, Doctor
+
+### My Documents
+
+- **Address:** `/PatientPortal/Documents`
+- **In the menu of:** Patient
+- **Fields:** Category, Title \*, Date on the document, File (PDF, JPG, PNG, DOCX; max 10 MB) \*, Description
+- **Buttons:** Medical Records, Upload
+- **Table columns:** Document, Category, Date, Added
+
+### Medical Records
+
+- **Address:** `/PatientPortal/MedicalRecords`
+- **In the menu of:** Patient
+- **Fields:** From Date, To Date
+- **Buttons:** Download PDF Report, Prescriptions, Pathology, Radiology, Discharge Reports, Filter, Reset, View Details, Download PDF
+
+### Medical Record
+
+- **Address:** `/PatientPortal/MedicalRecords/Details`
+- **In the menu of:** Patient
+- **Buttons:** Medical Records
+
+### Pathology Results
+
+- **Address:** `/PatientPortal/MedicalRecords/LabResults`
+- **In the menu of:** Patient
+- **Fields:** From Date, To Date
+- **Buttons:** Download Excel, Download PDF, Back to Medical Records, Filter, Reset
+- **Table columns:** Date, Test, Result, Range, Status, Notes
+
+### Prescriptions
+
+- **Address:** `/PatientPortal/MedicalRecords/Prescriptions`
+- **In the menu of:** Patient
+- **Buttons:** Download Excel, Download PDF, Back to Medical Records
+- **Table columns:** Date, Medicine, Dosage, Frequency, Duration, Qty, Amount, Bill
+
+### Radiology Results
+
+- **Address:** `/PatientPortal/MedicalRecords/RadiologyResults`
+- **In the menu of:** Patient
+- **Fields:** From Date, To Date
+- **Buttons:** Download Excel, Download PDF, Back to Medical Records, Filter, Reset
+- **Table columns:** Date, Test, Findings, Status, Report
+
+### Settings
+
+- **Address:** `/PatientPortal/Settings`
+- **In the menu of:** Patient
+- **Fields:** Email, Phone, Email Notifications, SMS Notifications, Appointment Reminders, Billing Notifications, Test Result Notifications, Newsletter, Language, Timezone
+- **Buttons:** Save Settings, Security Settings, Privacy
+
+### Privacy Policy
+
+- **Address:** `/PatientPortal/Settings/Privacy`
+- **In the menu of:** Patient
+- **Buttons:** Back to Settings
+
+### Security Settings
+
+- **Address:** `/PatientPortal/Settings/Security`
+- **In the menu of:** Patient
+- **Buttons:** Enable 2FA, Change Password, Back to Settings, Privacy
+
+## Patient Records
+
+### Records
+
+- **Address:** `/PatientRecords`
+- **In the menu of:** opened from another page
+- **Fields:** Category, Title \*, Document date, File (.pdf, .jpg, .jpeg, .png, .docx; max 10 MB) \*, Description, Show to the patient in the portal
+- **Buttons:** Patient details, All, OPD, IPD, Upload
+- **Table columns:** DATE, TYPE, SUMMARY, DIAGNOSIS, TREATMENT, DOCTOR, DOCUMENT, CATEGORY, ADDED, SIZE, PATIENT SEES IT
+
+## Payroll
+
+### Payroll
+
+- **Address:** `/Payroll`
+- **In the menu of:** SuperAdmin, Admin, Accountant
+- **Fields:** Month, Staff, Notes
+- **Buttons:** Generate Payroll, Apply, Reset, Mark Paid
+- **Table columns:** STAFF, MONTH, BASIC, ALLOWANCES, DEDUCTIONS, NET, STATUS, PAYMENT DATE, ACTION
+
+### Generate Payroll
+
+- **Address:** `/Payroll/Generate`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Staff \*, Payroll Month \*, Allowances \*, Deductions \*, Notes
+- **Buttons:** Back, Generate Payroll
+
+## Prescription
+
+### Prescriptions
+
+- **Address:** `/Prescription`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+- **Fields:** Search medicine or patient...
+- **Buttons:** New Prescription, Manage Medicines, Search, Clear
+- **Table columns:** MEDICINE, DOSAGE, FREQUENCY, DURATION (DAYS), QUANTITY, TOTAL PRICE, DATE, ACTIONS
+
+### Create Prescription
+
+- **Address:** `/Prescription/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Pharmacy Bill \*, Patient \*, Medicine \*, Dosage \*, Frequency \*, Duration (days) \*, Quantity \*, Unit Price \*, Instructions
+- **Buttons:** Cancel, Create Prescription
+
+### Add Medicine
+
+- **Address:** `/Prescription/CreateMedicine`
+- **In the menu of:** opened from another page
+- **Fields:** Name \*, Generic Name, Category, Dosage Form \*, Strength, Manufacturer, Unit Price \*, Stock Quantity \*, Minimum Stock Level \*, Expiry Date \*, Batch Number, Active
+- **Buttons:** Back to Medicines, Add Medicine, Cancel
+
+### Prescription
+
+- **Address:** `/Prescription/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** Prescriptions, Print, Pharmacy Bill Receipt
+
+### Edit Medicine
+
+- **Address:** `/Prescription/EditMedicine`
+- **In the menu of:** opened from another page
+- **Fields:** Name, Generic Name, Category, Dosage Form, Strength, Manufacturer, Unit Price, Stock Quantity, Minimum Stock Level, Expiry Date, Batch Number, Active
+- **Buttons:** Back to Medicines, Save Changes, Cancel
+
+### Medicine
+
+- **Address:** `/Prescription/MedicineDetails`
+- **In the menu of:** opened from another page
+- **Buttons:** Medicines, Edit
+
+### Medicines
+
+- **Address:** `/Prescription/Medicines`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+- **Fields:** Search medicines...
+- **Buttons:** Add Medicine, Search, Reset
+- **Table columns:** MEDICINE NAME, GENERIC NAME, DOSAGE FORM, UNIT PRICE, STOCK, MIN LEVEL, STATUS, EXPIRY, ACTIONS
+
+## Print Settings
+
+### Printers
+
+- **Address:** `/PrintSettings`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Currency symbol, Footer text, Print the hospital address, phone and registration no.
+- **Buttons:** Open test receipt, Add printer, Save settings
+
+### Test Receipt
+
+- **Address:** `/PrintSettings/TestReceipt`
+- **In the menu of:** opened from another page
+- **Buttons:** Print, Close
+
+## Procurement
+
+### Purchase Requests
+
+- **Address:** `/Procurement`
+- **In the menu of:** All staff
+- **Fields:** Department \*, Needed by \*, Why \*, Stock item 1, Description 1, Quantity 1, Stock item 2, Description 2, Quantity 2, Stock item 3, Description 3, Quantity 3, Stock item 4, Description 4, Quantity 4, Stock item 5, Description 5, Quantity 5
+- **Buttons:** Expiry dates, Stock transfers, New purchase order, Send for approval
+- **Table columns:** Stock item, Or description, Quantity, REQUEST, DEPARTMENT, ITEMS, NEEDED BY, STATUS, ORDER, VENDOR, EXPECTED, TOTAL
+
+### Expiry Dates
+
+- **Address:** `/Procurement/Expiry`
+- **In the menu of:** All staff
+- **Fields:** Expiring within (days)
+- **Buttons:** Show
+- **Table columns:** MEDICINE, BATCH, IN STOCK, EXPIRES, ITEM, RECEIVED ON BILL, QUANTITY
+
+### New Purchase Order
+
+- **Address:** `/Procurement/Order`
+- **In the menu of:** opened from another page
+- **Fields:** Vendor \*, Expected on \*, Notes for the vendor, Stock item 1, Description 1, Quantity 1, Unit cost 1, Stock item 2, Description 2, Quantity 2, Unit cost 2, Stock item 3, Description 3, Quantity 3, Unit cost 3, Stock item 4, Description 4, Quantity 4, Unit cost 4, Stock item 5, Description 5, Quantity 5, Unit cost 5
+- **Buttons:** Create purchase order, Cancel
+- **Table columns:** STOCK ITEM, OR DESCRIPTION, QUANTITY, UNIT COST
+
+### Purchase Order
+
+- **Address:** `/Procurement/OrderDetails`
+- **In the menu of:** opened from another page
+- **Buttons:** Print, All orders
+- **Table columns:** ITEM, QUANTITY, UNIT COST, TOTAL, Total before tax
+
+### Stock Transfers
+
+- **Address:** `/Procurement/Transfers`
+- **In the menu of:** SuperAdmin, Admin, Accountant
+- **Fields:** Item \*, To hospital \*, Quantity \*, Reason \*
+- **Buttons:** Move
+- **Table columns:** TRANSFER, ITEM, QUANTITY, FROM, TO, REASON, BY
+
+## Public Site Admin
+
+### Public Site Settings
+
+- **Address:** `/PublicSiteAdmin/Settings`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Public Phone, Public Email, Public Address, Google Map Embed URL (optional), Careers Page Content, Home Title, Home Tagline, Home Font Family, Home Hero Image, Home Description, Contact Font Family, Contact Hero Image, Contact Description, Location Font Family, Location Hero Image, Location Description, Theme Preset, Primary Color, Accent Color, Surface Color, Heading Style, Button Style
+- **Buttons:** Clinical Blue Balanced clinical look, Warm Care Friendly patient-first tone, High Contrast Accessibility-focused impact, Custom Use your own combination, Primary Button, Accent Button, Book Appointment, Contact Us, Save
+
+## Purchase Bills
+
+### Purchase Bills
+
+- **Address:** `/PurchaseBills`
+- **In the menu of:** SuperAdmin, Admin, Accountant, Pharmacist
+- **Buttons:** New Purchase Bill, Filter
+- **Table columns:** BILL NO., VENDOR, INVOICE, DUE, TOTAL, PAID, STATUS, PAYMENT
+
+### New Purchase Bill
+
+- **Address:** `/PurchaseBills/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Vendor \*, Vendor invoice no. \*, Invoice date \*, Payment due \*, Due date from the vendor's payment terms, Notes
+- **Buttons:** Create draft, Cancel
+
+### Purchase bill
+
+- **Address:** `/PurchaseBills/Details`
+- **In the menu of:** opened from another page
+- **Fields:** Stock item, Description, Qty, Unit cost, Tax %, Batch, Expiry, Reason for cancelling
+- **Buttons:** Purchase bills, Remove, Add, Submit for approval, Cancel bill
+- **Table columns:** ITEM, STOCK ITEM, QTY, UNIT COST, TAX %, LINE TOTAL, BATCH / EXPIRY
+
+## Quality
+
+### Quality Dashboard
+
+- **Address:** `/Quality`
+- **In the menu of:** SuperAdmin, Admin
+- **Buttons:** Report Incident
+
+### Corrective & Preventive Actions
+
+- **Address:** `/Quality/Capa`
+- **In the menu of:** All staff
+- **Fields:** What was done?
+- **Buttons:** Quality dashboard, Update
+- **Table columns:** TYPE, SOURCE, ACTION, OWNER, DUE, STATUS
+
+### Incident details
+
+- **Address:** `/Quality/Incident`
+- **In the menu of:** opened from another page
+- **Fields:** Findings of the investigation and root cause (e.g. 5 whys, fishbone), What was done?, Action type, Action to take, Due date, Close incident (all actions must be verified)
+- **Buttons:** Incidents, Save investigation, Update, Add action, Close incident
+- **Table columns:** TYPE, ACTION, OWNER, DUE, STATUS
+
+### Incidents
+
+- **Address:** `/Quality/Incidents`
+- **In the menu of:** All staff
+- **Buttons:** Quality dashboard, Report Incident, Filter
+- **Table columns:** NO., TITLE, CATEGORY, SEVERITY, OCCURRED, REPORTED BY, STATUS
+
+### Report Incident
+
+- **Address:** `/Quality/ReportIncident`
+- **In the menu of:** All staff
+- **Fields:** What happened? (short title) \*, Category \*, Severity \*, Date and time it happened \*, Location / department, Patient (record no., optional), Description \*, Immediate action taken
+- **Buttons:** Submit report, Cancel
+
+## Quality Documents
+
+### Controlled Documents
+
+- **Address:** `/QualityDocuments`
+- **In the menu of:** All staff
+- **Fields:** Search title or number
+- **Buttons:** New Document, Search
+- **Table columns:** NO., TITLE, CATEGORY, DEPARTMENT, EFFECTIVE VERSION, NEXT REVIEW, STATUS
+
+### New Controlled Document
+
+- **Address:** `/QualityDocuments/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Document no. \*, Title \*, Category \*, Owner department, Review every (months) \*, Document file (version 1) \*, Change summary
+- **Buttons:** Create draft, Cancel
+
+## Radiology
+
+### Radiology Test Catalog
+
+- **Address:** `/Radiology`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Radiologist
+- **Buttons:** New Test, Order Test, View Results
+- **Table columns:** TEST NAME, CODE, CATEGORY, PRICE, CONTRAST REQUIRED, PREP TIME, STATUS, ACTIONS
+
+### Create Radiology Test
+
+- **Address:** `/Radiology/CreateTest`
+- **In the menu of:** opened from another page
+- **Fields:** Test Name \*, Test Code \*, Category \*, Price (PKR) \*, Preparation Time (Hours) \*, Requires Contrast, Special Instructions, Description, Active
+- **Buttons:** Back to Tests, Create Test, Cancel
+
+### Edit Radiology Result
+
+- **Address:** `/Radiology/EditResult`
+- **In the menu of:** opened from another page
+- **Fields:** Findings, Impression, Status, Result date, Performed by, Notes
+- **Buttons:** Cancel, Save
+
+### Edit Radiology Test
+
+- **Address:** `/Radiology/EditTest`
+- **In the menu of:** opened from another page
+- **Fields:** Test Name \*, Test Code \*, Category \*, Price (PKR) \*, Preparation Time (Hours) \*, Requires Contrast, Special Instructions, Description, Active
+- **Buttons:** Back to Tests, Save Changes, Cancel
+
+### Order Radiology Test
+
+- **Address:** `/Radiology/OrderTest`
+- **In the menu of:** opened from another page
+- **Fields:** Patient \*, Radiology Test \*, Preparation Time, Contrast Required, Special Instructions, Order Number (Optional)
+- **Buttons:** Back to Results, Place Order, Cancel
+
+### Radiology Result Details
+
+- **Address:** `/Radiology/ResultDetails`
+- **In the menu of:** opened from another page
+- **Buttons:** Edit Result, Back to Results
+
+### Radiology Results
+
+- **Address:** `/Radiology/Results`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Radiologist
+- **Buttons:** Order Test, Test Catalog, Ordered, In Progress, Completed
+- **Table columns:** ORDER #, PATIENT, TEST, ORDER DATE, RESULT DATE, IMAGES, STATUS, ACTIONS
+
+## Referral
+
+### Referrals & TPA
+
+- **Address:** `/Referral`
+- **In the menu of:** SuperAdmin, Admin, Doctor
+- **Fields:** Status
+- **Buttons:** Create Referral, Save
+- **Table columns:** DATE, PATIENT, TYPE, REFERRED TO, STATUS, TPA PROVIDER, APPROVED, BILL, ACTION
+
+### Create Referral
+
+- **Address:** `/Referral/Create`
+- **In the menu of:** SuperAdmin, Admin, Doctor
+- **Fields:** Patient \*, Referral type, Referred to \*, Referral date \*, TPA provider, TPA policy number, Approved amount, Status, Referral reason, Notes
+- **Buttons:** Back, Save Referral
+
+## Report
+
+### Reports Workspace
+
+- **Address:** `/Report`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Accountant
+
+### Report Builder
+
+- **Address:** `/Report/Builder`
+- **In the menu of:** opened from another page
+- **Fields:** Template name \*, Report type \*, Description, Clone name
+- **Buttons:** Back to Reports, Create, Filter, Design, Preview, Clone, Delete
+- **Table columns:** NAME, TYPE, STATUS, FIELDS, ACTIONS
+
+### Design Template
+
+- **Address:** `/Report/Design`
+- **In the menu of:** opened from another page
+- **Fields:** Name, Report Type, Description, Active, Default template, Field name \*, DB column, Display format (optional), Sort
+- **Buttons:** Back to Builder, Save Template, Add Field, Preview Report
+- **Table columns:** FIELD, COLUMN, TYPE, SORT
+
+### Financial Report
+
+- **Address:** `/Report/FinancialReport`
+- **In the menu of:** SuperAdmin, Admin, Accountant
+- **Fields:** FROM, TO
+- **Buttons:** All reports, Today, 7 days, This month, Last month, This year, Generate, PDF, Excel, Print
+- **Table columns:** #, Item, Amount, % of billed, Month, Billed, Collected, Expenses, Net
+
+### Report Preview
+
+- **Address:** `/Report/Preview`
+- **In the menu of:** opened from another page
+- **Buttons:** Back to Builder
+
+## Results
+
+### Results to Review
+
+- **Address:** `/Results`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist, Radiologist
+- **Fields:** Action
+- **Buttons:** To review, Critical, Reviewed
+
+## Roster
+
+### Staff Roster
+
+- **Address:** `/Roster`
+- **In the menu of:** All staff
+- **Fields:** Department, Staff member \*, Shift, From \*, To \*, Name \*, Start \*, End \*, In use
+- **Buttons:** Previous week, Next week, My shifts, Print, Show, Plan, Save, Add
+- **Table columns:** SHIFT
+
+### My Shifts
+
+- **Address:** `/Roster/Mine`
+- **In the menu of:** All staff
+- **Table columns:** DAY, SHIFT, DEPARTMENT
+
+## Security Settings
+
+### Security & Backups
+
+- **Address:** `/SecuritySettings`
+- **In the menu of:** SuperAdmin
+- **Fields:** Require two-step login for Admin and SuperAdmin, Test accounts without two-step login, Sign-in timeout (minutes of inactivity) \*, Keep audit logs for (days) \*, Backup folder (on the database server)
+- **Buttons:** Database Backups, Save, Apply retention now
+- **Table columns:** USER, ROLES, TWO-STEP LOGIN
+
+### Database Backups
+
+- **Address:** `/SecuritySettings/Backups`
+- **In the menu of:** opened from another page
+- **Buttons:** Security settings, Back up now
+- **Table columns:** STARTED, FILE, SIZE, STATUS, VERIFIED, BY, MESSAGE
+
+## Specialty
+
+### Specialist Services
+
+- **Address:** `/Specialty`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+
+### Specialist Services: cardiology
+
+- **Address:** `/Specialty?service=cardiology`
+- **In the menu of:** opened from another page
+- **Fields:** Find a patient, Doctor, Reason \*, Next review
+- **Buttons:** Open case
+- **Table columns:** CASE, PATIENT, REASON, DOCTOR, NEXT REVIEW, STATUS
+
+### Specialist Services: chronic disease
+
+- **Address:** `/Specialty?service=chronic-disease`
+- **In the menu of:** opened from another page
+- **Fields:** Find a patient, Doctor, Reason \*, Next review
+- **Buttons:** Open case
+- **Table columns:** CASE, PATIENT, REASON, DOCTOR, NEXT REVIEW, STATUS
+
+### Specialist Services: dialysis
+
+- **Address:** `/Specialty?service=dialysis`
+- **In the menu of:** opened from another page
+- **Fields:** Find a patient, Doctor, Reason \*, Next review
+- **Buttons:** Open case
+- **Table columns:** CASE, PATIENT, REASON, DOCTOR, NEXT REVIEW, STATUS
+
+### Specialist Services: maternity
+
+- **Address:** `/Specialty?service=maternity`
+- **In the menu of:** opened from another page
+- **Fields:** Find a patient, Doctor, Reason \*, Next review
+- **Buttons:** Open case
+- **Table columns:** CASE, PATIENT, REASON, DOCTOR, NEXT REVIEW, STATUS
+
+### Specialist Services: mental health
+
+- **Address:** `/Specialty?service=mental-health`
+- **In the menu of:** opened from another page
+- **Fields:** Find a patient, Doctor, Reason \*, Next review
+- **Buttons:** Open case
+- **Table columns:** CASE, PATIENT, REASON, DOCTOR, NEXT REVIEW, STATUS
+
+### Specialist Services: oncology
+
+- **Address:** `/Specialty?service=oncology`
+- **In the menu of:** opened from another page
+- **Fields:** Find a patient, Doctor, Reason \*, Next review
+- **Buttons:** Open case
+- **Table columns:** CASE, PATIENT, REASON, DOCTOR, NEXT REVIEW, STATUS
+
+### Specialist Services: physiotherapy
+
+- **Address:** `/Specialty?service=physiotherapy`
+- **In the menu of:** opened from another page
+- **Fields:** Find a patient, Doctor, Reason \*, Next review
+- **Buttons:** Open case
+- **Table columns:** CASE, PATIENT, REASON, DOCTOR, NEXT REVIEW, STATUS
+
+### Specialist Services: rehabilitation
+
+- **Address:** `/Specialty?service=rehabilitation`
+- **In the menu of:** opened from another page
+- **Fields:** Find a patient, Doctor, Reason \*, Next review
+- **Buttons:** Open case
+- **Table columns:** CASE, PATIENT, REASON, DOCTOR, NEXT REVIEW, STATUS
+
+### Specialist Services: specialist opd
+
+- **Address:** `/Specialty?service=specialist-opd`
+- **In the menu of:** opened from another page
+- **Fields:** Find a patient, Doctor, Reason \*, Next review
+- **Buttons:** Open case
+- **Table columns:** CASE, PATIENT, REASON, DOCTOR, NEXT REVIEW, STATUS
+
+### Oncology
+
+- **Address:** `/Specialty/Case`
+- **In the menu of:** opened from another page
+- **Buttons:** Chart, All cases
+- **Table columns:** ORDER, WHAT, PRIORITY, STATUS, ORDERED
+
+## Staff
+
+### Staff Management
+
+- **Address:** `/Staff`
+- **In the menu of:** Admin
+- **Fields:** Search, Department, Role, Status, Show 10 25 50 100 entries
+- **Buttons:** Add Staff Member, Dashboard, Filter, View Details, Edit Staff, Change Password, Deactivate Staff, Delete Staff, Cancel, Delete Staff Member
+- **Table columns:** EMPLOYEE, DEPARTMENT, ROLE, STATUS, LAST LOGIN, ACTIONS
+
+### Change Password
+
+- **Address:** `/Staff/ChangePassword`
+- **In the menu of:** opened from another page
+- **Fields:** New Password \*, Confirm New Password \*
+- **Buttons:** View Details, Back to Staff List, Change Password, Cancel
+
+### Add Staff Member
+
+- **Address:** `/Staff/Create`
+- **In the menu of:** opened from another page
+- **Fields:** User Name \*, Employee ID \*, Email Address \*, First Name \*, Last Name \*, Phone Number, Department \*, Designation \*, Date of Joining \*, Salary, Initial Password \*, Confirm Password \*, Address, SuperAdmin SuperAdmin role, Admin Admin role, Doctor Doctor role, Nurse Nurse role, Staff Staff role, Accountant Accountant role, Receptionist Receptionist role, Pharmacist Pharmacist role, LabTechnician LabTechnician role, Radiologist Radiologist role, Pathologist Pathologist role, Patient Patient role
+- **Buttons:** Back to Staff List, Create Staff Member, Cancel
+
+### Staff Dashboard
+
+- **Address:** `/Staff/Dashboard`
+- **In the menu of:** opened from another page
+- **Buttons:** Manage Staff, Add Staff, View All Staff, Add New Staff, Export Report, Bulk Actions
+
+### Staff Details
+
+- **Address:** `/Staff/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** Edit Staff, Change Password, Back to Staff List, Deactivate Staff, Delete Staff Member, Cancel
+
+### Edit Staff Member
+
+- **Address:** `/Staff/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Employee ID \*, Email Address \*, First Name \*, Last Name \*, Phone Number, Department \*, Designation \*, Date of Joining \*, Salary, Status, Address, SuperAdmin SuperAdmin role, Admin Admin role, Doctor Doctor role, Nurse Nurse role, Staff Staff role, Accountant Accountant role, Receptionist Receptionist role Currently assigned, Pharmacist Pharmacist role, LabTechnician LabTechnician role, Radiologist Radiologist role, Pathologist Pathologist role, Patient Patient role
+- **Buttons:** View Details, Back to Staff List, Update Staff Member, Cancel, Change Password
+
+## System Management
+
+### Create Report
+
+- **Address:** `/SystemManagement/CreateReport`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Report Name \*, Display Title, Report Type \*, Description, Color Scheme, Page Orientation, Header Font, Body Font, Show grid lines, Alternating row colors, Show totals row, Include timestamp in report, Display Name, db_column or key
+- **Buttons:** Back to Report List, Editor, Preview, Add Field, Save Report, Cancel, Back to Editor
+- **Table columns:** #, FIELD NAME *, COLUMN / KEY, DATA TYPE, ALIGNMENT, SORTABLE, VISIBLE, ORDER
+
+### Edit Report
+
+- **Address:** `/SystemManagement/EditReport`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Select Report to Edit, Report Name \*, Display Title, Report Type \*, Description, Color Scheme, Page Orientation, Header Font, Body Font, Show grid lines, Alternating row colors, Show totals row, Include timestamp in report
+- **Buttons:** Back to Report List, Editor, Preview, Add Field, Save Changes, Back
+- **Table columns:** #, FIELD NAME *, COLUMN / KEY, DATA TYPE, ALIGNMENT, SORTABLE, VISIBLE, ORDER
+
+### System Management
+
+- **Address:** `/SystemManagement/ReportManagement`
+- **In the menu of:** All staff
+- **Fields:** Search report by key, name, or purpose, Accountant, Admin, Doctor, LabTechnician, Nurse, Pathologist, Patient, Pharmacist, Radiologist, Receptionist, Staff, SuperAdmin
+- **Buttons:** Create Report, Edit Report, User Management, Download Report, Theme Management, Search, Reset, Save Roles, Save Status
+- **Table columns:** SR#, REPORT NAME, PURPOSE, ROLES, STATUS
+
+### Theme Management
+
+- **Address:** `/SystemManagement/ThemeManagement`
+- **In the menu of:** All staff
+- **Buttons:** Apply This Theme, Currently Applied
+
+### User Management
+
+- **Address:** `/SystemManagement/UserManagement`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Search by Email, Name, or ID, Status Filter, Role Filter
+- **Buttons:** Filter, View Details, Deactivate User, Hospitals, Close, Copy, Copy Link
+- **Table columns:** SR#, EMAIL, NAME, ROLES, HOSPITALS, STATUS, LAST LOGIN, ACTIONS
+
+## Theatre Records
+
+### Theatre Records
+
+- **Address:** `/TheatreRecords`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Table columns:** OPERATION, PATIENT, STATUS, PRE-OPERATIVE ASSESSMENT, SURGICAL SAFETY CHECKLIST, ANAESTHESIA RECORD, SURGICAL PROCEDURE RECORD, RECOVERY ROOM RECORD
+
+### Operation Record
+
+- **Address:** `/TheatreRecords/Operation`
+- **In the menu of:** opened from another page
+- **Fields:** Role, Name \*
+- **Buttons:** Chart, Add to the team, Complete form
+
+## Tpa
+
+### TPA Management
+
+- **Address:** `/Tpa`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Receptionist
+- **Buttons:** Claims, Add TPA Provider, Edit
+- **Table columns:** CODE, TPA PROVIDER, NETWORK / INSURER, CONTACT PERSON, EMAIL, PHONE, STATUS
+
+### TPA Claims
+
+- **Address:** `/Tpa/Claims`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Receptionist
+- **Buttons:** Providers, New Claim, Open
+- **Table columns:** CLAIM #, TPA PROVIDER, PATIENT, CLAIM DATE, CLAIMED, APPROVED, SETTLED, STATUS, ACTION
+
+### Add TPA Provider
+
+- **Address:** `/Tpa/Create`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Provider Name \*, Code, Insurance Network / Insurer, Contact Person, Contact Phone, Contact Email, Address, Active, Notes
+- **Buttons:** Save, Cancel
+
+### New TPA Claim
+
+- **Address:** `/Tpa/CreateClaim`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Receptionist
+- **Fields:** TPA Provider \*, Patient \*, Claim Date \*, Claimed Amount \*, Bill, Initial Status, Remarks
+- **Buttons:** Submit Claim, Cancel
+
+### Edit TPA Provider
+
+- **Address:** `/Tpa/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Provider Name \*, Code, Insurance Network / Insurer, Contact Person, Contact Phone, Contact Email, Address, Active, Notes
+- **Buttons:** Update, Cancel
+
+## Training
+
+### Training Records
+
+- **Address:** `/Training`
+- **In the menu of:** All staff
+- **Buttons:** Add Training, Filter, Edit, Delete
+- **Table columns:** STAFF, COURSE / CERTIFICATE, CATEGORY, PROVIDER, COMPLETED, VALID UNTIL, RESULT
+
+### Add Training Record
+
+- **Address:** `/Training/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Staff member \*, Category \*, Course / certificate \*, Trainer / provider, Completed on \*, Valid until, Certificate no., Result / score, Notes
+- **Buttons:** Save, Cancel
+
+### Edit Training Record
+
+- **Address:** `/Training/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Staff member \*, Category \*, Course / certificate \*, Trainer / provider, Completed on \*, Valid until, Certificate no., Result / score, Notes
+- **Buttons:** Save, Cancel
+
+## Vendors
+
+### Vendors
+
+- **Address:** `/Vendors`
+- **In the menu of:** SuperAdmin, Admin, Accountant, Pharmacist
+- **Fields:** Search name, code, contact, phone, tax no.
+- **Buttons:** Add Vendor, Search
+- **Table columns:** CODE, VENDOR, CATEGORY, CONTACT, PHONE, TERMS, RATING, STATUS
+
+### Add Vendor
+
+- **Address:** `/Vendors/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Vendor code, Vendor name \*, Category \*, Contact person, Phone, Email, Address, City, Tax no. (GST / ABN / VAT), Drug / trade licence no., Terms (days) \*, Rating \*, Bank name, Account name, Account no., IFSC / BSB / SWIFT, Notes
+- **Buttons:** Save, Cancel
+
+### Vendor details
+
+- **Address:** `/Vendors/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** Edit, Deactivate, Vendors, New purchase bill
+- **Table columns:** BILL, INVOICE, TOTAL, STATUS, PAYMENT, CODE, ITEM, STOCK, UNIT COST
+
+### Edit Vendor
+
+- **Address:** `/Vendors/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Vendor code, Vendor name \*, Category \*, Contact person, Phone, Email, Address, City, Tax no. (GST / ABN / VAT), Drug / trade licence no., Terms (days) \*, Rating \*, Bank name, Account name, Account no., IFSC / BSB / SWIFT, Notes
+- **Buttons:** Save, Cancel

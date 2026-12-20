@@ -68,6 +68,16 @@ namespace MedyxHMS.Services.Implementations
             return allowed;
         }
 
+        /// <summary>The roles that may open a page. Empty when it is open to everyone who is signed in, or decided by a permission.</summary>
+        public IReadOnlyList<string> RolesFor(string url)
+        {
+            var segments = url.Split('?', '#')[0].Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (segments.Length == 0 || segments[0].Equals("PatientPortal", StringComparison.OrdinalIgnoreCase)) return Array.Empty<string>();
+            var lists = FindGetAction(null, segments[0], segments.Length > 1 ? segments[1] : "Index")?.EndpointMetadata.OfType<IAuthorizeData>()
+                .Where(a => !string.IsNullOrEmpty(a.Roles)).Select(a => a.Roles!.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)).ToList();
+            return lists == null || lists.Count == 0 ? Array.Empty<string>() : lists.Skip(1).Aggregate(lists[0].AsEnumerable(), (a, b) => a.Intersect(b)).ToList();
+        }
+
         public async Task<bool> CanAccessAnyAsync(params string[] urls)
         {
             foreach (var url in urls)

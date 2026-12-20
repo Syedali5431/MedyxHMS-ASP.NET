@@ -1,0 +1,32 @@
+@model MedyxHMS.Services.Clinical.OrderRequest
+@using MedyxHMS.Services.Clinical
+@{ ViewData["Title"] = "New Order"; var findings = ViewBag.Findings as IReadOnlyList<CheckFinding>; }
+<div class="container mt-3" style="max-width:900px">
+    @if (Model.PatientId > 0) { @await Component.InvokeAsync("PatientBanner", new { patientId = Model.PatientId }) }
+    <h1 class="h4">New order</h1>
+    @if (!ViewData.ModelState.IsValid) { <div class="alert alert-danger" role="alert">@Html.ValidationSummary(false)@if (findings != null) { <ul class="mb-0">@foreach (var f in findings) { <li>@ClinicalUi.Badge(f.Severity) <strong>@f.AlertType:</strong> @f.Message</li> }</ul> }</div> }
+    @if (!User.IsInRole("Doctor")) { <div class="alert alert-info">A doctor must authorise this order before anything is done.</div> }
+    <form method="post" class="card shadow-sm"><div class="card-body row g-3">
+        <input type="hidden" name="EncounterType" value="@Model.EncounterType" /><input type="hidden" name="EncounterId" value="@Model.EncounterId" />
+        @if (Model.PatientId > 0) { <input type="hidden" name="PatientId" value="@Model.PatientId" /> } else { <div class="col-12"><label class="form-label">Patient</label><partial name="_PatientPicker" model='"PatientId"' /></div> }
+        <div class="col-md-6"><label class="form-label" for="ot">What do you want to order?</label><select id="ot" name="OrderType" class="form-select" data-shows="order">@foreach (var t in ClinicalOrder.Types) { <option selected="@(t == Model.OrderType)">@t</option> }</select></div>
+        <div class="col-md-6"><label class="form-label" for="pr">Priority</label><select id="pr" name="Priority" class="form-select">@foreach (var t in new[] { "Routine", "Urgent", "STAT" }) { <option selected="@(t == Model.Priority)" value="@t">@(t == "STAT" ? "STAT – immediately" : t)</option> }</select></div>
+        <div class="col-12" data-when-order="Laboratory"><label class="form-label" for="lt">Laboratory test</label><select id="lt" name="LabTestId" required class="form-select"><option value="">Choose…</option>@foreach (var t in (List<LabTest>)ViewBag.LabTests) { <option value="@t.Id" selected="@(t.Id == Model.LabTestId)">@t.TestName</option> }</select></div>
+        <div class="col-12" data-when-order="Imaging"><label class="form-label" for="rt">Examination</label><select id="rt" name="RadiologyTestId" required class="form-select"><option value="">Choose…</option>@foreach (var t in (List<RadiologyTest>)ViewBag.RadiologyTests) { <option value="@t.Id" selected="@(t.Id == Model.RadiologyTestId)">@t.TestName</option> }</select></div>
+        <div class="col-12" data-when-order="Procedure"><label class="form-label" for="ds">Procedure</label><input id="ds" name="Description" value="@Model.Description" required maxlength="300" class="form-control" /></div>
+        <div class="col-12" data-when-order="Medication"><div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="mi">Medicine</label><select id="mi" name="MedicineId" required class="form-select"><option value="">Choose…</option>@foreach (var m in (List<Medicine>)ViewBag.Medicines) { <option value="@m.Id" selected="@(m.Id == Model.MedicineId)">@m.Name @(string.IsNullOrEmpty(m.GenericName) ? "" : $"({m.GenericName})")</option> }</select></div>
+            <div class="col-md-3"><label class="form-label" for="do">Dose</label><input id="do" name="Dose" value="@Model.Dose" required maxlength="100" placeholder="e.g. 500 mg" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label" for="ro">Route</label><select id="ro" name="Route" class="form-select">@foreach (var r in MedicationOrder.Routes) { <option selected="@(r == Model.Route)">@r</option> }</select></div>
+            <div class="col-md-4"><label class="form-label" for="fr">How often</label><input id="fr" name="Frequency" value="@Model.Frequency" required maxlength="100" placeholder="e.g. three times a day" class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label" for="st">At which times</label><input id="st" name="ScheduleTimes" value="@Model.ScheduleTimes" maxlength="200" placeholder="08:00, 14:00, 20:00" class="form-control" /></div>
+            <div class="col-md-4 d-flex align-items-end"><label><input type="checkbox" name="IsPrn" value="true" checked="@Model.IsPrn" /> Only as needed, without fixed times</label></div>
+            <div class="col-md-4"><label class="form-label" for="sa">Start</label><input id="sa" type="datetime-local" name="StartAt" value="@((Model.StartAt ?? DateTime.Now).ToString("yyyy-MM-ddTHH:mm"))" class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label" for="en">End (empty: until stopped)</label><input id="en" type="datetime-local" name="EndAt" value="@Model.EndAt?.ToString("yyyy-MM-ddTHH:mm")" class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label" for="ins">Instructions</label><input id="ins" name="Instructions" value="@Model.Instructions" maxlength="500" class="form-control" /></div>
+        </div></div>
+        <div class="col-12"><label class="form-label" for="cr">Reason for the order</label><input id="cr" name="ClinicalReason" value="@Model.ClinicalReason" required maxlength="500" class="form-control" /></div>
+        @if (findings != null) { <div class="col-12"><label class="form-label text-danger" for="or">Reason for continuing in spite of the alert</label><input id="or" name="OverrideReason" value="@Model.OverrideReason" maxlength="500" class="form-control border-danger" /><div class="form-text">Only a doctor can continue. The reason is kept with the order.</div></div> }
+        <div class="col-12"><button class="btn btn-primary" type="submit">Place order</button></div>
+    </div></form>
+</div>

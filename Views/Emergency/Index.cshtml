@@ -1,0 +1,23 @@
+@model List<EmergencyVisit>
+@{ ViewData["Title"] = "Emergency Department"; }
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+        <div><h1 class="h4 mb-0"><i class="fas fa-truck-medical text-danger me-2"></i>Emergency department</h1><small class="text-muted">Most urgent first. The board refreshes by itself. Finished today: @ViewBag.ClosedToday</small></div>
+        <div class="d-flex gap-2 align-items-start">
+            <a class="btn btn-danger" href="/Emergency/Register"><i class="fas fa-plus me-1"></i>Register arrival</a>
+            @if (User.IsInRole("Doctor") || User.IsInRole("Nurse") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin")) { <a class="btn btn-outline-secondary" href="/Emergency/Report">Visits and report</a> }
+            @if (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")) { <a class="btn btn-outline-secondary" href="/Emergency/Categories">Triage categories</a> }
+        </div>
+    </div>
+    <div id="edBoard" aria-live="polite"><partial name="_Board" model="Model" /></div>
+</div>
+@section Scripts {
+    <script>
+        setInterval(function () {
+            if (document.hidden) return;
+            fetch('/Emergency/Board', { headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(function (r) { if (!r.ok || r.redirected) throw 0; return r.text(); })
+                .then(function (html) { document.getElementById('edBoard').innerHTML = html; })
+                .catch(function () { var b = document.getElementById('edBoard'); if (!b.querySelector('.stale')) b.insertAdjacentHTML('afterbegin', '<div class="alert alert-warning stale">The board could not be refreshed. Reload the page.</div>'); });
+        }, 20000);
+    </script>
+}

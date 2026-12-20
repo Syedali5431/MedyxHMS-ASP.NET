@@ -1,215 +1,395 @@
-# MedyxHMS — Sidebar Menu Reference
+# MedyxHMS menu
 
-> **Date**: 2026-06-24 | **Source**: `Views/Shared/Components/SidebarNav/Default.cshtml`
+> Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
----
+The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/Components/SidebarNav/Default.cshtml`. An entry appears only when the person may open the page: `INavAccessService` reads the same role rules that protect the page. Entries disappear when the module is switched off for the hospital or the person. The table shows what each role saw with all modules switched on.
 
-## Overview
+## Top level
 
-The sidebar is rendered by `Components/SidebarNavViewComponent.cs` using `SidebarNavViewModel`. Menu items are gated by module enablement (`Model.ModuleOn("Key")`) and role checks (`Model.IsAdminOrSuper`, `Model.IsSuperAdmin`). SuperAdmin sees all items.
+| Entry | Address | Roles |
+|---|---|---|
+| Dashboard | `/Dashboard` | All staff |
+| Finance | `/Report/FinancialReport` | SuperAdmin, Admin, Accountant |
+| Notifications | `/Notifications` | All staff |
+| Audit Logs | `/Audit` | SuperAdmin, Admin |
 
----
+## Patient Charts
 
-## Legend
+| Entry | Address | Roles |
+|---|---|---|
+| Charts | `/ClinicalChart` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist |
+| Orders | `/Orders` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist |
+| Results to Review | `/Results` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist, Radiologist |
+| Clinical Alerts | `/DecisionSupport` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Alert Rules | `/DecisionSupport/Rules` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Emergency Access Review | `/ClinicalChart/AccessReview` | SuperAdmin, Admin |
 
-| Tag | Meaning |
-|-----|---------|
-| 🔓 | Always visible (no module/role gate) |
-| 🔒 | Requires specific role |
-| 🏷️ | Gated by module enablement |
+## Emergency
 
----
+| Entry | Address | Roles |
+|---|---|---|
+| Emergency Board | `/Emergency` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
+| Register Arrival | `/Emergency/Register` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
+| Visits and Report | `/Emergency/Report` | SuperAdmin, Admin, Doctor, Nurse |
+| Triage Categories | `/Emergency/Categories` | SuperAdmin, Admin |
 
-## 🔝 Top Section
+## Nursing
 
-| Icon | Label | URL | Gate |
-|------|-------|-----|------|
-| `fa-tachometer-alt` | **Dashboard** | `/Dashboard` | 🔓 Always visible |
+| Entry | Address | Roles |
+|---|---|---|
+| Ward Nursing | `/Nursing` | SuperAdmin, Admin, Doctor, Nurse |
+| Medicine Round | `/Emar` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 
----
+## Specialist Services
 
-## 🏥 Clinical Section
+| Entry | Address | Roles |
+|---|---|---|
+| Specialist Services | `/Specialty` | SuperAdmin, Admin, Doctor, Nurse |
 
-| Icon | Label | Sub-items | Gate |
-|------|-------|-----------|------|
-| `fa-calendar-check` | **Appointments** | | 🏷️ `Appointment` |
-| | ↳ All Appointments | `/Appointment` | |
-| | ↳ Calendar | `/Appointment/Calendar` | |
-| | ↳ Schedule New | `/Appointment/Create` | |
-| `fa-stethoscope` | **OPD** | | 🏷️ `OPD` |
-| | ↳ OPD Visits | `/OPD` | |
-| | ↳ New OPD Visit | `/OPD/Create` | |
-| `fa-bed` | **IPD** | | 🏷️ `IPD` |
-| | ↳ Admissions | `/IPD` | |
-| | ↳ New Admission | `/IPD/Create` | |
-| `fa-pills` | **Pharmacy** | | 🏷️ `Prescription` |
-| | ↳ Prescriptions | `/Prescription` | |
-| | ↳ Medicines | `/Prescription/Medicines` | |
-| `fa-flask` | **Pathology** | | 🏷️ `Lab` |
-| | ↳ Lab Tests | `/Lab` | |
-| | ↳ Results | `/Lab/Results` | |
-| `fa-x-ray` | **Radiology** | | 🏷️ `Radiology` |
-| | ↳ Tests | `/Radiology` | |
-| | ↳ Results | `/Radiology/Results` | |
-| `fa-tint` | **Blood Bank** | | 🏷️ `BloodBank` |
-| | ↳ Inventory | `/BloodBank` | |
-| | ↳ Issue Blood | `/BloodBank/Issue` | |
-| `fa-ambulance` | **Ambulance** | | 🏷️ `Ambulance` |
-| | ↳ Vehicles | `/Ambulance` | |
-| | ↳ Dispatch Log | `/Ambulance/Dispatches` | |
-| | ↳ New Dispatch | `/Ambulance/Dispatch` | |
-| `fa-procedures` | **Operation Theatre** | | 🏷️ `OperationTheatre` |
-| | ↳ OT Schedule | `/OperationTheatre` | |
-| | ↳ Add OT Case | `/OperationTheatre/Create` | |
+## Bed Flow
 
----
+| Entry | Address | Roles |
+|---|---|---|
+| Reservations and History | `/BedFlow` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 
-## 📋 Administrative Section
+## Laboratory Quality
 
-| Icon | Label | Sub-items | Gate |
-|------|-------|-----------|------|
-| `fa-file-invoice-dollar` | **Billing** | | 🏷️ `Billing` |
-| | ↳ Bills | `/Billing` | |
-| | ↳ New Bill | `/Billing/Create` | |
-| `fa-building` | **Front Office** | | 🏷️ `FrontOffice` |
-| | ↳ Overview | `/FrontOffice` | |
-| | ↳ Visitors | `/FrontOffice/Visitors` | |
-| | ↳ Complaints | `/FrontOffice/Complaints` | |
-| `fa-share-alt` | **Referral** | | 🏷️ `Referral` |
-| | ↳ Referrals | `/Referral` | |
-| | ↳ Create Referral | `/Referral/Create` | |
+| Entry | Address | Roles |
+|---|---|---|
+| Quality Control and Import | `/LabQuality` | SuperAdmin, Admin, LabTechnician, Pathologist |
 
----
+## Imaging Worklist
 
-## 🧑‍⚕️ Patients Section
+| Entry | Address | Roles |
+|---|---|---|
+| Imaging Worklist | `/Imaging` | SuperAdmin, Admin, Doctor, Radiologist |
 
-| Icon | Label | Sub-items | Gate |
-|------|-------|-----------|------|
-| `fa-user-injured` | **Patients** | | 🏷️ `Patient` |
-| | ↳ Patient List | `/Patient` | |
-| | ↳ Add Patient | `/Patient/Create` | |
-| `fa-baby` | **Birth / Death** | | 🏷️ `BirthDeath` |
-| | ↳ Birth Records | `/BirthDeath` | |
-| | ↳ Death Records | `/BirthDeath/Deaths` | |
-| | ↳ New Birth | `/BirthDeath/CreateBirth` | |
-| | ↳ New Death | `/BirthDeath/CreateDeath` | |
+## Theatre Records
 
----
+| Entry | Address | Roles |
+|---|---|---|
+| Theatre Records | `/TheatreRecords` | SuperAdmin, Admin, Doctor, Nurse |
 
-## 👥 HR Section
+## Infection and Quality
 
-> **Section visible if:** `ModuleOn("Attendance")` OR `ModuleOn("Leave")` OR `ModuleOn("Payroll")` OR `IsAdminOrSuper`
+| Entry | Address | Roles |
+|---|---|---|
+| Infection Control | `/InfectionControl` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist |
+| Quality Indicators | `/InfectionControl/Indicators` | SuperAdmin, Admin, Doctor |
 
-| Icon | Label | Sub-items | Gate |
-|------|-------|-----------|------|
-| `fa-users-cog` | **Human Resource** | | *(section gate)* |
-| | ↳ Staff | `/Staff` | 🔒 `IsAdminOrSuper` |
-| | ↳ Attendance | `/Attendance` | 🏷️ `Attendance` |
-| | ↳ Leave | `/Leave` | 🏷️ `Leave` |
-| | ↳ Leave Types | `/Leave/Types` | 🏷️ `Leave` + 🔒 `IsAdminOrSuper` |
-| | ↳ Balances | `/Leave/Balances` | 🏷️ `Leave` + 🔒 `IsAdminOrSuper` |
-| | ↳ Payroll | `/Payroll` | 🏷️ `Payroll` |
-| | ↳ Generate Payroll | `/Payroll/Generate` | 🏷️ `Payroll` + 🔒 `IsAdminOrSuper` |
+## OPD
 
----
+| Entry | Address | Roles |
+|---|---|---|
+| OPD Visits | `/OPD` | SuperAdmin, Admin, Doctor |
+| New OPD Visit | `/OPD/Create` | SuperAdmin, Admin, Doctor |
 
-## 📦 Other Section
+## IPD
 
-| Icon | Label | Sub-items | Gate |
-|------|-------|-----------|------|
-| `fa-chart-pie` | **Finance** | `/Report/FinancialReport` | 🏷️ `Report` OR 🔒 `IsAdminOrSuper` |
-| `fa-certificate` | **Certificates** | | 🏷️ `Certificate` |
-| | ↳ Overview | `/Certificate` | |
-| | ↳ Birth Certificate | `/Certificate/Birth` | |
-| | ↳ Death Certificate | `/Certificate/Death` | |
-| | ↳ Generate Certificate | `/Certificate/GenerateCertificate` | 🔒 `IsAdminOrSuper` |
-| | ↳ Patient / Staff ID Card | `/Certificate/GenerateIdCard` | 🔒 `IsAdminOrSuper` |
-| `fa-chart-bar` | **Reports** | | 🏷️ `Report` |
-| | ↳ Reports Workspace | `/Report` | |
-| | ↳ Report Details | `/SystemManagement/ReportManagement` | |
-| | ↳ *Dynamic Report Catalog* | `/Report?reportKey={key}` | *(grouped by Category)* |
-| `fa-bell` | **Notifications** | `/Notifications` | 🔓 Always visible |
-| `fa-file-medical-alt` | **TPA Management** | | 🏷️ `TPA` |
-| | ↳ Providers | `/Tpa` | |
-| | ↳ Claims | `/Tpa/Claims` | |
-| | ↳ New Claim | `/Tpa/CreateClaim` | |
-| | ↳ Add Provider | `/Tpa/Create` | 🔒 `IsAdminOrSuper` |
-| `fa-boxes` | **Inventory** | | 🏷️ `Inventory` |
-| | ↳ Items | `/Inventory` | |
-| | ↳ Transactions | `/Inventory/Transactions` | |
-| | ↳ Low Stock | `/Inventory/LowStock` | |
-| | ↳ Add Item | `/Inventory/Create` | 🔒 `IsAdminOrSuper` |
-| `fa-envelope` | **Messaging** | | 🏷️ `Messaging` |
-| | ↳ Inbox | `/Messaging` | |
-| | ↳ Sent | `/Messaging/Sent` | |
-| | ↳ Compose | `/Messaging/Compose` | |
-| | ↳ Broadcast | `/Messaging/Broadcast` | 🔒 `IsAdminOrSuper` |
-| `fa-download` | **Download Center** | | 🏷️ `DownloadCenter` |
-| | ↳ Files | `/DownloadCenter` | |
-| | ↳ Upload | `/DownloadCenter/Upload` | 🔒 `IsAdminOrSuper` |
-| `fa-video` | **Live Consultation** | | 🏷️ `LiveConsultation` |
-| | ↳ Sessions | `/LiveConsultation` | |
-| | ↳ Schedule | `/LiveConsultation/Schedule` | |
-| `fa-procedures` | **Bed Management** | | 🏷️ `BedManagement` |
-| | ↳ Bed Overview | `/BedManagement` | |
-| | ↳ Add Bed | `/BedManagement/Create` | 🔒 `IsSuperAdmin` OR `IsAdmin` OR `Nurse` |
+| Entry | Address | Roles |
+|---|---|---|
+| Admissions | `/IPD` | SuperAdmin, Admin, Doctor, Nurse |
+| New Admission | `/IPD/Create` | SuperAdmin, Admin, Doctor, Nurse |
+| Discharge Reports | `/Discharge` | SuperAdmin, Admin, Doctor, Nurse |
 
----
+## Pharmacy
 
-## 🔧 Admin Section
+| Entry | Address | Roles |
+|---|---|---|
+| Prescriptions | `/Prescription` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Medicines | `/Prescription/Medicines` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 
-> **Entire section only visible if:** `IsAdminOrSuper`
+## Pathology
 
-| Icon | Label | Sub-items | Gate |
-|------|-------|-----------|------|
-| `fa-globe` | **Website CMS** | | 🏷️ `CMS` |
-| | ↳ Pages | `/Cms` | |
-| | ↳ Notices | `/Cms/Notices` | |
-| | ↳ Menu | `/Cms/Menu` | |
-| | ↳ Booking Requests | `/Cms/AppointmentRequests` | |
-| | ↳ Notification Settings | `/Cms/NotificationSettings` | |
-| | ↳ Site Settings | `/PublicSiteAdmin/Settings` | |
-| | ↳ View Public Site | `/Site` | *(new tab)* |
-| `fa-robot` | **Chatbot Admin** | | 🏷️ `Chatbot` |
-| | ↳ Settings | `/ChatbotAdmin/Settings` | |
-| | ↳ Analytics | `/ChatbotAdmin/Analytics` | |
-| | ↳ Escalations | `/ChatbotAdmin/Escalations` | |
-| `fa-cogs` | **Setup / Settings** | | 🔓 Always in Admin |
-| | ↳ App Config | `/PublicSiteAdmin/Settings` | |
-| | ↳ Accounts Approval | `/AccountsApproval` | |
-| | ↳ Password Mgmt | `/AccountsApproval/Passwords` | |
-| | ↳ Module Management | `/ModuleManagement` | |
-| | ↳ User Module Access | `/ModuleManagement/Users` | |
-| | ↳ License | `/License` | 🔒 `IsSuperAdmin` only |
+| Entry | Address | Roles |
+|---|---|---|
+| Lab Tests | `/Lab` | SuperAdmin, Admin, Doctor, LabTechnician, Pathologist |
+| Results | `/Lab/Results` | SuperAdmin, Admin, Doctor, LabTechnician, Pathologist |
+| Specimen Tracking | `/Lab/Samples` | SuperAdmin, Admin, Doctor, LabTechnician, Pathologist |
 
----
+## Radiology
 
-## ⚙️ System Management (Bottom)
+| Entry | Address | Roles |
+|---|---|---|
+| Tests | `/Radiology` | SuperAdmin, Admin, Doctor, Radiologist |
+| Results | `/Radiology/Results` | SuperAdmin, Admin, Doctor, Radiologist |
 
-> **Visible if:** NOT `Patient` role
+## Blood Bank
 
-| Icon | Label | URL | Gate |
-|------|-------|-----|------|
-| `fa-tools` | **System Management** | *(expandable)* | — |
-| | ↳ Report List | `/SystemManagement/ReportManagement` | 🔓 |
-| | ↳ Create Report | `/SystemManagement/CreateReport` | 🔒 `IsSuperAdmin` OR `Admin` |
-| | ↳ Edit Report | `/SystemManagement/EditReport` | 🔒 `IsSuperAdmin` OR `Admin` |
-| | ↳ Download Report | `/SystemManagement/DownloadReport` | 🔓 |
-| | ↳ User Management | `/SystemManagement/UserManagement` | 🔒 `IsSuperAdmin` OR `Admin` |
-| | ↳ Theme Management | `/SystemManagement/ThemeManagement` | 🔓 |
+| Entry | Address | Roles |
+|---|---|---|
+| Inventory | `/BloodBank` | SuperAdmin, Admin, Doctor, Nurse |
+| Issue Blood | `/BloodBank/Issue` | SuperAdmin, Admin, Doctor, Nurse |
 
----
+## Ambulance
 
-## Summary
+| Entry | Address | Roles |
+|---|---|---|
+| Vehicles | `/Ambulance` | All staff |
+| Dispatch Log | `/Ambulance/Dispatches` | All staff |
+| New Dispatch | `/Ambulance/Dispatch` | All staff |
 
-| Category | Top-Level Items | Sub-items |
-|----------|----------------|-----------|
-| Top | 1 | 0 |
-| Clinical | 9 | 23 |
-| Administrative | 3 | 7 |
-| Patients | 2 | 6 |
-| HR | 1 | 7 |
-| Other | 10 | 28 |
-| Admin | 5 | 14 |
-| System Management | 1 | 6 |
-| **Total** | **32** | **91** |
+## Operation Theatre
+
+| Entry | Address | Roles |
+|---|---|---|
+| OT Schedule | `/OperationTheatre` | SuperAdmin, Admin, Doctor, Nurse |
+| Add OT Case | `/OperationTheatre/Create` | SuperAdmin, Admin, Doctor, Nurse |
+| Theatre Availability | `/OperationTheatre/Availability` | SuperAdmin, Admin, Doctor, Nurse |
+| Theatres | `/OperationTheatre/Theatres` | SuperAdmin, Admin, Doctor, Nurse |
+
+## Staff Roster
+
+| Entry | Address | Roles |
+|---|---|---|
+| Roster | `/Roster` | All staff |
+| My Shifts | `/Roster/Mine` | All staff |
+
+## Purchasing
+
+| Entry | Address | Roles |
+|---|---|---|
+| Requests and Orders | `/Procurement` | All staff |
+| Expiry Dates | `/Procurement/Expiry` | All staff |
+| Stock Transfers | `/Procurement/Transfers` | SuperAdmin, Admin, Accountant |
+
+## Insurance Claims
+
+| Entry | Address | Roles |
+|---|---|---|
+| Claims | `/Claims` | SuperAdmin, Admin, Receptionist, Accountant |
+
+## Billing
+
+| Entry | Address | Roles |
+|---|---|---|
+| Bills | `/Billing` | SuperAdmin, Admin, Receptionist, Accountant |
+| New Bill | `/Billing/Create` | SuperAdmin, Admin, Receptionist, Accountant |
+
+## Front Office
+
+| Entry | Address | Roles |
+|---|---|---|
+| Overview | `/FrontOffice` | SuperAdmin, Admin, Receptionist |
+| Visitors | `/FrontOffice/Visitors` | SuperAdmin, Admin, Receptionist |
+| Complaints | `/FrontOffice/Complaints` | SuperAdmin, Admin, Receptionist |
+
+## Referral
+
+| Entry | Address | Roles |
+|---|---|---|
+| Referrals | `/Referral` | SuperAdmin, Admin, Doctor |
+| Create Referral | `/Referral/Create` | SuperAdmin, Admin, Doctor |
+
+## Birth / Death
+
+| Entry | Address | Roles |
+|---|---|---|
+| Birth Records | `/BirthDeath` | All staff |
+| Death Records | `/BirthDeath/Deaths` | All staff |
+| New Birth | `/BirthDeath/CreateBirth` | All staff |
+| New Death | `/BirthDeath/CreateDeath` | All staff |
+
+## Human Resource
+
+| Entry | Address | Roles |
+|---|---|---|
+| Attendance | `/Attendance` | SuperAdmin, Admin, Doctor, Nurse |
+| Leave | `/Leave` | SuperAdmin, Admin, Doctor, Nurse |
+| Leave Types | `/Leave/Types` | SuperAdmin, Admin |
+| Balances | `/Leave/Balances` | SuperAdmin, Admin |
+| Payroll | `/Payroll` | SuperAdmin, Admin, Accountant |
+| Generate Payroll | `/Payroll/Generate` | SuperAdmin, Admin |
+| Staff | `/Staff` | Admin |
+
+## Certificates
+
+| Entry | Address | Roles |
+|---|---|---|
+| Overview | `/Certificate` | SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist |
+| Birth Certificate | `/Certificate/Birth` | SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist |
+| Death Certificate | `/Certificate/Death` | SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist |
+| Generate Certificate | `/Certificate/GenerateCertificate` | SuperAdmin, Admin |
+| Patient / Staff ID Card | `/Certificate/GenerateIdCard` | SuperAdmin, Admin |
+
+## Reports
+
+| Entry | Address | Roles |
+|---|---|---|
+| Reports Workspace | `/Report` | SuperAdmin, Admin, Doctor, Nurse, Accountant |
+| Report Details | `/SystemManagement/ReportManagement` | All staff |
+| R1 - Daily Transaction Report | `/Report?reportKey=R1` | SuperAdmin, Admin, Accountant |
+| R2 - All Transaction Report | `/Report?reportKey=R2` | SuperAdmin, Admin, Accountant |
+| R6 - OPD Balance Report | `/Report?reportKey=R6` | SuperAdmin, Admin, Accountant |
+| R7 - IPD Balance Report | `/Report?reportKey=R7` | SuperAdmin, Admin, Accountant |
+| R20 - TPA Report | `/Report?reportKey=R20` | SuperAdmin, Admin, Accountant |
+| R21 - Income Report | `/Report?reportKey=R21` | SuperAdmin, Admin, Accountant |
+| R22 - Income Group Report | `/Report?reportKey=R22` | SuperAdmin, Admin, Accountant |
+| R23 - Expense Report | `/Report?reportKey=R23` | SuperAdmin, Admin, Accountant |
+| R24 - Expense Group Report | `/Report?reportKey=R24` | SuperAdmin, Admin, Accountant |
+| R39 - Patient Bill Report | `/Report?reportKey=R39` | SuperAdmin, Admin, Accountant |
+| R41 - Department Report | `/Report?reportKey=R41` | SuperAdmin, Admin, Accountant |
+| R42 - Financial Report | `/Report?reportKey=R42` | SuperAdmin, Admin, Accountant |
+| R43 - Occupancy Report | `/Report?reportKey=R43` | SuperAdmin, Admin, Accountant |
+| R3 - Appointment Report | `/Report?reportKey=R3` | SuperAdmin, Admin, Accountant |
+| R4 - OPD Report | `/Report?reportKey=R4` | SuperAdmin, Admin, Accountant |
+| R5 - IPD Report | `/Report?reportKey=R5` | SuperAdmin, Admin, Accountant |
+| R8 - OPD Discharged Patient Report | `/Report?reportKey=R8` | SuperAdmin, Admin, Accountant |
+| R9 - IPD Discharged Patient Report | `/Report?reportKey=R9` | SuperAdmin, Admin, Accountant |
+| R14 - Operation Theatre (OT) Report | `/Report?reportKey=R14` | SuperAdmin, Admin, Accountant |
+| R18 - Live Consultation Report | `/Report?reportKey=R18` | SuperAdmin, Admin, Accountant |
+| R19 - Live Meeting Report | `/Report?reportKey=R19` | SuperAdmin, Admin, Accountant |
+| R38 - Patient Visit Report | `/Report?reportKey=R38` | SuperAdmin, Admin, Accountant |
+| R40 - Referral Report | `/Report?reportKey=R40` | SuperAdmin, Admin, Accountant |
+| R50 - Discharge Summary Report | `/Report?reportKey=R50` | SuperAdmin, Admin, Doctor, Nurse |
+| R12 - Pathology Patient Report | `/Report?reportKey=R12` | SuperAdmin, Admin, Accountant |
+| R13 - Radiology Patient Report | `/Report?reportKey=R13` | SuperAdmin, Admin, Accountant |
+| R10 - Pharmacy Balance Report | `/Report?reportKey=R10` | SuperAdmin, Admin, Accountant |
+| R11 - Expiry Medicine Report | `/Report?reportKey=R11` | SuperAdmin, Admin, Accountant |
+| R15 - Blood Issue Report | `/Report?reportKey=R15` | SuperAdmin, Admin, Accountant |
+| R16 - Blood Component Issue Report | `/Report?reportKey=R16` | SuperAdmin, Admin, Accountant |
+| R17 - Blood Donor Report | `/Report?reportKey=R17` | SuperAdmin, Admin, Accountant |
+| R34 - Inventory Stock Report | `/Report?reportKey=R34` | SuperAdmin, Admin, Accountant |
+| R35 - Inventory Item Report | `/Report?reportKey=R35` | SuperAdmin, Admin, Accountant |
+| R36 - Inventory Issue Report | `/Report?reportKey=R36` | SuperAdmin, Admin, Accountant |
+| R28 - Payroll Month Report | `/Report?reportKey=R28` | SuperAdmin, Admin, Accountant |
+| R29 - Payroll Report | `/Report?reportKey=R29` | SuperAdmin, Admin, Accountant |
+| R30 - Staff Attendance Report | `/Report?reportKey=R30` | SuperAdmin, Admin, Accountant |
+| R44 - Staff Report | `/Report?reportKey=R44` | SuperAdmin, Admin, Accountant |
+| R26 - Birth Report | `/Report?reportKey=R26` | SuperAdmin, Admin, Accountant |
+| R27 - Death Report | `/Report?reportKey=R27` | SuperAdmin, Admin, Accountant |
+| R25 - Ambulance Report | `/Report?reportKey=R25` | SuperAdmin, Admin, Accountant |
+| R31 - User Log Report | `/Report?reportKey=R31` | SuperAdmin, Admin, Accountant |
+| R32 - Patient Login Credential Report | `/Report?reportKey=R32` | SuperAdmin, Admin, Accountant |
+| R33 - Email / SMS Log Report | `/Report?reportKey=R33` | SuperAdmin, Admin, Accountant |
+| R37 - Audit Trail Report | `/Report?reportKey=R37` | SuperAdmin, Admin, Accountant |
+| R45 - Report Builder / Template | `/Report?reportKey=R45` | SuperAdmin, Admin |
+| R46 - Report Scheduler | `/Report?reportKey=R46` | SuperAdmin, Admin |
+| R47 - Generated Reports Archive | `/Report?reportKey=R47` | SuperAdmin, Admin, Accountant |
+| R48 - Legacy PHP Report Import | `/Report?reportKey=R48` | SuperAdmin, Admin |
+| R49 - Report Preview | `/Report?reportKey=R49` | SuperAdmin, Admin |
+
+## TPA Management
+
+| Entry | Address | Roles |
+|---|---|---|
+| Providers | `/Tpa` | SuperAdmin, Admin, Doctor, Receptionist |
+| Claims | `/Tpa/Claims` | SuperAdmin, Admin, Doctor, Receptionist |
+| New Claim | `/Tpa/CreateClaim` | SuperAdmin, Admin, Doctor, Receptionist |
+| Add Provider | `/Tpa/Create` | SuperAdmin, Admin |
+
+## Inventory
+
+| Entry | Address | Roles |
+|---|---|---|
+| Items | `/Inventory` | All staff |
+| Transactions | `/Inventory/Transactions` | All staff |
+| Low Stock | `/Inventory/LowStock` | All staff |
+| Vendors | `/Vendors` | SuperAdmin, Admin, Accountant, Pharmacist |
+| Purchase Bills | `/PurchaseBills` | SuperAdmin, Admin, Accountant, Pharmacist |
+| Record Consumption | `/Inventory/Consume` | All staff |
+| Consumption Report | `/Inventory/Consumption` | All staff |
+| Add Item | `/Inventory/Create` | SuperAdmin, Admin |
+
+## Messaging
+
+| Entry | Address | Roles |
+|---|---|---|
+| Inbox | `/Messaging` | All staff |
+| Sent | `/Messaging/Sent` | All staff |
+| Compose | `/Messaging/Compose` | All staff |
+| Broadcast | `/Messaging/Broadcast` | SuperAdmin, Admin |
+
+## Download Center
+
+| Entry | Address | Roles |
+|---|---|---|
+| Files | `/DownloadCenter` | All staff |
+| Upload | `/DownloadCenter/Upload` | SuperAdmin, Admin |
+
+## Live Consultation
+
+| Entry | Address | Roles |
+|---|---|---|
+| Sessions | `/LiveConsultation` | All staff |
+| Schedule | `/LiveConsultation/Schedule` | All staff |
+
+## Bed Management
+
+| Entry | Address | Roles |
+|---|---|---|
+| Bed Overview | `/BedManagement` | SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist |
+| Add Bed | `/BedManagement/Create` | SuperAdmin, Admin, Nurse |
+
+## Website CMS
+
+| Entry | Address | Roles |
+|---|---|---|
+| Pages | `/Cms` | SuperAdmin, Admin |
+| Notices | `/Cms/Notices` | SuperAdmin, Admin |
+| Menu | `/Cms/Menu` | SuperAdmin, Admin |
+| Booking Requests | `/Cms/AppointmentRequests` | SuperAdmin, Admin |
+| Notification Settings | `/Cms/NotificationSettings` | SuperAdmin, Admin |
+| Site Settings | `/PublicSiteAdmin/Settings` | SuperAdmin, Admin |
+| View Public Site | `/Site` | SuperAdmin, Admin |
+
+## Chatbot Admin
+
+| Entry | Address | Roles |
+|---|---|---|
+| Settings | `/ChatbotAdmin/Settings` | SuperAdmin, Admin |
+| Analytics | `/ChatbotAdmin/Analytics` | SuperAdmin, Admin |
+| Escalations | `/ChatbotAdmin/Escalations` | SuperAdmin, Admin |
+
+## Setup / Settings
+
+| Entry | Address | Roles |
+|---|---|---|
+| App Config | `/PublicSiteAdmin/Settings` | SuperAdmin, Admin |
+| Hospitals / Branches | `/Hospital` | SuperAdmin, Admin |
+| Printers | `/PrintSettings` | SuperAdmin, Admin |
+| Security & Backups | `/SecuritySettings` | SuperAdmin |
+| Accounts Approval | `/AccountsApproval` | SuperAdmin, Admin |
+| Password Mgmt | `/AccountsApproval/Passwords` | SuperAdmin, Admin |
+| Module Management | `/ModuleManagement` | SuperAdmin |
+| User Module Access | `/ModuleManagement/Users` | SuperAdmin |
+| License | `/License` | SuperAdmin |
+
+## Quality & Compliance
+
+| Entry | Address | Roles |
+|---|---|---|
+| Quality Dashboard | `/Quality` | SuperAdmin, Admin |
+| Report Incident | `/Quality/ReportIncident` | All staff |
+| Incidents | `/Quality/Incidents` | All staff |
+| Corrective Actions | `/Quality/Capa` | All staff |
+| Controlled Documents | `/QualityDocuments` | All staff |
+| Internal Audits | `/InternalAudit` | SuperAdmin, Admin |
+| Training Records | `/Training` | All staff |
+| Equipment Register | `/Equipment` | All staff |
+
+## System Management
+
+| Entry | Address | Roles |
+|---|---|---|
+| Report List | `/SystemManagement/ReportManagement` | All staff |
+| Create Report | `/SystemManagement/CreateReport` | SuperAdmin, Admin |
+| Edit Report | `/SystemManagement/EditReport` | SuperAdmin, Admin |
+| Download Report | `/SystemManagement/DownloadReport` | All staff |
+| User Management | `/SystemManagement/UserManagement` | SuperAdmin, Admin |
+| Theme Management | `/SystemManagement/ThemeManagement` | All staff |
+
+## Appointments
+
+| Entry | Address | Roles |
+|---|---|---|
+| All Appointments | `/Appointment` | Admin, Doctor, Nurse, Receptionist |
+| Calendar | `/Appointment/Calendar` | Admin, Doctor, Nurse, Receptionist |
+| Schedule New | `/Appointment/Create` | Admin, Doctor, Receptionist |
+
+## Patients
+
+| Entry | Address | Roles |
+|---|---|---|
+| Patient List | `/Patient` | Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Pathologist, Radiologist |
+| Add Patient | `/Patient/Create` | Admin, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Pathologist, Radiologist |

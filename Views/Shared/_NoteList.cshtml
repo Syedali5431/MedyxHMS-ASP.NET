@@ -1,0 +1,10 @@
+@model IEnumerable<ClinicalNote>
+@foreach (var n in Model)
+{
+    <article class="border rounded p-2 mb-2">
+        <div class="d-flex justify-content-between flex-wrap"><strong>@n.Title</strong><span class="small text-muted">@n.NoteType · @n.AuthorName (@n.AuthorRole) · @ClinicalUi.When(n.WrittenAt)@(n.Version > 1 ? $" · version {n.Version}" : "")</span></div>
+        <div class="note-body">@n.Body</div>
+        <a class="small" href="/ClinicalChart/Note/@n.Id">Open, amend or see versions</a>
+    </article>
+}
+@if (!Model.Any()) { <p class="text-muted mb-0">No notes yet.</p> }

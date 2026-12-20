@@ -224,8 +224,8 @@ namespace MedyxHMS.DTOs
         public string Notes { get; set; }
         public DateTime CreatedDate { get; set; }
         public decimal? ConsultationFee { get; set; }
-        public bool CanReschedule => Status == "Pending" || Status == "Confirmed";
-        public bool CanCancel => Status == "Pending" || Status == "Confirmed";
+        public bool CanReschedule => MedyxHMS.Models.Appointment.IsOpenStatus(Status);
+        public bool CanCancel => MedyxHMS.Models.Appointment.IsOpenStatus(Status);
     }
 
     public class PatientPortalAppointmentCreateDto

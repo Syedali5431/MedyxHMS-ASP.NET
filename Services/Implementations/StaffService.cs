@@ -14,18 +14,24 @@ namespace MedyxHMS.Services.Implementations
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IAuditService _auditService;
         private readonly IFileService _fileService;
+        private readonly IHttpContextAccessor _http;
 
         public StaffService(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
             IAuditService auditService,
-            IFileService fileService)
+            IFileService fileService,
+            IHttpContextAccessor http)
         {
             _context = context;
             _userManager = userManager;
             _auditService = auditService;
             _fileService = fileService;
+            _http = http;
         }
+
+        /// <summary>Who is changing the record, for the history of role assignments.</summary>
+        private string CurrentUser => _http.HttpContext?.User.Identity?.Name is { Length: > 0 } name ? name : "System";
 
         public async Task<IEnumerable<Staff>> GetAllStaffAsync()
         {
@@ -122,7 +128,7 @@ namespace MedyxHMS.Services.Implementations
                                 StaffId = user.Id,
                                 RoleId = roleId,
                                 AssignedDate = DateTime.Now,
-                                AssignedBy = "System" // TODO: Get current user
+                                AssignedBy = CurrentUser
                             };
                             _context.StaffRoles.Add(staffRole);
                         }
@@ -226,7 +232,7 @@ namespace MedyxHMS.Services.Implementations
                                 StaffId = staff.Id,
                                 RoleId = roleId,
                                 AssignedDate = DateTime.Now,
-                                AssignedBy = "System" // TODO: Get current user
+                                AssignedBy = CurrentUser
                             };
                             _context.StaffRoles.Add(staffRole);
                         }
@@ -553,7 +559,7 @@ namespace MedyxHMS.Services.Implementations
                         StaffId = staffId,
                         RoleId = roleId,
                         AssignedDate = DateTime.Now,
-                        AssignedBy = "System" // TODO: Get current user
+                        AssignedBy = CurrentUser
                     };
                     _context.StaffRoles.Add(staffRole);
                 }
