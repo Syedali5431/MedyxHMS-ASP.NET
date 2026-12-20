@@ -37,6 +37,9 @@
     <Content Remove="Help\**" />
     <None Remove="Help\**" />
     <Content Include="Help\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Run at every start: creates the stored procedures of the reports. -->
+    <None Remove="scripts\StoredProcedures_Reports.sql" />
+    <Content Include="scripts\StoredProcedures_Reports.sql" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
