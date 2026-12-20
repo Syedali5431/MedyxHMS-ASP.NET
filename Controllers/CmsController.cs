@@ -468,7 +468,7 @@ namespace MedyxHMS.Controllers
             _db.CmsMenuItems.Add(new CmsMenuItem
             {
                 Label = vm.Label,
-                Url = vm.Url ?? "#",
+                Url = System.Text.RegularExpressions.Regex.IsMatch(vm.Url ?? "#", @"^(/|#|https?://|mailto:|tel:)", System.Text.RegularExpressions.RegexOptions.IgnoreCase) ? vm.Url ?? "#" : "/" + vm.Url!.Replace(":", ""),
                 CmsPageId = vm.CmsPageId,
                 SortOrder = vm.SortOrder,
                 IsActive = vm.IsActive,

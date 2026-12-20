@@ -88,13 +88,11 @@ const { patientId } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results',
 
   // ── Theatre ──
   await attempt('theatre record: team and checklist', async () => {
-    await visit(doctor, '/TheatreRecords'); const link = doctor.locator('main tbody a').first();
-    if (!await link.count()) { // book an operation first
-      await visit(admin, '/OperationTheatre/Create'); const sel = admin.locator('select[name=PatientId]'); if (await sel.count()) await sel.selectOption(String(patientId));
-      await send(admin, 'main', { ProcedureName: 'Synthetic procedure ' + stamp, SurgeonDoctorId: { index: 1 }, OperationTheatreId: { index: 1 }, ScheduledDate: local(new Date(Date.now() + 864e5 + Number(stamp.slice(-3)) * 6e4)) });
-      await visit(doctor, '/TheatreRecords');
-    }
-    await visit(doctor, await doctor.locator('main tbody a').first().getAttribute('href'));
+    // Its own operation, because older ones can be finished or belong to a restricted chart.
+    await visit(admin, '/OperationTheatre/Create'); const sel = admin.locator('select[name=PatientId]'); if (await sel.count()) await sel.selectOption(String(patientId));
+    await send(admin, 'main', { ProcedureName: 'Synthetic procedure ' + stamp, SurgeonDoctorId: { index: 1 }, OperationTheatreId: { index: 1 }, ScheduledDate: local(new Date(Date.now() + 864e5 * (3 + Number(stamp.slice(-3)) % 300))).slice(0, 11) + '10:00' });
+    const operation = sql(`SELECT Id FROM OTSchedules WHERE ProcedureName='Synthetic procedure ${stamp}'`).trim(); if (!operation) throw new Error('not booked: ' + await message(admin));
+    await visit(doctor, '/TheatreRecords/Operation/' + operation);
     if (doctor.url().includes('EmergencyAccess')) throw new Error('restricted chart');
     has(await send(doctor, 'AddMember', { name: 'Synthetic Nurse ' + stamp }), 'Team member added');
     await Promise.all([doctor.waitForNavigation(), doctor.locator('li', { hasText: 'Synthetic Nurse ' + stamp }).locator('button').click()]); has(await message(doctor), 'removed');

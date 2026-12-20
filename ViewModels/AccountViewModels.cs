@@ -46,7 +46,7 @@ namespace MedyxHMS.ViewModels
         public string Email { get; set; }
 
         [Required]
-        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 12)]
         [DataType(DataType.Password)]
         [Display(Name = "Password")]
         public string Password { get; set; }
@@ -119,7 +119,7 @@ namespace MedyxHMS.ViewModels
         public string RolesText { get; set; } = string.Empty;
 
         [Required]
-        [StringLength(100, ErrorMessage = "The {0} must be at least {2} characters long.", MinimumLength = 8)]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} characters long.", MinimumLength = 12)]
         [DataType(DataType.Password)]
         [Display(Name = "New password")]
         public string NewPassword { get; set; } = string.Empty;
@@ -139,7 +139,7 @@ namespace MedyxHMS.ViewModels
         public string OldPassword { get; set; }
 
         [Required]
-        [StringLength(100, ErrorMessage = "The {0} must be at least {2} characters long.", MinimumLength = 6)]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} characters long.", MinimumLength = 12)]
         [DataType(DataType.Password)]
         [Display(Name = "New password")]
         public string NewPassword { get; set; }
@@ -185,7 +185,7 @@ namespace MedyxHMS.ViewModels
     public class MFAVerifyViewModel
     {
         [Required]
-        [StringLength(6, MinimumLength = 6, ErrorMessage = "Code must be 6 digits.")]
+        [StringLength(24, MinimumLength = 6, ErrorMessage = "Enter the 6 digits of the app, or one of your recovery codes.")]
         [Display(Name = "Verification Code")]
         public string Code { get; set; }
     }

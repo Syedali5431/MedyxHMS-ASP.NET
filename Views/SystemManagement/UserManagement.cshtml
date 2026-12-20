@@ -131,13 +131,13 @@
                                         {
                                             @if (row.IsActive)
                                             {
-                                                <button type="button" class="btn btn-outline-danger" title="Deactivate User" onclick="deactivateUser('@row.UserId', '@row.Email')">
+                                                <button type="button" class="btn btn-outline-danger" title="Deactivate User" data-id="@row.UserId" data-email="@row.Email" onclick="deactivateUser(this.dataset.id, this.dataset.email)">
                                                     <i class="fas fa-ban"></i>
                                                 </button>
                                             }
                                             else
                                             {
-                                                <button type="button" class="btn btn-outline-success" title="Activate User" onclick="activateUser('@row.UserId', '@row.Email')">
+                                                <button type="button" class="btn btn-outline-success" title="Activate User" data-id="@row.UserId" data-email="@row.Email" onclick="activateUser(this.dataset.id, this.dataset.email)">
                                                     <i class="fas fa-check"></i>
                                                 </button>
                                             }
@@ -190,20 +190,13 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p>User has been activated. They must reset their password before logging in.</p>
+                <p>User has been activated. They sign in once with this password and then choose their own.</p>
                 <div class="alert alert-info small">
                     <strong>Temporary Password:</strong><br>
                     <code id="tempPasswordText"></code>
                     <button class="btn btn-sm btn-outline-secondary" onclick="copyToClipboard('tempPasswordText')">Copy</button>
                 </div>
-                <p>
-                    <strong>Password Reset Link:</strong><br>
-                    <input type="text" class="form-control" id="resetLinkText" readonly>
-                    <button class="btn btn-sm btn-outline-secondary mt-2" onclick="copyToClipboard('resetLinkText')">Copy Link</button>
-                </p>
-                <p class="text-muted small">
-                    <i class="fas fa-info-circle"></i> Share this password reset link with the user, or send it via email.
-                </p>
+                <p class="text-muted small"><i class="fas fa-info-circle"></i> It is shown only now. Give it to the person directly or by phone, not by e-mail.</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -243,12 +236,9 @@
                     if (response.success) {
                         showAlert('User activated. Showing password reset details...', 'success');
                         $('#tempPasswordText').text(response.tempPassword);
-                        const baseUrl = window.location.origin;
-                        const resetLink = `${baseUrl}/Account/ResetPassword?code=${response.resetCode}`;
-                        $('#resetLinkText').val(resetLink);
                         var modal = new bootstrap.Modal(document.getElementById('passwordResetModal'), {});
                         modal.show();
-                        setTimeout(() => location.reload(), 3000);
+                        document.getElementById('passwordResetModal').addEventListener('hidden.bs.modal', () => location.reload(), { once: true });
                     } else {
                         showAlert(response.message || 'Failed to activate user.', 'danger');
                     }

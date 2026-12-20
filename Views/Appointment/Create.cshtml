@@ -248,6 +248,8 @@
                 var searchTerm = $('#patientSearch').val().trim();
                 if (searchTerm) {
                     window.location.href = '@Url.Action("Create", "Appointment")?patientSearchTerm=' + encodeURIComponent(searchTerm);
+                } else {
+                    $('#patientSearch').attr('placeholder', 'Type a name, number or phone first').addClass('is-invalid').focus();
                 }
             });
 

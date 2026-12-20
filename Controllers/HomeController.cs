@@ -1,10 +1,13 @@
 ﻿using System.Diagnostics;
+using MedyxHMS.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MedyxHMS.Models;
 
 // Purpose: Contains application code for HomeController and its related runtime behavior.
 namespace MedyxHMS.Controllers;
 
+[AllowAnonymous]
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
@@ -29,10 +32,12 @@ public class HomeController : Controller
         return LocalRedirect(patientOnly ? "/PatientPortal/Dashboard" : "/Dashboard");
     }
 
-    public IActionResult Privacy()
-    {
-        return View();
-    }
+    // Public: everybody may read how information is used before giving any.
+    public async Task<IActionResult> Privacy([FromServices] ApplicationDbContext db, [FromServices] IConfiguration configuration) =>
+        View(await PrivacyController.ContactAsync(db, configuration));
+
+    public async Task<IActionResult> Terms([FromServices] ApplicationDbContext db, [FromServices] IConfiguration configuration) =>
+        View(await PrivacyController.ContactAsync(db, configuration));
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()

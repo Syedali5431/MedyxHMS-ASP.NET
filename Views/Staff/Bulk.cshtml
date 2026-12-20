@@ -1,0 +1,58 @@
+@model List<MedyxHMS.Models.Staff>
+@{
+    ViewData["Title"] = "Change several people";
+}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h1 class="h3 mb-0">Change several people</h1>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to staff</a>
+    </div>
+    <form asp-action="Bulk" method="post">
+        @Html.AntiForgeryToken()
+        <div class="card shadow-sm mb-3"><div class="card-body row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="change">What should change?</label>
+                <select class="form-select" id="change" name="change">
+                    <option value="department">Move to another department</option>
+                    <option value="activate">Switch accounts on</option>
+                    <option value="deactivate">Switch accounts off (ends their sessions)</option>
+                </select>
+            </div>
+            <div class="col-md-4" id="departmentBox">
+                <label class="form-label" for="department">New department</label>
+                <input class="form-control" id="department" name="department" list="departments" maxlength="100" />
+                <datalist id="departments">@foreach (var d in Model.Select(s => s.Department).Where(d => !string.IsNullOrWhiteSpace(d)).Distinct().OrderBy(d => d)) { <option value="@d"></option> }</datalist>
+            </div>
+            <div class="col-md-4"><button type="submit" class="btn btn-primary" id="apply" disabled>Change <span id="count">0</span> selected</button></div>
+        </div></div>
+        <div class="card shadow-sm"><div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead><tr><th><input type="checkbox" class="form-check-input" id="all" aria-label="Select everybody" /></th><th>Name</th><th>Employee ID</th><th>Department</th><th>Designation</th><th>Status</th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td><input type="checkbox" class="form-check-input person" name="ids" value="@s.Id" id="p_@s.Id" /></td>
+                            <td><label for="p_@s.Id">@s.FirstName @s.LastName</label></td><td>@s.EmployeeId</td><td>@s.Department</td><td>@s.Designation</td>
+                            <td><span class="badge bg-@(s.IsActive ? "success" : "secondary")">@(s.IsActive ? "Active" : "Inactive")</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div></div>
+    </form>
+</div>
+@section Scripts {
+    <script>
+        (function () {
+            const people = [...document.querySelectorAll('.person')], all = document.getElementById('all'), change = document.getElementById('change'), department = document.getElementById('department');
+            function show() {
+                const n = people.filter(p => p.checked).length, needs = change.value === 'department';
+                document.getElementById('count').textContent = n; document.getElementById('apply').disabled = n === 0;
+                document.getElementById('departmentBox').hidden = !needs; department.required = needs;
+            }
+            all.addEventListener('change', () => { people.forEach(p => p.checked = all.checked); show(); });
+            people.forEach(p => p.addEventListener('change', show)); change.addEventListener('change', show); show();
+        })();
+    </script>
+}

@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using MedyxHMS.Extensions;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -106,7 +107,7 @@ namespace MedyxHMS.Controllers
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "License public key settings update failed.");
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(Index));
@@ -166,7 +167,7 @@ namespace MedyxHMS.Controllers
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Signed license upload failed.");
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(Index));
@@ -202,7 +203,7 @@ namespace MedyxHMS.Controllers
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "License load from file failed.");
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(Index));
@@ -227,7 +228,7 @@ namespace MedyxHMS.Controllers
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "License renewal failed.");
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(Index));
@@ -253,7 +254,7 @@ namespace MedyxHMS.Controllers
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Manual license reminder failed.");
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(Index));

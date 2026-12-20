@@ -1,4 +1,5 @@
 @model MedyxHMS.Services.Clinical.PatientChart
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
 @using MedyxHMS.Services.Clinical
 @{
     var p = Model.Patient;
@@ -16,8 +17,8 @@
     @if (Model.Grant != null && Model.Restriction != null) { <div class="alert alert-warning">You opened this confidential chart with emergency access until @Model.Grant.ExpiresAt.ToString("HH:mm").</div> }
     <div class="d-flex flex-wrap gap-2 mb-3 no-print">
         @if (clinician) { <a class="btn btn-sm btn-primary" href="/Orders/Create?patientId=@p.Id"><i class="fas fa-plus me-1"></i>New order</a> }
-        <a class="btn btn-sm btn-outline-primary" href="/Emar/Chart/@p.Id">Medication chart</a>
-        <a class="btn btn-sm btn-outline-primary" href="/PatientRecords/Index/@p.Id">Documents</a>
+        @if (await Nav.CanAccessAsync("/Emar/Chart")) { <a class="btn btn-sm btn-outline-primary" href="/Emar/Chart/@p.Id">Medication chart</a> }
+        @if (await Nav.CanAccessAsync("/PatientRecords/Index")) { <a class="btn btn-sm btn-outline-primary" href="/PatientRecords/Index/@p.Id">Documents</a> }
         @if (doctor || manager)
         {
             <details class="ms-auto"><summary class="btn btn-sm btn-outline-secondary">Confidentiality</summary>
@@ -140,11 +141,11 @@
 
         <div class="tab-pane" id="encounters" role="tabpanel">
             <table class="table table-sm"><thead class="table-light"><tr><th>Type</th><th>From</th><th>To</th><th>Reason or diagnosis</th><th>Doctor</th><th>Status</th></tr></thead><tbody>
-                @foreach (var e in Model.Encounters) { <tr><td><a href="@e.Url">@e.Type</a></td><td>@ClinicalUi.When(e.Start)</td><td>@ClinicalUi.When(e.End)</td><td>@e.Title</td><td>@e.Doctor</td><td>@ClinicalUi.Badge(e.Status)</td></tr> }
+                @foreach (var e in Model.Encounters) { <tr><td>@if (await Nav.CanAccessAsync(e.Url[..e.Url.LastIndexOf('/')])) { <a href="@e.Url">@e.Type</a> } else { @e.Type }</td><td>@ClinicalUi.When(e.Start)</td><td>@ClinicalUi.When(e.End)</td><td>@e.Title</td><td>@e.Doctor</td><td>@ClinicalUi.Badge(e.Status)</td></tr> }
                 @if (!Model.Encounters.Any()) { <tr><td colspan="6" class="text-muted">No visits.</td></tr> }
             </tbody></table>
-            <h2 class="h6">Discharge reports</h2><p>@Model.DischargeSummaries.Count report(s). <a href="/PatientRecords/Index/@p.Id">Open documents</a></p>
-            <h2 class="h6">Referrals</h2><p>@Model.Referrals.Count referral(s). <a href="/Referral">Open referrals</a></p>
+            <h2 class="h6">Discharge reports</h2><p>@Model.DischargeSummaries.Count report(s). @if (await Nav.CanAccessAsync("/PatientRecords/Index")) { <a href="/PatientRecords/Index/@p.Id">Open documents</a> }</p>
+            <h2 class="h6">Referrals</h2><p>@Model.Referrals.Count referral(s). @if (await Nav.CanAccessAsync("/Referral")) { <a href="/Referral">Open referrals</a> }</p>
         </div>
 
         <div class="tab-pane" id="consent" role="tabpanel">

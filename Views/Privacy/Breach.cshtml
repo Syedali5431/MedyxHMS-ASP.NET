@@ -1,0 +1,35 @@
+@model MedyxHMS.Models.DataBreach
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Record a data breach" : "Data breach";
+    var closed = Model.ClosedAt != null;
+}
+<div class="container py-3">
+    <h1 class="h3">@ViewData["Title"]</h1>
+    <p class="text-muted">Stop the breach first: change passwords, switch off the account, take the device off the network. Then write down what is known. @if (Model.Id != 0) { <strong>Assessment due by @Model.AssessBy.ToString("dd MMM yyyy").</strong> }</p>
+    @if (closed) { <div class="alert alert-success">Closed on @Model.ClosedAt?.ToString("dd MMM yyyy HH:mm"). Recorded by @Model.RecordedBy.</div> }
+    <form asp-action="Breach" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <fieldset disabled="@closed">
+            <div class="row g-3">
+                <div class="col-md-8"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" maxlength="200" required /><span asp-validation-for="Title" class="text-danger small"></span></div>
+                <div class="col-md-4"><label asp-for="FoundAt" class="form-label"></label><input asp-for="FoundAt" type="datetime-local" class="form-control" required /><span asp-validation-for="FoundAt" class="text-danger small"></span></div>
+                <div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="4" maxlength="4000" required></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+                <div class="col-md-8"><label asp-for="DataInvolved" class="form-label"></label><input asp-for="DataInvolved" class="form-control" maxlength="1000" /></div>
+                <div class="col-md-4"><label asp-for="PeopleConcerned" class="form-label"></label><input asp-for="PeopleConcerned" type="number" min="0" class="form-control" /></div>
+                <div class="col-12"><label asp-for="Containment" class="form-label"></label><textarea asp-for="Containment" class="form-control" rows="3" maxlength="4000"></textarea></div>
+                <div class="col-md-4"><label asp-for="Harm" class="form-label"></label><select asp-for="Harm" class="form-select">@foreach (var h in DataBreach.HarmChoices) { <option>@h</option> }</select><span asp-validation-for="Harm" class="text-danger small"></span></div>
+                <div class="col-md-8"><label asp-for="Reasons" class="form-label"></label><textarea asp-for="Reasons" class="form-control" rows="2" maxlength="4000"></textarea><span asp-validation-for="Reasons" class="text-danger small"></span></div>
+                <div class="col-md-4"><label asp-for="RegulatorToldAt" class="form-label"></label><input asp-for="RegulatorToldAt" type="date" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="PeopleToldAt" class="form-label"></label><input asp-for="PeopleToldAt" type="date" class="form-control" /></div>
+                <div class="col-12"><label asp-for="Prevention" class="form-label"></label><textarea asp-for="Prevention" class="form-control" rows="2" maxlength="4000"></textarea></div>
+            </div>
+            @if (!closed)
+            {
+                <div class="d-flex gap-2 mt-3"><button class="btn btn-primary">Save</button>@if (Model.Id != 0) { <button class="btn btn-success" name="close" value="true">Save and close</button> }</div>
+            }
+        </fieldset>
+        <a asp-action="Index" class="btn btn-link px-0 mt-2">Back</a>
+    </form>
+    <p class="small text-muted mt-4">In Australia: Notifiable Data Breaches scheme, Office of the Australian Information Commissioner (oaic.gov.au). A cyber attack can also be reported to the Australian Cyber Security Centre (cyber.gov.au, 1300 292 371).</p>
+</div>

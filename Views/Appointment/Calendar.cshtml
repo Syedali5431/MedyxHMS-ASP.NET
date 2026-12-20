@@ -138,8 +138,8 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
-    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js" integrity="sha384-5/vsv56401Wf+RP3yE5/aIKW4wutk4nLY3HjueTXN0rA+DmweMtrYaN6RSjdv31b" crossorigin="anonymous"></script>
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" integrity="sha384-39yVKLsD9lMelmY+ij49KZgE+Mfk6hjdUPNE8yKHqdMPceLXzhlCJAK81xlD5jDj" crossorigin="anonymous" rel="stylesheet">
 
     <script>
         $(document).ready(function() {
@@ -193,16 +193,17 @@
                 var status = $(doc).find('.badge').first().text();
                 var type = $(doc).find('.badge').eq(1).text();
 
+                const text = s => $('<i>').text(s ?? '').html(); // names are shown as text, never as HTML
                 var modalBody = `
                     <div class="row">
                         <div class="col-md-6">
-                            <h6>Patient: ${patientName}</h6>
-                            <p><strong>Doctor:</strong> ${doctorName}</p>
-                            <p><strong>Date & Time:</strong> ${dateTime}</p>
+                            <h6>Patient: ${text(patientName)}</h6>
+                            <p><strong>Doctor:</strong> ${text(doctorName)}</p>
+                            <p><strong>Date & Time:</strong> ${text(dateTime)}</p>
                         </div>
                         <div class="col-md-6">
-                            <p><strong>Type:</strong> ${type}</p>
-                            <p><strong>Status:</strong> <span class="badge badge-secondary">${status}</span></p>
+                            <p><strong>Type:</strong> ${text(type)}</p>
+                            <p><strong>Status:</strong> <span class="badge badge-secondary">${text(status)}</span></p>
                         </div>
                     </div>
                     <hr>

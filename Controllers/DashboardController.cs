@@ -45,6 +45,9 @@ namespace MedyxHMS.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
+            // Patients have their own start page.
+            if (User.IsInRole("Patient")) return Redirect("/PatientPortal/Dashboard");
+
             // Get user permissions
             var permissions = await _authorizationService.GetUserPermissionsAsync(userId);
             var roles = await _authorizationService.GetUserRolesAsync(userId);

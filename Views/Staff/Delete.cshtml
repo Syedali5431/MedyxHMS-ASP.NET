@@ -30,7 +30,7 @@
         <div class="col-12">
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
                 <h4 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> Warning: Irreversible Action</h4>
-                <p>Deleting a staff member is a permanent action that cannot be undone. All associated data will be permanently removed from the system.</p>
+                <p>Only an account that was never used is deleted. If the person has signed in before, the account is switched off instead, so medical and billing records keep the name of who made them.</p>
                 <hr>
                 <p class="mb-0">Consider deactivating the staff member instead if you might need to reactivate them later.</p>
                 <button type="button" class="close" data-dismiss="alert" aria-label="Close">
@@ -122,13 +122,11 @@
                 <div class="card-body">
                     <div class="alert alert-warning">
                         <h6><i class="fas fa-chart-line"></i> Data Impact</h6>
-                        <p>The following data will be permanently removed:</p>
+                        <p>Removed when the account was never used:</p>
                         <ul>
                             <li><strong>Staff Profile:</strong> All personal and employment information</li>
                             <li><strong>Login Credentials:</strong> User account and authentication data</li>
                             <li><strong>Role Assignments:</strong> All permission and role associations</li>
-                            <li><strong>Audit Logs:</strong> Activity history and system logs</li>
-                            <li><strong>Related Records:</strong> Any data directly associated with this staff member</li>
                         </ul>
                     </div>
 
@@ -169,22 +167,22 @@
                     </div>
 
                     <small class="text-muted mt-2 d-block">
-                        * Statistics shown are estimates and may not reflect all associated data
+                        Patients and appointments count for doctors; bills for the person who made them.
                     </small>
                 </div>
             </div>
 
             <!-- Data Transfer Option -->
-            @if (Model.AvailableStaffForTransfer.Any())
+            @if (Model.UpcomingAppointments > 0 && Model.AvailableStaffForTransfer.Any())
             {
                 <div class="card shadow mb-4">
                     <div class="card-header py-3">
-                        <h6 class="m-0 font-weight-bold text-primary">Data Transfer (Optional)</h6>
+                        <h6 class="m-0 font-weight-bold text-primary">Upcoming appointments (@Model.UpcomingAppointments)</h6>
                     </div>
                     <div class="card-body">
                         <div class="alert alert-info">
-                            <h6><i class="fas fa-exchange-alt"></i> Transfer Associated Data</h6>
-                            <p>If this staff member has associated records (patients, appointments, etc.), you can transfer them to another active staff member before deletion.</p>
+                            <h6><i class="fas fa-exchange-alt"></i> Who takes over?</h6>
+                            <p>This person has appointments that have not taken place yet. Finished records are not changed.</p>
                         </div>
 
                         <form method="post" id="deleteForm">
@@ -194,12 +192,12 @@
                             <div class="form-check mb-3">
                                 <input class="form-check-input" type="checkbox" id="transferData" name="transferData">
                                 <label class="form-check-label" for="transferData">
-                                    Transfer associated data to another staff member
+                                    Move the upcoming appointments to another doctor
                                 </label>
                             </div>
 
                             <div class="form-group" id="transferStaffGroup" style="display: none;">
-                                <label for="transferToStaffId" class="form-label">Transfer to Staff Member</label>
+                                <label for="transferToStaffId" class="form-label">Doctor</label>
                                 <select class="form-control" id="transferToStaffId" name="transferToStaffId">
                                     <option value="">Select staff member...</option>
                                     @foreach (var staff in Model.AvailableStaffForTransfer)
@@ -262,7 +260,7 @@
                         <ul class="mb-0">
                             <li><strong>Deactivate:</strong> Temporarily disable login without losing data</li>
                             <li><strong>Change Roles:</strong> Modify permissions instead of removing access</li>
-                            <li><strong>Transfer Data:</strong> Move responsibilities to another staff member</li>
+                            <li><strong>Move appointments:</strong> Give the upcoming appointments to another doctor</li>
                         </ul>
                     </div>
 

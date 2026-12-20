@@ -4,7 +4,9 @@ The step-by-step guide with pictures is [user-guides/role-administrator.md](../u
 
 ## Before going live
 
-- The initial password of the SuperAdmin is changed and two-step sign-in is set up for every Admin and SuperAdmin.
+- The initial password of the SuperAdmin is changed and two-step sign-in is set up for every Admin and SuperAdmin. A published password is refused over the internet; change it on the server or in the hospital network.
+- The folder `App_Data/keys` is in the backup, apart from the database. Without it, stored provider passwords and two-step keys must be set up again.
+- The contact for the privacy policy is entered under **Set Up → Privacy**. See [Security and privacy in Australia](../SECURITY-AND-PRIVACY-AUSTRALIA.md).
 - Test and demo accounts are removed, and `Seeding:DemoData` and `Seeding:UatAccounts` are off.
 - Roles, hospitals and module switches are right for each person.
 - E-mail, SMS and payment settings are tested with the hospital's own accounts.

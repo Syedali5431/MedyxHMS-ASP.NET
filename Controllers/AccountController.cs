@@ -188,22 +188,6 @@ namespace MedyxHMS.Controllers
             if (user == null)
                 return Json(new { success = false, message = "Invalid credentials." });
 
-            if (!user.IsActive)
-            {
-                var approvalStatus = await _context.AccountApprovalRequests
-                    .Where(r => r.RequestedUserId == user.Id)
-                    .Select(r => r.Status)
-                    .FirstOrDefaultAsync();
-
-                var inactiveMessage = approvalStatus == "Pending"
-                    ? "Your account is pending approval. Please wait for Admin/SuperAdmin activation."
-                    : approvalStatus == "Rejected"
-                        ? "Your account request was rejected. Please contact Admin or SuperAdmin."
-                        : "Your account is inactive. Please contact Admin or SuperAdmin.";
-
-                return Json(new { success = false, message = inactiveMessage });
-            }
-
             // Check password without signing in. Failed attempts count toward lockout, the same as
             // the full login, so this anonymous endpoint cannot be used to guess passwords freely.
             var passwordCheck = await _signInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
@@ -211,6 +195,9 @@ namespace MedyxHMS.Controllers
                 return Json(new { success = false, message = "Account locked out due to multiple failed login attempts." });
             if (!passwordCheck.Succeeded)
                 return Json(new { success = false, message = "Invalid credentials." });
+            // Told only to somebody who knows the password, so accounts cannot be looked up.
+            if (!user.IsActive)
+                return Json(new { success = false, message = await InactiveMessageAsync(user.Id) });
 
             var roles = await _userManager.GetRolesAsync(user);
             if (roles.Count == 0)
@@ -260,24 +247,8 @@ namespace MedyxHMS.Controllers
 
             if (user != null)
             {
-                if (!user.IsActive)
-                {
-                    var approvalStatus = await _context.AccountApprovalRequests
-                        .Where(r => r.RequestedUserId == user.Id)
-                        .Select(r => r.Status)
-                        .FirstOrDefaultAsync();
-
-                    var inactiveMessage = approvalStatus == "Pending"
-                        ? "Your account is pending approval. Please wait for Admin/SuperAdmin activation."
-                        : approvalStatus == "Rejected"
-                            ? "Your account request was rejected. Please contact Admin or SuperAdmin."
-                            : "Your account is inactive. Please contact Admin or SuperAdmin.";
-
-                    ModelState.AddModelError("", inactiveMessage);
-                    return View(model);
-                }
-
-                var result = await _signInManager.PasswordSignInAsync(user.UserName, model.Password, model.RememberMe, lockoutOnFailure: true);
+                // Checks the password and the lock-out without signing in: the sign-in follows when every step is passed.
+                var result = await _signInManager.CheckPasswordSignInAsync(user, model.Password, lockoutOnFailure: true);
 
                 if (result.IsLockedOut)
                 {
@@ -288,115 +259,22 @@ namespace MedyxHMS.Controllers
 
                 if (result.Succeeded)
                 {
-                    // Force password change if using default password
-                    if (model.Password == "Medyx147")
+                    if (!user.IsActive)
                     {
-                        // PasswordSignInAsync has already issued the sign-in cookie; remove it so the password
-                        // must really be changed before the system can be used.
-                        await _signInManager.SignOutAsync();
-                        HttpContext.Session.SetString("ForcePwd_UserId", user.Id);
-                        HttpContext.Session.SetString("ForcePwd_ReturnUrl", returnUrl ?? "");
-                        return RedirectToAction("ForceChangePassword");
-                    }
-
-                    if (user.MFAEnabled)
-                    {
-                        // Not signed in until the authenticator code is verified (previously the cookie from
-                        // PasswordSignInAsync stayed valid, so the code page could simply be skipped).
-                        await _signInManager.SignOutAsync();
-                        HttpContext.Session.SetInt32("MFA_Attempts", 0);
-                        HttpContext.Session.SetString("MFA_UserId", user.Id);
-                        HttpContext.Session.SetString("MFA_RememberMe", model.RememberMe.ToString());
-                        HttpContext.Session.SetString("MFA_ReturnUrl", returnUrl ?? "");
-                        HttpContext.Session.SetString("MFA_Role", model.SelectedRole ?? "");
-                        HttpContext.Session.SetString("MFA_Hospital", model.SelectedHospital ?? "");
-                        return RedirectToAction("VerifyMFA");
-                    }
-
-                    await _auditService.LogActivityAsync(user.Id, "LOGIN_SUCCESS", "User", user.Id);
-                    user.LastLoginDate = DateTime.Now;
-                    await _userManager.UpdateAsync(user);
-                    // The admin two-step check caches the MFA status: read it fresh for the new session.
-                    HttpContext.RequestServices.GetRequiredService<ISecurityPolicyService>().ForgetMfaStatus(user.Id);
-
-                    // Validate the selected role actually belongs to the user
-                    var userRoles = await _userManager.GetRolesAsync(user);
-                    if (!string.IsNullOrWhiteSpace(model.SelectedRole))
-                    {
-                        if (!userRoles.Contains(model.SelectedRole, StringComparer.OrdinalIgnoreCase))
-                        {
-                            // Submitted a role they don't have - ignore it silently and use normal precedence
-                            model.SelectedRole = null;
-                        }
-                    }
-
-                    var activeRole = string.IsNullOrWhiteSpace(model.SelectedRole)
-                        ? PickPrimaryRole(userRoles)
-                        : model.SelectedRole;
-
-                    var sessionDecision = await _concurrentSessionService.TryRegisterLoginAsync(
-                        user.Id,
-                        activeRole,
-                        HttpContext.Session.Id,
-                        HttpContext.Connection.RemoteIpAddress?.ToString(),
-                        Request.Headers.UserAgent.ToString());
-
-                    if (!sessionDecision.IsAllowed)
-                    {
-                        // Enforce concurrent-user licensing/session limits at login time.
-                        await _signInManager.SignOutAsync();
-                        await _auditService.LogActivityAsync(
-                            user.Id,
-                            "LOGIN_BLOCKED_CONCURRENT_LIMIT",
-                            "User",
-                            user.Id,
-                            null,
-                            sessionDecision.DenyReason);
-
-                        ModelState.AddModelError(string.Empty, sessionDecision.DenyReason ?? "Concurrent user limit reached.");
+                        ModelState.AddModelError("", await InactiveMessageAsync(user.Id));
                         return View(model);
                     }
 
-                    model.SelectedRole = activeRole;
-
-                    // Persist the active role for this session so the navigation can use it
-                    if (!string.IsNullOrWhiteSpace(model.SelectedRole))
-                        HttpContext.Session.SetString("ActiveRole", model.SelectedRole);
-
-                    // Work in the hospital chosen on the sign-in page (its data is shown from the first page on).
-                    await ApplyHospitalChoiceAsync(user, userRoles, model.SelectedHospital);
-
-                    // â”€â”€ License expiry gate â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-                    var snapshot = await _licenseService.GetCurrentSnapshotAsync();
-                    if (snapshot.State == LicenseState.Expired)
+                    var step = await NextStepAsync(this, user, model, returnUrl, Guard);
+                    if (step.Error != null)
                     {
-                        var isPrivileged = model.SelectedRole == "SuperAdmin" || model.SelectedRole == "Patient";
-                        if (!isPrivileged)
-                        {
-                            if (model.SelectedRole == "Admin")
-                            {
-                                // Admin may log in but is limited to the license-expired page
-                                return RedirectToAction(nameof(LicenseExpired));
-                            }
-                            else if (snapshot.License.Id > 0 && MedyxHMS.Extensions.LicenseContinuity.IsCareRole(model.SelectedRole))
-                            {
-                                // Patients must be cared for: care staff work on with the care pages only.
-                                await _auditService.LogActivityAsync(user.Id, "LOGIN_LICENSE_CONTINUITY", "User", user.Id);
-                                return await RedirectToLocalAsync(user, model.SelectedRole, returnUrl, careOnly: true);
-                            }
-                            else
-                            {
-                                // All other roles cannot log in when license is expired
-                                await _signInManager.SignOutAsync();
-                                await _concurrentSessionService.EndSessionAsync(HttpContext.Session.Id);
-                                HttpContext.Session.Remove("ActiveRole");
-                                ModelState.AddModelError(string.Empty, "Your license has expired. Please contact your administrator.");
-                                return View(model);
-                            }
-                        }
+                        await _auditService.LogActivityAsync(user.Id, "LOGIN_REFUSED_PUBLISHED_PASSWORD", "User", user.Id);
+                        ModelState.AddModelError("", step.Error);
+                        return View(model);
                     }
+                    if (step.Action != null) return RedirectToAction(step.Action);
 
-                    return await RedirectToLocalAsync(user, model.SelectedRole, returnUrl);
+                    return await CompleteSignInAsync(user, model.RememberMe, model.SelectedRole, model.SelectedHospital, returnUrl, "LOGIN_SUCCESS", () => View(model));
                 }
 
                 await _auditService.LogActivityAsync(user.Id, "LOGIN_FAILED", "User", user.Id);
@@ -409,6 +287,94 @@ namespace MedyxHMS.Controllers
             }
 
             return View(model);
+        }
+
+        private MedyxHMS.Services.Security.SignInGuard Guard => HttpContext.RequestServices.GetRequiredService<MedyxHMS.Services.Security.SignInGuard>();
+
+        private async Task<string> InactiveMessageAsync(string userId)
+        {
+            var status = await _context.AccountApprovalRequests.Where(r => r.RequestedUserId == userId).Select(r => r.Status).FirstOrDefaultAsync();
+            return status switch
+            {
+                "Pending" => "Your account is pending approval. Please wait for Admin/SuperAdmin activation.",
+                "Rejected" => "Your account request was rejected. Please contact Admin or SuperAdmin.",
+                _ => "Your account is inactive. Please contact Admin or SuperAdmin."
+            };
+        }
+
+        /// <summary>
+        /// After the right password: a new password or the two-step code may still be needed. Used by the staff page and by the
+        /// patient portal, so neither of them is a way around these steps. The person is not signed in yet.
+        /// </summary>
+        internal static async Task<(string? Action, string? Error)> NextStepAsync(Controller page, ApplicationUser user, LoginViewModel model, string? returnUrl, MedyxHMS.Services.Security.SignInGuard guard)
+        {
+            var session = page.HttpContext.Session;
+            session.SetString("MFA_RememberMe", model.RememberMe.ToString());
+            session.SetString("MFA_ReturnUrl", returnUrl ?? "");
+            session.SetString("MFA_Role", model.SelectedRole ?? "");
+            session.SetString("MFA_Hospital", model.SelectedHospital ?? "");
+            session.Remove("MFA_UserId");
+            session.Remove("ForcePwd_UserId");
+
+            switch (await guard.CheckPasswordAsync(user, model.Password, page.HttpContext.Connection.RemoteIpAddress))
+            {
+                case MedyxHMS.Services.Security.SignInGuard.PasswordStep.Refuse:
+                    return (null, MedyxHMS.Services.Security.SignInGuard.RefusedMessage);
+                case MedyxHMS.Services.Security.SignInGuard.PasswordStep.Change:
+                    session.SetString("ForcePwd_UserId", user.Id);
+                    return (nameof(ForceChangePassword), null);
+            }
+            if (!user.MFAEnabled) return (null, null);
+            session.SetInt32("MFA_Attempts", 0);
+            session.SetString("MFA_UserId", user.Id);
+            return (nameof(VerifyMFA), null);
+        }
+
+        /// <summary>The last step of every sign-in: user limit of the licence, role, hospital, expired licence and start page.</summary>
+        private async Task<IActionResult> CompleteSignInAsync(ApplicationUser user, bool rememberMe, string? role, string? hospital, string? returnUrl, string auditAction, Func<IActionResult> refused)
+        {
+            var userRoles = await _userManager.GetRolesAsync(user);
+            // A role the person does not have is ignored.
+            var activeRole = !string.IsNullOrWhiteSpace(role) && userRoles.Contains(role, StringComparer.OrdinalIgnoreCase)
+                ? userRoles.First(r => string.Equals(r, role, StringComparison.OrdinalIgnoreCase))
+                : PickPrimaryRole(userRoles);
+
+            var sessionDecision = await _concurrentSessionService.TryRegisterLoginAsync(user.Id, activeRole, HttpContext.Session.Id,
+                HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString());
+            if (!sessionDecision.IsAllowed)
+            {
+                await _auditService.LogActivityAsync(user.Id, "LOGIN_BLOCKED_CONCURRENT_LIMIT", "User", user.Id, null, sessionDecision.DenyReason);
+                ModelState.AddModelError(string.Empty, sessionDecision.DenyReason ?? "Concurrent user limit reached.");
+                return refused();
+            }
+
+            var snapshot = await _licenseService.GetCurrentSnapshotAsync();
+            var expired = snapshot.State == LicenseState.Expired && activeRole is not ("SuperAdmin" or "Patient");
+            // Patients must be cared for: care staff work on with the care pages only.
+            var careOnly = expired && activeRole != "Admin" && snapshot.License.Id > 0 && MedyxHMS.Extensions.LicenseContinuity.IsCareRole(activeRole);
+            if (expired && activeRole != "Admin" && !careOnly)
+            {
+                await _concurrentSessionService.EndSessionAsync(HttpContext.Session.Id);
+                ModelState.AddModelError(string.Empty, "Your license has expired. Please contact your administrator.");
+                return refused();
+            }
+
+            foreach (var key in new[] { "MFA_UserId", "MFA_RememberMe", "MFA_ReturnUrl", "MFA_Attempts", "MFA_Role", "MFA_Hospital", "ForcePwd_UserId" }) HttpContext.Session.Remove(key);
+            await _signInManager.SignInAsync(user, rememberMe);
+            await _auditService.LogActivityAsync(user.Id, auditAction, "User", user.Id);
+            user.LastLoginDate = DateTime.Now;
+            await _userManager.UpdateAsync(user);
+            // The admin two-step check caches the MFA status: read it fresh for the new session.
+            HttpContext.RequestServices.GetRequiredService<ISecurityPolicyService>().ForgetMfaStatus(user.Id);
+
+            HttpContext.Session.SetString("ActiveRole", activeRole);
+            // Work in the hospital chosen on the sign-in page (its data is shown from the first page on).
+            await ApplyHospitalChoiceAsync(user, userRoles, hospital);
+
+            // Admin may sign in with an expired licence but is limited to the license-expired page.
+            if (expired && activeRole == "Admin") return RedirectToAction(nameof(LicenseExpired));
+            if (careOnly) await _auditService.LogActivityAsync(user.Id, "LOGIN_LICENSE_CONTINUITY", "User", user.Id);
+            return await RedirectToLocalAsync(user, activeRole, returnUrl, careOnly);
         }
 
         [HttpPost]
@@ -692,7 +658,7 @@ namespace MedyxHMS.Controllers
             catch (InvalidOperationException ex)
             {
                 // The page is shown again after a redirect: carry the message in TempData.
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction("Profile");
@@ -751,14 +717,36 @@ namespace MedyxHMS.Controllers
             if (await mfaService.CompleteSetupAsync(userId, code))
             {
                 HttpContext.RequestServices.GetRequiredService<ISecurityPolicyService>().ForgetMfaStatus(userId);
-                TempData["SuccessMessage"] = "MFA has been enabled.";
-                return RedirectToAction("Profile");
+                return await ShowRecoveryCodesAsync(mfaService, userId);
             }
             ModelState.AddModelError("code", "Invalid code. Try again.");
             var user = await _userManager.FindByIdAsync(userId);
             ViewBag.SecretKey = user?.MFATempSecret;
             var qrUri = $"otpauth://totp/MedyxHMS:{user?.Email}?secret={user?.MFATempSecret}&issuer=MedyxHMS";
             return View("EnableMFA", qrUri);
+        }
+
+        /// <summary>The codes are stored only as hashes, so this page is the one time they can be read.</summary>
+        private async Task<IActionResult> ShowRecoveryCodesAsync(IMFAService mfaService, string userId)
+        {
+            var codes = await mfaService.GenerateRecoveryCodesAsync(userId);
+            await _auditService.LogActivityAsync(userId, "MFA_RECOVERY_CODES_CREATED", "User", userId);
+            ViewBag.Continue = User.IsInRole("Patient") && !User.IsInRole("Admin") && !User.IsInRole("SuperAdmin") ? "/PatientPortal/Settings/Security" : "/Account/Profile";
+            return View("RecoveryCodes", codes);
+        }
+
+        // POST /Account/NewRecoveryCodes – new codes replace the old ones; the password is asked for.
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> NewRecoveryCodes(string password, string? returnUrl = null)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login");
+            if (user.MFAEnabled && (await _signInManager.CheckPasswordSignInAsync(user, password ?? string.Empty, lockoutOnFailure: true)).Succeeded)
+                return await ShowRecoveryCodesAsync(HttpContext.RequestServices.GetRequiredService<IMFAService>(), user.Id);
+            TempData["ErrorMessage"] = "Incorrect password.";
+            return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction("Profile");
         }
 
         [HttpPost]
@@ -768,9 +756,10 @@ namespace MedyxHMS.Controllers
         {
             var userId = _userManager.GetUserId(User);
             var securityPolicy = HttpContext.RequestServices.GetRequiredService<ISecurityPolicyService>();
-            if ((User.IsInRole("SuperAdmin") || User.IsInRole("Admin")) && (await securityPolicy.GetPolicyAsync()).RequireMfaForAdmins)
+            var rules = await securityPolicy.GetPolicyAsync();
+            if ((rules.RequireMfaForAdmins && (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"))) || (rules.RequireMfaForStaff && !User.IsInRole("Patient")))
             {
-                TempData["ErrorMessage"] = "Two-step login is required for administrators and cannot be switched off.";
+                TempData["ErrorMessage"] = "Two-step login is required for your account and cannot be switched off.";
                 return RedirectToAction("Profile");
             }
 
@@ -803,22 +792,15 @@ namespace MedyxHMS.Controllers
             var mfaService = HttpContext.RequestServices.GetRequiredService<IMFAService>();
             if (!await mfaService.ValidateLoginMfaAsync(userId, model.Code))
             {
-                // At most 5 wrong codes per sign-in; each also counts towards the account lock-out.
+                // At most 5 wrong codes per sign-in and per account in 15 minutes, however often the password is entered again.
                 var attempts = (HttpContext.Session.GetInt32("MFA_Attempts") ?? 0) + 1;
                 HttpContext.Session.SetInt32("MFA_Attempts", attempts);
                 var failedUser = await _userManager.FindByIdAsync(userId);
-                if (failedUser != null)
-                {
-                    await _userManager.AccessFailedAsync(failedUser);
-                }
-
-                if (attempts >= 5 || (failedUser != null && await _userManager.IsLockedOutAsync(failedUser)))
+                var locked = failedUser != null && await Guard.LockAfterWrongCodesAsync(failedUser);
+                if (attempts >= 5 || locked)
                 {
                     HttpContext.Session.Remove("MFA_UserId");
-                    HttpContext.Session.Remove("MFA_RememberMe");
-                    HttpContext.Session.Remove("MFA_ReturnUrl");
-                    HttpContext.Session.Remove("MFA_Attempts");
-                    TempData["ErrorMessage"] = "Too many incorrect codes. Please sign in again.";
+                    TempData["ErrorMessage"] = "Too many incorrect codes. Please sign in again in 15 minutes.";
                     return RedirectToAction("Login");
                 }
 
@@ -827,36 +809,13 @@ namespace MedyxHMS.Controllers
             }
 
             var user = await _userManager.FindByIdAsync(userId);
-            var rememberMe = HttpContext.Session.GetString("MFA_RememberMe") == "True";
-            var returnUrl = HttpContext.Session.GetString("MFA_ReturnUrl");
-            var chosenRole = HttpContext.Session.GetString("MFA_Role");
-            var chosenHospital = HttpContext.Session.GetString("MFA_Hospital");
-            HttpContext.Session.Remove("MFA_UserId");
-            HttpContext.Session.Remove("MFA_RememberMe");
-            HttpContext.Session.Remove("MFA_ReturnUrl");
-            HttpContext.Session.Remove("MFA_Attempts");
-            HttpContext.Session.Remove("MFA_Role");
-            HttpContext.Session.Remove("MFA_Hospital");
-            await _userManager.ResetAccessFailedCountAsync(user);
-
-            await _signInManager.SignInAsync(user, rememberMe);
-            await _auditService.LogActivityAsync(user.Id, "LOGIN_SUCCESS_MFA", "User", user.Id);
-            user.LastLoginDate = DateTime.Now;
-            await _userManager.UpdateAsync(user);
-
-            var userRoles = await _userManager.GetRolesAsync(user);
-            // The role and hospital chosen on the sign-in page apply after the code is verified.
-            var activeRole = !string.IsNullOrWhiteSpace(chosenRole) && userRoles.Contains(chosenRole, StringComparer.OrdinalIgnoreCase)
-                ? userRoles.First(r => string.Equals(r, chosenRole, StringComparison.OrdinalIgnoreCase))
-                : PickPrimaryRole(userRoles);
-            var sessionDecision = await _concurrentSessionService.TryRegisterLoginAsync(
-                user.Id, activeRole, HttpContext.Session.Id,
-                HttpContext.Connection.RemoteIpAddress?.ToString(),
-                Request.Headers.UserAgent.ToString());
-            if (!sessionDecision.IsAllowed) { await _signInManager.SignOutAsync(); return RedirectToAction("AccessDenied"); }
-            HttpContext.Session.SetString("ActiveRole", activeRole);
-            await ApplyHospitalChoiceAsync(user, userRoles, chosenHospital);
-            return await RedirectToLocalAsync(user, activeRole, returnUrl);
+            if (user is not { IsActive: true } || await _userManager.IsLockedOutAsync(user))
+            {
+                HttpContext.Session.Remove("MFA_UserId");
+                return RedirectToAction("Login");
+            }
+            return await CompleteSignInAsync(user, HttpContext.Session.GetString("MFA_RememberMe") == "True", HttpContext.Session.GetString("MFA_Role"),
+                HttpContext.Session.GetString("MFA_Hospital"), HttpContext.Session.GetString("MFA_ReturnUrl"), "LOGIN_SUCCESS_MFA", () => View(model));
         }
 
         [HttpPost]
@@ -891,9 +850,9 @@ namespace MedyxHMS.Controllers
                 return View();
             }
 
-            if (newPassword.Length < 8)
+            if (newPassword == currentPassword)
             {
-                ModelState.AddModelError("newPassword", "Password must be at least 8 characters.");
+                ModelState.AddModelError("newPassword", "Choose a password that is different from the current one.");
                 return View();
             }
 
@@ -908,19 +867,20 @@ namespace MedyxHMS.Controllers
                 return View();
             }
 
-            var returnUrl = HttpContext.Session.GetString("ForcePwd_ReturnUrl");
-            HttpContext.Session.Remove("ForcePwd_UserId");
-            HttpContext.Session.Remove("ForcePwd_ReturnUrl");
-
-            await _signInManager.SignInAsync(user, false);
+            await Guard.PasswordChangedAsync(user);
             await _auditService.LogActivityAsync(userId, "PASSWORD_CHANGED_FORCED", "User", userId);
             TempData["SuccessMessage"] = "Password changed successfully.";
+            HttpContext.Session.Remove("ForcePwd_UserId");
 
-            var userRoles = await _userManager.GetRolesAsync(user);
-            var activeRole = PickPrimaryRole(userRoles);
-            HttpContext.Session.SetString("ActiveRole", activeRole);
-            await ApplyHospitalChoiceAsync(user, userRoles, null);
-            return await RedirectToLocalAsync(user, activeRole, returnUrl);
+            // The two-step code is asked for as at every sign-in.
+            if (user.MFAEnabled)
+            {
+                HttpContext.Session.SetInt32("MFA_Attempts", 0);
+                HttpContext.Session.SetString("MFA_UserId", user.Id);
+                return RedirectToAction(nameof(VerifyMFA));
+            }
+            return await CompleteSignInAsync(user, false, HttpContext.Session.GetString("MFA_Role"), HttpContext.Session.GetString("MFA_Hospital"),
+                HttpContext.Session.GetString("MFA_ReturnUrl"), "LOGIN_SUCCESS", () => View());
         }
     }
 }

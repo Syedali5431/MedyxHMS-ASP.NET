@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Data;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.Data;
 using MedyxHMS.DTOs;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
@@ -505,7 +506,7 @@ namespace MedyxHMS.Controllers
                     "Appointment",
                     "Failed",
                     null,
-                    $"Failed to create appointment: {ex.Message}"
+                    $"Failed to create appointment: {ex.ForUser()}"
                 );
 
                 model.AvailableDoctors = await GetAvailableDoctorsAsync();
@@ -645,7 +646,7 @@ namespace MedyxHMS.Controllers
                     "Appointment",
                     id.ToString(),
                     null,
-                    $"Failed to update appointment: {ex.Message}"
+                    $"Failed to update appointment: {ex.ForUser()}"
                 );
 
                 var reloaded = await _appointmentService.GetAppointmentByIdAsync(id);
@@ -740,7 +741,7 @@ namespace MedyxHMS.Controllers
                     "Appointment",
                     id.ToString(),
                     null,
-                    $"Failed to update appointment status: {ex.Message}"
+                    $"Failed to update appointment status: {ex.ForUser()}"
                 );
 
                 var reloaded = await _appointmentService.GetAppointmentByIdAsync(id);
@@ -824,7 +825,7 @@ namespace MedyxHMS.Controllers
                     "Appointment",
                     id.ToString(),
                     null,
-                    $"Failed to delete appointment: {ex.Message}"
+                    $"Failed to delete appointment: {ex.ForUser()}"
                 );
 
                 TempData["ErrorMessage"] = "An error occurred while deleting the appointment. Please try again.";
@@ -910,6 +911,14 @@ namespace MedyxHMS.Controllers
         {
             var patients = await _patientService.GetAllPatientsAsync();
             return patients.Take(10).Select(MapPatientToDto);
+        }
+
+        // GET: Appointment/IsFree – used by the edit page while the person chooses a time.
+        [HttpGet]
+        public async Task<IActionResult> IsFree(int doctorId, DateTime date, TimeSpan time, int? id = null)
+        {
+            if (!await HasPermissionAsync("Appointment", "Edit")) return Forbid();
+            return Json(new { free = !await HasAppointmentConflict(doctorId, date, time, id) });
         }
 
         private async Task<bool> HasAppointmentConflict(int doctorId, DateTime date, TimeSpan time, int? excludeAppointmentId = null)

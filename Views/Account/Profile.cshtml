@@ -139,6 +139,13 @@
                             <i class="fas fa-check-circle fa-2x me-3"></i>
                             <div><strong>MFA is active.</strong> Your account is protected.</div>
                         </div>
+                        <form asp-action="NewRecoveryCodes" method="post" class="mb-2">
+                            @Html.AntiForgeryToken()
+                            <div class="input-group">
+                                <input type="password" name="password" class="form-control form-control-sm" placeholder="Enter password for new recovery codes" required />
+                                <button type="submit" class="btn btn-outline-primary btn-sm"><i class="fas fa-key me-1"></i> New recovery codes</button>
+                            </div>
+                        </form>
                         <form asp-action="DisableMFA" method="post" class="mb-2">
                             @Html.AntiForgeryToken()
                             <div class="input-group">

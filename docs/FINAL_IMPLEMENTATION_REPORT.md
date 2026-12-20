@@ -93,6 +93,8 @@ The old assistant gave fixed or wrong answers and was designed for an outside se
 
 All 28. No known fault was left open on purpose; limits of the program are in section 14.
 
+A second round on 2026-12-21 found more, above all in security. They are repaired and listed in [SECURITY-AND-PRIVACY-AUSTRALIA.md](SECURITY-AND-PRIVACY-AUSTRALIA.md#2-faults-found-and-repaired). Buttons that only showed a message now work: staff export, change of several people, hand-over of appointments, temporary passwords, the portal's notice settings and two-step sign-in.
+
 ## 10. Tests executed and 11. Test results
 
 **247 rule tests and 392 browser checks passed, 0 failed, 0 skipped** on the final code of 2026-12-20.
@@ -132,7 +134,6 @@ Details, method and gaps: [COMPLETE_TEST_REPORT.md](COMPLETE_TEST_REPORT.md).
 4. Paytm, Instamojo, Walkingm and EasyPaisa payments must be recorded by hand.
 5. No load test, no outside security test, no accessibility check with screen readers; browser tests only with Chrome.
 6. Screens need internet access for their styles (public CDN).
-7. Provider passwords entered in the settings pages are stored readable in the database.
 
 All limits: [PRD, section 30](reference/PRD.md#30-known-limitations).
 
@@ -155,7 +156,7 @@ All limits: [PRD, section 30](reference/PRD.md#30-known-limitations).
 1. Review the branch and merge it.
 2. Clinical review of rules and forms, then a trial on one ward.
 3. Daily backups with a practised restore.
-4. Local copies of styles and scripts; encrypted storage of provider passwords.
+4. Local copies of styles and scripts.
 5. One payment provider, mail and SMS tested with test accounts.
 6. Load test and outside security test before use in the whole hospital.
 

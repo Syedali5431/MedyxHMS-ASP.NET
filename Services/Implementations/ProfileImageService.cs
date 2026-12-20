@@ -28,6 +28,15 @@ namespace MedyxHMS.Services.Implementations
             if (!AllowedExtensions.Contains(ext))
                 throw new InvalidOperationException("Only JPG and PNG files are allowed.");
 
+            // The content must be a picture too, not only the name.
+            var head = new byte[4];
+            await using (var content = file.OpenReadStream()) await content.ReadAtLeastAsync(head, 4, throwOnEndOfStream: false);
+            var png = head[0] == 0x89 && head[1] == 0x50 && head[2] == 0x4E && head[3] == 0x47;
+            var jpg = head[0] == 0xFF && head[1] == 0xD8 && head[2] == 0xFF;
+            if (!png && !jpg)
+                throw new InvalidOperationException("This file is not a JPG or PNG picture.");
+            ext = png ? ".png" : ".jpg";
+
             var uploadsDir = Path.Combine(_env.WebRootPath, "uploads", "profile");
             Directory.CreateDirectory(uploadsDir);
 

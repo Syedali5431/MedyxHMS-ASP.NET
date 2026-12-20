@@ -11,14 +11,14 @@
                     <h5 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Two-Factor Authentication</h5>
                 </div>
                 <div class="card-body">
-                    <p class="text-muted">Enter the 6-digit code from your authenticator app.</p>
+                    <p class="text-muted">Enter the 6-digit code from your authenticator app. No phone at hand? Enter one of your recovery codes instead.</p>
                     <form asp-action="VerifyMFA" method="post">
                         @Html.AntiForgeryToken()
                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                         <div class="mb-3">
                             <label asp-for="Code" class="form-label">Verification Code</label>
                             <input asp-for="Code" class="form-control form-control-lg text-center"
-                                   maxlength="6" pattern="\d{6}" placeholder="000000"
+                                   maxlength="24" placeholder="000000"
                                    autocomplete="one-time-code" autofocus />
                             <span asp-validation-for="Code" class="text-danger"></span>
                         </div>

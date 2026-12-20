@@ -106,7 +106,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error loading dashboard: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error loading dashboard: {ex.ForUser()}";
                 return View(new PatientPortalDashboardViewModel());
             }
         }
@@ -192,7 +192,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (InvalidOperationException ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
             return RedirectToAction(nameof(Profile));
         }
@@ -268,7 +268,7 @@ namespace MedyxHMS.Controllers.PatientPortal
                 }
                 catch (Exception ex)
                 {
-                    TempData["ErrorMessage"] = $"Error updating profile: {ex.Message}";
+                    TempData["ErrorMessage"] = $"Error updating profile: {ex.ForUser()}";
                 }
             }
 
@@ -324,7 +324,7 @@ namespace MedyxHMS.Controllers.PatientPortal
                 }
                 catch (Exception ex)
                 {
-                    ModelState.AddModelError(string.Empty, $"Error changing password: {ex.Message}");
+                    ModelState.AddModelError(string.Empty, $"Error changing password: {ex.ForUser()}");
                 }
             }
 

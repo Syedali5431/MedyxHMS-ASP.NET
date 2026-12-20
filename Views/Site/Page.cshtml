@@ -24,6 +24,6 @@
 
     <div class="card border-0 shadow-sm p-4"
          style="@(string.IsNullOrWhiteSpace(Model.Page.FontFamily) ? null : $"font-family:{Model.Page.FontFamily};") @(Model.Page.FontSizePx.HasValue ? $"font-size:{Model.Page.FontSizePx.Value}px;" : null)">
-        @Html.Raw(Model.Page.Content)
+        @MedyxHMS.Extensions.SafeHtmlExtensions.SafeHtml(Html, Model.Page.Content)
     </div>
 </div>

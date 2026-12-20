@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Services.Interfaces;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -59,7 +60,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(Visitors), new { date = model.Date });
@@ -96,7 +97,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(Complaints), new { status = model.StatusFilter });
@@ -134,7 +135,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(DispatchReceive), new { recordType = model.RecordTypeFilter, date = model.DateFilter });

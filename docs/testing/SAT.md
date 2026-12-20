@@ -19,7 +19,7 @@ Verify that all deployed features function correctly in the target environment.
 | 1.04 | Login with the initial default password | Redirect to ForceChangePassword page | |
 | 1.05 | ForceChangePassword: enter current + new password (8+ chars) | Password changed, redirected to Dashboard | |
 | 1.06 | ForceChangePassword: mismatched confirm password | Error: "Passwords do not match" | |
-| 1.07 | ForceChangePassword: password < 8 chars | Error: "Password must be at least 8 characters" | |
+| 1.07 | ForceChangePassword: password < 12 characters | Refused: at least 12 characters | |
 | 1.08 | Logout | Session ended, redirect to Login | |
 | 1.09 | Login with employee ID (SUPER001, UAT-ADM-001, etc.) | Successful login via EmployeeId lookup | |
 
@@ -83,7 +83,7 @@ Verify that all deployed features function correctly in the target environment.
 | 5.08 | Login with MFA-disabled account | Normal login flow, no MFA prompt | |
 | 5.09 | Disable MFA with correct password | MFA disabled, success message shown | |
 | 5.10 | Disable MFA with wrong password | Error: "Incorrect password" — MFA stays enabled | |
-| 5.11 | Recovery codes generated on MFA setup | 8 codes created, stored as SHA256 hashes | |
+| 5.11 | Recovery codes generated on MFA setup | 8 codes shown once and stored as hashes | |
 | 5.12 | Login with recovery code (instead of TOTP) | Login succeeds, recovery code consumed | |
 | 5.13 | Reuse consumed recovery code | Login fails — code already used | |
 

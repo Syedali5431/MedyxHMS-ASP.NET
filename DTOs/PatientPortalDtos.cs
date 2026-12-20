@@ -67,7 +67,7 @@ namespace MedyxHMS.DTOs
         public string Gender { get; set; }
 
         [Required(ErrorMessage = "Password is required")]
-        [StringLength(100, MinimumLength = 8, ErrorMessage = "Password must be at least 8 characters long")]
+        [StringLength(100, MinimumLength = 12, ErrorMessage = "Password must be at least 12 characters long")]
         [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
             ErrorMessage = "Password must contain at least one uppercase letter, one lowercase letter, and one number")]
         public string Password { get; set; }
@@ -130,7 +130,7 @@ namespace MedyxHMS.DTOs
         public string CurrentPassword { get; set; }
 
         [Required(ErrorMessage = "New password is required")]
-        [StringLength(100, MinimumLength = 8, ErrorMessage = "Password must be at least 8 characters long")]
+        [StringLength(100, MinimumLength = 12, ErrorMessage = "Password must be at least 12 characters long")]
         [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
             ErrorMessage = "Password must contain at least one uppercase letter, one lowercase letter, and one number")]
         [DataType(DataType.Password)]
@@ -187,7 +187,7 @@ namespace MedyxHMS.DTOs
         public string Gender { get; set; }
 
         [Required(ErrorMessage = "Password is required")]
-        [StringLength(100, MinimumLength = 8, ErrorMessage = "Password must be at least 8 characters long")]
+        [StringLength(100, MinimumLength = 12, ErrorMessage = "Password must be at least 12 characters long")]
         [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
             ErrorMessage = "Password must contain at least one uppercase letter, one lowercase letter, and one number")]
         [DataType(DataType.Password)]

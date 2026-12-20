@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Models;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -87,7 +88,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
                 model.StaffOptions = (await _staffService.GetAllStaffAsync()).OrderBy(s => s.FirstName).ThenBy(s => s.LastName).ToList();
                 model.LeaveTypes = (await _leaveService.GetLeaveTypesAsync(activeOnly: true)).ToList();
                 return View(model);
@@ -125,7 +126,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(Index));
@@ -154,7 +155,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(Types));

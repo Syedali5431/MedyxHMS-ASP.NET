@@ -81,6 +81,8 @@ namespace MedyxHMS.Services.Implementations
 
             if (existing == null)
             {
+                if (!await _context.Staff.AnyAsync(s => s.Id == staffId))
+                    throw new InvalidOperationException("Your account has no staff record, so it has no attendance. An administrator can add you under Human Resources.");
                 var attendance = new StaffAttendance
                 {
                     StaffId = staffId,

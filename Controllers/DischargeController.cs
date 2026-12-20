@@ -1,3 +1,4 @@
+using MedyxHMS.Extensions;
 using System.Security.Claims;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
@@ -106,7 +107,7 @@ namespace MedyxHMS.Controllers
             }
             catch (InvalidOperationException ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
                 return RedirectToAction("Details", "IPD", new { id = form.AdmissionId });
             }
         }

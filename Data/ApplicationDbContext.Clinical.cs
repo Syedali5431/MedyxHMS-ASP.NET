@@ -56,6 +56,11 @@ namespace MedyxHMS.Data
         public DbSet<InfectionCase> InfectionCases { get; set; }
         public DbSet<SpecialtyCase> SpecialtyCases { get; set; }
 
+        // Privacy: the patient's choices, requests about their data and the register of data breaches
+        public DbSet<PatientPreference> PatientPreferences { get; set; }
+        public DbSet<PrivacyRequest> PrivacyRequests { get; set; }
+        public DbSet<DataBreach> DataBreaches { get; set; }
+
         /// <summary>Entities added by the clinical upgrade; ClinicalSchema creates their tables when missing.</summary>
         public static readonly Type[] ClinicalEntities =
         {
@@ -66,7 +71,8 @@ namespace MedyxHMS.Data
             typeof(CareTask), typeof(NursingCarePlan), typeof(FluidRecord), typeof(ShiftHandover), typeof(BedReservation), typeof(BedEvent),
             typeof(SurgicalTeamMember), typeof(LabQcRun), typeof(ImagingStudy), typeof(TpaClaimEvent), typeof(PurchaseRequest),
             typeof(PurchaseRequestItem), typeof(PurchaseOrder), typeof(PurchaseOrderItem), typeof(StockTransfer), typeof(RosterShift),
-            typeof(RosterEntry), typeof(InfectionCase), typeof(SpecialtyCase)
+            typeof(RosterEntry), typeof(InfectionCase), typeof(SpecialtyCase),
+            typeof(PatientPreference), typeof(PrivacyRequest), typeof(DataBreach)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -96,6 +102,14 @@ namespace MedyxHMS.Data
 
         private void ConfigureClinical(ModelBuilder modelBuilder)
         {
+            // Secrets are stored encrypted (see SecretProtector).
+            modelBuilder.Entity<ApplicationUser>().Property(u => u.MFASecretKey).HasConversion(MedyxHMS.Services.Security.SecretProtector.Column);
+            modelBuilder.Entity<ApplicationUser>().Property(u => u.MFATempSecret).HasConversion(MedyxHMS.Services.Security.SecretProtector.Column);
+            modelBuilder.Entity<Setting>().Property(s => s.Value).HasConversion(MedyxHMS.Services.Security.SecretProtector.SettingColumn);
+
+            modelBuilder.Entity<PatientPreference>().HasIndex(p => p.UserId).IsUnique();
+            modelBuilder.Entity<PrivacyRequest>().HasIndex(r => new { r.Status, r.DueAt });
+
             // Numbers shown to people are unique across the group.
             modelBuilder.Entity<EmergencyVisit>().HasIndex(v => v.VisitNumber).IsUnique();
             modelBuilder.Entity<ClinicalOrder>().HasIndex(o => o.OrderNumber).IsUnique();

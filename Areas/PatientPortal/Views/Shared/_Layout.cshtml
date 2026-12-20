@@ -1,5 +1,6 @@
 @{
-    var signedIn = User.Identity?.IsAuthenticated == true;
+    // Staff can open the sign-up page of the portal, but the menu belongs to patients.
+    var signedIn = User.IsInRole("Patient");
 }
 <!DOCTYPE html>
 @* Signed in: phones and tablets show the same desktop layout as a computer (scaled to fit, pinch to zoom). *@
@@ -9,15 +10,15 @@
     <meta name="viewport" content="@(signedIn ? "width=1280" : "width=device-width, initial-scale=1.0")">
     <title>@ViewData["Title"] - Patient Portal | Medyx HMS</title>
     <link rel="icon" type="image/png" href="~/images/logo.png" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha384-PPIZEGYM1v8zp5Py7UjFb79S58UeqCL9pYVnVPURKEqvioPROaVAJKKLzvH2rDnI" crossorigin="anonymous" rel="stylesheet" />
     <link href="~/css/patient-portal.css" rel="stylesheet" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="patient-portal-body">
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container-fluid">
-            <a class="navbar-brand d-flex align-items-center gap-2" asp-area="PatientPortal" asp-controller="Dashboard" asp-action="Index">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="@(signedIn ? "/PatientPortal/Dashboard" : "/")">
                 <img src="~/images/logo.png" alt="Medyx Patient Portal" height="30" />
                 Medyx Patient Portal
             </a>
@@ -211,9 +212,9 @@
         <div class="container">
             <p class="text-muted mb-0">&copy; @DateTime.Now.Year Medyx Healthcare Management System. All rights reserved.</p>
             <p class="text-muted small">
-                <a href="#" class="text-decoration-none">Privacy Policy</a> | 
-                <a href="#" class="text-decoration-none">Terms of Service</a> | 
-                <a href="#" class="text-decoration-none">Contact Support</a>
+                <a href="/Home/Privacy" class="text-decoration-none">Privacy Policy</a> | 
+                <a href="/Home/Terms" class="text-decoration-none">Terms of Service</a> | 
+                <a href="/Site/ContactUs" class="text-decoration-none">Contact Support</a>
             </p>
         </div>
     </footer>
@@ -224,9 +225,9 @@
     }
 
     <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" integrity="sha384-NrKB+u6Ts6AtkIhwPixiKTzgSKNblyhlk0Sohlgar9UHUBzai/sgnNNWWd291xqt" crossorigin="anonymous"></script>
     <script src="~/js/site.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
     @if (signedIn)

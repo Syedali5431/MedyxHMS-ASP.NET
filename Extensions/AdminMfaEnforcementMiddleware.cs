@@ -10,9 +10,11 @@ namespace MedyxHMS.Extensions
     /// </summary>
     public class AdminMfaEnforcementMiddleware
     {
+        private static readonly string[] StaffRoles = { "Doctor", "Nurse", "Pharmacist", "Accountant", "Receptionist", "LabTechnician", "Pathologist", "Radiologist", "Staff" };
+
         private static readonly string[] AllowedPrefixes =
         {
-            "/Account/EnableMFA", "/Account/CompleteMFASetup", "/Account/Logout", "/Account/Login", "/Account/AccessDenied",
+            "/Account/EnableMFA", "/Account/CompleteMFASetup", "/Account/NewRecoveryCodes", "/Home/Privacy", "/Account/Logout", "/Account/Login", "/Account/AccessDenied",
             "/Account/VerifyMFA", "/Home/HttpStatus", "/Home/Error", "/SystemManagement/ThemeStylesheet",
             "/css", "/js", "/lib", "/images", "/img", "/fonts", "/favicon"
         };
@@ -31,7 +33,6 @@ namespace MedyxHMS.Extensions
             var user = context.User;
             if (_disabledByConfig
                 || user?.Identity?.IsAuthenticated != true
-                || !(user.IsInRole("SuperAdmin") || user.IsInRole("Admin"))
                 || IsAllowed(context.Request.Path))
             {
                 await _next(context);
@@ -40,8 +41,12 @@ namespace MedyxHMS.Extensions
 
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
             var policy = await policyService.GetPolicyAsync();
+            var administrator = user.IsInRole("SuperAdmin") || user.IsInRole("Admin");
+            var required = administrator ? policy.RequireMfaForAdmins || policy.RequireMfaForStaff : policy.RequireMfaForStaff && StaffRoles.Any(user.IsInRole);
+            // Test accounts are excused in the hospital's own network only, never over the internet.
+            var excused = policy.IsMfaExempt(user.Identity?.Name) && !user.IsInRole("SuperAdmin") && MedyxHMS.Services.Security.SignInGuard.IsLocalNetwork(context.Connection.RemoteIpAddress);
             // Test accounts listed in Security & Backups ("Test accounts without two-step login") are not asked.
-            if (!policy.RequireMfaForAdmins || string.IsNullOrEmpty(userId) || (policy.IsMfaExempt(user.Identity?.Name) && !user.IsInRole("SuperAdmin"))
+            if (!required || string.IsNullOrEmpty(userId) || excused
                 || await policyService.IsMfaEnabledAsync(userId))
             {
                 await _next(context);

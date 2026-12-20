@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-269 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+279 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -10,8 +10,8 @@
 
 - **Address:** `/Account/Profile`
 - **In the menu of:** opened from another page
-- **Fields:** First name \*, Last name \*, Phone, Gender, Date of birth, Address, City, Emergency contact, Emergency contact phone, About me, Enter password to disable MFA \*
-- **Buttons:** Upload picture, Save changes, Disable MFA, Enable MFA
+- **Fields:** First name \*, Last name \*, Phone, Gender, Date of birth, Address, City, Emergency contact, Emergency contact phone, About me, Enter password for new recovery codes \*, Enter password to disable MFA \*
+- **Buttons:** Upload picture, Save changes, New recovery codes, Disable MFA, Enable MFA
 
 ## Accounts Approval
 
@@ -64,7 +64,7 @@
 - **Address:** `/Ambulance/Dispatches`
 - **In the menu of:** All staff
 - **Fields:** From, To, Vehicle
-- **Buttons:** Vehicles, New Dispatch, Filter, Clear
+- **Buttons:** Vehicles, New Dispatch, Filter, Clear, Mark Returned
 - **Table columns:** VEHICLE, PATIENT, PICKUP ADDRESS, PURPOSE, DISPATCHED, STATUS, ACTION
 
 ### Edit Vehicle
@@ -359,7 +359,8 @@
 
 - **Address:** `/Claims/Details`
 - **In the menu of:** opened from another page
-- **Buttons:** All claims
+- **Fields:** Amount \*, Reason \*
+- **Buttons:** All claims, Approved, Rejected
 
 ## Clinical Chart
 
@@ -374,17 +375,29 @@
 
 - **Address:** `/ClinicalChart/AccessReview`
 - **In the menu of:** SuperAdmin, Admin
-- **Fields:** Review note \*
-- **Buttons:** Save
 - **Table columns:** WHEN, WHO, PATIENT, REASON, REVIEW
 
 ### Chart
 
 - **Address:** `/ClinicalChart/Chart`
 - **In the menu of:** opened from another page
-- **Fields:** New status, Reason \*, Substance \*, Type, Reaction, Severity, Problem \*, Code system, Code, Onset date, Notes, Category, Description \*, When, Vaccine \*, Dose, Given on \*, Batch, Next dose due, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Reason for striking out \*, Note type, Title \*, Note \*, Consent for, Decision, Given by, if not the patient, Details, Valid until
-- **Buttons:** Chart, New order, Medication chart, Documents, Open to all clinical staff, Overview, History, Medicines, Vital signs, Notes and forms, Orders, Results, Visits and referrals, Consent, Save, Add, Add history, Save observations, Strike out, Save note, Record consent
+- **Fields:** New status, Reason \*, Substance \*, Type, Reaction, Severity, Problem \*, Code system, Code, Onset date, Notes, Category, Description \*, When, Vaccine \*, Dose, Given on \*, Batch, Next dose due, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Note type, Title \*, Note \*, Consent for, Decision, Given by, if not the patient, Details, Valid until
+- **Buttons:** Chart, New order, Medication chart, Documents, Open to all clinical staff, Overview, History, Medicines, Vital signs, Notes and forms, Orders, Results, Visits and referrals, Consent, Save, Add, entered in error, Add history, Save observations, Save note, Record consent
 - **Table columns:** Vaccine, Dose, Given, Batch, Next due, Medicine, How often, From, Prescriber, Status, Instructions, Date, Bill, Time, Observations, Notes, Recorded by, Order, What, Priority, Ordered, Test, Result, Normal range, Comment
+
+### Nursing admission assessment
+
+- **Address:** `/ClinicalChart/Form?key=nursing-admission`
+- **In the menu of:** opened from another page
+- **Fields:** Reason for admission in the patient's words \*, Mobility \*, Washing and dressing \*, Eating and drinking \*, Continence \*, Communication, Skin condition on arrival \*, Falls risk: tool used and score, Pressure injury risk: tool used and score, Valuables and belongings, Expected needs at discharge
+- **Buttons:** Chart, Save form, Cancel
+
+### Daily nursing assessment
+
+- **Address:** `/ClinicalChart/Form?key=nursing-daily`
+- **In the menu of:** opened from another page
+- **Fields:** General condition \*, Breathing, Circulation, Skin and pressure areas, Nutrition and fluids, Elimination, Pain and comfort, Lines, drains and devices, Concerns to pass on
+- **Buttons:** Chart, Save form, Cancel
 
 ### Anaesthesia record
 
@@ -428,11 +441,18 @@
 - **Fields:** Where on the body \*, Type of wound \*, Length (cm), Width (cm), Depth (cm), Appearance of wound bed and edges \*, Exudate \*, Signs of infection seen \*, Dressing used \*, Next dressing change, Notes
 - **Buttons:** Chart, Save form, Cancel
 
+### Wound care record
+
+- **Address:** `/ClinicalChart/Form?key=wound-care&amendId=34`
+- **In the menu of:** opened from another page
+- **Fields:** Where on the body \*, Type of wound \*, Length (cm), Width (cm), Depth (cm), Appearance of wound bed and edges \*, Exudate \*, Signs of infection seen \*, Dressing used \*, Next dressing change, Notes, Why are you changing this form? \*
+- **Buttons:** Chart, Save form, Cancel
+
 ### Completed form
 
 - **Address:** `/ClinicalChart/FormEntry`
 - **In the menu of:** opened from another page
-- **Buttons:** Chart, Print
+- **Buttons:** Chart, Print, Change
 
 ### Clinical Note
 
@@ -557,14 +577,14 @@
 - **Address:** `/Discharge`
 - **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
 - **Fields:** Patient, Search by name, patient ID or phone, Discharged from, to, Status
-- **Buttons:** Clear, Show reports, View, Complete, Download PDF, Discharge Patient
+- **Buttons:** Clear, Show reports, View, Download PDF, Complete, Discharge Patient
 - **Table columns:** REPORT NO., PATIENT, ADMITTED, DISCHARGED, CONDITION, FINAL DIAGNOSIS, STATUS, ACTIONS, WARD / BED, DOCTOR, DIAGNOSIS
 
 ### Discharge Report
 
 - **Address:** `/Discharge/Details`
 - **In the menu of:** opened from another page
-- **Buttons:** Complete report, Download PDF, Print, Admission
+- **Buttons:** Download PDF, Print, Admission, Reopen
 - **Table columns:** Name, Patient ID, Age / gender, Blood group, Phone, Allergies, Ward / bed, Admission type, Attending doctor, Admitted, Discharged, Item, Details
 
 ### Edit Discharge Report
@@ -603,15 +623,13 @@
 
 - **Address:** `/Emar`
 - **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
-- **Buttons:** Open chart, Checked
 - **Table columns:** DUE, PATIENT, MEDICINE, DOSE, STATE, DOSE AND SCHEDULE, PRESCRIBER
 
 ### Medication Chart
 
 - **Address:** `/Emar/Chart`
 - **In the menu of:** opened from another page
-- **Fields:** Reason for stopping \*
-- **Buttons:** Chart, Previous day, Today, Next day, Labels, Order medicine, Stop
+- **Buttons:** Chart, Previous day, Today, Next day, Labels, Order medicine
 - **Table columns:** TIME, MEDICINE, STATE, RECORD
 
 ### Wristband and Dose Labels
@@ -639,8 +657,8 @@
 
 - **Address:** `/Emergency/Details`
 - **In the menu of:** opened from another page
-- **Fields:** Category \*, Triage findings \*, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Notes, Reason for striking out \*, Note type, Title \*, Note \*, Doctor responsible \*, Diagnosis \*, Destination \*, What is known \*
-- **Buttons:** Chart, Back to the board, Save, Save observations, Strike out, New order, Save note, Keep under observation, Assign, Admit, Discharge, Transfer, Record
+- **Fields:** Reason for striking out \*, Note type, Title \*, Note \*
+- **Buttons:** Chart, Back to the board, Strike out, Save note
 - **Table columns:** TIME, OBSERVATIONS, NOTES, RECORDED BY, ORDER, WHAT, PRIORITY, STATUS, ORDERED
 
 ### Register Emergency Arrival
@@ -719,14 +737,19 @@
 - **Address:** `/FrontOffice/Visitors`
 - **In the menu of:** SuperAdmin, Admin, Receptionist
 - **Fields:** Name \*, Phone, Purpose, Meet, Visit Date \*
-- **Buttons:** Back, Add
+- **Buttons:** Back, Add, Check Out
 - **Table columns:** NAME, PHONE, PURPOSE, MEET, IN, OUT, STATUS, ACTION
 
 ## Home
 
-### Privacy Policy
+### Privacy policy
 
 - **Address:** `/Home/Privacy`
+- **In the menu of:** opened from another page
+
+### Terms of use
+
+- **Address:** `/Home/Terms`
 - **In the menu of:** opened from another page
 
 ## Hospital
@@ -780,7 +803,7 @@
 - **Address:** `/Imaging/Study`
 - **In the menu of:** opened from another page
 - **Fields:** Date and time \*, Room \*, DICOM study UID
-- **Buttons:** Chart, Write or complete the report, Plan, Arrived, In progress, Images acquired, Link images, Authorise report
+- **Buttons:** Chart, Write or complete the report, Plan, Arrived, In progress, Images acquired, Link images
 
 ## Infection Control
 
@@ -814,6 +837,14 @@
 - **In the menu of:** opened from another page
 - **Fields:** Title \*, Scope \*, Standard / criteria, Planned date \*, Lead auditor
 - **Buttons:** Save, Cancel
+
+### Details
+
+- **Address:** `/InternalAudit/Details`
+- **In the menu of:** opened from another page
+- **Fields:** Corrective action, Clause, e.g. 7.5.3, Finding (evidence and requirement), Complete audit
+- **Buttons:** Audits, Raise, Add, Complete
+- **Table columns:** TYPE, CLAUSE, FINDING, STATUS, ACTIONS
 
 ## Inventory
 
@@ -881,7 +912,7 @@
 - **Address:** `/IPD`
 - **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
 - **Fields:** Status
-- **Buttons:** New Admission, Filter, Discharge Patient, Discharge report
+- **Buttons:** New Admission, Filter, Discharge report, Discharge Patient
 - **Table columns:** ADMISSION DATE, PATIENT, DOCTOR, BED/WARD, STATUS, DAYS, ACTIONS
 
 ### Create IPD Admission
@@ -895,7 +926,8 @@
 
 - **Address:** `/IPD/Details`
 - **In the menu of:** opened from another page
-- **Buttons:** Chart, Back to List, Edit, Discharge Patient
+- **Buttons:** Chart, Back to List, Edit, Discharge report
+- **Table columns:** BILL NUMBER, DATE, AMOUNT, STATUS
 
 ### Edit IPD Admission
 
@@ -946,8 +978,8 @@
 
 - **Address:** `/Lab/ResultDetails`
 - **In the menu of:** opened from another page
-- **Fields:** Rejection reason, I have reviewed this result and authorise its release. My password counts as my signature., Your password
-- **Buttons:** Print Label, Edit Result, Back to Results, Reject, Sign off result
+- **Fields:** I have reviewed this result and authorise its release. My password counts as my signature., Your password
+- **Buttons:** Print Label, Edit Result, Back to Results, Sign off result
 
 ### Lab Results
 
@@ -1023,14 +1055,14 @@
 
 - **Address:** `/LiveConsultation`
 - **In the menu of:** All staff
-- **Buttons:** Schedule Session, Details
+- **Buttons:** Schedule Session, Details, Join
 - **Table columns:** DOCTOR, PATIENT, SCHEDULED, DURATION, PLATFORM, STATUS
 
 ### Session Details
 
 - **Address:** `/LiveConsultation/Details`
 - **In the menu of:** opened from another page
-- **Buttons:** All Sessions
+- **Buttons:** All Sessions, Join Meeting, Mark In Progress, Mark Completed, Cancel Session
 
 ### Schedule Consultation
 
@@ -1045,7 +1077,7 @@
 
 - **Address:** `/Messaging`
 - **In the menu of:** All staff
-- **Buttons:** Sent, Broadcast, Compose
+- **Buttons:** Sent, Broadcast, Compose, Reply
 - **Table columns:** SUBJECT, FROM, RECEIVED
 
 ### Broadcast Message
@@ -1061,6 +1093,12 @@
 - **In the menu of:** All staff
 - **Fields:** To \*, Subject \*, Message \*
 - **Buttons:** Send, Cancel
+
+### Synthetic Subject
+
+- **Address:** `/Messaging/Read`
+- **In the menu of:** opened from another page
+- **Buttons:** Inbox, Reply
 
 ### Sent Messages
 
@@ -1101,7 +1139,7 @@
 
 - **Address:** `/Notifications`
 - **In the menu of:** All staff
-- **Buttons:** Mark all as read, Open, Mark as read, Delete
+- **Buttons:** Mark all as read, Mark as read, Delete, Open
 
 ## Nursing
 
@@ -1117,8 +1155,8 @@
 
 - **Address:** `/Nursing/Patient`
 - **In the menu of:** opened from another page
-- **Fields:** Task \*, Due \*, Priority, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Notes, Reason for striking out \*, Direction, Type \*, Volume in ml \*, Time \*, Problem \*, Goal \*, What will be done \*, Review on, Evaluation \*, Status, Next review, Note type, Title \*, Note \*, For, Situation: what is happening now \*, Background: why the patient is here \*, Assessment: how the patient is doing \*, Recommendation: what must be done next \*
-- **Buttons:** Chart, Ward list, Medication chart, New order, Tasks, Observations, Fluid balance, Care plans, Assessments and wound care, Notes, Handover, Add, Save observations, Strike out, Add plan, Save, Complete form, Save note, Save handover
+- **Fields:** Task \*, Due \*, Priority, Outcome, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Notes, Direction, Type \*, Volume in ml \*, Time \*, Problem \*, Goal \*, What will be done \*, Review on, Note type, Title \*, Note \*, For, Situation: what is happening now \*, Background: why the patient is here \*, Assessment: how the patient is doing \*, Recommendation: what must be done next \*
+- **Buttons:** Chart, Ward list, Medication chart, New order, Tasks, Observations, Fluid balance, Care plans, Assessments and wound care, Notes, Handover, Add, Done, Cancel, Save observations, Add plan, Complete form, Save note, Save handover
 - **Table columns:** TASK, DUE, STATUS, Time, Observations, Notes, Recorded by
 
 ## OPD
@@ -1158,7 +1196,7 @@
 - **Address:** `/OperationTheatre`
 - **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
 - **Fields:** From, To, Theatre, Status
-- **Buttons:** Availability, Theatres, Book OT, Filter, Open, Start
+- **Buttons:** Availability, Theatres, Book OT, Filter, Open, Complete, Start
 - **Table columns:** DATE, PATIENT, PROCEDURE, SURGEON, THEATRE, DURATION, STATUS, BILL, ACTION
 
 ### Theatre Availability
@@ -1279,11 +1317,19 @@
 - **Fields:** Provider name, Policy number, Insurance plan, Holder name, Valid from, Valid to, Contact number, Notes, Active
 - **Buttons:** Cancel, Save
 
+### Edit Insurance
+
+- **Address:** `/Patient/InsuranceEdit`
+- **In the menu of:** opened from another page
+- **Fields:** Provider name, Policy number, Insurance plan, Holder name, Valid from, Valid to, Contact number, Notes, Active
+- **Buttons:** Cancel, Save
+
 ### Insurance
 
 - **Address:** `/Patient/InsuranceList`
 - **In the menu of:** opened from another page
-- **Buttons:** Add Insurance, Back to Patient
+- **Buttons:** Add Insurance, Edit, Delete, Back to Patient
+- **Table columns:** PROVIDER, POLICY #, PLAN, HOLDER, VALID FROM, VALID TO, ACTIVE
 
 ## Patient portal
 
@@ -1412,20 +1458,21 @@
 
 - **Address:** `/PatientPortal/Settings`
 - **In the menu of:** Patient
-- **Fields:** Email, Phone, Email Notifications, SMS Notifications, Appointment Reminders, Billing Notifications, Test Result Notifications, Newsletter, Language, Timezone
+- **Fields:** Email, Phone, Remind me the day before an appointment, Test results, documents and notes, Invoices and payments, Also tell me by e-mail that there is something new (without medical details)
 - **Buttons:** Save Settings, Security Settings, Privacy
 
-### Privacy Policy
+### Privacy
 
 - **Address:** `/PatientPortal/Settings/Privacy`
 - **In the menu of:** Patient
-- **Buttons:** Back to Settings
+- **Fields:** What do you need?, Describe it, for example what is wrong and what is right \*
+- **Buttons:** Download, Send request, Back to Settings
 
 ### Security Settings
 
 - **Address:** `/PatientPortal/Settings/Security`
 - **In the menu of:** Patient
-- **Buttons:** Enable 2FA, Change Password, Back to Settings, Privacy
+- **Buttons:** Switch on, Change Password, Sign out other devices, Back to Settings, Privacy
 
 ## Patient Records
 
@@ -1520,14 +1567,31 @@
 - **In the menu of:** opened from another page
 - **Buttons:** Print, Close
 
+## Privacy
+
+### Privacy
+
+- **Address:** `/Privacy`
+- **In the menu of:** opened from another page
+- **Fields:** Answer for the patient, Status, Who answers privacy questions, E-mail, Phone, The hospital's own additions (shown first)
+- **Buttons:** Save, Copy of the whole record, Record a breach
+- **Table columns:** FOUND, TITLE, PEOPLE, ASSESSMENT, STATE
+
+### Record a data breach
+
+- **Address:** `/Privacy/Breach`
+- **In the menu of:** opened from another page
+- **Fields:** Short title \*, Found on \*, What happened \*, Which information is concerned, Number of people concerned (0 = not known) \*, What was done to stop it and to limit the harm, Assessment \*, Reasons for the assessment, Regulator told on, People concerned told on, What will prevent it from happening again
+- **Buttons:** Save, Back
+
 ## Procurement
 
 ### Purchase Requests
 
 - **Address:** `/Procurement`
 - **In the menu of:** All staff
-- **Fields:** Department \*, Needed by \*, Why \*, Stock item 1, Description 1, Quantity 1, Stock item 2, Description 2, Quantity 2, Stock item 3, Description 3, Quantity 3, Stock item 4, Description 4, Quantity 4, Stock item 5, Description 5, Quantity 5
-- **Buttons:** Expiry dates, Stock transfers, New purchase order, Send for approval
+- **Fields:** Department \*, Needed by \*, Why \*, Stock item 1, Description 1, Quantity 1, Stock item 2, Description 2, Quantity 2, Stock item 3, Description 3, Quantity 3, Stock item 4, Description 4, Quantity 4, Stock item 5, Description 5, Quantity 5, Note
+- **Buttons:** Expiry dates, Stock transfers, New purchase order, Send for approval, Approve, Reject, Create order
 - **Table columns:** Stock item, Or description, Quantity, REQUEST, DEPARTMENT, ITEMS, NEEDED BY, STATUS, ORDER, VENDOR, EXPECTED, TOTAL
 
 ### Expiry Dates
@@ -1614,8 +1678,8 @@
 
 - **Address:** `/Quality/Incident`
 - **In the menu of:** opened from another page
-- **Fields:** Findings of the investigation and root cause (e.g. 5 whys, fishbone), What was done?, Action type, Action to take, Due date, Close incident (all actions must be verified)
-- **Buttons:** Incidents, Save investigation, Update, Add action, Close incident
+- **Fields:** Findings of the investigation and root cause (e.g. 5 whys, fishbone), Action type, Action to take, Due date, Close incident (all actions must be verified)
+- **Buttons:** Incidents, Save investigation, Add action, Close incident
 - **Table columns:** TYPE, ACTION, OWNER, DUE, STATUS
 
 ### Incidents
@@ -1784,7 +1848,7 @@
 
 - **Address:** `/SecuritySettings`
 - **In the menu of:** SuperAdmin
-- **Fields:** Require two-step login for Admin and SuperAdmin, Test accounts without two-step login, Sign-in timeout (minutes of inactivity) \*, Keep audit logs for (days) \*, Backup folder (on the database server)
+- **Fields:** Require two-step login for Admin and SuperAdmin, Require two-step login for all staff, Test accounts without two-step login, Sign-in timeout (minutes of inactivity) \*, Keep audit logs for (days) \*, Backup folder (on the database server)
 - **Buttons:** Database Backups, Save, Apply retention now
 - **Table columns:** USER, ROLES, TWO-STEP LOGIN
 
@@ -1891,6 +1955,14 @@
 - **Buttons:** Add Staff Member, Dashboard, Filter, View Details, Edit Staff, Change Password, Deactivate Staff, Delete Staff, Cancel, Delete Staff Member
 - **Table columns:** EMPLOYEE, DEPARTMENT, ROLE, STATUS, LAST LOGIN, ACTIONS
 
+### Change several people
+
+- **Address:** `/Staff/Bulk`
+- **In the menu of:** opened from another page
+- **Fields:** What should change?, New department \*, Select everybody, Super Admin, Uat Admin, Meena Dixit, Kamran Haider, Pooja Kapoor, Tariq Mahmood, Asad Mehmood, Shazia Memon, Ritu Sharma, Ayesha Siddiqui, Arun Tiwari, Test User, Rabia Khan, Farah Naqvi, Uat Doctor Two, Uat Laboratory, Uat Nurse Two, Uat Pathologist, Uat Pharmacist, Uat Radiologist, Uat Accountant, Nadia Butt, Hina Javed, Sadia Rehman, Bilal Ahmed, Uat Receptionist, Danish Siddiqui, Uat Doctor, Sana Malik, Uat MultiRole, Uat Nurse, Imran Qureshi, Mehwish Ali, Arif Shaikh, Saad Akhtar, Noman Ansari, Zainab Raza, Waqas Baig, Faisal Iqbal, Suresh Pandey, Usman Tariq
+- **Buttons:** Back to staff, Change 0 selected
+- **Table columns:** NAME, EMPLOYEE ID, DEPARTMENT, DESIGNATION, STATUS
+
 ### Change Password
 
 - **Address:** `/Staff/ChangePassword`
@@ -1954,14 +2026,14 @@
 
 - **Address:** `/SystemManagement/ThemeManagement`
 - **In the menu of:** All staff
-- **Buttons:** Apply This Theme, Currently Applied
+- **Buttons:** Currently Applied, Apply This Theme
 
 ### User Management
 
 - **Address:** `/SystemManagement/UserManagement`
 - **In the menu of:** SuperAdmin, Admin
 - **Fields:** Search by Email, Name, or ID, Status Filter, Role Filter
-- **Buttons:** Filter, View Details, Deactivate User, Hospitals, Close, Copy, Copy Link
+- **Buttons:** Filter, View Details, Deactivate User, Hospitals, Close, Copy
 - **Table columns:** SR#, EMAIL, NAME, ROLES, HOSPITALS, STATUS, LAST LOGIN, ACTIONS
 
 ## Theatre Records
@@ -1977,7 +2049,7 @@
 - **Address:** `/TheatreRecords/Operation`
 - **In the menu of:** opened from another page
 - **Fields:** Role, Name \*
-- **Buttons:** Chart, Add to the team, Complete form
+- **Buttons:** Chart, Complete form, Add to the team
 
 ## Tpa
 

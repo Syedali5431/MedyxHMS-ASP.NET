@@ -10,41 +10,64 @@
     <div class="row g-4">
         <div class="col-md-6">
             <div class="card h-100">
-                <div class="card-header bg-light">
-                    <h6 class="mb-0">Two-Factor Authentication</h6>
-                </div>
+                <div class="card-header bg-light"><h6 class="mb-0">Two-step sign-in</h6></div>
                 <div class="card-body">
                     @if (Model.TwoFactorEnabled)
                     {
-                        <p class="text-success mb-3"><i class="fas fa-check-circle me-1"></i>Enabled</p>
+                        <p class="text-success mb-3"><i class="fas fa-check-circle me-1"></i>On. You enter a code from your phone at every sign-in.</p>
+                        <form action="/Account/NewRecoveryCodes" method="post" class="mb-3">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="returnUrl" value="/PatientPortal/Settings/Security" />
+                            <label class="form-label small" for="pwCodes">Password, to make new recovery codes</label>
+                            <div class="input-group"><input type="password" id="pwCodes" name="password" class="form-control" required autocomplete="current-password" /><button class="btn btn-outline-primary">New codes</button></div>
+                        </form>
+                        <form asp-action="DisableTwoFactor" method="post">
+                            @Html.AntiForgeryToken()
+                            <label class="form-label small" for="pwOff">Password, to switch it off</label>
+                            <div class="input-group"><input type="password" id="pwOff" name="password" class="form-control" required autocomplete="current-password" /><button class="btn btn-outline-danger">Switch off</button></div>
+                        </form>
                     }
                     else
                     {
-                        <p class="text-warning mb-3"><i class="fas fa-exclamation-triangle me-1"></i>Disabled</p>
+                        <p class="text-warning mb-3"><i class="fas fa-exclamation-triangle me-1"></i>Off. With it, a stolen password alone does not open your health information.</p>
+                        <form asp-action="EnableTwoFactor" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-shield-alt me-1"></i>Switch on</button>
+                        </form>
                     }
-
-                    <form asp-action="EnableTwoFactor" method="post">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-outline-primary">
-                            <i class="fas fa-shield-alt me-1"></i>
-                            @(Model.TwoFactorEnabled ? "Reconfigure 2FA" : "Enable 2FA")
-                        </button>
-                    </form>
                 </div>
             </div>
         </div>
 
         <div class="col-md-6">
             <div class="card h-100">
-                <div class="card-header bg-light">
-                    <h6 class="mb-0">Session & Password</h6>
-                </div>
+                <div class="card-header bg-light"><h6 class="mb-0">Password and devices</h6></div>
                 <div class="card-body">
-                    <p class="mb-2"><strong>Last Password Change:</strong> @Model.LastPasswordChange.ToString("MMM dd, yyyy")</p>
-                    <p class="mb-3"><strong>Active Sessions:</strong> @Model.ActiveSessions</p>
-                    <a asp-controller="Dashboard" asp-action="ChangePassword" class="btn btn-outline-secondary">
-                        <i class="fas fa-key me-1"></i>Change Password
-                    </a>
+                    <p class="mb-2"><strong>Last password change:</strong> @(Model.LastPasswordChange?.ToString("dd MMM yyyy") ?? "not recorded")</p>
+                    <p class="mb-3"><strong>Signed in now on:</strong> @Model.ActiveSessions @(Model.ActiveSessions == 1 ? "device" : "devices")</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-controller="Dashboard" asp-action="ChangePassword" class="btn btn-outline-secondary"><i class="fas fa-key me-1"></i>Change Password</a>
+                        <form asp-action="SignOutEverywhere" method="post">@Html.AntiForgeryToken()<button class="btn btn-outline-secondary"><i class="fas fa-sign-out-alt me-1"></i>Sign out other devices</button></form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light"><h6 class="mb-0">Recent sign-ins</h6></div>
+                <div class="card-body">
+                    @if (Model.RecentSignIns.Count == 0) { <p class="mb-0 text-muted">Nothing recorded yet.</p> }
+                    else
+                    {
+                        <p class="small text-muted">Something you do not recognise? Change your password and tell the hospital.</p>
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var s in Model.RecentSignIns)
+                            {
+                                <li><i class="fas @(s.Succeeded ? "fa-check text-success" : "fa-times text-danger") me-2"></i>@s.When.ToString("dd MMM yyyy HH:mm") · @(s.Succeeded ? "signed in" : "refused") · @s.Address</li>
+                            }
+                        </ul>
+                    }
                 </div>
             </div>
         </div>

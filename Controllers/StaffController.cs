@@ -196,10 +196,7 @@ namespace MedyxHMS.Controllers
                     .ToListAsync()
             };
 
-            // Get related data counts (simplified)
-            viewModel.TotalPatients = 0; // Would need to implement based on staff role
-            viewModel.TotalAppointments = 0;
-            viewModel.TotalBills = 0;
+            (viewModel.TotalPatients, viewModel.TotalAppointments, viewModel.TotalBills) = await WorkCountsAsync(staff);
 
             return View(viewModel);
         }
@@ -302,7 +299,7 @@ namespace MedyxHMS.Controllers
                 }
                 catch (Exception ex)
                 {
-                    ModelState.AddModelError("", $"Error creating staff: {ex.Message}");
+                    ModelState.AddModelError("", $"Error creating staff: {ex.ForUser()}");
                 }
             }
 
@@ -398,6 +395,10 @@ namespace MedyxHMS.Controllers
             {
                 return NotFound();
             }
+            if (id != userId && !await MayManageAccountAsync(id))
+            {
+                return Forbid();
+            }
 
             // Staff without a login account have nowhere to store an e-mail, so it is optional for them.
             var hasLoginAccount = await _context.Staff.Where(s => s.Id == id).Select(s => s.User != null).FirstOrDefaultAsync();
@@ -463,7 +464,7 @@ namespace MedyxHMS.Controllers
                 }
                 catch (Exception ex)
                 {
-                    ModelState.AddModelError("", $"Error updating staff: {ex.Message}");
+                    ModelState.AddModelError("", $"Error updating staff: {ex.ForUser()}");
                 }
             }
 
@@ -519,16 +520,14 @@ namespace MedyxHMS.Controllers
                 }
             };
 
-            // Get impact assessment data (simplified)
-            viewModel.PatientsManaged = 0; // Would need to implement based on staff role
-            viewModel.AppointmentsScheduled = 0;
-            viewModel.BillsCreated = 0;
+            (viewModel.PatientsManaged, viewModel.AppointmentsScheduled, viewModel.BillsCreated) = await WorkCountsAsync(staff);
+            viewModel.UpcomingAppointments = await UpcomingAppointments(staff.EmployeeId).CountAsync();
             viewModel.RecentActivities = await _context.AuditLogs.CountAsync(a => a.UserId == id && a.Timestamp > DateTime.Now.AddDays(-30));
 
             // Get available staff for data transfer
             var allStaff = await _staffService.GetAllStaffAsync();
             viewModel.AvailableStaffForTransfer = allStaff
-                .Where(s => s.Id != id && s.IsActive)
+                .Where(s => s.Id != id && s.IsActive && s.StaffRoles.Any(r => r.Role.Name == "Doctor"))
                 .Select(s => new StaffDto
                 {
                     Id = s.Id,
@@ -556,11 +555,44 @@ namespace MedyxHMS.Controllers
 
             try
             {
-                // If transfer is requested, implement data transfer logic here
-                if (transferData && !string.IsNullOrEmpty(transferToStaffId))
+                if (!await MayManageAccountAsync(id))
                 {
-                    // Transfer logic would go here
-                    // This is a placeholder for future implementation
+                    return Forbid();
+                }
+
+                // Upcoming appointments go to the chosen doctor. Finished records keep the name of the person who made them.
+                var leaving = await _staffService.GetStaffByIdAsync(id);
+                if (leaving == null) return NotFound();
+                var moved = 0;
+                if (transferData)
+                {
+                    var target = string.IsNullOrEmpty(transferToStaffId) ? null : await _staffService.GetStaffByIdAsync(transferToStaffId);
+                    var newDoctor = target == null ? null : await _context.Doctors.FirstOrDefaultAsync(d => d.EmployeeId == target.EmployeeId && d.IsActive);
+                    if (newDoctor == null)
+                    {
+                        TempData["ErrorMessage"] = "Choose a doctor who takes over the upcoming appointments. Nothing was changed.";
+                        return RedirectToAction(nameof(Delete), new { id });
+                    }
+                    var upcoming = await UpcomingAppointments(leaving.EmployeeId).ToListAsync();
+                    var clash = await _context.Appointments.IgnoreQueryFilters().Where(a => a.DoctorId == newDoctor.Id && a.AppointmentDate >= DateTime.Today && a.Status != "Cancelled")
+                        .Select(a => new { a.AppointmentDate, a.AppointmentTime }).ToListAsync();
+                    if (upcoming.Any(a => clash.Any(c => c.AppointmentDate.Date == a.AppointmentDate.Date && c.AppointmentTime == a.AppointmentTime)))
+                    {
+                        TempData["ErrorMessage"] = "The chosen doctor already has appointments at some of these times. Choose another doctor or move those appointments first. Nothing was changed.";
+                        return RedirectToAction(nameof(Delete), new { id });
+                    }
+                    foreach (var appointment in upcoming) appointment.DoctorId = newDoctor.Id;
+                    moved = upcoming.Count;
+                    await _context.SaveChangesAsync();
+                    await _auditService.LogActivityAsync(userId, "APPOINTMENTS_TRANSFERRED", "Staff", id, null, $"{moved} appointments to {target!.EmployeeId}");
+                }
+
+                // Who did what must stay traceable: an account that has been used is switched off, not deleted.
+                if (await _context.AuditLogs.AnyAsync(a => a.UserId == id && a.Action.StartsWith("LOGIN_SUCCESS")))
+                {
+                    await _staffService.DeactivateStaffAsync(id);
+                    TempData["SuccessMessage"] = $"This person has used the system, so the records must keep their name. The account was switched off instead of deleted.{(moved > 0 ? $" {moved} appointment(s) moved." : "")}";
+                    return RedirectToAction(nameof(Index));
                 }
 
                 var result = await _staffService.DeleteStaffAsync(id);
@@ -578,7 +610,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error deleting staff: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error deleting staff: {ex.ForUser()}";
                 return RedirectToAction(nameof(Index));
             }
         }
@@ -595,6 +627,7 @@ namespace MedyxHMS.Controllers
                 return Forbid();
             }
 
+            if (!await MayManageAccountAsync(id)) return Forbid();
             try
             {
                 var result = await _staffService.ActivateStaffAsync(id);
@@ -610,7 +643,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error activating staff: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error activating staff: {ex.ForUser()}";
             }
 
             return RedirectToAction(nameof(Index));
@@ -628,6 +661,11 @@ namespace MedyxHMS.Controllers
                 return Forbid();
             }
 
+            if (!await MayManageAccountAsync(id))
+            {
+                TempData["ErrorMessage"] = "You cannot switch off your own account or an account above yours.";
+                return RedirectToAction(nameof(Index));
+            }
             try
             {
                 var result = await _staffService.DeactivateStaffAsync(id);
@@ -643,7 +681,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error deactivating staff: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error deactivating staff: {ex.ForUser()}";
             }
 
             return RedirectToAction(nameof(Index));
@@ -714,7 +752,7 @@ namespace MedyxHMS.Controllers
                 }
                 catch (Exception ex)
                 {
-                    ModelState.AddModelError("", $"Error changing password: {ex.Message}");
+                    ModelState.AddModelError("", $"Error changing password: {ex.ForUser()}");
                 }
             }
 
@@ -753,6 +791,78 @@ namespace MedyxHMS.Controllers
                     .ToListAsync()).ToHashSet();
 
             return requested.SetEquals(current);
+        }
+
+        /// <summary>Nobody switches off or deletes their own account, and only a SuperAdmin touches the account of a SuperAdmin.</summary>
+        private async Task<bool> MayManageAccountAsync(string targetId)
+        {
+            if (targetId == _userManager.GetUserId(User)) return false;
+            var target = await _userManager.FindByIdAsync(targetId);
+            return target == null || User.IsInRole("SuperAdmin") || !await _userManager.IsInRoleAsync(target, "SuperAdmin");
+        }
+
+        private IQueryable<Appointment> UpcomingAppointments(string employeeId) => _context.Appointments.IgnoreQueryFilters()
+            .Where(a => a.Doctor.EmployeeId == employeeId && a.AppointmentDate >= DateTime.Today && a.Status != "Cancelled" && a.Status != "Completed");
+
+        /// <summary>Patients and appointments of a doctor, and bills made by this person.</summary>
+        private async Task<(int Patients, int Appointments, int Bills)> WorkCountsAsync(Staff staff)
+        {
+            var appointments = _context.Appointments.IgnoreQueryFilters().Where(a => a.Doctor.EmployeeId == staff.EmployeeId);
+            var visits = _context.OPDVisits.IgnoreQueryFilters().Where(v => v.Doctor.EmployeeId == staff.EmployeeId);
+            var names = new[] { staff.Id, staff.User?.UserName, staff.User?.Email }.Where(n => !string.IsNullOrEmpty(n)).ToList();
+            return (await appointments.Select(a => a.PatientId).Union(visits.Select(v => v.PatientId)).CountAsync(), await appointments.CountAsync(),
+                await _context.Bills.IgnoreQueryFilters().CountAsync(b => names.Contains(b.CreatedBy)));
+        }
+
+        // GET: Staff/ExportReport – the staff list as an Excel file (no salaries).
+        [PermissionAuthorize("ManageUsers")]
+        public async Task<IActionResult> ExportReport()
+        {
+            var staff = (await _staffService.GetAllStaffAsync()).OrderBy(s => s.Department).ThenBy(s => s.LastName).ToList();
+            var rows = staff.Select(s => (IReadOnlyList<string>)new[]
+            {
+                s.EmployeeId, $"{s.FirstName} {s.LastName}".Trim(), s.Department, s.Designation, string.Join(", ", s.StaffRoles.Select(r => r.Role.Name)), s.User?.Email ?? "", s.Phone,
+                s.DateOfJoining.ToString("yyyy-MM-dd"), s.IsActive ? "Active" : "Inactive", s.User?.LastLoginDate?.ToString("yyyy-MM-dd HH:mm") ?? ""
+            }).ToList();
+            var file = HttpContext.RequestServices.GetRequiredService<IExportService>().BuildExcel("Staff",
+                new[] { "Employee ID", "Name", "Department", "Designation", "Roles", "E-mail", "Phone", "Joined", "Status", "Last sign-in" }, rows);
+            await _auditService.LogActivityAsync(_userManager.GetUserId(User), "STAFF_EXPORTED", "Staff", "List", null, $"{rows.Count} people");
+            return File(file, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Staff {DateTime.Today:yyyy-MM-dd}.xlsx");
+        }
+
+        // GET: Staff/Bulk – one change for several people.
+        [PermissionAuthorize("ManageUsers")]
+        public async Task<IActionResult> Bulk() => View((await _staffService.GetAllStaffAsync()).OrderBy(s => s.Department).ThenBy(s => s.LastName).ToList());
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [PermissionAuthorize("ManageUsers")]
+        public async Task<IActionResult> Bulk(List<string> ids, string change, string? department)
+        {
+            department = (department ?? string.Empty).Trim();
+            if (ids == null || ids.Count == 0 || change is not ("activate" or "deactivate" or "department") || (change == "department" && department.Length is 0 or > 100))
+            {
+                TempData["ErrorMessage"] = "Select at least one person and what should change.";
+                return RedirectToAction(nameof(Bulk));
+            }
+            int done = 0, refused = 0;
+            foreach (var id in ids.Distinct())
+            {
+                if (!await MayManageAccountAsync(id)) { refused++; continue; }
+                if (change == "activate") done += await _staffService.ActivateStaffAsync(id) ? 1 : 0;
+                else if (change == "deactivate") done += await _staffService.DeactivateStaffAsync(id) ? 1 : 0;
+                else
+                {
+                    var staff = await _context.Staff.FirstOrDefaultAsync(s => s.Id == id);
+                    if (staff == null) continue;
+                    await _auditService.LogActivityAsync(_userManager.GetUserId(User), "STAFF_DEPARTMENT_CHANGED", "Staff", id, staff.Department, department);
+                    staff.Department = department;
+                    await _context.SaveChangesAsync();
+                    done++;
+                }
+            }
+            TempData[refused > 0 ? "WarningMessage" : "SuccessMessage"] = $"{done} changed.{(refused > 0 ? $" {refused} left as they are: your own account, or an account above yours." : "")}";
+            return RedirectToAction(nameof(Bulk));
         }
 
         private async Task<bool> CanManagePasswordForTargetAsync(string targetUserId)
@@ -831,14 +941,16 @@ namespace MedyxHMS.Controllers
                 CreatedDate = s.CreatedDate
             }).ToList();
 
-            // Get top active users (simplified)
-            viewModel.TopActiveUsers = await _context.AuditLogs
-                .Where(a => a.Timestamp > DateTime.Now.AddDays(-7))
+            // The five people with the most recorded actions in the last seven days
+            var since = DateTime.Now.AddDays(-7);
+            viewModel.TopActiveUsers = (await _context.AuditLogs
+                .Where(a => a.Timestamp > since && a.UserId != null && _context.Staff.Any(s => s.Id == a.UserId))
                 .GroupBy(a => a.UserId)
-                .OrderByDescending(g => g.Count())
-                .Take(5)
-                .Select(g => g.Key)
-                .ToListAsync();
+                .Select(g => new { g.Key, Count = g.Count() })
+                .OrderByDescending(g => g.Count).Take(5)
+                .Join(_context.Staff, g => g.Key, s => s.Id, (g, s) => new { s.Id, s.FirstName, s.LastName, s.Designation, g.Count })
+                .ToListAsync()).OrderByDescending(x => x.Count)
+                .Select(x => new ActiveStaffLine(x.Id, $"{x.FirstName} {x.LastName}".Trim(), x.Designation, x.Count)).ToList();
 
             return View(viewModel);
         }

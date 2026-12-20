@@ -268,17 +268,12 @@
                     @if (Model.TopActiveUsers.Any())
                     {
                         <div class="list-group list-group-flush">
-                            @foreach (var userId in Model.TopActiveUsers)
+                            @foreach (var person in Model.TopActiveUsers)
                             {
-                                // Note: In a real implementation, you'd fetch the staff details here
-                                // For now, showing placeholder data
-                                <div class="list-group-item d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <strong>Staff Member</strong>
-                                        <br><small class="text-muted">User ID: @userId</small>
-                                    </div>
-                                    <span class="badge badge-success">Active</span>
-                                </div>
+                                <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="@Url.Action("Details", "Staff", new { id = person.Id })">
+                                    <span><strong>@person.Name</strong><br><small class="text-muted">@person.Designation</small></span>
+                                    <span class="badge bg-success">@person.Actions actions</span>
+                                </a>
                             }
                         </div>
                         <small class="text-muted mt-2 d-block">
@@ -320,13 +315,13 @@
                             </a>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <a href="#" class="btn btn-info btn-block btn-lg" onclick="exportStaffReport()">
+                            <a href="@Url.Action("ExportReport", "Staff")" class="btn btn-info btn-block btn-lg">
                                 <i class="fas fa-file-export fa-2x mb-2"></i>
                                 <br>Export Report
                             </a>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <a href="#" class="btn btn-warning btn-block btn-lg" onclick="showBulkActions()">
+                            <a href="@Url.Action("Bulk", "Staff")" class="btn btn-warning btn-block btn-lg">
                                 <i class="fas fa-tasks fa-2x mb-2"></i>
                                 <br>Bulk Actions
                             </a>
@@ -339,7 +334,7 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" integrity="sha384-NrKB+u6Ts6AtkIhwPixiKTzgSKNblyhlk0Sohlgar9UHUBzai/sgnNNWWd291xqt" crossorigin="anonymous"></script>
     <script>
         $(document).ready(function() {
             // Department Chart
@@ -408,12 +403,5 @@
             }
         });
 
-        function exportStaffReport() {
-            alert('Export functionality would be implemented here. This could generate a PDF or Excel report of staff data.');
-        }
-
-        function showBulkActions() {
-            alert('Bulk actions functionality would be implemented here. This could include bulk role assignments, status changes, etc.');
-        }
     </script>
 }

@@ -514,24 +514,6 @@ namespace MedyxHMS.Services.Implementations
                 .FirstOrDefaultAsync(d => d.Id == doctorId);
         }
 
-        public Task<List<DoctorAvailability>> GetDoctorAvailabilityAsync(string doctorId)
-        {
-            // This would typically come from a schedule/availability table
-            // For now, returning default availability
-            var availability = new List<DoctorAvailability>
-            {
-                new DoctorAvailability { DayOfWeek = "Monday", StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(17, 0, 0), IsAvailable = true },
-                new DoctorAvailability { DayOfWeek = "Tuesday", StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(17, 0, 0), IsAvailable = true },
-                new DoctorAvailability { DayOfWeek = "Wednesday", StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(17, 0, 0), IsAvailable = true },
-                new DoctorAvailability { DayOfWeek = "Thursday", StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(17, 0, 0), IsAvailable = true },
-                new DoctorAvailability { DayOfWeek = "Friday", StartTime = new TimeSpan(9, 0, 0), EndTime = new TimeSpan(17, 0, 0), IsAvailable = true },
-                new DoctorAvailability { DayOfWeek = "Saturday", StartTime = new TimeSpan(10, 0, 0), EndTime = new TimeSpan(14, 0, 0), IsAvailable = true },
-                new DoctorAvailability { DayOfWeek = "Sunday", StartTime = TimeSpan.Zero, EndTime = TimeSpan.Zero, IsAvailable = false }
-            };
-
-            return Task.FromResult(availability);
-        }
-
         // Patient Notifications
         public async Task<IEnumerable<Notification>> GetPatientNotificationsAsync(string patientId)
         {

@@ -88,7 +88,9 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 | Sign in with e-mail, user name or employee number (MD1) | Implemented |
 | Password of 8 or more characters with capital, small letter and digit | Implemented |
 | Account locked for 5 minutes after 5 wrong passwords | Implemented |
-| Two-step sign-in with authenticator app and 8 recovery codes; can be required for administrators | Implemented |
+| Two-step sign-in with authenticator app and 8 recovery codes; can be required for administrators or for all staff | Implemented |
+| Passwords of at least 12 characters; published and easy ones refused | Implemented |
+| Privacy policy, patient requests with deadline, copy of the own record, data-breach register | Implemented; text and contact must be approved by the hospital |
 | Change of the initial default password is forced | Implemented |
 | Sign-out after inactivity (30 minutes by default, can be changed) | Implemented |
 | New staff and portal accounts need approval | Implemented |
@@ -300,7 +302,7 @@ Everything marked **I** in section 11, with guides and pictures in [user-guides]
 5. Screens load styles and scripts from public CDNs. Without internet access the pages work but look plain. For a closed network, host these files locally.
 6. Backups are not scheduled by the program.
 7. Website content written by administrators is shown as HTML. Give that right only to trusted people.
-8. Passwords of mail, SMS and payment providers entered on the settings pages are stored readable in the database. Limit access to the database and its backups.
+8. Passwords of mail, SMS and payment providers and two-step keys are encrypted with the keys in `App_Data/keys`. If that folder is lost, they must be entered or set up again.
 9. Designed for one application server.
 10. Existing patient text fields for allergies are shown, but should be entered again as structured allergies.
 
@@ -309,7 +311,7 @@ Everything marked **I** in section 11, with guides and pictures in [user-guides]
 Proposals, not promises, in this order:
 
 1. Clinical approval and a trial on one ward.
-2. Host styles and scripts locally; store provider secrets encrypted.
+2. Host styles and scripts locally.
 3. Licensed medicine data.
 4. HL7 v2 or ASTM for analysers, DICOM worklist for imaging.
 5. HL7 FHIR interface for exchange with other systems.

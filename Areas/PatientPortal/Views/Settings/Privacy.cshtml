@@ -1,31 +1,56 @@
+@model MedyxHMS.Controllers.PrivacyContact
 @{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Privacy";
     Layout = "~/Areas/PatientPortal/Views/Shared/_Layout.cshtml";
+    var requests = (List<MedyxHMS.Models.PrivacyRequest>)ViewBag.Requests;
 }
 
 <div class="py-4">
-    <h3 class="mb-4"><i class="fas fa-shield-alt me-2"></i>Privacy Policy</h3>
+    <h3 class="mb-4"><i class="fas fa-shield-alt me-2"></i>Privacy</h3>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-5">
+            <div class="card h-100"><div class="card-body">
+                <h5>A copy of your information</h5>
+                <p>Your details, visits, results, bills and documents as a spreadsheet. Keep the file safe: it contains health information.</p>
+                <form asp-action="DownloadMyInformation" method="post">@Html.AntiForgeryToken()<button class="btn btn-primary"><i class="fas fa-download me-1"></i>Download</button></form>
+            </div></div>
+        </div>
+        <div class="col-md-7">
+            <div class="card h-100"><div class="card-body">
+                <h5>Ask the hospital</h5>
+                <form asp-action="AskPrivacy" method="post">
+                    @Html.AntiForgeryToken()
+                    <label class="form-label" for="kind">What do you need?</label>
+                    <select class="form-select mb-2" id="kind" name="kind">@foreach (var k in MedyxHMS.Models.PrivacyRequest.Kinds) { <option>@k</option> }</select>
+                    <label class="form-label" for="details">Describe it, for example what is wrong and what is right</label>
+                    <textarea class="form-control mb-2" id="details" name="details" rows="3" minlength="5" maxlength="3000" required></textarea>
+                    <button class="btn btn-outline-primary">Send request</button>
+                </form>
+            </div></div>
+        </div>
+    </div>
+
+    @if (requests.Count > 0)
+    {
+        <div class="card mb-4"><div class="card-body">
+            <h5>Your requests</h5>
+            @foreach (var r in requests)
+            {
+                <div class="border-top py-2">
+                    <div class="d-flex justify-content-between flex-wrap"><strong>@r.Kind</strong><span class="small text-muted">@r.ReceivedAt.ToString("dd MMM yyyy") · @(r.IsOpen ? r.Status + ", answer by " + r.DueAt.ToString("dd MMM yyyy") : r.Status)</span></div>
+                    <div style="white-space:pre-wrap">@r.Details</div>
+                    @if (r.Answer.Length > 0) { <div class="mt-1" style="white-space:pre-wrap"><strong>Answer:</strong> @r.Answer</div> }
+                </div>
+            }
+        </div></div>
+    }
 
     <div class="card">
         <div class="card-body">
-            <h5>Data We Collect</h5>
-            <p>We collect personal information you provide when registering, including name, contact details, and medical history necessary for your care.</p>
-
-            <h5>How We Use Your Data</h5>
-            <p>Your data is used solely for providing healthcare services, appointment scheduling, billing, and communicating important health information.</p>
-
-            <h5>Data Security</h5>
-            <p>We implement industry-standard security measures to protect your personal and medical information from unauthorized access.</p>
-
-            <h5>Your Rights</h5>
-            <p>You have the right to access, correct, or request deletion of your personal data. Contact us for any privacy-related requests.</p>
-
-            <h5>Contact</h5>
-            <p>For privacy concerns, contact our support team through the hospital administration.</p>
-
-            <div class="mt-4">
-                <a asp-action="Index" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i>Back to Settings</a>
-            </div>
+            <h4 class="h5">Privacy policy</h4>
+            <partial name="~/Views/Shared/_PrivacyPolicy.cshtml" model="Model" />
+            <a asp-action="Index" class="btn btn-secondary"><i class="fas fa-arrow-left me-1"></i>Back to Settings</a>
         </div>
     </div>
 </div>

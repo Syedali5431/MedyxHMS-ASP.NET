@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Models;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -77,7 +78,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(Index), new { date = model?.SelectedDate ?? DateTime.Today, staffId = model?.StaffIdFilter });
@@ -106,7 +107,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(Index), new { date = (date ?? DateTime.Today).Date });
@@ -135,7 +136,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(Index), new { date = (date ?? DateTime.Today).Date });

@@ -1,7 +1,8 @@
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
 @{ ViewData["Title"] = "Register Emergency Arrival"; var chosen = (int?)ViewBag.PatientId; }
 <div class="container mt-3" style="max-width:760px">
     <h1 class="h4">Register an emergency arrival</h1>
-    <p class="text-muted">Register first, triage next. If the patient is not in the system, <a href="/Patient/Create">register the patient</a> first.</p>
+    <p class="text-muted">Register first, triage next. If the patient is not in the system, @if (await Nav.CanAccessAsync("/Patient/Create")) { <a href="/Patient/Create">register the patient</a> } else { <text>ask the reception to register the patient</text> } first.</p>
     @if (chosen.HasValue) { @await Component.InvokeAsync("PatientBanner", new { patientId = chosen.Value }) }
     <form method="post" class="card shadow-sm"><div class="card-body row g-3">
         <div class="col-12">@if (chosen.HasValue) { <input type="hidden" name="patientId" value="@chosen" /> } else { <label class="form-label">Patient</label><partial name="_PatientPicker" model='"patientId"' /> }</div>

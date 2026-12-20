@@ -71,22 +71,16 @@ namespace MedyxHMS.Controllers.PatientPortal
                     return View("~/Views/Account/Login.cshtml", viewModel);
                 }
 
-                if (!user.IsActive)
-                {
-                    ModelState.AddModelError(string.Empty, "Your account is inactive. Please contact Admin or SuperAdmin.");
-                    return View("~/Views/Account/Login.cshtml", viewModel);
-                }
-
-                var result = await _signInManager.PasswordSignInAsync(
-                    user.UserName ?? user.Email ?? viewModel.Email,
-                    viewModel.Password,
-                    viewModel.RememberMe,
-                    lockoutOnFailure: true);
+                // Checks the password and the lock-out without signing in.
+                var result = await _signInManager.CheckPasswordSignInAsync(user, viewModel.Password, lockoutOnFailure: true);
 
                 if (result.Succeeded)
                 {
-                    user.LastLoginDate = DateTime.Now;
-                    await _userManager.UpdateAsync(user);
+                    if (!user.IsActive)
+                    {
+                        ModelState.AddModelError(string.Empty, "Your account is inactive. Please contact Admin or SuperAdmin.");
+                        return View("~/Views/Account/Login.cshtml", viewModel);
+                    }
 
                     var roles = await _userManager.GetRolesAsync(user);
                     bool isPatient = roles.Contains("Patient", StringComparer.OrdinalIgnoreCase);
@@ -95,10 +89,28 @@ namespace MedyxHMS.Controllers.PatientPortal
                     {
                         // Non-patient users must not be sent to the PatientPortal.
                         // Route them to their appropriate staff dashboard via the main account controller.
-                        await _signInManager.SignOutAsync();
                         ModelState.AddModelError(string.Empty, "This portal is for patients only. Please use the main login page.");
                         return View("~/Views/Account/Login.cshtml", viewModel);
                     }
+
+                    // The same steps as on the staff page: new password, two-step code, session register.
+                    viewModel.SelectedRole = "Patient";
+                    var guard = HttpContext.RequestServices.GetRequiredService<MedyxHMS.Services.Security.SignInGuard>();
+                    var step = await MedyxHMS.Controllers.AccountController.NextStepAsync(this, user, viewModel, returnUrl, guard);
+                    if (step.Error != null)
+                    {
+                        ModelState.AddModelError(string.Empty, step.Error);
+                        return View("~/Views/Account/Login.cshtml", viewModel);
+                    }
+                    if (step.Action != null) return LocalRedirect("/Account/" + step.Action);
+
+                    var register = HttpContext.RequestServices.GetRequiredService<IConcurrentSessionService>();
+                    await register.TryRegisterLoginAsync(user.Id, "Patient", HttpContext.Session.Id, HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString());
+                    HttpContext.Session.SetString("ActiveRole", "Patient");
+                    await _signInManager.SignInAsync(user, viewModel.RememberMe);
+                    user.LastLoginDate = DateTime.Now;
+                    await _userManager.UpdateAsync(user);
+                    await HttpContext.RequestServices.GetRequiredService<IAuditService>().LogActivityAsync(user.Id, "LOGIN_SUCCESS", "User", user.Id);
 
                     // Patient portal should only redirect to patient-portal-local paths.
                     if (!string.IsNullOrWhiteSpace(returnUrl)
@@ -212,7 +224,7 @@ namespace MedyxHMS.Controllers.PatientPortal
                 }
                 catch (Exception ex)
                 {
-                    ModelState.AddModelError(string.Empty, $"Registration error: {ex.Message}");
+                    ModelState.AddModelError(string.Empty, "Registration error: " + ex.ForUser());
                 }
             }
 
@@ -225,6 +237,7 @@ namespace MedyxHMS.Controllers.PatientPortal
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
+            await HttpContext.RequestServices.GetRequiredService<IConcurrentSessionService>().EndSessionAsync(HttpContext.Session.Id);
             await _signInManager.SignOutAsync();
             TempData["SuccessMessage"] = "You have been logged out successfully";
             return RedirectToAction("Login");
@@ -318,6 +331,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             var result = await _userManager.ResetPasswordAsync(user, viewModel.Token, viewModel.NewPassword);
             if (result.Succeeded)
             {
+                await HttpContext.RequestServices.GetRequiredService<IAuditService>().LogActivityAsync(user.Id, "PASSWORD_RESET", "User", user.Id, null, "By link from e-mail");
                 TempData["SuccessMessage"] = "Your password has been reset successfully. Please log in.";
                 return RedirectToAction("Login");
             }

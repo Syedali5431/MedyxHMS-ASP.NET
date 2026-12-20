@@ -27,6 +27,7 @@ A page address is `/Controller/Action`. Addresses of the patient portal start wi
 | `DeleteProfileImage` | POST | – | Remove profile picture |
 | `EnableMFA` | GET | – | Show QR code for MFA setup |
 | `CompleteMFASetup` | POST | – | Verify OTP and enable MFA |
+| `NewRecoveryCodes` | POST | – | POST /Account/NewRecoveryCodes – new codes replace the old ones; the password is asked for. |
 | `DisableMFA` | POST | – | Disable MFA after password verification |
 | `VerifyMFA` | GET | without signing in | Show MFA code entry during login |
 | `VerifyMFA` | POST | without signing in | Validate OTP/recovery code and complete login |
@@ -93,6 +94,7 @@ Staff only: the patient-portal role must not reach this staff area (it exposes o
 | `UpdateStatus` | GET | – | Shows: update status |
 | `UpdateStatus` | POST | – | Saves: update status |
 | `Delete` | POST | – | Saves: delete |
+| `IsFree` | GET | – | Shows: is free |
 
 ### AttendanceController
 
@@ -607,6 +609,7 @@ Equipment register: assets of the active hospital with preventive-maintenance an
 |---|---|---|---|
 | `Index` | GET | – | Home/landing page |
 | `Privacy` | GET | – | Privacy policy page |
+| `Terms` | GET | – | Shows: terms |
 | `Error` | GET | – | Error page |
 | `HttpStatus` | GET | – | Re-executed by UseStatusCodePagesWithReExecute for empty 4xx/5xx page responses. |
 
@@ -821,7 +824,7 @@ Staff only: the patient-portal role must not reach this staff area (it exposes o
 | `Edit` | POST | – | Update OPD visit |
 | `Delete` | POST | – | Saves: delete |
 | `GetPatientDetails` | GET | – | AJAX endpoints for dynamic content |
-| `GetDoctorSchedule` | GET | – | Shows: get doctor schedule |
+| `GetDoctorSchedule` | GET | – | Is the doctor free on this day? |
 
 ### OperationTheatreController
 
@@ -975,8 +978,12 @@ Staff only: the patient-portal role must not reach this staff area (it exposes o
 | `Index` | GET | – | Main page of this area |
 | `Update` | POST | – | Saves: update |
 | `Privacy` | GET | – | Shows: privacy |
+| `AskPrivacy` | POST | – | Saves: ask privacy |
+| `DownloadMyInformation` | POST | – | Saves: download my information |
 | `Security` | GET | – | Shows: security |
 | `EnableTwoFactor` | POST | – | Saves: enable two factor |
+| `DisableTwoFactor` | POST | – | Saves: disable two factor |
+| `SignOutEverywhere` | POST | – | Saves: sign out everywhere |
 
 ### PatientRecordsController
 
@@ -1048,6 +1055,21 @@ Printing settings: the Windows default printer (browser print dialog) or network
 | `DeletePrinter` | POST | – | Saves: delete printer |
 | `TestConnection` | POST | – | Saves: test connection |
 | `TestPrint` | POST | – | Saves: test print |
+
+### PrivacyController
+
+**File:** `Controllers/PrivacyController.cs` · **Roles:** Admin, SuperAdmin
+
+Privacy: requests of patients, the register of data breaches and the contact shown in the privacy policy.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Answer` | POST | – | Saves: answer |
+| `CopyOfRecord` | POST | – | Everything the hospital holds about the patient of a request, for the person who answers it. |
+| `Breach` | GET | – | Shows: breach |
+| `Breach` | POST | – | Saves: breach |
+| `Contact` | POST | – | Saves: contact |
 
 ### PublicSiteAdminController
 
@@ -1245,6 +1267,9 @@ Public-facing website controller â€” no authentication required. Serves CMS
 | `Deactivate` | POST | – | Saves: deactivate |
 | `ChangePassword` | GET | – | Show password change form |
 | `ChangePassword` | POST | – | Change password |
+| `ExportReport` | GET | – | Shows: export report |
+| `Bulk` | GET | – | Shows: bulk |
+| `Bulk` | POST | – | Saves: bulk |
 | `Dashboard` | GET | – | Shows: dashboard |
 
 ### SystemManagementController
@@ -1434,6 +1459,14 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `Notification` | – | `Services/Interfaces/IServices.cs` | notification |
 | `BedManagementSummary` | – | `Services/Interfaces/IServices.cs` | bed management summary |
 | `UserModuleAccessRow` | – | `Services/Interfaces/IServices.cs` | Flat projection used in the module-management UI. |
+| `PatientDataService` | – | `Services/Privacy/PatientDataService.cs` | A patient's own choices and a copy of the information the hospital holds about a patient. |
+| `AppointmentReminderHostedService` | background job | `Services/Privacy/PatientDataService.cs` | Puts a reminder in the portal (and, when wanted, an e-mail) the day before an appointment. |
+| `PasswordRules` | – | `Services/Security/PasswordRules.cs` | Which passwords may be used. |
+| `StrongPasswordValidator` | IPasswordValidator<ApplicationUser> | `Services/Security/PasswordRules.cs` | Applies the rules when a person sets a password. |
+| `SecretProtector` | – | `Services/Security/SecretProtector.cs` | Encrypts the secrets the application stores in the database (two-step login keys, passwords and keys of the payment, SMS and e-mail providers), so a copy of the database or a backup does not give them away. |
+| `MedyxSignInManager` | – | `Services/Security/SignInSecurity.cs` | A switched-off account loses its running sessions at the next check (every minute). |
+| `SessionRevocation` | – | `Services/Security/SignInSecurity.cs` | Remembers signed-out sessions, so a copied sign-in cookie is worthless after signing out. |
+| `SignInGuard` | – | `Services/Security/SignInSecurity.cs` | Signed-in sessions end when the person signs out or the account is switched off, and wrong two-step codes are counted. |
 | `AdminMfaEnforcementMiddleware` | – | `Extensions/AdminMfaEnforcementMiddleware.cs` | Security policy "Require two-step login for Admin and SuperAdmin": a signed-in admin who has not set up two-step login can only open the set-up page (and sign out) until it is done. |
 | `PermissionRequirement` | IAuthorizationRequirement | `Extensions/AuthorizationExtensions.cs` | permission requirement |
 | `PermissionAuthorizationHandler` | – | `Extensions/AuthorizationExtensions.cs` | permission authorization handler |
@@ -1444,6 +1477,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `ClaimsPrincipalExtensions` | – | `Extensions/AuthorizationExtensions.cs` | claims principal extensions |
 | `ClinicalUi` | – | `Extensions/ClinicalUi.cs` | Small display helpers shared by the clinical pages. |
 | `DateRange` | – | `Extensions/DateRange.cs` | Helpers for date-range filters. |
+| `ExceptionText` | – | `Extensions/ExceptionText.cs` | What a person sees when something fails. |
 | `HospitalContextMiddleware` | – | `Extensions/HospitalContextMiddleware.cs` | Works out which hospital of the group the signed-in staff member is working in and fills the per-request . |
 | `HospitalCurrencyMiddleware` | – | `Extensions/HospitalCurrencyMiddleware.cs` | Shows money in the hospital's currency everywhere. |
 | `HtmlHelperExtensions` | – | `Extensions/HtmlHelperExtensions.cs` | html helper extensions |
@@ -1453,6 +1487,8 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `MinutePrecisionInputTagHelper` | – | `Extensions/MinutePrecisionInputTagHelper.cs` | Date-time and time fields are filled in to the minute. |
 | `ModuleEntitlementMiddleware` | – | `Extensions/ModuleEntitlementMiddleware.cs` | module entitlement middleware |
 | `ProtectedFilesMiddleware` | – | `Extensions/ProtectedFilesMiddleware.cs` | Radiology images and download files lie in the web folder, where every file is public. |
+| `RecordViewAudit` | IAsyncResultFilter | `Extensions/RecordViewAudit.cs` | Notes in the audit log who opened which patient record, so the hospital can find out about curious looks and can tell after an incident whose information was seen. |
+| `SafeHtmlExtensions` | – | `Extensions/SafeHtml.cs` | Shows text of the public website with its formatting, but without scripts, event handlers or forms, so the account of a website editor cannot be used to attack visitors or administrators. |
 | `SecurityHeadersExtensions` | – | `Extensions/SecurityHeadersMiddleware.cs` | Security middleware for enforcing HTTP security headers and protections. |
 | `RateLimitingMiddleware` | – | `Extensions/SecurityHeadersMiddleware.cs` | Rate limiting middleware to prevent brute force attacks and DDoS. |
 | `InputValidationMiddleware` | – | `Extensions/SecurityHeadersMiddleware.cs` | Input validation middleware for sanitizing and validating request data. |
@@ -1463,6 +1499,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 79 |
-| Actions | 713 |
-| Service classes | 134 |
+| Controllers | 80 |
+| Actions | 729 |
+| Service classes | 145 |

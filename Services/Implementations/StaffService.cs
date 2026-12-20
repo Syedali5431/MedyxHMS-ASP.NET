@@ -360,7 +360,7 @@ namespace MedyxHMS.Services.Implementations
             }
 
             staff.IsActive = true;
-            staff.User.IsActive = true;
+            if (staff.User != null) staff.User.IsActive = true;
 
             await _context.SaveChangesAsync();
 
@@ -379,7 +379,12 @@ namespace MedyxHMS.Services.Implementations
             }
 
             staff.IsActive = false;
-            staff.User.IsActive = false;
+            // Staff without a login have no account. The new stamp ends running sessions.
+            if (staff.User != null)
+            {
+                staff.User.IsActive = false;
+                staff.User.SecurityStamp = Guid.NewGuid().ToString("N");
+            }
 
             await _context.SaveChangesAsync();
 

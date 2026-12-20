@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Data;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.Data;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Implementations;
 using MedyxHMS.Services.Interfaces;
@@ -147,7 +148,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError("", $"Error creating lab test: {ex.Message}");
+                ModelState.AddModelError("", $"Error creating lab test: {ex.ForUser()}");
                 return View(model);
             }
         }
@@ -185,7 +186,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError("", $"Error updating lab test: {ex.Message}");
+                ModelState.AddModelError("", $"Error updating lab test: {ex.ForUser()}");
                 return View(model);
             }
         }
@@ -206,7 +207,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error deleting lab test: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error deleting lab test: {ex.ForUser()}";
                 return RedirectToAction(nameof(Index));
             }
         }
@@ -271,7 +272,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError("", $"Error ordering lab test: {ex.Message}");
+                ModelState.AddModelError("", $"Error ordering lab test: {ex.ForUser()}");
                 var patients = await _patientService.GetAllPatientsAsync();
                 var tests = await _labService.GetActiveLabTestsAsync();
                 ViewBag.Patients = patients;
@@ -374,7 +375,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError("", $"Error updating lab result: {ex.Message}");
+                ModelState.AddModelError("", $"Error updating lab result: {ex.ForUser()}");
                 return View(model);
             }
         }
@@ -394,7 +395,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = $"Error: {ex.Message}" });
+                return Json(new { success = false, message = $"Error: {ex.ForUser()}" });
             }
         }
 
@@ -420,7 +421,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error deleting lab result: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error deleting lab result: {ex.ForUser()}";
                 return RedirectToAction(nameof(Results));
             }
         }

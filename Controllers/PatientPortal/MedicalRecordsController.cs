@@ -1,4 +1,5 @@
-﻿using MedyxHMS.DTOs;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.DTOs;
 using MedyxHMS.Services.Implementations;
 using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
@@ -76,7 +77,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error loading medical records: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error loading medical records: {ex.ForUser()}";
                 return View(new PatientPortalMedicalRecordsViewModel());
             }
         }
@@ -170,7 +171,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error loading prescriptions: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error loading prescriptions: {ex.ForUser()}";
                 return View(new PatientPortalPrescriptionsViewModel());
             }
         }
@@ -229,7 +230,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error loading pathology results: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error loading pathology results: {ex.ForUser()}";
                 return View(new PatientPortalTestResultsViewModel { TestTypeFilter = "Pathology" });
             }
         }
@@ -288,7 +289,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error loading radiology results: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error loading radiology results: {ex.ForUser()}";
                 return View(new PatientPortalTestResultsViewModel { TestTypeFilter = "Radiology" });
             }
         }
