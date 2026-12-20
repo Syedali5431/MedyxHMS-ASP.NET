@@ -87,10 +87,11 @@ The old assistant gave fixed or wrong answers and was designed for an outside se
 | 25 | Mail password links and SMS texts kept readable in logs | Security |
 | 26 | Build check named a project that does not exist | No automatic check |
 | 27 | Dead code, old build logs, unused settings | Maintenance |
+| 28 | On a Linux server the mobile app got a logo address without the website name | Logo missing in the app |
 
 ## 9. Bugs resolved
 
-All 27. No known fault was left open on purpose; limits of the program are in section 14.
+All 28. No known fault was left open on purpose; limits of the program are in section 14.
 
 ## 10. Tests executed and 11. Test results
 

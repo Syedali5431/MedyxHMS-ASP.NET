@@ -57,10 +57,12 @@ Other checks:
 
 ## 4. Failures during the work
 
-Failures found faults in the program: the 27 of [FINAL_IMPLEMENTATION_REPORT.md](FINAL_IMPLEMENTATION_REPORT.md), section 8. A few times the test itself was wrong and was corrected, for example:
+Failures found faults in the program: the 28 of [FINAL_IMPLEMENTATION_REPORT.md](FINAL_IMPLEMENTATION_REPORT.md), section 8. A few times the test itself was wrong and was corrected, for example:
 
 - The portal test opened a page without its number and expected a success.
 - In the last round the patient journey failed at admission (42 passed, 13 failed) because patients of earlier test runs filled every bed. The test now sends its own old patients home first. The repeat passed completely.
+
+- The first build on GitHub, which runs on Linux, failed in one mobile test (logo address, fault 28). It had only been run on Windows before. The program was corrected, not the test.
 
 No test was removed or weakened to get a good result.
 
