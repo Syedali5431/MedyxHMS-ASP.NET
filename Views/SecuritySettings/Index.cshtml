@@ -35,11 +35,16 @@
                             <label class="form-check-label fw-semibold" for="reqMfa">Require two-step login for Admin and SuperAdmin</label>
                             <div class="form-text">Administrators must set up an authenticator app (Google/Microsoft Authenticator, Authy) and enter its 6-digit code at every sign-in. Other staff can still switch it on in their profile.</div>
                         </div>
+                        <div class="mb-3 form-check">
+                            <input asp-for="Policy.RequireMfaForStaff" type="checkbox" class="form-check-input" id="reqMfaStaff" />
+                            <label class="form-check-label fw-semibold" for="reqMfaStaff">Require two-step login for all staff</label>
+                            <div class="form-text">Recommended when the system can be reached over the internet: everybody who can open patient records then needs their phone to sign in. Each person sets it up at the next sign-in.</div>
+                        </div>
                         <div class="mb-3">
                             <label asp-for="Policy.MfaExemptUserNames" class="form-label fw-semibold"></label>
                             <input asp-for="Policy.MfaExemptUserNames" class="form-control" placeholder="Empty = every administrator uses two-step login" maxlength="500" />
                             <span asp-validation-for="Policy.MfaExemptUserNames" class="text-danger small"></span>
-                            <div class="form-text">User names (comma-separated) of <strong>test accounts</strong> that sign in with their password only, even with the Admin role. Not possible for SuperAdmin accounts. Leave empty on a live system.</div>
+                            <div class="form-text">User names (comma-separated) of <strong>test accounts</strong> that sign in with their password only, even with the Admin role. Not possible for SuperAdmin accounts. Over the internet they need two-step login like everybody else. Leave empty on a live system.</div>
                         </div>
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">

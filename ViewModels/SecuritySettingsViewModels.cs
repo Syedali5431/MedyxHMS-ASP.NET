@@ -10,6 +10,10 @@ namespace MedyxHMS.ViewModels
         [Display(Name = "Require two-step login for Admin and SuperAdmin")]
         public bool RequireMfaForAdmins { get; set; } = true;
 
+        /// <summary>Every staff account must set up and use two-step login.</summary>
+        [Display(Name = "Require two-step login for all staff")]
+        public bool RequireMfaForStaff { get; set; }
+
         /// <summary>Signed-in users are signed out after this many minutes without activity.</summary>
         [Display(Name = "Sign-in timeout (minutes of inactivity)")]
         public int SessionTimeoutMinutes { get; set; } = 30;

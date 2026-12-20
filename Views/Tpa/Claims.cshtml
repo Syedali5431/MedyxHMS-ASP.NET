@@ -14,9 +14,11 @@
         </div>
         <div class="d-flex gap-2">
             <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Providers</a>
+            @if (await Nav.CanAccessAsync("/Tpa/CreateClaim")) {
             <a asp-action="CreateClaim" class="btn btn-primary btn-sm">
                 <i class="fas fa-plus me-1"></i>New Claim
             </a>
+            }
         </div>
     </div>
 

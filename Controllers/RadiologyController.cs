@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Models;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -128,7 +129,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError("", $"Error creating radiology test: {ex.Message}");
+                ModelState.AddModelError("", $"Error creating radiology test: {ex.ForUser()}");
                 return View(model);
             }
         }
@@ -166,7 +167,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError("", $"Error updating radiology test: {ex.Message}");
+                ModelState.AddModelError("", $"Error updating radiology test: {ex.ForUser()}");
                 return View(model);
             }
         }
@@ -187,7 +188,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error deleting radiology test: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error deleting radiology test: {ex.ForUser()}";
                 return RedirectToAction(nameof(Index));
             }
         }
@@ -252,7 +253,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError("", $"Error ordering radiology test: {ex.Message}");
+                ModelState.AddModelError("", $"Error ordering radiology test: {ex.ForUser()}");
                 var patients = await _patientService.GetAllPatientsAsync();
                 var tests = await _radiologyService.GetActiveRadiologyTestsAsync();
                 ViewBag.Patients = patients;
@@ -304,7 +305,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError("", $"Error updating radiology result: {ex.Message}");
+                ModelState.AddModelError("", $"Error updating radiology result: {ex.ForUser()}");
                 return View(model);
             }
         }
@@ -324,7 +325,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = $"Error: {ex.Message}" });
+                return Json(new { success = false, message = $"Error: {ex.ForUser()}" });
             }
         }
 
@@ -344,7 +345,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error deleting radiology result: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error deleting radiology result: {ex.ForUser()}";
                 return RedirectToAction(nameof(Results));
             }
         }
@@ -373,7 +374,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = $"Error uploading image: {ex.Message}" });
+                return Json(new { success = false, message = $"Error uploading image: {ex.ForUser()}" });
             }
         }
 

@@ -103,8 +103,11 @@ namespace MedyxHMS.ViewModels
         public int TotalBills { get; set; }
     }
 
+    public record ActiveStaffLine(string Id, string Name, string? Designation, int Actions);
+
     public class StaffDeleteViewModel
     {
+        public int UpcomingAppointments { get; set; }
         public StaffDto Staff { get; set; } = new StaffDto();
 
         // Impact assessment
@@ -169,7 +172,7 @@ namespace MedyxHMS.ViewModels
         // Staff activity summary
         public int TotalLoginsToday { get; set; }
         public int ActiveUsersNow { get; set; }
-        public List<string> TopActiveUsers { get; set; } = new List<string>();
+        public List<ActiveStaffLine> TopActiveUsers { get; set; } = new();
     }
 
     public class StaffImportViewModel

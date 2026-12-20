@@ -139,7 +139,6 @@ namespace MedyxHMS.Services.Interfaces
         // Doctor Information
         Task<IEnumerable<Doctor>> GetAvailableDoctorsForBookingAsync(string? departmentFilter = null);
         Task<Doctor?> GetDoctorDetailsAsync(int doctorId);
-        Task<List<DoctorAvailability>> GetDoctorAvailabilityAsync(string doctorId);
         
         // Patient Notifications
         Task<IEnumerable<Notification>> GetPatientNotificationsAsync(string patientId);

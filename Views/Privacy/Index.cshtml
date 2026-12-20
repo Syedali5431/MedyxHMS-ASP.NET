@@ -1,0 +1,73 @@
+@model MedyxHMS.Controllers.PrivacyPage
+@{
+    ViewData["Title"] = "Privacy";
+    var open = Model.Requests.Count(r => r.IsOpen);
+}
+<div class="container-fluid py-3">
+    <h1 class="h3 mb-1">Privacy</h1>
+    <p class="text-muted">Requests of patients about their information, the register of data breaches, and the contact shown in the <a href="/Home/Privacy" target="_blank" rel="noopener">privacy policy</a>.</p>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between"><strong>Requests of patients</strong><span class="badge bg-@(open > 0 ? "warning text-dark" : "success")">@open open</span></div>
+        <div class="card-body">
+            <p class="small text-muted">Answer within @PrivacyRequest.DaysToAnswer days. Check who is asking before you give out information. Let a doctor read the copy first when it could endanger the patient or concerns another person.</p>
+            @if (Model.Requests.Count == 0) { <p class="mb-0">No requests yet. Patients send them in the portal under Settings, Privacy.</p> }
+            @foreach (var r in Model.Requests)
+            {
+                <div class="border rounded p-3 mb-3">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <div><strong>@r.Kind</strong> · @r.Patient.FirstName @r.Patient.LastName (@r.Patient.PatientId)</div>
+                        <div class="small @(r.IsOpen && r.DueAt < DateTime.Today ? "text-danger fw-bold" : "text-muted")">Received @r.ReceivedAt.ToString("dd MMM yyyy") · @(r.IsOpen ? "answer by " + r.DueAt.ToString("dd MMM yyyy") : r.Status + " " + r.AnsweredAt?.ToString("dd MMM yyyy") + " by " + r.AnsweredBy)</div>
+                    </div>
+                    <p class="my-2" style="white-space:pre-wrap">@r.Details</p>
+                    @if (r.IsOpen)
+                    {
+                        <form asp-action="Answer" method="post" class="row g-2 align-items-end">
+                            <input type="hidden" name="id" value="@r.Id" />
+                            <div class="col-md-7"><label class="form-label small" for="answer@(r.Id)">Answer for the patient</label><textarea class="form-control" id="answer@(r.Id)" name="answer" rows="2" maxlength="3000">@r.Answer</textarea></div>
+                            <div class="col-md-3"><label class="form-label small" for="status@(r.Id)">Status</label>
+                                <select class="form-select" id="status@(r.Id)" name="status">@foreach (var s in PrivacyRequest.Statuses.Skip(1)) { <option selected="@(s == r.Status)">@s</option> }</select></div>
+                            <div class="col-md-2"><button class="btn btn-primary w-100">Save</button></div>
+                        </form>
+                        <form asp-action="CopyOfRecord" method="post" class="mt-2"><input type="hidden" name="id" value="@r.Id" /><button class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-excel me-1"></i>Copy of the whole record</button></form>
+                    }
+                    else if (r.Answer.Length > 0) { <div class="small" style="white-space:pre-wrap"><strong>Answer:</strong> @r.Answer</div> }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center"><strong>Data breaches</strong><a asp-action="Breach" class="btn btn-sm btn-danger">Record a breach</a></div>
+        <div class="card-body">
+            <p class="small text-muted">Record every suspected loss, theft or wrong disclosure of personal information the same day. Finish the assessment within @DataBreach.DaysToAssess days. If serious harm is likely, tell the regulator and the people concerned as soon as possible.</p>
+            @if (Model.Breaches.Count == 0) { <p class="mb-0">Nothing recorded.</p> }
+            else
+            {
+                <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Found</th><th>Title</th><th>People</th><th>Assessment</th><th>State</th></tr></thead>
+                    <tbody>@foreach (var b in Model.Breaches)
+                    {
+                        <tr><td>@b.FoundAt.ToString("dd MMM yyyy")</td><td><a asp-action="Breach" asp-route-id="@b.Id">@b.Title</a></td><td>@(b.PeopleConcerned == 0 ? "not known" : b.PeopleConcerned.ToString())</td><td>@b.Harm</td>
+                            <td>@if (b.ClosedAt != null) { <span class="badge bg-success">Closed</span> } else if (b.MustTell) { <span class="badge bg-danger">People and regulator must be told</span> }
+                                else if (b.Harm == DataBreach.HarmChoices[0]) { <span class="badge bg-@(b.AssessBy < DateTime.Today ? "danger" : "warning text-dark")">Assess by @b.AssessBy.ToString("dd MMM yyyy")</span> } else { <span class="badge bg-secondary">Open</span> }</td></tr>
+                    }</tbody>
+                </table></div>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white"><strong>Privacy policy</strong></div>
+        <div class="card-body">
+            <form asp-action="Contact" method="post" class="row g-3">
+                <div class="col-md-4"><label class="form-label" for="contactName">Who answers privacy questions</label><input class="form-control" id="contactName" name="contactName" maxlength="150" value="@Model.Contact.ContactName" /></div>
+                <div class="col-md-4"><label class="form-label" for="contactEmail">E-mail</label><input class="form-control" type="email" id="contactEmail" name="contactEmail" maxlength="200" value="@Model.Contact.Email" /></div>
+                <div class="col-md-4"><label class="form-label" for="contactPhone">Phone</label><input class="form-control" id="contactPhone" name="contactPhone" maxlength="50" value="@Model.Contact.Phone" /></div>
+                <div class="col-12"><label class="form-label" for="policyText">The hospital's own additions (shown first)</label><textarea class="form-control" id="policyText" name="policyText" rows="5" maxlength="20000">@Model.Contact.OwnText</textarea>
+                    <div class="form-text">The page describes what this program does with information. The hospital must check it and add its own rules, for example which companies it works with.</div></div>
+                <div class="col-12"><button class="btn btn-primary">Save</button></div>
+            </form>
+        </div>
+    </div>
+</div>

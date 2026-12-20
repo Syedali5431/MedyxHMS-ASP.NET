@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Models;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -45,7 +46,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
 
             return RedirectToAction(nameof(Index));
@@ -86,7 +87,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError(string.Empty, ex.Message);
+                ModelState.AddModelError(string.Empty, ex.ForUser());
                 ViewBag.Patients = await _patientService.GetAllPatientsAsync();
                 ViewBag.Inventory = await _bloodBankService.GetStockForIssueAsync();
                 return View(model);

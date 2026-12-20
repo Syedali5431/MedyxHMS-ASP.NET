@@ -1,3 +1,4 @@
+using MedyxHMS.Extensions;
 using MedyxHMS.Data;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
@@ -125,7 +126,7 @@ namespace MedyxHMS.Controllers
             }
             catch (MedyxHMS.Services.Clinical.ClinicalException ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = ex.ForUser();
             }
             return RedirectToAction(nameof(Claims));
         }

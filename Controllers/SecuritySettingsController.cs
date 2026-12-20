@@ -94,8 +94,8 @@ namespace MedyxHMS.Controllers
             var before = await _policy.GetPolicyAsync();
             await _policy.SavePolicyAsync(policy, User.Identity?.Name);
             await _audit.LogActivityAsync(CurrentUserId, "UPDATE", "SecurityPolicy", "Security",
-                $"MFA admins: {before.RequireMfaForAdmins}, timeout: {before.SessionTimeoutMinutes} min, retention: {before.AuditLogRetentionDays} days, backup folder: {before.BackupFolder}, without two-step login: {before.MfaExemptUserNames}",
-                $"MFA admins: {policy.RequireMfaForAdmins}, timeout: {policy.SessionTimeoutMinutes} min, retention: {policy.AuditLogRetentionDays} days, backup folder: {policy.BackupFolder}, without two-step login: {policy.MfaExemptUserNames}");
+                $"MFA admins: {before.RequireMfaForAdmins}, MFA all staff: {before.RequireMfaForStaff}, timeout: {before.SessionTimeoutMinutes} min, retention: {before.AuditLogRetentionDays} days, backup folder: {before.BackupFolder}, without two-step login: {before.MfaExemptUserNames}",
+                $"MFA admins: {policy.RequireMfaForAdmins}, MFA all staff: {policy.RequireMfaForStaff}, timeout: {policy.SessionTimeoutMinutes} min, retention: {policy.AuditLogRetentionDays} days, backup folder: {policy.BackupFolder}, without two-step login: {policy.MfaExemptUserNames}");
 
             TempData["SuccessMessage"] = "Security settings saved. The new sign-in timeout applies from the next sign-in or page visit.";
             return RedirectToAction(nameof(Index));

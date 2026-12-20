@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Data;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.Data;
 using MedyxHMS.DTOs;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
@@ -241,7 +242,7 @@ namespace MedyxHMS.Controllers
                 catch (InvalidOperationException ex)
                 {
                     // Not enough stock, or a medicine of another hospital's pharmacy: show the reason on the form.
-                    ModelState.AddModelError("Prescription.Quantity", ex.Message);
+                    ModelState.AddModelError("Prescription.Quantity", ex.ForUser());
                     return await CreateFormAgainAsync(model);
                 }
 

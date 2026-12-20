@@ -1,4 +1,5 @@
-﻿using MedyxHMS.DTOs;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.DTOs;
 using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -68,7 +69,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error loading bills: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error loading bills: {ex.ForUser()}";
                 return View(new PatientPortalBillsViewModel());
             }
         }
@@ -219,7 +220,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error downloading bill: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error downloading bill: {ex.ForUser()}";
                 return RedirectToAction("Details", new { id });
             }
         }

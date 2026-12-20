@@ -11,8 +11,11 @@ namespace MedyxHMS.Services.Implementations
     {
         private readonly ApplicationDbContext _context;
 
-        public SystemNotificationService(ApplicationDbContext context)
+        private readonly IEmailNotificationProvider? _email;
+
+        public SystemNotificationService(ApplicationDbContext context, IEmailNotificationProvider? email = null)
         {
+            _email = email;
             _context = context;
         }
 
@@ -25,6 +28,11 @@ namespace MedyxHMS.Services.Implementations
             // UserId "demo-patient"). Such a notification can never be delivered and would violate the
             // foreign key, failing the bill/lab action that triggered it, so skip it.
             if (!await _context.Users.AnyAsync(u => u.Id == userId))
+                return;
+
+            // Patients choose in the portal what they want to be told about; staff always get every notice.
+            var wishes = await _context.PatientPreferences.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == userId);
+            if (!MedyxHMS.Services.Privacy.PatientDataService.Wants(wishes, type ?? string.Empty))
                 return;
 
             _context.SystemNotifications.Add(new SystemNotification
@@ -41,6 +49,18 @@ namespace MedyxHMS.Services.Implementations
             });
 
             await _context.SaveChangesAsync();
+
+            if (wishes?.EmailNotifications == true && _email != null)
+            {
+                // No medical details: e-mail is not a safe place for them.
+                try
+                {
+                    var address = await _context.Users.Where(u => u.Id == userId).Select(u => u.Email).FirstOrDefaultAsync();
+                    if (!string.IsNullOrWhiteSpace(address))
+                        await _email.SendAsync(address, "News in your patient portal", "There is something new for you in the patient portal of the hospital. Please sign in to read it.\n\nYou can switch off this e-mail in the portal under Settings.");
+                }
+                catch (Exception ex) { Serilog.Log.Warning(ex, "The e-mail about a portal notice could not be sent"); }
+            }
         }
 
         public async Task<int> NotifyRolesAsync(IEnumerable<string> roles, string title, string message, string type, string relatedEntityType, string relatedEntityId)

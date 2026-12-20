@@ -87,7 +87,7 @@
                     <div class="form-check mb-3">
                         <input asp-for="AcceptTerms" class="form-check-input" />
                         <label asp-for="AcceptTerms" class="form-check-label">
-                            I accept the <a href="#" target="_blank">Terms and Conditions</a>
+                            I accept the <a href="/Home/Terms" target="_blank" rel="noopener">Terms and Conditions</a> and have read the <a href="/Home/Privacy" target="_blank" rel="noopener">privacy policy</a>
                         </label>
                         <span asp-validation-for="AcceptTerms" class="text-danger small d-block"></span>
                     </div>

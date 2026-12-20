@@ -4,6 +4,8 @@
 
 **247 rule tests and 392 browser checks passed, 0 failed, 0 skipped** on the final code of 2026-12-20.
 
+> **Second round, 2026-12-21:** the security and privacy repairs, 263 rule tests and 405 browser checks, plus a run that presses every button and sends every form in ten roles; 0 failed at the end. Method and gaps: [SECURITY-AND-PRIVACY-AUSTRALIA.md, section 4](SECURITY-AND-PRIVACY-AUSTRALIA.md#4-what-was-tested). The figures below are the first round.
+
 ## 1. How it was tested
 
 - The program ran on Windows 11 with SQL Server Express against `MedyxHMS_Upgrade`, a restored copy of the database. The live database was not used.

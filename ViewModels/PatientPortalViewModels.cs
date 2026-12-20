@@ -254,7 +254,7 @@ namespace MedyxHMS.ViewModels
         public string Email { get; set; }
 
         [Required(ErrorMessage = "New password is required")]
-        [StringLength(100, MinimumLength = 8, ErrorMessage = "Password must be at least 8 characters long")]
+        [StringLength(100, MinimumLength = 12, ErrorMessage = "Password must be at least 12 characters long")]
         [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
             ErrorMessage = "Password must contain at least one uppercase letter, one lowercase letter, and one number")]
         [DataType(DataType.Password)]
@@ -276,28 +276,6 @@ namespace MedyxHMS.ViewModels
     public class PatientPortalSettingsViewModel
     {
         public PatientPortalDto Patient { get; set; } = new();
-        public NotificationPreferences NotificationPreferences { get; set; } = new();
-        public bool EmailNotifications { get; set; } = true;
-        public bool SMSNotifications { get; set; } = true;
-        public bool AppointmentReminders { get; set; } = true;
-        public bool TestResultNotifications { get; set; } = true;
-        public bool BillNotifications { get; set; } = true;
-        public string LanguagePreference { get; set; } = "en";
-        public string TimeZone { get; set; } = "UTC";
-        public string PreferredLanguage
-        {
-            get => LanguagePreference;
-            set => LanguagePreference = value;
-        }
-        public string PreferredTimezone
-        {
-            get => TimeZone;
-            set => TimeZone = value;
-        }
-        public List<string> AvailableLanguages => new() { "en", "es", "fr", "de", "hi", "ar" };
-        public List<string> AvailableTimeZones => new()
-        {
-            "UTC", "EST", "CST", "MST", "PST", "GMT", "CET", "IST", "JST", "AEST"
-        };
+        public MedyxHMS.Models.PatientPreference Notices { get; set; } = new();
     }
 }

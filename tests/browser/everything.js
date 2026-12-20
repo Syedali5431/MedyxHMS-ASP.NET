@@ -1,0 +1,119 @@
+// Goes through the whole program as one role: opens every page it can reach by links, presses every button that does not
+// send a form, and then sends every form with plausible values. Reports pages that fail, buttons that do nothing and
+// forms that end in a server error. Changes many records: only for a test copy (see common.js).
+//   ROLES=admin,doctor node everything.js      PAGES=400 limits the pages per role
+const fs = require('fs'), path = require('path');
+const { base, open, signIn, check, finish, visit } = require('./common');
+const roles = (process.env.ROLES || 'doctor,nurse,receptionist,accountant,pharmacist,lab,pathologist,radiologist,patient,admin,superadmin').split(',');
+const limit = +(process.env.PAGES || 500);
+// Never pressed or sent: it would end the session, lock the test account or touch the machine.
+const skipUrl = /Logout|\/Account\/(ForceChangePassword|DisableMFA|EnableMFA|CompleteMFASetup|VerifyMFA)|Download|Export|Pdf|Excel|\/Backups?\b|PrintTest|\/uploads\/|Synthetic/i;
+const skipForm = /Logout|MFA|ChangePassword|ResetPassword|Backup|ModuleManagement|SecuritySettings|\/License|SelectHospital|\/Hospital\/Switch|Deactivate|\/Staff\/Delete|\/Account\/|TestConnection|Smtp|Printer|RunRetention|Purge|DeleteMyHistory|WithdrawConsent|SaveRole|UpdateRole|Permission|UserAccess|PatientPortal\/Account/i;
+const template = u => { const x = new URL(u, base); return x.pathname.replace(/\/\d+(?=\/|$)/g, '/#').replace(/\/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '/#').toLowerCase().replace(/\/$/, '') + '?' + [...x.searchParams.keys()].sort().join('&'); };
+
+async function pressAll(page, url, out) {
+  // Buttons and "#" links that do not send a form. A press counts when anything at all follows.
+  const mark = () => page.evaluate(() => {
+    let n = 0; const list = [];
+    for (const e of document.querySelectorAll('main button, main a[href="#"], main a:not([href]), main [onclick], main input[type=button], .content-wrapper button')) {
+      if (e.dataset.press) continue;
+      if (e.matches('.nav-link.active, .active[data-bs-toggle], [class*=fc-], [class*=fc-] *')) continue; // the open tab; the calendar's own buttons
+      const sends = e.matches('button') && e.form && (e.type === 'submit');
+      if (sends || e.disabled || e.closest('form[action*="Logout"]') || !e.offsetParent || e.matches('input[type=submit]') || e.matches('a[href]:not([href="#"])')) continue;
+      e.dataset.press = ++n; list.push([n, (e.innerText || e.title || e.getAttribute('aria-label') || e.id || e.className).trim().replace(/\s+/g, ' ').slice(0, 60), e.className + ' ' + (e.getAttribute('data-bs-dismiss') || '')]);
+    }
+    return list;
+  });
+  const key = template(url); let buttons = await mark(); const seen = new Set();
+  for (const [n, name, css] of buttons) {
+    const id = name.replace(/\d+/g, '#'); if (seen.has(id) || out.pressed.has(key + id)) continue; seen.add(id); out.pressed.add(key + id);
+    if (/Calendar/.test(url) && name === 'Today') continue; // it already shows today
+    if (/delete|remove|deactivate/i.test(name) && /\/Staff|\/Users|\/Hospital/.test(url)) continue;
+    let happened = false, said = '';
+    const yes = () => { happened = true; };
+    const dialog = d => { happened = true; said = d.message(); d.dismiss().catch(() => {}); };
+    page.on('dialog', dialog); page.on('request', yes); page.context().on('page', yes); page.on('download', yes);
+    const before = page.problems.length;
+    try {
+      await page.evaluate(() => {
+        window.__n = 0; window.print = () => { window.__n++; };
+        window.__o?.disconnect(); window.__o = new MutationObserver(m => { window.__n += m.length; }); window.__o.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+        window.__v = [...document.querySelectorAll('input,select,textarea')].map(e => e.value + e.checked).join('|'); window.__y = scrollY; window.__f = document.activeElement;
+      });
+      await page.locator(`[data-press="${n}"]`).click({ timeout: 2500 });
+      await page.waitForTimeout(250);
+      if (!happened) happened = await page.evaluate(() => window.__n === undefined || window.__n > 0 || window.__v !== [...document.querySelectorAll('input,select,textarea')].map(e => e.value + e.checked).join('|') || window.__y !== scrollY || (document.activeElement !== window.__f && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))).catch(() => true);
+      out.presses++;
+      if (!happened) out.dead.push(`${url} "${name}"`);
+      if (/would be implemented|not implemented|coming soon/i.test(said)) out.dead.push(`${url} "${name}" says: ${said.slice(0, 80)}`);
+      if (page.problems.slice(before).some(p => /429/.test(p))) { page.problems.length = before; await page.waitForTimeout(20000); }
+      if (page.problems.length > before) out.bad.push(`${url} "${name}": ${page.problems.slice(before).join('; ').slice(0, 250)}`);
+    } catch (e) { if (!/Timeout|intercepts|not visible|detached/.test(e.message)) out.bad.push(`${url} "${name}": ${e.message.split('\n')[0]}`); }
+    page.off('dialog', dialog); page.off('request', yes); page.context().off('page', yes); page.off('download', yes);
+    for (const p of page.context().pages()) if (p !== page) await p.close().catch(() => {});
+    page.problems.length = 0;
+    await visit(page, url); await mark();
+  }
+}
+
+// Sends one form from inside the page, like the browser does, and returns the status.
+const sendForm = (page, index) => page.evaluate(async index => {
+  const f = document.querySelectorAll('main form, .content-wrapper form')[index]; if (!f) return null;
+  const day = new Date(Date.now() + 864e5 * 3).toISOString().slice(0, 10);
+  for (const e of f.elements) {
+    if (!e.name || e.type === 'hidden' || e.disabled || e.type === 'file') continue;
+    if (e.tagName === 'SELECT') { if (!e.value) { const o = [...e.options].find(o => o.value); if (o) e.value = o.value; } continue; }
+    if (e.type === 'checkbox') continue; if (e.type === 'radio') { if (![...f.elements].some(x => x.name === e.name && x.checked)) e.checked = true; continue; }
+    if (e.value) continue;
+    e.value = { number: e.min && +e.min > 0 ? e.min : '1', date: day, 'datetime-local': day + 'T10:00', time: '10:00', email: 'synthetic@example.com', tel: '03001234567', url: 'https://example.com', month: day.slice(0, 7) }[e.type] ?? ('Synthetic ' + e.name.split('.').pop()).slice(0, e.maxLength > 0 ? e.maxLength : 60);
+  }
+  const body = new FormData(f), multi = f.enctype === 'multipart/form-data';
+  const r = await fetch(f.action, { method: 'POST', body: multi ? body : new URLSearchParams([...body].filter(([, v]) => typeof v === 'string')), headers: { Accept: 'text/html' } });
+  const t = await r.text(); const m = t.match(/<title>([^<]*)/);
+  return { status: r.status, url: r.url, title: m ? m[1].trim() : '', crash: /An unhandled exception|SqlException|NullReferenceException|See the inner exception|Object reference not set/.test(t) ? (t.match(/[^<>]{0,120}(SqlException|NullReferenceException|inner exception|Object reference not set)[^<>]{0,160}/) || [''])[0] : '' };
+}, index);
+
+(async () => {
+  const browser = await open(), report = {};
+  for (const role of roles) {
+    const out = report[role] = { pages: 0, presses: 0, forms: 0, bad: [], dead: [], pressed: new Set(), links: [] };
+    let page; try { page = await signIn(browser, role); } catch (e) { check(`${role}: sign in`, false, e.message); continue; }
+    const start = role === 'patient' ? ['/PatientPortal/Dashboard', '/PatientPortal/Settings', '/PatientPortal/Settings/Security'] : ['/'];
+    const from = {}, queue = [...start], seen = new Map(), forms = new Map();
+    const links = () => page.evaluate(() => [...document.querySelectorAll('a[href]')].map(a => ({ h: a.getAttribute('href'), t: a.innerText.trim().slice(0, 40), main: !!a.closest('main, footer, .content-wrapper'), does: !!(a.onclick || a.dataset.bsToggle || a.dataset.bsTarget || a.dataset.bsDismiss || a.getAttribute('role')) })));
+    while (queue.length && out.pages < limit) {
+      const url = queue.shift(), key = template(url);
+      if ((seen.get(key) || 0) >= 2) continue; seen.set(key, (seen.get(key) || 0) + 1);
+      page.problems.length = 0; let r;
+      try { r = await visit(page, url); } catch (e) { if (!/Download is starting|ERR_ABORTED/.test(e.message)) out.bad.push(`${url}: ${e.message.split('\n')[0]}`); continue; }
+      out.pages++;
+      const here = page.url().replace(base, '');
+      if (r.status() >= 400) out.bad.push(`${url}: status ${r.status()}`);
+      else if (/AccessDenied|FeatureLocked/.test(here)) out.bad.push(`${url}: offered but closed (${here.split('?')[0]}), from ${from[url]}`);
+      page.problems = page.problems.filter(p => !/429/.test(p)); if (page.problems.length) out.bad.push(`${url}: ${[...new Set(page.problems)].join('; ').slice(0, 300)}`);
+      const text = await page.evaluate(() => document.querySelector('main, .content-wrapper')?.innerText || document.body.innerText).catch(() => '');
+      const odd = text.match(/.{0,50}(coming soon|not implemented|will be implemented|placeholder|lorem ipsum|undefined|NaN\b|\[object Object\]|System\.Collections|Models\.[A-Z]\w+).{0,60}/i); if (odd && !/Chatbot|Audit/i.test(url)) out.bad.push(`${url}: text "${odd[0].trim()}"`);
+      for (const a of await links().catch(() => [])) {
+        if (a.h === '#' && !a.does && a.main) out.dead.push(`${url} link "${a.t}" goes nowhere`);
+        if (!a.h || /^(#|mailto:|tel:|javascript:|https?:)/i.test(a.h) && !a.h.startsWith(base)) continue;
+        const u = new URL(a.h, page.url()); const rel = u.pathname + u.search; if (!skipUrl.test(rel) && (seen.get(template(rel)) || 0) < 2) { from[rel] ??= `${here} "${a.t}"`; queue.push(rel); }
+      }
+      const found = await page.evaluate(() => [...document.querySelectorAll('main form, .content-wrapper form')]
+        // A dialog whose form gets its record from the button that opens it cannot be sent on its own.
+        .map((f, i) => [i, f.closest('.modal') && (!f.getAttribute('action') || [...f.querySelectorAll('input[type=hidden]')].some(h => /id$/i.test(h.name) && !h.value)) ? 'dialog' : f.method, f.action])).catch(() => []);
+      for (const [i, method, action] of found) if (method === 'post' && !skipForm.test(action) && !forms.has(template(action))) forms.set(template(action), [here, i]);
+      await pressAll(page, url, out).catch(e => out.bad.push(`${url}: pressing: ${e.message.split('\n')[0]}`));
+    }
+    for (const [key, [url, i]] of process.env.FORMS === '0' ? [] : forms) {
+      try {
+        await visit(page, url); const r = await sendForm(page, i); if (!r) continue; out.forms++;
+        if (r.status >= 500 || r.crash || [400, 404, 405, 415].includes(r.status)) out.bad.push(`form ${key} (on ${url}): ${r.status} ${r.crash.trim().slice(0, 260)}`);
+      } catch (e) { out.bad.push(`form ${key} (on ${url}): ${e.message.split('\n')[0]}`); }
+    }
+    out.dead = [...new Set(out.dead)]; out.bad = [...new Set(out.bad)]; delete out.pressed;
+    check(`${role}: ${out.pages} pages, ${out.presses} buttons pressed, ${out.forms} forms sent: all work`, !out.bad.length && !out.dead.length, `${out.bad.length} faults, ${out.dead.length} without effect`);
+    fs.mkdirSync(path.join(__dirname, 'results'), { recursive: true }); fs.writeFileSync(path.join(__dirname, 'results', `pressed-${role}.json`), JSON.stringify(out, null, 1));
+    await page.context().close();
+  }
+  await browser.close(); finish('everything' + (process.env.ROLES ? '-' + roles.join('_') : ''));
+})().catch(e => { console.error(e); process.exit(2); });

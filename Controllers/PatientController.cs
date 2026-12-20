@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Data;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.Data;
 using MedyxHMS.DTOs;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
@@ -259,7 +260,7 @@ namespace MedyxHMS.Controllers
                         "Patient",
                         "Failed",
                         null,
-                        $"Failed to create patient: {ex.Message}"
+                        $"Failed to create patient: {ex.ForUser()}"
                     );
                 }
                 catch
@@ -402,7 +403,7 @@ namespace MedyxHMS.Controllers
                     "Patient",
                     id.ToString(),
                     null,
-                    $"Failed to update patient: {ex.Message}"
+                    $"Failed to update patient: {ex.ForUser()}"
                 );
 
                 // Re-populate the current patient data
@@ -509,7 +510,7 @@ namespace MedyxHMS.Controllers
                     "Patient",
                     id.ToString(),
                     null,
-                    $"Failed to delete patient: {ex.Message}"
+                    $"Failed to delete patient: {ex.ForUser()}"
                 );
 
                 TempData["ErrorMessage"] = "An error occurred while deleting the patient. Please try again.";

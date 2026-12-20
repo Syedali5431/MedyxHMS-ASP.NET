@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Models;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -61,7 +62,7 @@ namespace MedyxHMS.Controllers
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError(string.Empty, ex.Message);
+                ModelState.AddModelError(string.Empty, ex.ForUser());
                 ViewBag.Patients = await _patientService.GetAllPatientsAsync();
                 return View(model);
             }

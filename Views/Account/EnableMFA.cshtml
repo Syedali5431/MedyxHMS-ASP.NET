@@ -15,7 +15,7 @@
                     {
                         <div class="alert alert-warning small">
                             <i class="fas fa-user-shield me-1"></i>
-                            <strong>Two-step login is required for administrator accounts.</strong>
+                            <strong>Two-step login is required for your account.</strong>
                             Set it up now to continue. You will need the 6-digit code from your authenticator app each time you sign in.
                         </div>
                     }
@@ -50,7 +50,7 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
     <script>
         new QRCode(document.getElementById("qrcode"), {
             text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model ?? string.Empty)),

@@ -42,7 +42,7 @@ This version adds 39 tables and 7 modules. It changes no existing table content.
 6. Check **Module Management**: Emergency, Nursing, Electronic Health Record, Roster, Procurement, Specialist Services and Quality are new. Switch off what the hospital does not use.
 7. Clinical set-up before use with patients: triage categories, alert rules and specialist forms must be entered and approved by qualified staff. Nothing medical is supplied.
 
-**Going back:** the old version ignores the new tables. Publish the old files again. Records made in the new modules stay in the database. Restore the backup only if you accept losing everything entered since.
+**Going back:** the old version ignores the new tables. Publish the old files again. Records made in the new modules stay in the database. Since 21 December 2026 two-step keys and provider passwords are encrypted, and older versions cannot read them: after going back, two-step sign-in must be set up again and the provider passwords entered again. Restore the backup only if you accept losing everything entered since.
 
 **Licence:** existing licences stay valid. The new modules are covered by the module they extend (`ModuleEntitlementMiddleware.LicensedThrough`), so the vendor tool MedyxHMS-Lic needs no change.
 
@@ -61,7 +61,7 @@ Without it the assistant answers with the help texts as written, in English.
 
 ## Backups
 
-**System Management > Security & Backups** makes a verified copy on the database server. It is not a schedule: plan daily backups with SQL Server Agent or Windows Task Scheduler, keep one copy on another machine, and practise a restore. Back up `App_Data` (patient documents, generated reports) and `wwwroot/uploads` together with the database.
+**System Management > Security & Backups** makes a verified copy on the database server. It is not a schedule: plan daily backups with SQL Server Agent or Windows Task Scheduler, keep one copy on another machine, and practise a restore. Back up `App_Data` (patient documents, generated reports, and `keys`, without which stored secrets cannot be read) and `wwwroot/uploads` together with the database.
 
 ## Cutover Strategy
 

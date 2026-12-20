@@ -1022,6 +1022,9 @@ namespace MedyxHMS.Controllers
             return View(vm);
         }
 
+        private async Task<bool> MayManageAccountAsync(ApplicationUser target) =>
+            target.Id != _userManager.GetUserId(User) && (User.IsInRole("SuperAdmin") || !await _userManager.IsInRoleAsync(target, "SuperAdmin"));
+
         [HttpPost]
         [Authorize(Roles = "SuperAdmin,Admin")]
         public async Task<IActionResult> MarkUserInactive(string userId, string? reason = "")
@@ -1032,8 +1035,13 @@ namespace MedyxHMS.Controllers
                 return Json(new { success = false, message = "User not found." });
             }
 
+            if (!await MayManageAccountAsync(user))
+                return Json(new { success = false, message = "You cannot switch off your own account or an account above yours." });
+
             user.IsActive = false;
             await _userManager.UpdateAsync(user);
+            // Ends running sessions of this account within a minute.
+            await _userManager.UpdateSecurityStampAsync(user);
 
             // Log audit entry
             _context.AuditLogs.Add(new AuditLog
@@ -1065,10 +1073,15 @@ namespace MedyxHMS.Controllers
                 return Json(new { success = false, message = "User not found." });
             }
 
-            // Generate temporary password and password reset token
+            if (!await MayManageAccountAsync(user))
+                return Json(new { success = false, message = "Only a SuperAdmin can switch on the account of a SuperAdmin." });
+
+            // The temporary password works for one sign-in: the person must choose their own password then.
             var tempPassword = GenerateTemporaryPassword();
-            var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
-            var resetCode = System.Web.HttpUtility.UrlEncode(resetToken);
+            var reset = await _userManager.ResetPasswordAsync(user, await _userManager.GeneratePasswordResetTokenAsync(user), tempPassword);
+            if (!reset.Succeeded)
+                return Json(new { success = false, message = string.Join(" ", reset.Errors.Select(e => e.Description)) });
+            await HttpContext.RequestServices.GetRequiredService<MedyxHMS.Services.Security.SignInGuard>().RequirePasswordChangeAsync(user);
 
             // Activate user
             user.IsActive = true;
@@ -1090,15 +1103,14 @@ namespace MedyxHMS.Controllers
             });
             await _context.SaveChangesAsync();
 
-            _logger.LogInformation("User {UserId} ({Email}) activated by {Actor}. Reset token generated.", userId, user.Email, User.Identity?.Name);
+            _logger.LogInformation("User {UserId} ({Email}) activated by {Actor} with a temporary password.", userId, user.Email, User.Identity?.Name);
 
-            // Return reset token and temp password for display/email
+            // Shown once to the administrator, who passes it on in person or by phone.
             return Json(new
             {
                 success = true,
-                message = $"User '{user.Email}' has been activated. Password reset required.",
-                tempPassword = tempPassword,
-                resetCode = resetCode,
+                message = $"User '{user.Email}' has been activated with a temporary password.",
+                tempPassword,
                 email = user.Email
             });
         }
@@ -1282,17 +1294,14 @@ namespace MedyxHMS.Controllers
             };
         }
 
-        private static string GenerateTemporaryPassword(int length = 12)
+        private static string GenerateTemporaryPassword(int length = 14)
         {
-            const string validChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%";
-            var randomBytes = new byte[length];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(randomBytes);
-            var result = new StringBuilder(length);
-            foreach (byte b in randomBytes)
-            {
-                result.Append(validChars[b % validChars.Length]);
-            }
-            return result.ToString();
+            // No characters that look alike (l, 1, I, O, 0); every needed kind of character is there.
+            const string lower = "abcdefghijkmnpqrstuvwxyz", upper = "ABCDEFGHJKLMNPQRSTUVWXYZ", digits = "23456789";
+            char Pick(string from) => from[System.Security.Cryptography.RandomNumberGenerator.GetInt32(from.Length)];
+            var characters = Enumerable.Range(0, length).Select(i => Pick((i % 4) switch { 0 => upper, 3 => digits, _ => lower })).ToArray();
+            System.Security.Cryptography.RandomNumberGenerator.Shuffle(characters.AsSpan());
+            return new string(characters);
         }
     }
 }

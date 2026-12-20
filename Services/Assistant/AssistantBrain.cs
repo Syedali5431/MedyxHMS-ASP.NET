@@ -44,7 +44,7 @@ namespace MedyxHMS.Services.Assistant
 
         public AssistantBrain(HelpIndex index) => _index = index;
 
-        private static Regex Pattern(string text) => new(text, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(200));
+        private static Regex Pattern(string text) => new(text, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromSeconds(2));
 
         private static readonly Regex NotSaving = Pattern(@"\b(not|n['’]?t|cannot|fail\w*|unable|refus\w*|nothing|error\w*)\b.{0,40}\b(sav\w*|submit\w*|creat\w*|stor\w*)|\b(sav\w*|submit\w*|form)\b.{0,40}\b(not|n['’]?t|fail\w*|nothing|error\w*)\b|n['’]?t (it |the form |this form |this )?(sav|submit)");
         private static readonly Regex AboutThisPage = Pattern(@"\b(this|current) (page|screen|form|window)\b|\bwhere am i\b|\bwhat can i do here\b|\bthese fields\b|^\s*(help|explain)( me)?( here)?\s*[.!?]*$");

@@ -385,7 +385,7 @@
 
         (function init() {
             try {
-                const initial = @Html.Raw(Model.FieldsJson);
+                const initial = @Html.Raw((Model.FieldsJson ?? "[]").Replace("<", "\\u003c"));
                 if (Array.isArray(initial)) {
                     fields = initial.map((f, i) => ({
                         id: i + 1,

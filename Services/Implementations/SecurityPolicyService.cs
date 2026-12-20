@@ -14,6 +14,7 @@ namespace MedyxHMS.Services.Implementations
     {
         private const string Category = "Security";
         public const string KeyRequireMfa = "Security:RequireMfaForAdmins";
+        public const string KeyRequireMfaStaff = "Security:RequireMfaForStaff";
         public const string KeyTimeout = "Security:SessionTimeoutMinutes";
         public const string KeyRetention = "Security:AuditLogRetentionDays";
         public const string KeyBackupFolder = "Security:BackupFolder";
@@ -53,6 +54,7 @@ namespace MedyxHMS.Services.Implementations
             var policy = new SecurityPolicy
             {
                 RequireMfaForAdmins = !bool.TryParse(values.GetValueOrDefault(KeyRequireMfa), out var mfa) || mfa,
+                RequireMfaForStaff = bool.TryParse(values.GetValueOrDefault(KeyRequireMfaStaff), out var all) && all,
                 SessionTimeoutMinutes = NormalizeTimeout(int.TryParse(values.GetValueOrDefault(KeyTimeout), out var t) ? t : defaults.SessionTimeoutMinutes),
                 AuditLogRetentionDays = int.TryParse(values.GetValueOrDefault(KeyRetention), out var r) ? NormalizeRetention(r) : defaults.AuditLogRetentionDays,
                 BackupFolder = values.GetValueOrDefault(KeyBackupFolder) ?? string.Empty,
@@ -66,6 +68,7 @@ namespace MedyxHMS.Services.Implementations
         public async Task SavePolicyAsync(SecurityPolicy policy, string? modifiedBy)
         {
             await UpsertAsync(KeyRequireMfa, policy.RequireMfaForAdmins.ToString().ToLowerInvariant(), "bool", "Admins and SuperAdmins must use two-step login", modifiedBy);
+            await UpsertAsync(KeyRequireMfaStaff, policy.RequireMfaForStaff.ToString().ToLowerInvariant(), "bool", "All staff must use two-step login", modifiedBy);
             await UpsertAsync(KeyTimeout, NormalizeTimeout(policy.SessionTimeoutMinutes).ToString(), "int", "Sign-in timeout in minutes of inactivity", modifiedBy);
             await UpsertAsync(KeyRetention, NormalizeRetention(policy.AuditLogRetentionDays).ToString(), "int", "Days to keep audit logs (0 = forever)", modifiedBy);
             await UpsertAsync(KeyBackupFolder, (policy.BackupFolder ?? string.Empty).Trim(), "string", "Database backup folder on the database server", modifiedBy);
@@ -133,6 +136,7 @@ namespace MedyxHMS.Services.Implementations
         private static SecurityPolicy Copy(SecurityPolicy p) => new()
         {
             RequireMfaForAdmins = p.RequireMfaForAdmins,
+            RequireMfaForStaff = p.RequireMfaForStaff,
             SessionTimeoutMinutes = p.SessionTimeoutMinutes,
             AuditLogRetentionDays = p.AuditLogRetentionDays,
             BackupFolder = p.BackupFolder,

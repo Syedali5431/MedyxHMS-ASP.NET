@@ -18,6 +18,7 @@ namespace MedyxHMS.Controllers
     /// Public-facing website controller â€” no authentication required.
     /// Serves CMS pages, notices/news, doctor listings, and the online appointment booking form.
     /// </summary>
+    [Microsoft.AspNetCore.Authorization.AllowAnonymous]
     public class SiteController : Controller
     {
         private const string BookingCaptchaSessionKey = "PublicBookingCaptchaExpected";

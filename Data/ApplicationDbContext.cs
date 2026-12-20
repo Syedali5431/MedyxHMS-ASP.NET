@@ -1007,12 +1007,33 @@ namespace MedyxHMS.Data
             }
         }
 
+        // Passwords and keys of providers are written encrypted; in memory the settings keep their plain value.
+        private List<(Setting Setting, string Plain)> EncryptSecretSettings()
+        {
+            var changed = ChangeTracker.Entries<Setting>().Where(e => e.State is EntityState.Added or EntityState.Modified
+                && MedyxHMS.Services.Security.SecretProtector.IsSecretSetting(e.Entity.Key) && !string.IsNullOrEmpty(e.Entity.Value)).Select(e => (e.Entity, e.Entity.Value)).ToList();
+            foreach (var (setting, plain) in changed) setting.Value = MedyxHMS.Services.Security.SecretProtector.Protect(plain)!;
+            return changed;
+        }
+
+        private void ShowSecretSettings(List<(Setting Setting, string Plain)> changed)
+        {
+            foreach (var (setting, plain) in changed)
+            {
+                var entry = Entry(setting);
+                setting.Value = plain;
+                if (entry.State is EntityState.Unchanged or EntityState.Modified) entry.Property(s => s.Value).IsModified = false;
+            }
+        }
+
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
             CoalesceNullStringsToEmpty();
             KeepCreationDates();
             AssignHospitalAsync(async: false).GetAwaiter().GetResult();
-            return base.SaveChanges(acceptAllChangesOnSuccess);
+            var secrets = EncryptSecretSettings();
+            try { return base.SaveChanges(acceptAllChangesOnSuccess); }
+            finally { ShowSecretSettings(secrets); }
         }
 
         public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
@@ -1021,7 +1042,9 @@ namespace MedyxHMS.Data
             KeepCreationDates();
             RecordBedEvents();
             await AssignHospitalAsync(async: true, cancellationToken);
-            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            var secrets = EncryptSecretSettings();
+            try { return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken); }
+            finally { ShowSecretSettings(secrets); }
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Data;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.Data;
 using MedyxHMS.DTOs;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
@@ -270,7 +271,7 @@ namespace MedyxHMS.Controllers
                 catch (InvalidOperationException ex)
                 {
                     // The bed was taken meanwhile, or the patient is already admitted.
-                    TempData["ErrorMessage"] = ex.Message;
+                    TempData["ErrorMessage"] = ex.ForUser();
                     return RedirectToAction(nameof(Create), new { patientId = model.Admission.PatientId });
                 }
 
@@ -392,7 +393,7 @@ namespace MedyxHMS.Controllers
                 }
                 catch (InvalidOperationException ex)
                 {
-                    TempData["ErrorMessage"] = ex.Message;
+                    TempData["ErrorMessage"] = ex.ForUser();
                     return RedirectToAction(nameof(Edit), new { id = model.AdmissionId });
                 }
 

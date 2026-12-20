@@ -5,6 +5,7 @@ using MedyxHMS.Models;
 using MedyxHMS.Services;
 using MedyxHMS.Services.Implementations;
 using MedyxHMS.Services.Interfaces;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,7 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add<MedyxHMS.Services.Filters.ConfidentialChartFilter>();
     // Every form post needs the token of its own page. Exceptions are marked at the action (mobile API, payment gateways).
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
+    options.Filters.Add(new MedyxHMS.Extensions.RecordViewAudit());
 })
 .AddMvcOptions(options =>
 {
@@ -60,12 +62,34 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.Password.RequireLowercase = true;
     options.Password.RequireUppercase = true;
     options.Password.RequireNonAlphanumeric = false;
-    options.Password.RequiredLength = 8;
+    options.Password.RequiredLength = MedyxHMS.Services.Security.PasswordRules.MinimumLength;
     options.User.RequireUniqueEmail = true;
     options.SignIn.RequireConfirmedEmail = false;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
-.AddDefaultTokenProviders();
+.AddDefaultTokenProviders()
+.AddPasswordValidator<MedyxHMS.Services.Security.StrongPasswordValidator>()
+.AddSignInManager<MedyxHMS.Services.Security.MedyxSignInManager>();
+builder.Services.AddScoped<MedyxHMS.Services.Security.SignInGuard>();
+
+// A changed password or a switched-off account ends running sessions within a minute (the default is 30 minutes).
+builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));
+// Links for a forgotten password work for one hour.
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(1));
+
+// Keys for cookies and for the secrets stored in the database. They lie with the program's data, so they can be kept with the backups.
+builder.Services.AddDataProtection()
+    .SetApplicationName("MedyxHMS")
+    .PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration["Security:KeyFolder"] is { Length: > 0 } keyFolder ? keyFolder : Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys")));
+
+// Behind HTTPS the cookies are only sent over HTTPS. On plain http (local network, tests) they still work.
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.Cookie.HttpOnly = true;
+});
+builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 // Security hardening: sign-in expires after a period of inactivity (Identity's default was 14 days).
 // The value is replaced at start-up and on save by Security & Backups (Security:SessionTimeoutMinutes).
@@ -73,6 +97,10 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
     options.SlidingExpiration = true;
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    MedyxHMS.Services.Security.SessionRevocation.Configure(options);
 });
 
 // Configure Authorization Policies
@@ -113,6 +141,8 @@ builder.Services.AddScoped<INetworkPrintService, NetworkPrintService>();
 builder.Services.AddScoped<ISecurityPolicyService, SecurityPolicyService>();
 builder.Services.AddScoped<IDatabaseBackupService, DatabaseBackupService>();
 builder.Services.AddHostedService<AuditRetentionHostedService>();
+builder.Services.AddHostedService<MedyxHMS.Services.Privacy.AppointmentReminderHostedService>();
+builder.Services.AddScoped<MedyxHMS.Services.Privacy.PatientDataService>();
 builder.Services.AddHostedService<LicenseReminderHostedService>();
 builder.Services.AddHostedService<ChatbotDataCleanupHostedService>();
 builder.Services.AddScoped<ScheduledReportRunner>();
@@ -201,6 +231,8 @@ builder.Services.AddSession(options =>
     options.IdleTimeout = TimeSpan.FromMinutes(65);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
 });
 
 // Configure CORS
@@ -261,6 +293,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 });
 
 var app = builder.Build();
+MedyxHMS.Services.Security.SecretProtector.Initialize(app.Services.GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>());
 
 // The Medyx logo for generated documents (PDF, Excel, receipts).
 MedyxHMS.Services.Implementations.Branding.Initialize(app.Environment.WebRootPath);
@@ -271,6 +304,9 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     var initializer = services.GetRequiredService<DatabaseInitializer>();
     await initializer.InitializeAsync();
+
+    var encrypted = await MedyxHMS.Services.Security.SecretProtector.EncryptStoredAsync(services.GetRequiredService<ApplicationDbContext>());
+    if (encrypted > 0) Log.Information("{Count} stored secrets were encrypted. Back up the folder with the keys together with the database.", encrypted);
 
     // Seed demo/dummy data for development and testing only (Seeding:DemoData).
     // The seeder's schema patch still runs in every environment.
@@ -315,6 +351,13 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Configure the HTTP request pipeline.
+// First of all: the real address and https of a visitor behind the proxy, so HSTS, redirects and cookies see them.
+app.UseForwardedHeaders(new Microsoft.AspNetCore.Builder.ForwardedHeadersOptions
+{
+    ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto,
+    RequireHeaderSymmetry = false
+});
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -366,7 +409,9 @@ app.MapHealthChecks("/health");
 // Map controller routes
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}")
+    // Every page needs a signed-in person unless it is marked [AllowAnonymous]; a forgotten attribute never opens a page.
+    .RequireAuthorization();
 
 app.Run();
 

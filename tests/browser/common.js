@@ -33,15 +33,22 @@ function code(secret) {
   const h = crypto.createHmac('sha1', key).update(counter).digest(), o = h[19] & 15;
   return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0');
 }
+// A code works only once, so the same account waits for the next one when it signs in again soon.
+const usedFile = role => keyFile(role) + '.used';
+async function freshCode(page, role, secret) {
+  const last = fs.existsSync(usedFile(role)) ? fs.readFileSync(usedFile(role), 'utf8') : '';
+  while (code(secret) === last) await page.waitForTimeout(1000);
+  const now = code(secret); fs.writeFileSync(usedFile(role), now); return now;
+}
 async function twoSteps(page, role) {
   fs.mkdirSync(path.join(__dirname, 'results'), { recursive: true });
   if (page.url().includes('VerifyMFA')) {
     if (!fs.existsSync(keyFile(role))) throw new Error(role + ': two-step sign-in was set up by another test copy; its key is not here');
-    await page.fill('[name=Code]', code(fs.readFileSync(keyFile(role), 'utf8')));
+    await page.fill('[name=Code]', await freshCode(page, role, fs.readFileSync(keyFile(role), 'utf8')));
   } else if (page.url().includes('EnableMFA')) {
     const secret = (await page.locator('code.user-select-all').innerText()).trim();
     fs.writeFileSync(keyFile(role), secret);
-    await page.fill('[name=code]', code(secret));
+    await page.fill('[name=code]', await freshCode(page, role, secret));
   } else return;
   await Promise.all([page.waitForNavigation(), page.locator('form:has([name=Code]), form:has([name=code])').locator('button[type=submit]').first().click()]);
   if (/MFA/.test(page.url()) && !/Codes/.test(page.url())) throw new Error(role + ': the two-step code was not accepted');
@@ -122,4 +129,4 @@ function sql(query) {
 
 const open = (browser) => chromium.launch({ channel: process.env.MEDYX_BROWSER || 'chrome', headless: true });
 const message = async page => (await page.locator('.alert:visible').allTextContents()).map(t => t.trim().replace(/\s+/g, ' ')).join(' | ');
-module.exports = { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root, sql };
+module.exports = { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root, sql, password };

@@ -233,17 +233,12 @@
             var today = new Date().toISOString().split('T')[0];
             $('#Appointment_AppointmentDate').attr('min', today);
 
-            // Check for conflicts when date/time/doctor changes
+            // Is the doctor free at this time? Asked again whenever doctor, date or time change; the server checks once more on saving.
+            var save = $('button[type=submit].btn-primary'), note = $('<div class="alert alert-danger mt-2" role="alert" style="display:none">The doctor already has an appointment at this time. Choose another time.</div>').insertBefore(save.first().parent());
             function checkConflict() {
-                var doctorId = $('#Appointment_DoctorId').val();
-                var date = $('#Appointment_AppointmentDate').val();
-                var time = $('#Appointment_AppointmentTime').val();
-
-                if (doctorId && date && time) {
-                    // This would typically make an AJAX call to check for conflicts
-                    // For now, we'll just show a visual indicator
-                    console.log('Checking conflict for doctor:', doctorId, 'date:', date, 'time:', time);
-                }
+                var asked = { doctorId: $('#Appointment_DoctorId').val(), date: $('#Appointment_AppointmentDate').val(), time: $('#Appointment_AppointmentTime').val(), id: '@Model.Appointment.Id' };
+                if (!asked.doctorId || !asked.date || !asked.time) return;
+                $.getJSON('@Url.Action("IsFree", "Appointment")', asked).done(function (r) { note.toggle(!r.free); save.prop('disabled', !r.free); }).fail(function () { note.hide(); save.prop('disabled', false); });
             }
 
             $('#Appointment_DoctorId, #Appointment_AppointmentDate, #Appointment_AppointmentTime').change(checkConflict);

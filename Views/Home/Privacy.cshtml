@@ -1,6 +1,8 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@model MedyxHMS.Controllers.PrivacyContact
+@{
+    ViewData["Title"] = "Privacy policy";
 }
-<h1>@ViewData["Title"]</h1>
-
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="container py-4" style="max-width:860px">
+    <h1 class="h3 mb-3">Privacy policy</h1>
+    <partial name="_PrivacyPolicy" model="Model" />
+</div>

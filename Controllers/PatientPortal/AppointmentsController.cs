@@ -1,4 +1,5 @@
-﻿using MedyxHMS.DTOs;
+﻿using MedyxHMS.Extensions;
+using MedyxHMS.DTOs;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
@@ -72,7 +73,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error loading appointments: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error loading appointments: {ex.ForUser()}";
                 return View(new PatientPortalAppointmentsViewModel());
             }
         }
@@ -152,7 +153,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error loading doctors: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error loading doctors: {ex.ForUser()}";
                 return View(new PatientPortalBookAppointmentViewModel());
             }
         }
@@ -235,7 +236,7 @@ namespace MedyxHMS.Controllers.PatientPortal
                 }
                 catch (Exception ex)
                 {
-                    TempData["ErrorMessage"] = $"Error booking appointment: {ex.Message}";
+                    TempData["ErrorMessage"] = $"Error booking appointment: {ex.ForUser()}";
                 }
             }
             else if (TempData.Peek("ErrorMessage") == null)
@@ -255,7 +256,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error loading doctors: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error loading doctors: {ex.ForUser()}";
             }
 
             return View(viewModel);
@@ -364,7 +365,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error rescheduling appointment: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error rescheduling appointment: {ex.ForUser()}";
             }
 
             return RedirectToAction("Details", new { id });
@@ -401,7 +402,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = $"Error cancelling appointment: {ex.Message}";
+                TempData["ErrorMessage"] = $"Error cancelling appointment: {ex.ForUser()}";
             }
 
             return RedirectToAction("Index");
@@ -418,7 +419,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = ex.Message });
+                return Json(new { success = false, message = ex.ForUser() });
             }
         }
 

@@ -286,7 +286,7 @@
                                             @if (User.HasPermission("ManageUsers", "Delete"))
                                             {
                                                 <button type="button" class="btn btn-sm btn-danger" title="Delete Staff"
-                                                        onclick="confirmDelete('@staff.Id', '@staff.FullName')">
+                                                        data-id="@staff.Id" data-name="@staff.FullName" onclick="confirmDelete(this.dataset.id, this.dataset.name)">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                             }
@@ -396,12 +396,12 @@
 </div>
 
 @section Styles {
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/datatables.net-bs5@1.13.11/css/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/datatables.net-bs5@1.13.11/css/dataTables.bootstrap5.min.css" integrity="sha384-0gIEQgzci/UNbFAKcuem1owTyJxmDMzkIka2STHeD8hUj1X9Ej3SxWafQclv7NCM" crossorigin="anonymous" />
 }
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/datatables.net@1.13.11/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs5@1.13.11/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net@1.13.11/js/jquery.dataTables.min.js" integrity="sha384-xbKh5PcHqYD2znaTJ+mPamIq8ERw8yRfp72NI8CGRg51FffJAXidmePtdkmCjEh9" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs5@1.13.11/js/dataTables.bootstrap5.min.js" integrity="sha384-PgPBH0hy6DTJwu7pTf6bkRqPlf/+pjUBExpr/eIfzszlGYFlF9Wi9VTAJODPhgCO" crossorigin="anonymous"></script>
     <script>
         $(document).ready(function() {
             // Initialize DataTable
@@ -432,12 +432,13 @@
         })();
 
         function confirmDelete(staffId, staffName) {
+            const text = s => $('<i>').text(s ?? '').html(); // names are shown as text, never as HTML
             $('#staffDetails').html(`
                 <div class="alert alert-warning">
-                    <strong>Staff Member:</strong> ${staffName}<br>
-                    <strong>ID:</strong> ${staffId}
+                    <strong>Staff Member:</strong> ${text(staffName)}<br>
+                    <strong>ID:</strong> ${text(staffId)}
                 </div>
-                <p class="text-danger"><strong>Warning:</strong> This will permanently delete the staff member and remove all associated data. This action cannot be undone!</p>
+                <p class="text-danger"><strong>Warning:</strong> An account that was never used is deleted. An account that has been used is switched off instead.</p>
             `);
             $('#deleteForm').attr('action', '@Url.Action("Delete", "Staff")/' + staffId);
             $('#deleteModal').modal('show');

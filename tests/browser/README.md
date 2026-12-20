@@ -22,6 +22,8 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `operations.js` | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, specialist cases, and the discharge of that patient. Run `clinical.js` before it |
 | `pages.js` | Every page of every role opens without errors |
 | `security.js` | Closed pages, other people's records, files, uploads, forged forms and payments, lockout |
+| `attack.js` | Tries to break in: every page without an account and as a patient, SQL, scripts in names, guessed codes, copied cookies, forged fields and pictures |
+| `everything.js` | Opens every page a role can reach, presses every button and sends every form once. `ROLES=doctor` for one role, `PAGES=700` for the limit. Changes many records of the copy |
 | `portal.js` | Patient portal |
 | `reports.js` | Scheduled reports and their archive |
 | `superadmin.js` | Pages of the SuperAdmin |

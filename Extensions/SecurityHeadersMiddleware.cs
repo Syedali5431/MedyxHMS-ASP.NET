@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.HttpOverrides;
 
 // Purpose: Contains application code for SecurityHeadersMiddleware and its related runtime behavior.
 namespace MedyxHMS.Extensions
@@ -33,8 +32,8 @@ namespace MedyxHMS.Extensions
                 response.Headers["X-Frame-Options"] = "SAMEORIGIN";
                 response.Headers["X-Content-Type-Options"] = "nosniff";
 
-                // XSS Protection
-                response.Headers["X-XSS-Protection"] = "1; mode=block";
+                // The old filter of browsers made pages less safe; the Content-Security-Policy below does this work.
+                response.Headers["X-XSS-Protection"] = "0";
 
                 // Content Security Policy - Strict but functional.
                 // "upgrade-insecure-requests" is skipped on plain-HTTP localhost dev servers —
@@ -43,7 +42,7 @@ namespace MedyxHMS.Extensions
                 var isLocalHttp = !context.Request.IsHttps && context.Request.Host.Host == "localhost";
                 response.Headers["Content-Security-Policy"] =
                     "default-src 'self'; " +
-                    "script-src 'self' 'unsafe-inline' 'unsafe-eval' cdn.jsdelivr.net cdnjs.cloudflare.com; " +
+                    "script-src 'self' 'unsafe-inline' cdn.jsdelivr.net cdnjs.cloudflare.com; " +
                     "style-src 'self' 'unsafe-inline' cdn.jsdelivr.net cdnjs.cloudflare.com fonts.googleapis.com; " +
                     "font-src 'self' data: fonts.gstatic.com cdn.jsdelivr.net cdnjs.cloudflare.com; " +
                     "img-src 'self' data: https:; " +
@@ -51,6 +50,7 @@ namespace MedyxHMS.Extensions
                     // Map embeds on the public Contact us / Location pages.
                     "frame-src 'self' https://www.google.com https://maps.google.com https://www.openstreetmap.org; " +
                     "frame-ancestors 'self'; " +
+                    "object-src 'none'; base-uri 'self'; " +
                     "form-action 'self';" +
                     (isLocalHttp ? string.Empty : " upgrade-insecure-requests;");
 
@@ -61,13 +61,6 @@ namespace MedyxHMS.Extensions
                 response.Headers["Permissions-Policy"] =
                     "geolocation=(), microphone=(), camera=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()";
 
-                // Enable HSTS in production
-                if (!context.Request.IsHttps && context.Request.Host.Host != "localhost")
-                {
-                    response.Headers["Strict-Transport-Security"] =
-                        "max-age=31536000; includeSubDomains; preload";
-                }
-
                 // Cross-Origin policies
                 // Not on the public website: its Contact / Location pages embed Google Maps, which a page with
                 // "require-corp" is not allowed to frame.
@@ -76,7 +69,17 @@ namespace MedyxHMS.Extensions
                     response.Headers["Cross-Origin-Embedder-Policy"] = "require-corp";
                 }
                 response.Headers["Cross-Origin-Opener-Policy"] = "same-origin";
-                response.Headers["Cross-Origin-Resource-Policy"] = "cross-origin";
+                response.Headers["Cross-Origin-Resource-Policy"] = "same-origin";
+
+                // Pages of a signed-in person are not kept by the browser or a proxy: on a shared ward computer
+                // nobody can go "back" to a patient after signing out. Scripts, styles and pictures may be kept.
+                response.OnStarting(() =>
+                {
+                    var type = response.ContentType ?? string.Empty;
+                    if (context.User.Identity?.IsAuthenticated == true && !type.StartsWith("text/css") && !type.Contains("javascript") && !type.StartsWith("image/") && !type.StartsWith("font/"))
+                        response.Headers["Cache-Control"] = "no-store";
+                    return Task.CompletedTask;
+                });
 
                 // Disable caching for sensitive data
                 if (context.Request.Path.StartsWithSegments("/admin") ||
@@ -193,8 +196,8 @@ namespace MedyxHMS.Extensions
             // Check for potentially malicious patterns
             if (context.Request.QueryString.HasValue)
             {
-                var query = context.Request.QueryString.Value;
-                if (ContainsMaliciousPatterns(query))
+                var query = context.Request.QueryString.Value!.Replace('+', ' ');
+                if (ContainsMaliciousPatterns(query) || ContainsMaliciousPatterns(Uri.UnescapeDataString(query)))
                 {
                     _logger.LogWarning("Potential SQL injection detected in query from IP: {ClientIp}",
                         context.Connection.RemoteIpAddress);
@@ -222,21 +225,23 @@ namespace MedyxHMS.Extensions
             await _next(context);
         }
 
-        private static bool ContainsMaliciousPatterns(string input)
+        internal static bool ContainsMaliciousPatterns(string input)
         {
             if (string.IsNullOrEmpty(input))
                 return false;
 
+            // Shapes of an attack, not single words: "create a referral" or "select the patient" are normal sentences.
+            // (The real protection is parameterised SQL and encoded output; this only stops and records obvious attempts.)
             var patterns = new[]
             {
-                @"(\b(UNION|SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|EXEC|EXECUTE|SCRIPT|JAVASCRIPT|ONERROR|ONLOAD)\b)",
-                @"(--|;|'|""|\*)(?=.*(\bOR\b|\b1\s*=\s*1\b))",
-                @"<\s*script",
-                @"javascript\s*:",
-                @"onerror\s*=",
-                @"onload\s*=",
-                @"<\s*iframe",
-                @"%3c\s*script", // URL encoded <script
+                @"\bunion\b[\s/*+]+(all[\s/*+]+)?select\b",
+                @";\s*(drop|truncate|alter|exec(ute)?|shutdown)\s+\w",
+                @";\s*(delete\s+from|insert\s+into|update\s+\w+\s+set)\b",
+                @"['""]\s*(or|and)\s+['""]?\w+['""]?\s*=\s*['""]?\w",
+                @"\bxp_cmdshell\b|\bwaitfor\s+delay\b",
+                @"<\s*/?\s*(script|iframe|object|embed)\b",
+                @"(^|[\s""'=(])javascript\s*:\s*\w",
+                @"<[^>]*\bon[a-z]{3,20}\s*="
             };
 
             var options = System.Text.RegularExpressions.RegexOptions.IgnoreCase;
@@ -324,13 +329,7 @@ namespace MedyxHMS.Extensions
             // HTTPS redirection is configured in Program.cs (outside Development); calling it here as well
             // logged "Failed to determine the https port for redirect" when running over plain http.
 
-            // Use X-Forwarded-For headers from reverse proxy
-            app.UseForwardedHeaders(new ForwardedHeadersOptions
-            {
-                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
-                RequireHeaderSymmetry = false,
-                KnownNetworks = { }
-            });
+            // The headers of the reverse proxy are read in Program.cs, before the https redirect.
 
             // Apply security headers
             app.UseSecurityHeaders();

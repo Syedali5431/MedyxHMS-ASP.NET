@@ -31,7 +31,7 @@
             }
 
             <div class="card border-0 shadow-sm p-4">
-                @Html.Raw(Model.Content ?? "<p class=\"text-muted\">No content available.</p>")
+                @MedyxHMS.Extensions.SafeHtmlExtensions.SafeHtml(Html, Model.Content ?? "<p class=\"text-muted\">No content available.</p>")
             </div>
 
             <div class="mt-4">

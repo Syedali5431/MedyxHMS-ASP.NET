@@ -684,7 +684,7 @@
     }
 
     @* ─────────── ADMIN SECTION ─────────── *@
-    @if ((Model.IsAdminOrSuper) && await Nav.CanAccessAnyAsync("/Cms", "/Cms/Notices", "/Cms/Menu", "/Cms/AppointmentRequests", "/Cms/NotificationSettings", "/PublicSiteAdmin/Settings", "/ChatbotAdmin/Settings", "/ChatbotAdmin/Analytics", "/ChatbotAdmin/Escalations", "/Audit", "/Audit/UserActions", "/AccountsApproval", "/AccountsApproval/Passwords", "/ModuleManagement", "/ModuleManagement/Users", "/License", "/Hospital", "/PrintSettings", "/SecuritySettings"))
+    @if ((Model.IsAdminOrSuper) && await Nav.CanAccessAnyAsync("/Cms", "/Cms/Notices", "/Cms/Menu", "/Cms/AppointmentRequests", "/Cms/NotificationSettings", "/PublicSiteAdmin/Settings", "/ChatbotAdmin/Settings", "/ChatbotAdmin/Analytics", "/ChatbotAdmin/Escalations", "/Audit", "/Audit/UserActions", "/AccountsApproval", "/AccountsApproval/Passwords", "/ModuleManagement", "/ModuleManagement/Users", "/License", "/Hospital", "/PrintSettings", "/SecuritySettings", "/Privacy"))
     {
         <li class="staff-sidebar-section">Admin</li>
 
@@ -768,19 +768,20 @@
         <li class="nav-item">
             <a href="#sb-setup"
                data-bs-toggle="collapse"
-               class="staff-sidebar-link @(Model.IsActiveAny("/PublicSiteAdmin", "/ModuleManagement", "/AccountsApproval", "/Hospital", "/PrintSettings", "/SecuritySettings") ? "" : "collapsed")"
-               aria-expanded="@(Model.IsActiveAny("/PublicSiteAdmin", "/ModuleManagement", "/AccountsApproval", "/Hospital", "/PrintSettings", "/SecuritySettings") ? "true" : "false")">
+               class="staff-sidebar-link @(Model.IsActiveAny("/PublicSiteAdmin", "/ModuleManagement", "/AccountsApproval", "/Hospital", "/PrintSettings", "/SecuritySettings", "/Privacy") ? "" : "collapsed")"
+               aria-expanded="@(Model.IsActiveAny("/PublicSiteAdmin", "/ModuleManagement", "/AccountsApproval", "/Hospital", "/PrintSettings", "/SecuritySettings", "/Privacy") ? "true" : "false")">
                 <i class="fas fa-cog staff-sidebar-icon"></i>
                 <span class="flex-grow-1">Setup / Settings</span>
                 <i class="fas fa-chevron-down staff-sidebar-chevron"></i>
             </a>
             <div id="sb-setup"
-                 class="collapse @(Model.IsActiveAny("/PublicSiteAdmin", "/ModuleManagement", "/AccountsApproval", "/Hospital", "/PrintSettings", "/SecuritySettings") ? "show" : "")">
+                 class="collapse @(Model.IsActiveAny("/PublicSiteAdmin", "/ModuleManagement", "/AccountsApproval", "/Hospital", "/PrintSettings", "/SecuritySettings", "/Privacy") ? "show" : "")">
                 <ul class="nav flex-column ms-3">
                     @if (await Nav.CanAccessAsync("/PublicSiteAdmin/Settings")) { <li><a href="/PublicSiteAdmin/Settings" class="staff-sidebar-sublink">App Config</a></li> }
                     @if (await Nav.CanAccessAsync("/Hospital")) { <li><a href="/Hospital" class="staff-sidebar-sublink">Hospitals / Branches</a></li> }
                     @if (await Nav.CanAccessAsync("/PrintSettings")) { <li><a href="/PrintSettings" class="staff-sidebar-sublink">Printers</a></li> }
                     @if (await Nav.CanAccessAsync("/SecuritySettings")) { <li><a href="/SecuritySettings" class="staff-sidebar-sublink">Security &amp; Backups</a></li> }
+                    @if (await Nav.CanAccessAsync("/Privacy")) { <li><a href="/Privacy" class="staff-sidebar-sublink">Privacy</a></li> }
                     @if (await Nav.CanAccessAsync("/AccountsApproval")) { <li><a href="/AccountsApproval" class="staff-sidebar-sublink">Accounts Approval</a></li> }
                     @if (await Nav.CanAccessAsync("/AccountsApproval/Passwords")) { <li><a href="/AccountsApproval/Passwords" class="staff-sidebar-sublink">Password Mgmt</a></li> }
                     @if (await Nav.CanAccessAsync("/ModuleManagement")) { <li><a href="/ModuleManagement" class="staff-sidebar-sublink">Module Management</a></li> }

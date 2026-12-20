@@ -1,5 +1,6 @@
 using MedyxHMS.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Caching.Memory;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -9,10 +10,12 @@ namespace MedyxHMS.Services.Implementations
     {
         private readonly UserManager<MedyxHMS.Models.ApplicationUser> _userManager;
         private readonly IAuditService _auditService;
+        private readonly Microsoft.Extensions.Caching.Memory.IMemoryCache _cache;
         private const string AppName = "MedyxHMS";
 
-        public MFAService(UserManager<MedyxHMS.Models.ApplicationUser> userManager, IAuditService auditService)
+        public MFAService(UserManager<MedyxHMS.Models.ApplicationUser> userManager, IAuditService auditService, Microsoft.Extensions.Caching.Memory.IMemoryCache cache)
         {
+            _cache = cache;
             _userManager = userManager;
             _auditService = auditService;
         }
@@ -48,7 +51,6 @@ namespace MedyxHMS.Services.Implementations
             user.MFATempSecret = null;
             user.MFAEnabled = true;
             await _userManager.UpdateAsync(user);
-            await GenerateRecoveryCodesAsync(userId);
             await _auditService.LogActivityAsync(userId, "MFA_ENABLED", "User", userId);
             return true;
         }
@@ -79,9 +81,17 @@ namespace MedyxHMS.Services.Implementations
         {
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || !user.MFAEnabled || string.IsNullOrEmpty(user.MFASecretKey)) return true;
+            code = code.Replace(" ", "").Replace("-", "");
             var valid = ValidateCode(user.MFASecretKey, code);
-            if (!valid)
-                valid = await ValidateRecoveryCodeAsync(userId, code);
+            // A code opens one sign-in only, also when somebody has watched it being typed.
+            if (valid)
+            {
+                var used = $"mfa-used:{userId}:{code}";
+                if (_cache.TryGetValue(used, out _)) valid = false;
+                else _cache.Set(used, true, TimeSpan.FromMinutes(2));
+            }
+            else
+                valid = await ValidateRecoveryCodeAsync(userId, code.ToLowerInvariant());
             if (!valid)
                 await _auditService.LogActivityAsync(userId, "MFA_LOGIN_FAILED", "User", userId);
             return valid;

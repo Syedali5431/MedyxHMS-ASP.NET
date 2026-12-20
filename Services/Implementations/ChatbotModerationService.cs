@@ -8,7 +8,7 @@ namespace MedyxHMS.Services.Implementations
 {
     public class ChatbotModerationService : IChatbotModerationService
     {
-        private static Regex Pattern(string text) => new(text, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(200));
+        private static Regex Pattern(string text) => new(text, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromSeconds(2));
 
         // Always an emergency, whatever else is asked.
         private static readonly Regex OwnLife = Pattern(@"\b(kill|hurt|harm)(ing)? (myself|my self)\b|\bend(ing)? my (own )?life\b|\b(want|going|wish) to die\b|\bi(['’]?m| am| feel)\b.{0,15}\bsuicidal\b");

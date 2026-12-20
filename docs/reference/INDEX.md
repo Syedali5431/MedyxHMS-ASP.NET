@@ -11,6 +11,7 @@
 | [FINAL_IMPLEMENTATION_REPORT.md](../FINAL_IMPLEMENTATION_REPORT.md) | What was changed in December 2026, open points, checklist |
 | [MEDYX_EPIC_GAP_ANALYSIS.md](../MEDYX_EPIC_GAP_ANALYSIS.md) | Comparison with the functions of a large hospital system |
 | [COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md) | Tests that were run, with results |
+| [SECURITY-AND-PRIVACY-AUSTRALIA.md](../SECURITY-AND-PRIVACY-AUSTRALIA.md) | Security check, Australian requirements, plan for a data breach |
 
 ## Using the program
 

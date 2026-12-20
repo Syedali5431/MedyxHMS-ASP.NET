@@ -69,7 +69,7 @@ A SuperAdmin opens **Setup / Settings > Module Management** and switches the mod
 1. Open **Setup / Settings > Hospitals / Branches** and click **Edit** for the hospital.
 2. Change name, code, address, phone, email or registration number and click **Save**.
 
-Other settings: **Printers** (currency and receipt footer), **App Config** (public website), **Security & Backups** (two-step sign-in, backups; SuperAdmin only).
+Other settings: **Printers** (currency and receipt footer), **App Config** (public website), **Security & Backups** (two-step sign-in, backups; SuperAdmin only), **Privacy** (requests from patients, data breaches, contact for the privacy policy).
 
 ### How do I add a hospital or branch?
 

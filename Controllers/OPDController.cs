@@ -611,12 +611,15 @@ namespace MedyxHMS.Controllers
             });
         }
 
+        // Is the doctor free on this day? The booked times tell which hours are taken.
         [HttpGet]
-        public IActionResult GetDoctorSchedule(int doctorId, DateTime date)
+        public async Task<IActionResult> GetDoctorSchedule(int doctorId, DateTime date)
         {
-            // This would integrate with appointment system to check doctor's availability
-            // For now, return basic availability
-            return Json(new { available = true });
+            var active = await _context.Doctors.AnyAsync(d => d.Id == doctorId && d.IsActive);
+            var booked = await _context.Appointments.IgnoreQueryFilters()
+                .Where(a => a.DoctorId == doctorId && a.AppointmentDate >= date.Date && a.AppointmentDate < date.Date.AddDays(1) && a.Status != "Cancelled")
+                .OrderBy(a => a.AppointmentTime).Select(a => a.AppointmentTime).ToListAsync();
+            return Json(new { available = active && date.Date >= DateTime.Today, bookedTimes = booked.Select(t => t.ToString(@"hh\:mm")) });
         }
     }
 }

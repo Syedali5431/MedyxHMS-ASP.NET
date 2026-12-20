@@ -1,0 +1,21 @@
+@model MedyxHMS.Controllers.PrivacyContact
+@if (Model.OwnText.Length > 0) { <div class="mb-4" style="white-space:pre-wrap">@Model.OwnText</div> }
+<p>This page explains how @Model.HospitalName uses personal information in this system: the website, the patient portal and the hospital's own program.</p>
+<h2 class="h5">What we collect</h2>
+<p>Your name, date of birth, contact details and emergency contact; information about your health such as visits, hospital stays, notes, test results, images, medicines and allergies; bills, payments and insurance details; and technical records such as the time and network address of a sign-in. We collect it from you, from the staff who treat you and, when you agree or the law allows it, from other doctors or your insurer.</p>
+<h2 class="h5">Why we collect it</h2>
+<p>To treat you safely, to plan appointments, to bill for services, to meet legal duties and to keep the system secure. If you do not give us some of this information, we may not be able to treat you or to make an appointment.</p>
+<h2 class="h5">Who can see it</h2>
+<p>Staff who need it for their work. Every role sees only its own area, and the system records who signed in and who opened or changed records. Information goes to others only when you agree, for your treatment, for your insurance claim or when the law requires it. We do not sell it and do not use it for advertising.</p>
+@if (Model.OnlineAssistant) { <p>The help assistant sends your question to an outside service that may be in another country. Names, numbers and other details are removed first where the system recognises them. Please do not write personal details to it.</p> }
+else { <p>The help assistant works on the hospital's own server. Your questions are not sent to another company.</p> }
+<h2 class="h5">Decisions supported by the computer</h2>
+<p>The system compares information in your record, such as allergies, medicines, measurements and test results, with rules the hospital has set, and shows a warning to the staff. It also marks overdue results, offers free appointment times and calculates bills. These are aids: no diagnosis, treatment or refusal of care is decided by the system alone. A member of staff decides, and you may ask them to explain.</p>
+<h2 class="h5">How we protect it</h2>
+<p>Access needs a personal account; two-step sign-in can be switched on for every account and administrators must use it. Passwords are stored only in a form that cannot be read back. The connection is encrypted when the address starts with https. No system is completely safe: if a breach of your information could seriously harm you, we will tell you and the regulator.</p>
+<h2 class="h5">How long we keep it</h2>
+<p>As long as the law for health records requires. In New South Wales, Victoria and the Australian Capital Territory this is at least seven years after your last visit, and for children until they are 25. For this reason health records cannot simply be deleted on request.</p>
+<h2 class="h5">Your rights</h2>
+<p>You may see your information, ask us to correct it and complain. In the patient portal, open <strong>Settings</strong>, then <strong>Privacy</strong>: there you can download a copy and send us a request. We answer within 30 days and it costs nothing to ask. If you are not satisfied with the answer, you can contact the Office of the Australian Information Commissioner (oaic.gov.au, 1300 363 992) or the health complaints body of your state.</p>
+<h2 class="h5">Contact</h2>
+<p>@Model.ContactName, @Model.HospitalName@(Model.Phone.Length > 0 ? ", phone " + Model.Phone : "")@if (Model.Email.Length > 0) { <text>, e-mail <a href="mailto:@Model.Email">@Model.Email</a></text> }.</p>

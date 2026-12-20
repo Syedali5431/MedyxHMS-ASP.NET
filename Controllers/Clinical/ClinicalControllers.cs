@@ -1,3 +1,4 @@
+using MedyxHMS.Extensions;
 using MedyxHMS.Data;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Clinical;
@@ -205,7 +206,7 @@ namespace MedyxHMS.Controllers
             catch (ClinicalException ex) when (ex is not ChartRestrictedException)
             {
                 // Show the form again with everything that was typed.
-                return View("Form", new FormPage(form, patientId, encounterType ?? EncounterTypes.Chart, encounterId, scheduleId, amendId, Url.IsLocalUrl(returnUrl) ? returnUrl! : "/ClinicalChart", answers.ToDictionary(a => a.Key, a => a.Value ?? ""), ex.Message));
+                return View("Form", new FormPage(form, patientId, encounterType ?? EncounterTypes.Chart, encounterId, scheduleId, amendId, Url.IsLocalUrl(returnUrl) ? returnUrl! : "/ClinicalChart", answers.ToDictionary(a => a.Key, a => a.Value ?? ""), ex.ForUser()));
             }
             TempData["SuccessMessage"] = $"{form.Title} saved.";
             return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : RedirectToAction(nameof(Chart), new { id = patientId });
@@ -273,7 +274,7 @@ namespace MedyxHMS.Controllers
             }
             catch (ClinicalException ex) when (ex is not ChartRestrictedException)
             {
-                ModelState.AddModelError("", ex.Message);
+                ModelState.AddModelError("", ex.ForUser());
                 return await CreateViewAsync(request, (ex as OverrideNeededException)?.Findings);
             }
         }
