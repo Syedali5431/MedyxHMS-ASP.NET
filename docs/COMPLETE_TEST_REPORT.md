@@ -6,6 +6,8 @@
 
 > **Second round, 2026-12-21:** the security and privacy repairs, 263 rule tests and 405 browser checks, plus a run that presses every button and sends every form in ten roles; 0 failed at the end. Method and gaps: [SECURITY-AND-PRIVACY-AUSTRALIA.md, section 4](SECURITY-AND-PRIVACY-AUSTRALIA.md#4-what-was-tested). The figures below are the first round.
 
+> **Third round, 2026-12-21 (documentation refresh):** on the merged code, clinical 55, operations 47, portal 24, security 72, superadmin 13, attack 17, reports 10, assistant 107 and pages 9 checks passed, 0 failed. The every-button run in ten roles opened 2,756 pages, pressed 339 buttons and sent 629 forms (counting the second run of the two roles). It found one fault: an order page offered a medication-chart link to radiologists and pathologists, who may not open it. The link is now shown only to roles that can open it; both roles were run again and passed. `Validate-DatabaseDeployment.ps1 -Full -AllScripts` and `-Empty` passed; `Run-RoleModuleSmoke.ps1` passed in 13 accounts (two administrators correctly stopped at two-step sign-in). 126 screenshots were taken again from the running program.
+
 ## 1. How it was tested
 
 - The program ran on Windows 11 with SQL Server Express against `MedyxHMS_Upgrade`, a restored copy of the database. The live database was not used.

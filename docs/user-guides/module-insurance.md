@@ -64,11 +64,13 @@ A claim only moves one step at a time. The approved amount cannot be higher than
 | **Add TPA Provider** | TPA Management | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Edit** | TPA Management | Opens the entry so that you can change it, or saves the change. |
 | **New Claim** | TPA Claims | Opens the form for a new entry, or saves it when you are already on the form. |
-| **Open** | TPA Claims | Opens the entry. |
+| **Update** | TPA Claims | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **Submit Claim** | New TPA Claim | Saves this step with your name and the time. |
 | **Cancel** | New TPA Claim | Leaves the page without saving. |
 | **Save** | Add TPA Provider | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **All claims** | Claim details | Goes to the list. |
+| **Approved** | Claim details | Records your decision with your name and the time. |
+| **Rejected** | Claim details | Stops the entry. A reason is usually required. |
 
 ## 9. Important form fields
 
@@ -97,6 +99,13 @@ A claim only moves one step at a time. The approved amount cannot be higher than
 | Address | No | text |
 | Active | No | tick box |
 | Notes | No | text |
+
+**Claim details**
+
+| Field | Required | Kind |
+|---|---|---|
+| Amount | Yes | number |
+| Reason | Yes | text |
 
 ## 10. Example
 

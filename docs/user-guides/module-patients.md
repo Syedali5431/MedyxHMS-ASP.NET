@@ -103,6 +103,8 @@ Untick **Active Patient** to stop using a record without deleting it.
 | **All** | Records | Goes to the list. |
 | **Upload** | Records | Sends a file to the system. |
 | **Add Insurance** | Insurance | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Edit** | Insurance | Opens the entry so that you can change it, or saves the change. |
+| **Delete** | Insurance | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
 | **Back to Patient** | Insurance | Goes to the list. |
 | **Save** | Add Insurance | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **New Birth Record** | Birth Records | Opens the form for a new entry, or saves it when you are already on the form. |

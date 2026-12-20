@@ -641,6 +641,10 @@
    "url": "/SecuritySettings"
   },
   {
+   "menu": "Setup / Settings > Privacy",
+   "url": "/Privacy"
+  },
+  {
    "menu": "Setup / Settings > Accounts Approval",
    "url": "/AccountsApproval"
   },
@@ -1377,6 +1381,10 @@
   {
    "menu": "Setup / Settings > Printers",
    "url": "/PrintSettings"
+  },
+  {
+   "menu": "Setup / Settings > Privacy",
+   "url": "/Privacy"
   },
   {
    "menu": "Setup / Settings > Accounts Approval",

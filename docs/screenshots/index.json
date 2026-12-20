@@ -490,7 +490,7 @@
   "role": "superadmin"
  },
  "security-and-backups": {
-  "caption": "Security settings",
+  "caption": "Security settings, with two-step sign-in for all staff",
   "page": "/SecuritySettings",
   "role": "superadmin"
  },
@@ -587,6 +587,46 @@
  "patient-portal-bills": {
   "caption": "Bills in the patient portal",
   "page": "/PatientPortal/Bills",
+  "role": "patient"
+ },
+ "privacy-requests": {
+  "caption": "Privacy requests of patients and the data-breach register",
+  "page": "/Privacy",
+  "role": "admin"
+ },
+ "data-breach-form": {
+  "caption": "Recording a possible data breach",
+  "page": "/Privacy/Breach",
+  "role": "admin"
+ },
+ "privacy-policy": {
+  "caption": "The privacy policy for patients and visitors",
+  "page": "/Home/Privacy",
+  "role": "visitor"
+ },
+ "staff-dashboard": {
+  "caption": "Staff dashboard with export and bulk changes",
+  "page": "/Staff/Dashboard",
+  "role": "admin"
+ },
+ "staff-bulk-changes": {
+  "caption": "Changing several staff members at once",
+  "page": "/Staff/Bulk",
+  "role": "admin"
+ },
+ "patient-portal-settings": {
+  "caption": "Choosing which messages to get",
+  "page": "/PatientPortal/Settings",
+  "role": "patient"
+ },
+ "patient-portal-security": {
+  "caption": "Two-step sign-in, devices and recent sign-ins in the portal",
+  "page": "/PatientPortal/Settings/Security",
+  "role": "patient"
+ },
+ "patient-portal-privacy": {
+  "caption": "A copy of one's own information and privacy requests",
+  "page": "/PatientPortal/Settings/Privacy",
   "role": "patient"
  }
 }

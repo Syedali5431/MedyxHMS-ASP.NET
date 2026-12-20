@@ -12,7 +12,16 @@ Only a SuperAdmin can give the Admin or SuperAdmin role.
 
 ## How do I change or deactivate a staff member?
 > url: /Staff/Edit | open: /Staff | keywords: edit staff, change role, deactivate user, staff left, remove employee, department change
-Open **Human Resource > Staff** and find the person. **Edit Staff** changes details and roles. **Deactivate Staff** closes the account when someone leaves and keeps their records. Prefer this to deleting.
+Open **Human Resource > Staff** and find the person. **Edit Staff** changes details and roles. **Deactivate Staff** closes the account when someone leaves and ends their sessions within a minute. Their records keep their name. **Delete** removes only an account that was never used; a used account is switched off instead. If a doctor has appointments still to come, choose who takes them over on the delete page.
+
+Only a SuperAdmin can change, switch off or delete the account of a SuperAdmin. Nobody can switch off their own account.
+
+## How do I change several staff members at once?
+> url: /Staff/Bulk | open: /Staff/Dashboard | keywords: bulk, several staff, many people, move department, switch off accounts, export staff
+1. Open **Human Resource > Staff**, click **Dashboard**, then **Bulk Actions**.
+2. Tick the people, choose **Move to another department**, **Switch accounts on** or **Switch accounts off**, and click **Change**.
+
+**Export Report** on the same page saves the staff list as an Excel file (without salaries).
 
 ## How do I reset another user's password?
 > url: /AccountsApproval/Passwords | keywords: reset password, reset a user password, set password, user forgot password

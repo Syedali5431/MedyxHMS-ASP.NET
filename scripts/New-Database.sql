@@ -5336,7 +5336,7 @@ BEGIN
         (N'c1446d56-1edb-4199-9572-44cb1970cea9', N'LabTechnician', N'LABTECHNICIAN', NULL);
     -- AspNetUsers (1)
     INSERT INTO [dbo].[AspNetUsers] ([Id], [EmployeeId], [FirstName], [LastName], [IsActive], [CreatedDate], [FirstLoginDate], [LastLoginDate], [ProfileImage], [MFAEnabled], [MFASecretKey], [MFATempSecret], [MFARecoveryCodes], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount], [Gender], [DateOfBirth], [Address], [City], [EmergencyContactName], [EmergencyContactPhone], [About]) VALUES
-        (N'1', N'SUPER001', N'Super', N'Admin', 1, SYSDATETIME(), NULL, NULL, NULL, 0, NULL, NULL, NULL, N'superadmin', N'SUPERADMIN', N'superadmin@hospital.com', N'SUPERADMIN@HOSPITAL.COM', 1, N'AQAAAAIAAYagAAAAEDoADwkSWHYlHCAF8ZB4TAWSEkwjqVd7fb6FY3IScpEckdOAOPR2xxRMmibfLviojA==', N'4JAKXSCMX6ZTX6NLMQQLXEHBSP5ESZTB', N'b389c8ff-b65d-4bef-bb60-d7ac14ef412d', NULL, 0, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+        (N'1', N'SUPER001', N'Super', N'Admin', 1, SYSDATETIME(), NULL, NULL, NULL, 0, NULL, NULL, NULL, N'superadmin', N'SUPERADMIN', N'superadmin@hospital.com', N'SUPERADMIN@HOSPITAL.COM', 1, N'AQAAAAIAAYagAAAAEIebYzYhEg+Y7GzPgyhPLJlrhOhgD7Fr+a2bx0jRumtWuJX1ujdzqBFypt6B/Gqaqg==', N'4JAKXSCMX6ZTX6NLMQQLXEHBSP5ESZTB', N'b389c8ff-b65d-4bef-bb60-d7ac14ef412d', NULL, 0, 0, NULL, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
     -- AspNetUserRoles (1)
     INSERT INTO [dbo].[AspNetUserRoles] ([UserId], [RoleId]) VALUES
         (N'1', N'4a3a7cbe-a35e-4984-8ebe-228e75968ca0');

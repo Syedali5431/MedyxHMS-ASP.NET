@@ -32,16 +32,33 @@ $ExpectedRows = [ordered]@{
 
 function Invoke-SqlFile {
     param([string]$File, [string]$Database)
-    $output = & sqlcmd -S $SqlServer -E -b -d $Database -i $File 2>&1 | ForEach-Object { "$_" }
+    $output = & sqlcmd -S $SqlServer -E -C -b -d $Database -i $File 2>&1 | ForEach-Object { "$_" }
     return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = $output }
 }
 
 function Get-SqlValue {
     param([string]$Query)
-    $output = & sqlcmd -S $SqlServer -E -b -d $DbName -h -1 -W -Q "SET NOCOUNT ON; $Query" 2>&1
+    $output = & sqlcmd -S $SqlServer -E -C -b -d $DbName -h -1 -W -Q "SET NOCOUNT ON; $Query" 2>&1
     $value = $output | Where-Object { "$_".Trim() -ne '' } | Select-Object -Last 1
     if ($null -eq $value) { return '' }
     return "$value".Trim()
+}
+
+# True when $Hash is an ASP.NET Core Identity (v3) hash of $Password:
+# 0x01 | PRF (0 = SHA1, 1 = SHA256, 2 = SHA512) | iterations | salt length | salt | PBKDF2 subkey (big-endian ints).
+function Test-IdentityPasswordHash {
+    param([string]$Hash, [string]$Password)
+    try { $b = [Convert]::FromBase64String($Hash) } catch { return $false }
+    if ($b.Length -lt 13 -or $b[0] -ne 1) { return $false }
+    $int = { param($o) ([int]$b[$o] -shl 24) -bor ([int]$b[$o + 1] -shl 16) -bor ([int]$b[$o + 2] -shl 8) -bor [int]$b[$o + 3] }
+    $prf = & $int 1; $iterations = & $int 5; $saltLength = & $int 9
+    if ($prf -notin 0, 1, 2 -or $b.Length -le 13 + $saltLength) { return $false }
+    $salt = [byte[]]$b[13..(12 + $saltLength)]
+    $subkey = [byte[]]$b[(13 + $saltLength)..($b.Length - 1)]
+    $algorithm = [System.Security.Cryptography.HashAlgorithmName]::new(@('SHA1', 'SHA256', 'SHA512')[$prf])
+    $kdf = New-Object System.Security.Cryptography.Rfc2898DeriveBytes($Password, $salt, $iterations, $algorithm)
+    try { return [Convert]::ToBase64String($kdf.GetBytes($subkey.Length)) -eq [Convert]::ToBase64String($subkey) }
+    finally { $kdf.Dispose() }
 }
 
 function Test-Run {
@@ -143,9 +160,12 @@ try {
                 if ([int]$n -ne $demo[$k][1]) { $Failures.Add("$k is $n, expected $($demo[$k][1])") }
             }
         }
-        $pwd = Get-SqlValue "SELECT CASE WHEN LEN(PasswordHash) > 20 THEN 1 ELSE 0 END FROM AspNetUsers WHERE UserName = N'superadmin'"
-        Write-Host "  SuperAdmin has a password: $(if ($pwd -eq '1') { 'yes' } else { 'NO' })"
-        if ($pwd -ne '1') { $Failures.Add("SuperAdmin has no password") }
+        # The stored hash must be the documented sign-in password (the initial default password, as in appsettings.Development.json; refused over the internet and changed at the first sign-in). Until
+        # November 2026 the script carried a hash of some other password, so nobody could sign in as SuperAdmin.
+        $hash = Get-SqlValue "SELECT PasswordHash FROM AspNetUsers WHERE UserName = N'superadmin'"
+        $pwdOk = Test-IdentityPasswordHash -Hash $hash -Password 'SuperAdmin@123!'
+        Write-Host "  SuperAdmin password is SuperAdmin@123!: $(if ($pwdOk) { 'yes' } else { 'NO' })"
+        if (-not $pwdOk) { $Failures.Add("SuperAdmin's password hash does not match the documented SuperAdmin@123!") }
     }
     else {
         $rows = Get-SqlValue "SELECT COUNT(*) FROM dbo.AspNetRoles"
@@ -171,7 +191,7 @@ finally {
     }
     else {
         Write-Host "`nCleaning up..."
-        & sqlcmd -S $SqlServer -E -b -d master -Q "IF DB_ID(N'$DbName') IS NOT NULL BEGIN ALTER DATABASE [$DbName] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$DbName]; END" 2>&1 | Out-Null
+        & sqlcmd -S $SqlServer -E -C -b -d master -Q "IF DB_ID(N'$DbName') IS NOT NULL BEGIN ALTER DATABASE [$DbName] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$DbName]; END" 2>&1 | Out-Null
         if ($LASTEXITCODE -eq 0) { Write-Host "[OK] Temporary database dropped" -ForegroundColor Green }
         else { Write-Host "[WARNING] Could not drop temporary database: $DbName" -ForegroundColor Yellow }
     }

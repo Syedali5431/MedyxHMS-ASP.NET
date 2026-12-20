@@ -2,8 +2,8 @@
 
 This folder contains the database scripts and the test / automation scripts for MedyxHMS.
 
-The database scripts match the current application: the tables of the version before December 2026 (117; the application adds the 39 tables of the
-clinical modules at its first start), 132 foreign keys, the report
+The database scripts match the current application: the tables of the version before December 2026 (117; at its first start the application adds the 39 tables of the
+clinical modules and the 3 privacy tables `PatientPreferences`, `PrivacyRequests` and `DataBreaches`, 159 in all), 132 foreign keys, the report
 procedures and the reporting indexes (October 2026: discharge reports `DischargeSummaries` and the My Profile
 columns of `AspNetUsers` – gender, date of birth, address, city, emergency contact, about). All of them are **safe to run more than once** and print a
 `Note:` line (instead of stopping) for anything an existing database prevents.
@@ -85,8 +85,12 @@ patient's visit / admission at that time; the rest belong to the default hospita
 
 Administrators (`superadmin`, `admin.uat`) must set up two-step login with an authenticator app at the
 first sign-in. `tester` and the demo hospital admins (`admin.main`, `admin.isb`, `admin.khi`,
-`admin.region`) are not asked: they are listed under Security & Backups → **Test accounts without
-two-step login** (SuperAdmin accounts can never be listed there). Switch `Seeding:UatAccounts` off, do not run `SeedDemoData.sql`, and remove these accounts (and clear the
+`admin.region`) are not asked **when they sign in from the hospital's own network**: they are listed under Security & Backups → **Test accounts without
+two-step login** (SuperAdmin accounts can never be listed there). From the internet they must use two-step login like everybody else.
+
+**Passwords printed in these scripts and the documentation** are refused when the sign-in comes from the internet, and must be changed at the first sign-in from the local network. Passwords need 12 characters or more. To use the demo accounts through a tunnel, give them new passwords on the server first.
+
+**Keys:** two-step keys and the passwords of mail, SMS and payment services are stored encrypted with the keys in `App_Data\keys` of the application. Back that folder up with the database, but keep the copies apart. Switch `Seeding:UatAccounts` off, do not run `SeedDemoData.sql`, and remove these accounts (and clear the
 test-account list) on a production database.
 
 **First start – licence:** a new database has no licence, so until one is installed only the SuperAdmin
@@ -134,8 +138,8 @@ backup from 4 October 2026 (44 tables/columns added) and a database created by t
 
 | # | Script | What It Does |
 |---|--------|--------------|
-| 5 | `Validate-DatabaseDeployment.ps1` | Deploys `New-Database.sql` (`-Full`) or `New-Database-Empty.sql` (`-Empty`) to a temporary database, runs it a second time (must change nothing), optionally runs the other scripts twice (`-AllScripts`), checks tables, foreign keys (all trusted), procedures and the baseline rows, then drops the temporary database. Fails on any SQL error or note. `-SqlServer` (default `.\SQLEXPRESS`), `-Keep` keeps the database. |
-| 6 | `Run-RoleModuleSmoke.ps1` | Signs in as each test account (UAT accounts, `tester` and the demo hospital accounts) and opens every staff page of the sidebar (including Discharge Reports), My Profile and the AI Assistant, or the patient-portal pages (including My Profile and Discharge Reports). Hospital accounts also check the hospital choice at sign-in (number of hospitals offered, the chosen hospital shown afterwards). Accounts that must use two-step login are reported as such. Default URL `http://localhost:5000` (`-BaseUrl`); writes a JSON report to `temp_build_output\uat-role-run-current.json`. |
+| 5 | `Validate-DatabaseDeployment.ps1` | Deploys `New-Database.sql` (`-Full`) or `New-Database-Empty.sql` (`-Empty`) to a temporary database, runs it a second time (must change nothing), optionally runs the other scripts twice (`-AllScripts`), checks tables, foreign keys (all trusted), procedures and the baseline rows, then drops the temporary database. Fails on any SQL error or note. `-SqlServer` (default `.\SQLEXPRESS`), `-Keep` keeps the database. Trusts the server's own certificate (`sqlcmd -C`), so it also works with ODBC driver 18. |
+| 6 | `Run-RoleModuleSmoke.ps1` | Signs in as each test account (UAT accounts, `tester` and the demo hospital accounts) and opens every staff page of the sidebar (including Discharge Reports), My Profile and the AI Assistant, or the patient-portal pages (including My Profile and Discharge Reports). Hospital accounts also check the hospital choice at sign-in (number of hospitals offered, the chosen hospital shown afterwards). Accounts that must use two-step login are reported as such. A page passes when it opens or is refused because the role may not open it; being sent back to the sign-in page, or an error, is a fault. Exit code 1 on any fault. Default URL `http://localhost:5000` (`-BaseUrl`): run it only against a test copy with the UAT accounts, never against a live system. Writes a JSON report to `temp_build_output\uat-role-run-current.json`. |
 | 7 | `Invoke-UatSmoke.ps1` | Orchestrates UAT smoke testing — builds the web app and licence tool, runs every test project under `tests\`, generates a licence, checks the main URLs. Driven by `UAT-Smoke.config.template.json` |
 | 8 | `UAT-Smoke.config.template.json` | Configuration template for `Invoke-UatSmoke.ps1` — base URL, license settings, tenant, modules |
 

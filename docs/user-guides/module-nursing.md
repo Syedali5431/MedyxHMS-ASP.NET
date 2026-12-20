@@ -88,10 +88,9 @@ Open the patient under **Nursing > Ward Nursing**, choose the **Assessments and 
 | **Ward list** | Nursing | Goes to the list. |
 | **New order** | Nursing | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Add** | Nursing | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Cancel** | Nursing | Leaves the page without saving. |
 | **Save observations** | Nursing | Saves this step with your name and the time. |
-| **Strike out** | Nursing | It marks a wrong entry as entered in error. The entry stays visible, crossed out, with your reason. Clinical entries are never deleted. |
 | **Add plan** | Nursing | Opens the form for a new entry, or saves it when you are already on the form. |
-| **Save** | Nursing | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **Complete form** | Nursing | Saves this step with your name and the time. |
 | **Save note** | Nursing | Saves this step with your name and the time. |
 | **Save handover** | Nursing | Saves this step with your name and the time. |
@@ -115,19 +114,19 @@ Open the patient under **Nursing > Ward Nursing**, choose the **Assessments and 
 | Task | Yes | text |
 | Due | Yes | date and time |
 | Time taken | Yes | date and time |
-| Reason for striking out | Yes | text |
 | Type | Yes | text |
 | Volume in ml | Yes | number |
 | Time | Yes | date and time |
 | Problem | Yes | text |
 | Goal | Yes | text |
 | What will be done | Yes | text |
-| Evaluation | Yes | text |
 | Title | Yes | text |
 | Note | Yes | text |
 | Situation: what is happening now | Yes | text |
+| Background: why the patient is here | Yes | text |
+| Assessment: how the patient is doing | Yes | text |
 
-The form has 23 more optional or less used fields.
+The form has 20 more optional or less used fields.
 
 ## 10. Example
 

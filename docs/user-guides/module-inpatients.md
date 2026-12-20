@@ -103,8 +103,8 @@ Open **Bed Management > Bed Overview**, open the menu of the bed and set it to A
 |---|---|---|
 | **New Admission** | IPD | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Filter** | IPD | Shows only the rows that match your choice. Nothing is changed. |
-| **Discharge Patient** | IPD | Saves this step with your name and the time. |
 | **Discharge report** | IPD | Saves this step with your name and the time. |
+| **Discharge Patient** | IPD | Saves this step with your name and the time. |
 | **Cancel** | Create IPD Admission | Leaves the page without saving. |
 | **Create Admission** | Create IPD Admission | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Back to List** | IPD Admission Details | It leaves the page without saving what you entered. Buttons that cancel a record say so, for example **Cancel order** or **Cancel booking**, and usually ask for a reason. |
@@ -121,8 +121,8 @@ Open **Bed Management > Bed Overview**, open the menu of the bed and set it to A
 | **Clear** | Discharge Reports | Removes the filters and shows everything again. |
 | **Show reports** | Discharge Reports | Opens the entry. |
 | **View** | Discharge Reports | Opens the entry. |
-| **Complete** | Discharge Reports | Saves this step with your name and the time. |
 | **Download PDF** | Discharge Reports | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
+| **Complete** | Discharge Reports | Saves this step with your name and the time. |
 
 ## 9. Important form fields
 
