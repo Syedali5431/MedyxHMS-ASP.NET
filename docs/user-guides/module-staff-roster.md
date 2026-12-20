@@ -58,7 +58,16 @@ Only a SuperAdmin can give the Admin or SuperAdmin role.
 
 ### How do I change or deactivate a staff member?
 
-Open **Human Resource > Staff** and find the person. **Edit Staff** changes details and roles. **Deactivate Staff** closes the account when someone leaves and keeps their records. Prefer this to deleting.
+Open **Human Resource > Staff** and find the person. **Edit Staff** changes details and roles. **Deactivate Staff** closes the account when someone leaves and ends their sessions within a minute. Their records keep their name. **Delete** removes only an account that was never used; a used account is switched off instead. If a doctor has appointments still to come, choose who takes them over on the delete page.
+
+Only a SuperAdmin can change, switch off or delete the account of a SuperAdmin. Nobody can switch off their own account.
+
+### How do I change several staff members at once?
+
+1. Open **Human Resource > Staff**, click **Dashboard**, then **Bulk Actions**.
+2. Tick the people, choose **Move to another department**, **Switch accounts on** or **Switch accounts off**, and click **Change**.
+
+**Export Report** on the same page saves the staff list as an Excel file (without salaries).
 
 ### How do I make a staff roster?
 
@@ -204,6 +213,14 @@ All pictures come from the running application with invented patients.
 
 *Adding a staff member. Page `/Staff/Create`, signed in as Admin.*
 
+![Staff dashboard with export and bulk changes](../screenshots/staff-dashboard.png)
+
+*Staff dashboard with export and bulk changes. Page `/Staff/Dashboard`, signed in as Admin.*
+
+![Changing several staff members at once](../screenshots/staff-bulk-changes.png)
+
+*Changing several staff members at once. Page `/Staff/Bulk`, signed in as Admin.*
+
 ![Staff roster of a week](../screenshots/staff-roster.png)
 
 *Staff roster of a week. Page `/Roster`, signed in as Admin.*
@@ -235,7 +252,15 @@ All pictures come from the running application with invented patients.
 
 **What happens to the records of someone who leaves?**
 
-Deactivate the account. All entries stay with the name.
+Deactivate the account: their sessions end within a minute and all entries stay with the name. Delete removes only an account that was never used.
+
+**Who takes over the appointments of a doctor who leaves?**
+
+Choose the doctor on the delete page. The program refuses if that doctor is already booked at one of those times.
+
+**Can I change many people at once?**
+
+Yes: Staff > Dashboard > Bulk Actions.
 
 ## 15. Related modules
 

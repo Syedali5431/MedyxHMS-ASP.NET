@@ -26,7 +26,18 @@ Open **Setup / Settings > Hospitals / Branches** and click **Add Hospital**. Ent
 
 ## How do I make a backup?
 > url: /SecuritySettings | keywords: backup, restore, database backup, disaster recovery, security settings, retention
-A SuperAdmin opens **Setup / Settings > Security & Backups**. The page shows the backups and the settings for them. Test regularly that a backup can be restored, and keep a copy outside the server.
+A SuperAdmin opens **Setup / Settings > Security & Backups**. The page shows the backups and the settings for them. Test regularly that a backup can be restored, and keep a copy outside the server. Also back up the folder `App_Data\keys` of the program, kept apart from the database copies: without it the stored two-step keys and the passwords of mail, SMS and payment services cannot be read.
+
+## How do I make two-step sign-in compulsory for all staff?
+> url: /SecuritySettings | keywords: two-step for everybody, mfa all staff, require mfa, compulsory two-step
+A SuperAdmin opens **Setup / Settings > Security & Backups**, ticks **Require two-step login for all staff** and saves. Each person sets it up at the next sign-in. Test accounts are excused only inside the hospital's own network.
+
+## How do I answer a privacy request or record a data breach?
+> url: /Privacy | open: /Privacy | keywords: privacy request, access request, correction request, data breach, privacy officer, privacy policy, oaic
+1. Open **Setup / Settings > Privacy**. Requests from patients are listed with the day by which they must be answered (30 days).
+2. Open a request, write the answer and set the status. A copy of the patient's whole record can be made from there.
+3. **Record a breach** when personal information may have been lost or seen by the wrong people. The page shows the last day for the assessment. If serious harm is likely, tell the regulator and the people concerned, and note it.
+4. Under **Privacy policy** enter the contact person shown to patients.
 
 ## How do I see who changed what (audit log)?
 > url: /Audit | keywords: audit log, user actions, history, who changed, trace, activity log

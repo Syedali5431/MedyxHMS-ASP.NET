@@ -57,6 +57,9 @@ MedyxHMS does not make the video call itself. It stores the link of the service 
 | **Schedule** | Schedule Consultation | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Cancel** | Schedule Consultation | Leaves the page without saving. |
 | **All Sessions** | Session Details | Goes to the list. |
+| **Mark In Progress** | Session Details | Saves this step with your name and the time. |
+| **Mark Completed** | Session Details | Saves this step with your name and the time. |
+| **Cancel Session** | Session Details | Stops the entry. A reason is usually required. |
 
 ## 9. Important form fields
 

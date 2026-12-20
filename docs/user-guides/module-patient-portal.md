@@ -4,7 +4,7 @@
 
 ## 1. Module overview
 
-The patient's own appointments, results, prescriptions, discharge reports, bills and documents.
+The patient's own appointments, results, prescriptions, discharge reports, bills and documents, the choice of messages, two-step sign-in and privacy requests.
 
 ## 2. Purpose
 
@@ -52,6 +52,18 @@ Open **Bills & Payments**. **View Details** shows the items and **Download** sav
 ### How do I change my details or password?
 
 Open your **Profile** to change your details, then click **Save changes**. **Change password** is on the same page. Two-step sign-in is under **Settings > Security Settings**.
+
+### How do I choose which messages I get?
+
+Open **Settings** and switch **Appointment reminders**, **Test results**, **Bills** and **E-mail** on or off, then click **Save**. An e-mail only tells you that something new is in the portal; it never contains medical details.
+
+### How do I keep my account safe?
+
+Open **Settings > Security Settings**. Switch on two-step sign-in so that a stolen password alone does not open your record. **Recent sign-ins** shows when your account was used. If you lost your phone or used a public computer, click **Sign out other devices** and change your password.
+
+### How do I get a copy of my information or ask for a correction?
+
+Open **Settings > Privacy**. **Download** saves your information as a spreadsheet. To ask for more, for a correction or to complain, choose what you need, describe it and click **Send request**. The hospital answers within 30 days. The privacy policy is on the same page.
 
 ### How do I send a document to the hospital?
 
@@ -137,6 +149,13 @@ Open **My Documents**, choose a category, enter a title, choose the file (PDF, J
 
 The form has 1 more optional or less used fields.
 
+**Privacy**
+
+| Field | Required | Kind |
+|---|---|---|
+| Describe it, for example what is wrong and what is right | Yes | text |
+| What do you need? | No | choose from a list |
+
 ## 10. Example
 
 1. The patient books an appointment for next week.
@@ -163,6 +182,18 @@ All pictures come from the running application with invented patients.
 
 *Bills in the patient portal. Page `/PatientPortal/Bills`, signed in as patient.*
 
+![Choosing which messages to get](../screenshots/patient-portal-settings.png)
+
+*Choosing which messages to get. Page `/PatientPortal/Settings`, signed in as patient.*
+
+![Two-step sign-in, devices and recent sign-ins in the portal](../screenshots/patient-portal-security.png)
+
+*Two-step sign-in, devices and recent sign-ins in the portal. Page `/PatientPortal/Settings/Security`, signed in as patient.*
+
+![A copy of one's own information and privacy requests](../screenshots/patient-portal-privacy.png)
+
+*A copy of one's own information and privacy requests. Page `/PatientPortal/Settings/Privacy`, signed in as patient.*
+
 ## 12. Common errors
 
 | Message or problem | What to do |
@@ -186,7 +217,15 @@ The portal shows the record of the person whose account it is.
 
 **Who can read my record?**
 
-Only staff whose work needs it. Openings in an emergency are recorded.
+Only staff whose work needs it. The system records who opened it.
+
+**Can I get a copy of my information?**
+
+Yes: Settings > Privacy > Download. For more, send a request there; the hospital answers within 30 days.
+
+**Do e-mails contain my results?**
+
+No. They only say that something new is in the portal.
 
 > **Safety:** The portal is not for emergencies. Call the emergency number.
 

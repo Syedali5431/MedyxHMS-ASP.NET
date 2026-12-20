@@ -349,6 +349,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Hospitals / Branches | `/Hospital` | SuperAdmin, Admin |
 | Printers | `/PrintSettings` | SuperAdmin, Admin |
 | Security & Backups | `/SecuritySettings` | SuperAdmin |
+| Privacy | `/Privacy` | SuperAdmin, Admin |
 | Accounts Approval | `/AccountsApproval` | SuperAdmin, Admin |
 | Password Mgmt | `/AccountsApproval/Passwords` | SuperAdmin, Admin |
 | Module Management | `/ModuleManagement` | SuperAdmin |

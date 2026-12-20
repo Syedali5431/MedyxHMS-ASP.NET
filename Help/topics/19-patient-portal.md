@@ -24,6 +24,18 @@ Open **Bills & Payments**. **View Details** shows the items and **Download** sav
 > url: /PatientPortal/Dashboard/Profile | for: Patient | keywords: my address, my phone, change my password, reset my password, profile, emergency contact, 2fa
 Open your **Profile** to change your details, then click **Save changes**. **Change password** is on the same page. Two-step sign-in is under **Settings > Security Settings**.
 
+## How do I choose which messages I get?
+> url: /PatientPortal/Settings | for: Patient | keywords: notifications, reminders, messages, email, settings, notices
+Open **Settings** and switch **Appointment reminders**, **Test results**, **Bills** and **E-mail** on or off, then click **Save**. An e-mail only tells you that something new is in the portal; it never contains medical details.
+
+## How do I keep my account safe?
+> url: /PatientPortal/Settings/Security | for: Patient | keywords: security, two-step, lost phone, sign out everywhere, recent sign-ins
+Open **Settings > Security Settings**. Switch on two-step sign-in so that a stolen password alone does not open your record. **Recent sign-ins** shows when your account was used. If you lost your phone or used a public computer, click **Sign out other devices** and change your password.
+
+## How do I get a copy of my information or ask for a correction?
+> url: /PatientPortal/Settings/Privacy | for: Patient | keywords: privacy, my data, copy of my record, correct my record, complaint, privacy policy
+Open **Settings > Privacy**. **Download** saves your information as a spreadsheet. To ask for more, for a correction or to complain, choose what you need, describe it and click **Send request**. The hospital answers within 30 days. The privacy policy is on the same page.
+
 ## How do I send a document to the hospital?
 > url: /PatientPortal/Documents | for: Patient | keywords: upload document, send file, old report, medical document
 Open **My Documents**, choose a category, enter a title, choose the file (PDF, JPG, PNG or DOCX, at most 10 MB) and click **Upload**.

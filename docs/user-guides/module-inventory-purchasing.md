@@ -114,6 +114,9 @@ Open **Inventory > Vendors** and click **Add Vendor**. Enter name, category and 
 | **Issue items** | Record Consumption | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Show** | Consumption Report | Shows only the rows that match your choice. Nothing is changed. |
 | **New purchase order** | Purchase Requests | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Approve** | Purchase Requests | Records your decision with your name and the time. |
+| **Reject** | Purchase Requests | Stops the entry. A reason is usually required. |
+| **Create order** | Purchase Requests | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Create purchase order** | New Purchase Order | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Print** | Purchase Order | Opens a version for the printer. |
 | **All orders** | Purchase Order | Goes to the list. |
@@ -181,7 +184,7 @@ Open **Inventory > Vendors** and click **Add Vendor**. Enter name, category and 
 | Stock item 4 | No | choose from a list |
 | Description 4 | No | text |
 
-The form has 4 more optional or less used fields.
+The form has 5 more optional or less used fields.
 
 **New Purchase Order**
 

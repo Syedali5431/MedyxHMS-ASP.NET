@@ -4,7 +4,7 @@
 
 ## 1. Module overview
 
-Hospitals, accounts, passwords, roles, modules, printers, website, audit log, security, backups and licence.
+Hospitals, accounts, passwords, roles, modules, printers, website, audit log, security, privacy, backups and licence.
 
 ## 2. Purpose
 
@@ -27,6 +27,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 | System Modules | Setup / Settings > Module Management | SuperAdmin |
 | Users | Setup / Settings > User Module Access | SuperAdmin |
 | Security & Backups | Setup / Settings > Security & Backups | SuperAdmin |
+| Privacy | Setup / Settings > Privacy | SuperAdmin, Admin |
 | License Management | Setup / Settings > License | SuperAdmin |
 
 ## 4. Required permissions
@@ -36,7 +37,8 @@ These roles have the pages in their menu. Your hospital can give one person seve
 - Access to the hospital whose records you want to see.
 - Modules, security, backups and licence: SuperAdmin.
 - Everything else here: Admin or SuperAdmin.
-- Two-step sign-in is required for administrators.
+- Two-step sign-in is required for administrators; a SuperAdmin can require it for all staff.
+- Privacy requests and the breach register: Admin or SuperAdmin.
 
 ## 5. How to open it
 
@@ -69,7 +71,7 @@ A SuperAdmin opens **Setup / Settings > Module Management** and switches the mod
 1. Open **Setup / Settings > Hospitals / Branches** and click **Edit** for the hospital.
 2. Change name, code, address, phone, email or registration number and click **Save**.
 
-Other settings: **Printers** (currency and receipt footer), **App Config** (public website), **Security & Backups** (two-step sign-in, backups; SuperAdmin only), **Privacy** (requests from patients, data breaches, contact for the privacy policy).
+Other settings: **Printers** (currency and receipt footer), **App Config** (public website), **Security & Backups** (two-step sign-in for administrators or all staff, backups; SuperAdmin only), **Privacy** (requests from patients, data breaches, contact for the privacy policy).
 
 ### How do I add a hospital or branch?
 
@@ -77,7 +79,18 @@ Open **Setup / Settings > Hospitals / Branches** and click **Add Hospital**. Ent
 
 ### How do I make a backup?
 
-A SuperAdmin opens **Setup / Settings > Security & Backups**. The page shows the backups and the settings for them. Test regularly that a backup can be restored, and keep a copy outside the server.
+A SuperAdmin opens **Setup / Settings > Security & Backups**. The page shows the backups and the settings for them. Test regularly that a backup can be restored, and keep a copy outside the server. Also back up the folder `App_Data\keys` of the program, kept apart from the database copies: without it the stored two-step keys and the passwords of mail, SMS and payment services cannot be read.
+
+### How do I make two-step sign-in compulsory for all staff?
+
+A SuperAdmin opens **Setup / Settings > Security & Backups**, ticks **Require two-step login for all staff** and saves. Each person sets it up at the next sign-in. Test accounts are excused only inside the hospital's own network.
+
+### How do I answer a privacy request or record a data breach?
+
+1. Open **Setup / Settings > Privacy**. Requests from patients are listed with the day by which they must be answered (30 days).
+2. Open a request, write the answer and set the status. A copy of the patient's whole record can be made from there.
+3. **Record a breach** when personal information may have been lost or seen by the wrong people. The page shows the last day for the assessment. If serious harm is likely, tell the regulator and the people concerned, and note it.
+4. Under **Privacy policy** enter the contact person shown to patients.
 
 ### How do I see who changed what (audit log)?
 
@@ -134,6 +147,7 @@ Open **Setup / Settings > Accounts Approval**. Check who the person is, then app
 | **Clear** | CMS Pages | Removes the filters and shows everything again. |
 | **View** | CMS Pages | Opens the entry. |
 | **Delete** | CMS Pages | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
+| **Back** | Record a data breach | Leaves the page without saving. |
 | **Save Verification Key** | License Management | Saves this step with your name and the time. |
 
 ## 9. Important form fields
@@ -159,8 +173,25 @@ Open **Setup / Settings > Accounts Approval**. Check who the person is, then app
 | Sign-in timeout (minutes of inactivity) | Yes | choose from a list |
 | Keep audit logs for (days) | Yes | number |
 | Require two-step login for Admin and SuperAdmin | No | tick box |
+| Require two-step login for all staff | No | tick box |
 | Test accounts without two-step login | No | text |
 | Backup folder (on the database server) | No | text |
+
+**Record a data breach**
+
+| Field | Required | Kind |
+|---|---|---|
+| Short title | Yes | text |
+| Found on | Yes | date and time |
+| What happened | Yes | text |
+| Number of people concerned (0 = not known) | Yes | number |
+| Assessment | Yes | choose from a list |
+| Which information is concerned | No | text |
+| What was done to stop it and to limit the harm | No | text |
+| Reasons for the assessment | No | text |
+| Regulator told on | No | date |
+| People concerned told on | No | date |
+| What will prevent it from happening again | No | text |
 
 **License Management**
 
@@ -202,9 +233,21 @@ All pictures come from the running application with invented patients.
 
 *Modules of one person. Page `/ModuleManagement/UserAccess?userId={id}`, signed in as SuperAdmin.*
 
-![Security settings](../screenshots/security-and-backups.png)
+![Security settings, with two-step sign-in for all staff](../screenshots/security-and-backups.png)
 
-*Security settings. Page `/SecuritySettings`, signed in as SuperAdmin.*
+*Security settings, with two-step sign-in for all staff. Page `/SecuritySettings`, signed in as SuperAdmin.*
+
+![Privacy requests of patients and the data-breach register](../screenshots/privacy-requests.png)
+
+*Privacy requests of patients and the data-breach register. Page `/Privacy`, signed in as Admin.*
+
+![Recording a possible data breach](../screenshots/data-breach-form.png)
+
+*Recording a possible data breach. Page `/Privacy/Breach`, signed in as Admin.*
+
+![The privacy policy for patients and visitors](../screenshots/privacy-policy.png)
+
+*The privacy policy for patients and visitors. Page `/Home/Privacy`, signed in as visitor.*
 
 ![Printers, currency and receipt footer](../screenshots/system-configuration.png)
 
@@ -244,7 +287,15 @@ Everything needed to care for patients. Administrative pages are closed until it
 
 **Must I use two-step sign-in?**
 
-Yes, administrators must.
+Yes, administrators must, and all staff when the hospital requires it.
+
+**How quickly must a privacy request be answered?**
+
+Within 30 days. The list shows the date.
+
+**What must be backed up?**
+
+The database and the folder App_Data\keys, kept apart. Without the keys, two-step keys and service passwords must be set up again.
 
 > **Safety:** Restore a backup on a test server regularly. A backup that was never restored is not a backup.
 

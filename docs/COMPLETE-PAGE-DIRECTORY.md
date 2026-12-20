@@ -375,14 +375,16 @@
 
 - **Address:** `/ClinicalChart/AccessReview`
 - **In the menu of:** SuperAdmin, Admin
+- **Fields:** Review note \*
+- **Buttons:** Save
 - **Table columns:** WHEN, WHO, PATIENT, REASON, REVIEW
 
 ### Chart
 
 - **Address:** `/ClinicalChart/Chart`
 - **In the menu of:** opened from another page
-- **Fields:** New status, Reason \*, Substance \*, Type, Reaction, Severity, Problem \*, Code system, Code, Onset date, Notes, Category, Description \*, When, Vaccine \*, Dose, Given on \*, Batch, Next dose due, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Note type, Title \*, Note \*, Consent for, Decision, Given by, if not the patient, Details, Valid until
-- **Buttons:** Chart, New order, Medication chart, Documents, Open to all clinical staff, Overview, History, Medicines, Vital signs, Notes and forms, Orders, Results, Visits and referrals, Consent, Save, Add, entered in error, Add history, Save observations, Save note, Record consent
+- **Fields:** New status, Reason \*, Substance \*, Type, Reaction, Severity, Problem \*, Code system, Code, Onset date, Notes, Category, Description \*, When, Vaccine \*, Dose, Given on \*, Batch, Next dose due, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Reason for striking out \*, Note type, Title \*, Note \*, Consent for, Decision, Given by, if not the patient, Details, Valid until
+- **Buttons:** Chart, New order, Medication chart, Documents, Open to all clinical staff, Overview, History, Medicines, Vital signs, Notes and forms, Orders, Results, Visits and referrals, Consent, Save, Add, Add history, Save observations, Strike out, Save note, Record consent
 - **Table columns:** Vaccine, Dose, Given, Batch, Next due, Medicine, How often, From, Prescriber, Status, Instructions, Date, Bill, Time, Observations, Notes, Recorded by, Order, What, Priority, Ordered, Test, Result, Normal range, Comment
 
 ### Nursing admission assessment
@@ -584,7 +586,7 @@
 
 - **Address:** `/Discharge/Details`
 - **In the menu of:** opened from another page
-- **Buttons:** Download PDF, Print, Admission, Reopen
+- **Buttons:** Download PDF, Print, Admission, Reopen, Complete report
 - **Table columns:** Name, Patient ID, Age / gender, Blood group, Phone, Allergies, Ward / bed, Admission type, Attending doctor, Admitted, Discharged, Item, Details
 
 ### Edit Discharge Report
@@ -623,13 +625,15 @@
 
 - **Address:** `/Emar`
 - **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+- **Buttons:** Open chart, Checked
 - **Table columns:** DUE, PATIENT, MEDICINE, DOSE, STATE, DOSE AND SCHEDULE, PRESCRIBER
 
 ### Medication Chart
 
 - **Address:** `/Emar/Chart`
 - **In the menu of:** opened from another page
-- **Buttons:** Chart, Previous day, Today, Next day, Labels, Order medicine
+- **Fields:** Reason for stopping \*
+- **Buttons:** Chart, Previous day, Today, Next day, Labels, Order medicine, Stop
 - **Table columns:** TIME, MEDICINE, STATE, RECORD
 
 ### Wristband and Dose Labels
@@ -657,8 +661,8 @@
 
 - **Address:** `/Emergency/Details`
 - **In the menu of:** opened from another page
-- **Fields:** Reason for striking out \*, Note type, Title \*, Note \*
-- **Buttons:** Chart, Back to the board, Strike out, Save note
+- **Fields:** Category \*, Triage findings \*, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Notes, Reason for striking out \*, Note type, Title \*, Note \*, Doctor responsible \*, Diagnosis \*, Destination \*, What is known \*
+- **Buttons:** Chart, Back to the board, Save, Save observations, Strike out, New order, Save note, Keep under observation, Assign, Admit, Discharge, Transfer, Record
 - **Table columns:** TIME, OBSERVATIONS, NOTES, RECORDED BY, ORDER, WHAT, PRIORITY, STATUS, ORDERED
 
 ### Register Emergency Arrival
@@ -803,7 +807,7 @@
 - **Address:** `/Imaging/Study`
 - **In the menu of:** opened from another page
 - **Fields:** Date and time \*, Room \*, DICOM study UID
-- **Buttons:** Chart, Write or complete the report, Plan, Arrived, In progress, Images acquired, Link images
+- **Buttons:** Chart, Write or complete the report, Plan, Arrived, In progress, Images acquired, Link images, Authorise report
 
 ## Infection Control
 
@@ -978,8 +982,8 @@
 
 - **Address:** `/Lab/ResultDetails`
 - **In the menu of:** opened from another page
-- **Fields:** I have reviewed this result and authorise its release. My password counts as my signature., Your password
-- **Buttons:** Print Label, Edit Result, Back to Results, Sign off result
+- **Fields:** Rejection reason, I have reviewed this result and authorise its release. My password counts as my signature., Your password
+- **Buttons:** Print Label, Edit Result, Back to Results, Reject, Sign off result
 
 ### Lab Results
 
@@ -1572,7 +1576,7 @@
 ### Privacy
 
 - **Address:** `/Privacy`
-- **In the menu of:** opened from another page
+- **In the menu of:** SuperAdmin, Admin
 - **Fields:** Answer for the patient, Status, Who answers privacy questions, E-mail, Phone, The hospital's own additions (shown first)
 - **Buttons:** Save, Copy of the whole record, Record a breach
 - **Table columns:** FOUND, TITLE, PEOPLE, ASSESSMENT, STATE
@@ -1678,8 +1682,8 @@
 
 - **Address:** `/Quality/Incident`
 - **In the menu of:** opened from another page
-- **Fields:** Findings of the investigation and root cause (e.g. 5 whys, fishbone), Action type, Action to take, Due date, Close incident (all actions must be verified)
-- **Buttons:** Incidents, Save investigation, Add action, Close incident
+- **Fields:** Findings of the investigation and root cause (e.g. 5 whys, fishbone), What was done?, Action type, Action to take, Due date, Close incident (all actions must be verified)
+- **Buttons:** Incidents, Save investigation, Update, Add action, Close incident
 - **Table columns:** TYPE, ACTION, OWNER, DUE, STATUS
 
 ### Incidents
@@ -2064,7 +2068,8 @@
 
 - **Address:** `/Tpa/Claims`
 - **In the menu of:** SuperAdmin, Admin, Doctor, Receptionist
-- **Buttons:** Providers, New Claim, Open
+- **Fields:** Approved, Settled
+- **Buttons:** Providers, New Claim, Update
 - **Table columns:** CLAIM #, TPA PROVIDER, PATIENT, CLAIM DATE, CLAIMED, APPROVED, SETTLED, STATUS, ACTION
 
 ### Add TPA Provider

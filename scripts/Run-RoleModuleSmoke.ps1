@@ -49,6 +49,15 @@ $users = @(
     @{ Name = 'accounts.main'; Email = 'accounts.main'; Password = 'Hospital@123!'; Role = 'Accountant'; Hospitals = 1; Hospital = 'Lahore'; Routes = $staffRoutes }
 )
 
+# Opens one address without following redirects and gives the status and the redirect target.
+# (Invoke-WebRequest of Windows PowerShell 5.1 hides both when it is not allowed to follow a redirect.)
+function Get-Page([string]$Url, $Session) {
+    $req = [System.Net.HttpWebRequest]::Create($Url)
+    $req.CookieContainer = $Session.Cookies; $req.AllowAutoRedirect = $false; $req.Timeout = 30000
+    try { $res = $req.GetResponse() } catch [System.Net.WebException] { $res = $_.Exception.Response; if (-not $res) { return @{ Status = -1; Location = ''; Note = $_.Exception.Message } } }
+    try { return @{ Status = [int]$res.StatusCode; Location = [string]$res.Headers['Location']; Note = '' } } finally { $res.Close() }
+}
+
 function Get-Token([string]$html) {
     $m = [regex]::Match($html, 'name="__RequestVerificationToken"\s+type="hidden"\s+value="([^"]+)"')
     if (-not $m.Success) {
@@ -118,9 +127,10 @@ foreach ($u in $users) {
         $entry.Login = 'OK'
 
         # Two-step login: without the authenticator code every page redirects to the two-step pages.
-        $probe = $null
-        try { $probe = Invoke-WebRequest -Uri "$BaseUrl/Dashboard" -WebSession $sess -UseBasicParsing -TimeoutSec 20 -MaximumRedirection 0 -ErrorAction SilentlyContinue } catch { }
-        $location = if ($probe) { [string]$probe.Headers['Location'] } else { '' }
+        $location = (Get-Page "$BaseUrl/Dashboard" $sess).Location
+        # Still not signed in, but the two-step page is waiting for this account's code.
+        if ($location -match '/Account/Login' -and (Get-Page "$BaseUrl/Account/VerifyMFA" $sess).Status -eq 200) { $location = 'VerifyMFA' }
+        elseif ($location -match '/Account/Login') { throw 'Signed in, but the session was not kept' }
         if ($location -match 'EnableMFA|VerifyMFA') {
             $entry.Login = 'OK - two-step login required (pages not checked)'
             $report.Results += $entry
@@ -138,44 +148,12 @@ foreach ($u in $users) {
             $routeErr = $null
             $resp = $null
 
-            try {
-                $resp = Invoke-WebRequest -Uri ($BaseUrl + $r) -WebSession $sess -UseBasicParsing -TimeoutSec 20 -MaximumRedirection 0 -ErrorAction SilentlyContinue -ErrorVariable routeErr
-            }
-            catch {
-                $routeErr = @($_)
-            }
-
-            if ($resp -and $resp.StatusCode) {
-                $status = [int]$resp.StatusCode
-                $ok = ($status -eq 200 -or $status -in 301, 302, 303, 307, 308, 401, 403)
-                if ($routeErr) {
-                    $note = $routeErr[0].Exception.Message
-                }
-            }
-            elseif ($routeErr) {
-                $note = $routeErr[0].Exception.Message
-                $status = -1
-
-                try {
-                    if ($routeErr[0].Exception.Response -and $routeErr[0].Exception.Response.StatusCode) {
-                        $status = [int]$routeErr[0].Exception.Response.StatusCode
-                    }
-                }
-                catch {
-                    # Some web exceptions can throw while accessing Response/StatusCode.
-                }
-
-                if ($status -lt 0 -and $note -match '\((\d{3})\)') {
-                    $status = [int]$Matches[1]
-                }
-
-                $ok = ($status -in 301, 302, 303, 307, 308, 401, 403)
-            }
-            else {
-                $status = -1
-                $note = 'No response captured.'
-            }
-
+            # Opened, or refused because the role may not open it: fine. Sent back to sign in, or an error: a fault.
+            $page = Get-Page ($BaseUrl + $r) $sess
+            $status = $page.Status
+            $note = if ($page.Location) { "-> $($page.Location)" } else { $page.Note }
+            $ok = $status -eq 200 -or ($status -in 301, 302, 303, 307, 308 -and $page.Location -notmatch '/Account/Login|PatientPortal/Account/Login|MFA') -or $status -eq 403
+            $null = $resp, $routeErr
             $entry.RouteChecks += [ordered]@{
                 Route = $r
                 Status = $status
@@ -214,5 +192,7 @@ foreach ($r in $report.Results) {
     }
 }
 
-$flat | Format-Table -AutoSize
+$flat | Format-Table User, Role, Login, Hospital, Total, Fails -AutoSize
 Write-Output "RESULT_FILE=$OutputPath"
+# Exit code 1 when a sign-in or a page failed, so the script can be used in automated checks.
+if ($flat | Where-Object { $_.Login -like 'FAILED*' -or $_.Fails -gt 0 -or $_.Hospital -like 'FAILED*' }) { exit 1 }

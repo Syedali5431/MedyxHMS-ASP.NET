@@ -1,6 +1,6 @@
 # MedyxHMS: product requirements
 
-**Version:** 2.0 · **Date:** 2026-12-20 · **Platform:** ASP.NET Core 8 MVC, SQL Server
+**Version:** 2.1 · **Date:** 2026-12-21 · **Platform:** ASP.NET Core 8 MVC, SQL Server
 
 This document says what MedyxHMS must do and what it does today. A requirement counts as implemented only when it works in the running program and was tested ([COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md)). The codes MD1 to MD27 are those of version 1.0; MD28 onwards are new.
 
@@ -86,10 +86,12 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 | Requirement | State |
 |---|---|
 | Sign in with e-mail, user name or employee number (MD1) | Implemented |
-| Password of 8 or more characters with capital, small letter and digit | Implemented |
-| Account locked for 5 minutes after 5 wrong passwords | Implemented |
+| Password of 12 or more characters with capital, small letter, digit and sign, not containing the user name | Implemented |
+| Account locked for 5 minutes after 5 wrong passwords, and for 15 minutes after 5 wrong two-step codes | Implemented |
 | Two-step sign-in with authenticator app and 8 recovery codes; can be required for administrators or for all staff | Implemented |
-| Passwords of at least 12 characters; published and easy ones refused | Implemented |
+| Passwords printed in the program's documents refused from outside the hospital network and changed at the first sign-in inside it | Implemented |
+| Test accounts excused from two-step sign-in only inside the hospital network | Implemented |
+| A session ends within a minute after the account is switched off, its password reset or its roles changed | Implemented |
 | Privacy policy, patient requests with deadline, copy of the own record, data-breach register | Implemented; text and contact must be approved by the hospital |
 | Change of the initial default password is forced | Implemented |
 | Sign-out after inactivity (30 minutes by default, can be changed) | Implemented |
@@ -164,6 +166,9 @@ State: **I** implemented, **P** partly (see section 29).
 | MD44 | Specialist programmes: oncology, maternity, mental health, chronic disease, cardiology, dialysis, rehabilitation, physiotherapy, specialist outpatients | I; content needs approval |
 | MD45 | Telemedicine planning | P |
 | MD46 | Patient care continues after licence expiry | I |
+| MD47 | Privacy: policy page, patient requests with deadline, copy of one's own information, choice of messages, data-breach register | I; texts need approval by the hospital |
+| MD48 | Staff dashboard with export and changes to several people at once; appointments of a departing doctor handed over | I |
+| MD49 | Account security in the portal: two-step sign-in, recent sign-ins, sign-out of other devices | I |
 
 ## 12. Nonfunctional requirements
 
@@ -227,7 +232,13 @@ The assistant explains the program. It cannot read or change patient records and
 | Uploads: type, size and content checked | Document and file services |
 | Payment confirmations checked with the provider's secret | `PaymentGatewayService` |
 | No secrets in the source | Settings by environment variable or on the settings pages |
-| Audit log, kept for a set number of days | `AuditService`, daily clean-up |
+| Audit log, kept for a set number of days; opening a patient record is logged | `AuditService`, `RecordViewAudit`, daily clean-up |
+| Text written by administrators (website, notices) cleaned of scripts | `SafeHtml` (HtmlSanitizer) |
+| Passwords of outside services and two-step keys stored encrypted | `SecretProtector`, keys in `App_Data/keys` |
+| Real address of a visitor behind a proxy or tunnel used for limits and the log | Forwarded headers |
+| Error pages show no program details | `ExceptionText.ForUser` |
+| Packages with known weaknesses fail the build | CI step |
+| Attack tests (forged requests, scripts in fields, other people's records, guessing) | `tests/browser/attack.js`, `security.js` |
 
 Remaining points: section 30.
 
@@ -236,7 +247,11 @@ Remaining points: section 30.
 - Least access per role; confidential charts; emergency access is logged and reviewed.
 - The assistant removes personal data before storing a question. Consent is asked once and can be withdrawn. Old conversations are deleted every day.
 - Mails about reports contain no figures. Message texts are kept in the delivery log; password links are removed from it.
-- The hospital decides how long records are kept and answers requests of patients. The program has no automatic deletion or full export of one person's data.
+- Privacy policy page for patients and visitors, with the contact the hospital enters.
+- Patients choose which messages they get, see recent sign-ins, sign out other devices and download a copy of their information in the portal. Requests for access, correction or complaints are listed for staff with a 30-day deadline.
+- Data-breach register with the deadline for the assessment and a record of whom was told.
+- Written for the Australian Privacy Principles and the notifiable data breaches scheme. The hospital must still approve the texts and its own procedures: [SECURITY-AND-PRIVACY-AUSTRALIA.md](../SECURITY-AND-PRIVACY-AUSTRALIA.md).
+- The hospital decides how long records are kept. The program deletes no clinical records by itself.
 
 ## 21. Integration
 
@@ -257,7 +272,7 @@ Remaining points: section 30.
 
 ## 23. Testing
 
-xUnit tests for rules, and browser tests with Chrome that work as each role against a copy of the database. Numbers, results and gaps: [COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md). How to run: [tests/browser/README.md](../../tests/browser/README.md).
+263 xUnit tests for rules, and browser tests with Chrome that work as each role against a copy of the database. One test opens every page each role can reach and presses every button and form on it. `scripts/Validate-DatabaseDeployment.ps1` builds the database scripts in a temporary database and checks the result; `scripts/Run-RoleModuleSmoke.ps1` signs in as each role and opens its pages. Numbers, results and gaps: [COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md). How to run: [tests/browser/README.md](../../tests/browser/README.md).
 
 ## 24. Deployment
 
@@ -265,7 +280,7 @@ Windows Server with IIS, or any system with .NET 8; SQL Server. Publish with `do
 
 ## 25. Backup and recovery
 
-**Security & Backups** makes a checked copy of the database on demand. A daily plan, a copy on another machine and a practised restore are the task of the hospital. `App_Data` and `wwwroot/uploads` belong to the backup.
+**Security & Backups** makes a checked copy of the database on demand. A daily plan, a copy on another machine and a practised restore are the task of the hospital. `App_Data` and `wwwroot/uploads` belong to the backup. Keep `App_Data/keys` apart from the database copies: together they open the encrypted secrets.
 
 ## 26. Performance
 
@@ -301,7 +316,7 @@ Everything marked **I** in section 11, with guides and pictures in [user-guides]
 4. No load test, no outside security test, no certification as a medical device or under a health record standard.
 5. Screens load styles and scripts from public CDNs. Without internet access the pages work but look plain. For a closed network, host these files locally.
 6. Backups are not scheduled by the program.
-7. Website content written by administrators is shown as HTML. Give that right only to trusted people.
+7. Website content written by administrators is cleaned of scripts, but can still change how pages look. Give that right only to trusted people.
 8. Passwords of mail, SMS and payment providers and two-step keys are encrypted with the keys in `App_Data/keys`. If that folder is lost, they must be entered or set up again.
 9. Designed for one application server.
 10. Existing patient text fields for allergies are shown, but should be entered again as structured allergies.

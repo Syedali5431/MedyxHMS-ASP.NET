@@ -149,6 +149,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I add a vendor? | [Inventory and purchasing](module-inventory-purchasing.md) |
 | How do I add a doctor or another staff member? | [Staff, roster, attendance and leave](module-staff-roster.md) |
 | How do I change or deactivate a staff member? | [Staff, roster, attendance and leave](module-staff-roster.md) |
+| How do I change several staff members at once? | [Staff, roster, attendance and leave](module-staff-roster.md) |
 | How do I reset another user's password? | [Administration](module-administration.md) |
 | How do I approve a new account? | [Administration](module-administration.md) |
 | How do I make a staff roster? | [Staff, roster, attendance and leave](module-staff-roster.md) |
@@ -162,6 +163,8 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I change the hospital settings? | [Administration](module-administration.md) |
 | How do I add a hospital or branch? | [Administration](module-administration.md) |
 | How do I make a backup? | [Administration](module-administration.md) |
+| How do I make two-step sign-in compulsory for all staff? | [Administration](module-administration.md) |
+| How do I answer a privacy request or record a data breach? | [Administration](module-administration.md) |
 | How do I see who changed what (audit log)? | [Administration](module-administration.md) |
 | How do I set up receipt and label printers? | [Administration](module-administration.md) |
 | What happens when the licence expires? | [Administration](module-administration.md) |
@@ -187,6 +190,9 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | Where are my test results? | [Patient portal](module-patient-portal.md) |
 | How do I pay my bill? | [Patient portal](module-patient-portal.md) |
 | How do I change my details or password? | [Patient portal](module-patient-portal.md) |
+| How do I choose which messages I get? | [Patient portal](module-patient-portal.md) |
+| How do I keep my account safe? | [Patient portal](module-patient-portal.md) |
+| How do I get a copy of my information or ask for a correction? | [Patient portal](module-patient-portal.md) |
 | How do I send a document to the hospital? | [Patient portal](module-patient-portal.md) |
 | Why is this form not saving? | [Getting started](module-getting-started.md) |
 | Why can't I open a page? | [Getting started](module-getting-started.md) |

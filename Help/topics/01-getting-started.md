@@ -7,7 +7,9 @@
 3. If you have more than one role or hospital, choose the one you want to work in.
 4. If two-step sign-in is set up for you, enter the 6-digit code from your authenticator app.
 
-After several wrong passwords the account is locked for a while. Administrators must use two-step sign-in.
+After five wrong passwords the account is locked for 5 minutes; after five wrong two-step codes, for 15 minutes. Administrators must use two-step sign-in, and the hospital can require it for all staff.
+
+A password that is printed in the program's documents works only on the hospital's own network, and only once: you must choose a new one straight away. New passwords need at least 12 characters and must not contain your name. A sentence of several words is easy to remember and hard to guess.
 
 ## How do I sign out?
 > url: /Dashboard | keywords: logout, log out, sign out, leave
@@ -28,7 +30,8 @@ Ask an administrator of your hospital to set a new password for you. They do thi
 1. Open **My Profile** (your picture at the top right) and click **Enable MFA**.
 2. Scan the QR code with an authenticator app, or type in the key shown.
 3. Enter the 6-digit code from the app and confirm.
-4. Keep the recovery codes in a safe place. You need one if you lose your phone.
+4. The recovery codes are shown once. Print them or write them down and keep them in a safe place. Each code works once, instead of the code from your phone.
+5. Lost them? In **My Profile**, enter your password at **New recovery codes**. The old codes stop working.
 
 ## How do I change my profile or picture?
 > url: /Account/Profile | keywords: my profile, my picture, my phone, my address, personal details

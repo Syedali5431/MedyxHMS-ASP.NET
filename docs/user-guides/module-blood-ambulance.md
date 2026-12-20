@@ -75,6 +75,7 @@ Open **Blood Bank > Inventory**. Change **Units available** and **Minimum level*
 | **New Dispatch** | Ambulance Dispatches | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Filter** | Ambulance Dispatches | Shows only the rows that match your choice. Nothing is changed. |
 | **Clear** | Ambulance Dispatches | Removes the filters and shows everything again. |
+| **Mark Returned** | Ambulance Dispatches | Saves this step with your name and the time. |
 
 ## 9. Important form fields
 
