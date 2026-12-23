@@ -26,6 +26,8 @@ namespace MedyxHMS.Services.Implementations
             _logger = logger;
         }
 
+        public const string HttpName = "payments";
+
         // ── helpers ─────────────────────────────────────────────────────────────
         private async Task<string?> Cfg(string key)
         {
@@ -62,10 +64,10 @@ namespace MedyxHMS.Services.Implementations
                     "payu"        => InitiatePayU(req),
                     "ccavenue"    => await InitiateCCAvenue(req),
                     "instamojo"   => await InitiateInstamojo(req),
-                    "paystack"    => InitiatePaystack(req),
+                    "paystack"    => await InitiatePaystack(req),
                     "midtrans"    => await InitiateMidtrans(req),
                     "pesapal"     => await InitiatePesapal(req),
-                    "flutterwave" => InitiateFlutterwave(req),
+                    "flutterwave" => await InitiateFlutterwave(req),
                     "ipayafrica"  => InitiateIPayAfrica(req),
                     "jazzcash"    => await InitiateJazzCash(req),
                     "billplz"     => await InitiateBillplz(req),
@@ -90,7 +92,7 @@ namespace MedyxHMS.Services.Implementations
             var testMode = (await Cfg("Payment:PayPal:TestMode")) != "false";
             var baseUrl  = testMode ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
 
-            var http = _httpClientFactory.CreateClient();
+            var http = _httpClientFactory.CreateClient(HttpName);
             // Get access token
             var tokenReq = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/oauth2/token");
             tokenReq.Headers.Authorization = new AuthenticationHeaderValue(
@@ -108,8 +110,8 @@ namespace MedyxHMS.Services.Implementations
             {
                 intent = "CAPTURE",
                 purchase_units = new[] { new {
-                    reference_id = req.BillId.ToString(),
-                    amount = new { currency_code = req.Currency, value = req.Amount.ToString("0.00") },
+                    reference_id = req.Reference, custom_id = req.Reference,
+                    amount = new { currency_code = req.Currency, value = Plain(req.Amount) },
                     description = $"Bill #{req.BillNumber}"
                 }},
                 application_context = new {
@@ -119,6 +121,7 @@ namespace MedyxHMS.Services.Implementations
             };
             var orderReq = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v2/checkout/orders");
             orderReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            orderReq.Headers.Add("PayPal-Request-Id", req.Reference);
             orderReq.Content = new StringContent(JsonSerializer.Serialize(orderPayload), Encoding.UTF8, "application/json");
             var orderRes = await http.SendAsync(orderReq);
             if (!orderRes.IsSuccessStatusCode)
@@ -132,61 +135,57 @@ namespace MedyxHMS.Services.Implementations
                 return new PaymentGatewayResult { Success = false, Error = "PayPal approve URL not found." };
             var approveUrl = approveLink.GetProperty("href").GetString();
 
-            return new PaymentGatewayResult { Success = true, RedirectUrl = approveUrl, OrderId = orderId };
+            return new PaymentGatewayResult { Success = true, RedirectUrl = approveUrl, ProviderId = orderId ?? string.Empty };
         }
 
         // ── Stripe ──────────────────────────────────────────────────────────────
         private async Task<PaymentGatewayResult> InitiateStripe(PaymentGatewayRequest req)
         {
             var secretKey    = await Cfg("Payment:Stripe:SecretKey") ?? string.Empty;
-            var publishable  = await Cfg("Payment:Stripe:PublishableKey") ?? string.Empty;
-
-            var http = _httpClientFactory.CreateClient();
+            var http = _httpClientFactory.CreateClient(HttpName);
             var sessionReq = new HttpRequestMessage(HttpMethod.Post, "https://api.stripe.com/v1/checkout/sessions");
             sessionReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
-            var body = new FormUrlEncodedContent(new Dictionary<string, string>
+            sessionReq.Headers.Add("Idempotency-Key", req.Reference);
+            var fields = new Dictionary<string, string>
             {
                 ["payment_method_types[]"] = "card",
                 ["mode"] = "payment",
                 ["line_items[0][price_data][currency]"] = req.Currency.ToLowerInvariant(),
-                ["line_items[0][price_data][unit_amount]"] = ((long)(req.Amount * 100)).ToString(),
+                ["line_items[0][price_data][unit_amount]"] = ToMinor(req.Amount, req.Currency).ToString(),
                 ["line_items[0][price_data][product_data][name]"] = $"Bill #{req.BillNumber}",
                 ["line_items[0][quantity]"] = "1",
-                ["metadata[bill_id]"] = req.BillId.ToString(),
-                ["success_url"] = req.ReturnUrl + (req.ReturnUrl.Contains('?') ? "&" : "?") + "session_id={CHECKOUT_SESSION_ID}",
-                ["cancel_url"] = req.CancelUrl,
-                ["customer_email"] = req.PatientEmail
-            });
-            sessionReq.Content = body;
+                ["client_reference_id"] = req.Reference,
+                ["success_url"] = req.ReturnUrl,
+                ["cancel_url"] = req.CancelUrl
+            };
+            if (!string.IsNullOrWhiteSpace(req.PatientEmail)) fields["customer_email"] = req.PatientEmail;
+            sessionReq.Content = new FormUrlEncodedContent(fields);
             var sessionRes = await http.SendAsync(sessionReq);
             if (!sessionRes.IsSuccessStatusCode)
                 return new PaymentGatewayResult { Success = false, Error = "Stripe session creation failed." };
 
             var json = await sessionRes.Content.ReadFromJsonAsync<JsonElement>();
             var url  = json.GetProperty("url").GetString();
-            return new PaymentGatewayResult { Success = true, RedirectUrl = url, GatewayKey = publishable };
+            return new PaymentGatewayResult { Success = true, RedirectUrl = url, ProviderId = json.GetProperty("id").GetString() ?? string.Empty };
         }
 
         // ── Razorpay ─────────────────────────────────────────────────────────────
+        // A payment link opens Razorpay's own page, so no foreign script runs inside the hospital's pages.
         private async Task<PaymentGatewayResult> InitiateRazorpay(PaymentGatewayRequest req)
         {
-            var keyId     = await Cfg("Payment:Razorpay:KeyId") ?? string.Empty;
-            var keySecret = await Cfg("Payment:Razorpay:KeySecret") ?? string.Empty;
-
-            var http = _httpClientFactory.CreateClient();
-            var orderReq = new HttpRequestMessage(HttpMethod.Post, "https://api.razorpay.com/v1/orders");
-            orderReq.Headers.Authorization = new AuthenticationHeaderValue(
-                "Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{keyId}:{keySecret}")));
-            var payload = new { amount = (long)(req.Amount * 100), currency = req.Currency, receipt = req.BillId.ToString() };
-            orderReq.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-            var orderRes = await http.SendAsync(orderReq);
-            if (!orderRes.IsSuccessStatusCode)
-                return new PaymentGatewayResult { Success = false, Error = "Razorpay order creation failed." };
-
-            var json    = await orderRes.Content.ReadFromJsonAsync<JsonElement>();
-            var orderId = json.GetProperty("id").GetString();
-            return new PaymentGatewayResult { Success = true, ClientToken = orderId, GatewayKey = keyId, OrderId = orderId };
+            var r = new HttpRequestMessage(HttpMethod.Post, "https://api.razorpay.com/v1/payment_links") { Content = Json(new
+            {
+                amount = ToMinor(req.Amount, req.Currency), currency = req.Currency, reference_id = req.Reference, description = $"Bill {req.BillNumber}",
+                accept_partial = false, callback_url = req.ReturnUrl, callback_method = "get"
+            }) };
+            r.Headers.Authorization = await RazorpaySignInAsync();
+            var res = await _httpClientFactory.CreateClient(HttpName).SendAsync(r);
+            if (!res.IsSuccessStatusCode) return new PaymentGatewayResult { Success = false, Error = "Razorpay did not accept the payment." };
+            var json = await res.Content.ReadFromJsonAsync<JsonElement>();
+            return new PaymentGatewayResult { Success = true, RedirectUrl = Text(json, "short_url"), ProviderId = Text(json, "id") };
         }
+
+        private async Task<AuthenticationHeaderValue> RazorpaySignInAsync() => Basic(await Cfg("Payment:Razorpay:KeyId"), await Cfg("Payment:Razorpay:KeySecret"));
 
         // ── Paytm ─────────────────────────────────────────────────────────────────
         private async Task<PaymentGatewayResult> InitiatePaytm(PaymentGatewayRequest req)
@@ -199,7 +198,7 @@ namespace MedyxHMS.Services.Implementations
                 : "https://securegw.paytm.in/theia/api/v1/initiateTransaction";
 
             var txnToken = Guid.NewGuid().ToString("N");
-            var orderId  = $"BILL-{req.BillId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var orderId  = req.Reference;
             var payload  = new
             {
                 body = new {
@@ -212,7 +211,7 @@ namespace MedyxHMS.Services.Implementations
                     userInfo      = new { custId = req.BillId.ToString() }
                 }
             };
-            var http = _httpClientFactory.CreateClient();
+            var http = _httpClientFactory.CreateClient(HttpName);
             var r = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}?mid={merchantId}&orderId={orderId}");
             r.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
             var res = await http.SendAsync(r);
@@ -223,7 +222,7 @@ namespace MedyxHMS.Services.Implementations
             var token = json.GetProperty("body").GetProperty("txnToken").GetString();
             var host  = testMode ? "https://securegw-stage.paytm.in" : "https://securegw.paytm.in";
             var redirectUrl = $"{host}/theia/api/v1/showPaymentPage?mid={merchantId}&orderId={orderId}&txnToken={token}";
-            return new PaymentGatewayResult { Success = true, RedirectUrl = redirectUrl, OrderId = orderId };
+            return new PaymentGatewayResult { Success = true, RedirectUrl = redirectUrl, ProviderId = orderId };
         }
 
         // ── PayU ──────────────────────────────────────────────────────────────────
@@ -232,22 +231,14 @@ namespace MedyxHMS.Services.Implementations
             // PayU uses a POST form redirect — return form HTML
             var key  = _db.Settings.AsNoTracking().FirstOrDefault(x => x.Key == "Payment:PayU:MerchantKey")?.Value ?? string.Empty;
             var salt = _db.Settings.AsNoTracking().FirstOrDefault(x => x.Key == "Payment:PayU:Salt")?.Value ?? string.Empty;
-            var txnId = $"BILL{req.BillId}{DateTime.UtcNow:yyyyMMddHHmmss}";
-            var productInfo = $"Bill #{req.BillNumber}";
-            var hash = Sha512Hex($"{key}|{txnId}|{req.Amount:0.00}|{productInfo}|{req.PatientName}|{req.PatientEmail}|||||||||||{salt}");
-            var url = "https://secure.payu.in/_payment";
-            var html = $@"<form id='payuForm' action='{url}' method='POST'>
-<input type='hidden' name='key' value='{key}'/>
-<input type='hidden' name='txnid' value='{txnId}'/>
-<input type='hidden' name='productinfo' value='{productInfo}'/>
-<input type='hidden' name='amount' value='{req.Amount:0.00}'/>
-<input type='hidden' name='email' value='{req.PatientEmail}'/>
-<input type='hidden' name='firstname' value='{req.PatientName}'/>
-<input type='hidden' name='surl' value='{req.ReturnUrl}'/>
-<input type='hidden' name='furl' value='{req.CancelUrl}'/>
-<input type='hidden' name='hash' value='{hash}'/>
-</form><script>document.getElementById('payuForm').submit();</script>";
-            return new PaymentGatewayResult { Success = true, PostFormHtml = html };
+            var amount = Plain(req.Amount);
+            var productInfo = $"Bill {req.BillNumber}";
+            var hash = Sha512Hex($"{key}|{req.Reference}|{amount}|{productInfo}|{req.PatientName}|{req.PatientEmail}|||||||||||{salt}");
+            return new PaymentGatewayResult { Success = true, PostUrl = "https://secure.payu.in/_payment", ProviderId = req.Reference, PostFields = new()
+            {
+                ["key"] = key, ["txnid"] = req.Reference, ["productinfo"] = productInfo, ["amount"] = amount, ["email"] = req.PatientEmail, ["firstname"] = req.PatientName,
+                ["surl"] = req.ReturnUrl, ["furl"] = req.ReturnUrl, ["hash"] = hash
+            } };
         }
 
         // ── CCAvenue ──────────────────────────────────────────────────────────────
@@ -256,11 +247,11 @@ namespace MedyxHMS.Services.Implementations
             var merchantId  = await Cfg("Payment:CCAvenue:MerchantId") ?? string.Empty;
             var accessCode  = await Cfg("Payment:CCAvenue:AccessCode") ?? string.Empty;
             var workingKey  = await Cfg("Payment:CCAvenue:WorkingKey") ?? string.Empty;
-            var orderId     = $"BILL{req.BillId}{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var orderId     = req.Reference;
             var plain = $"merchant_id={merchantId}&order_id={orderId}&currency={req.Currency}&amount={req.Amount:0.00}&redirect_url={req.ReturnUrl}&cancel_url={req.CancelUrl}&billing_name={req.PatientName}&billing_email={req.PatientEmail}";
             var encrypted = AesEncryptCCAvenue(plain, workingKey);
             var url  = $"https://secure.ccavenue.com/transaction/transaction.do?command=initiateTransaction&merchant_id={merchantId}&encRequest={HttpUtility.UrlEncode(encrypted)}&access_code={accessCode}";
-            return new PaymentGatewayResult { Success = true, RedirectUrl = url, OrderId = orderId };
+            return new PaymentGatewayResult { Success = true, RedirectUrl = url, ProviderId = orderId };
         }
 
         // ── Instamojo ─────────────────────────────────────────────────────────────
@@ -270,7 +261,7 @@ namespace MedyxHMS.Services.Implementations
             var authToken = await Cfg("Payment:Instamojo:AuthToken") ?? string.Empty;
             var testMode  = (await Cfg("Payment:Instamojo:TestMode")) != "false";
             var baseUrl   = testMode ? "https://test.instamojo.com/api/1.1" : "https://www.instamojo.com/api/1.1";
-            var http = _httpClientFactory.CreateClient();
+            var http = _httpClientFactory.CreateClient(HttpName);
             var r = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/payment-requests/");
             r.Headers.Add("X-Api-Key", apiKey);
             r.Headers.Add("X-Auth-Token", authToken);
@@ -292,27 +283,32 @@ namespace MedyxHMS.Services.Implementations
         }
 
         // ── Paystack ──────────────────────────────────────────────────────────────
-        private PaymentGatewayResult InitiatePaystack(PaymentGatewayRequest req)
+        private async Task<PaymentGatewayResult> InitiatePaystack(PaymentGatewayRequest req)
         {
-            var pubKey = _db.Settings.AsNoTracking().FirstOrDefault(x => x.Key == "Payment:Paystack:PublicKey")?.Value ?? string.Empty;
-            // Paystack uses inline JS — return client key and amount for Checkout view
-            return new PaymentGatewayResult { Success = true, GatewayKey = pubKey, ClientToken = ((long)(req.Amount * 100)).ToString() };
+            if (string.IsNullOrWhiteSpace(req.PatientEmail)) return new PaymentGatewayResult { Success = false, Error = "Paystack needs an e-mail address of the patient." };
+            var r = new HttpRequestMessage(HttpMethod.Post, "https://api.paystack.co/transaction/initialize") { Content = Json(new { email = req.PatientEmail, amount = ToMinor(req.Amount, req.Currency), currency = req.Currency, reference = req.Reference, callback_url = req.ReturnUrl }) };
+            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await Cfg("Payment:Paystack:SecretKey"));
+            var res = await _httpClientFactory.CreateClient(HttpName).SendAsync(r);
+            if (!res.IsSuccessStatusCode) return new PaymentGatewayResult { Success = false, Error = "Paystack did not accept the payment." };
+            var json = await res.Content.ReadFromJsonAsync<JsonElement>();
+            return new PaymentGatewayResult { Success = true, RedirectUrl = Text(json.GetProperty("data"), "authorization_url"), ProviderId = req.Reference };
         }
 
         // ── Midtrans ──────────────────────────────────────────────────────────────
         private async Task<PaymentGatewayResult> InitiateMidtrans(PaymentGatewayRequest req)
         {
             var serverKey = await Cfg("Payment:Midtrans:ServerKey") ?? string.Empty;
-            var clientKey = await Cfg("Payment:Midtrans:ClientKey") ?? string.Empty;
+            if (req.Amount != decimal.Truncate(req.Amount)) return new PaymentGatewayResult { Success = false, Error = "Midtrans accepts whole amounts only." };
             var testMode  = (await Cfg("Payment:Midtrans:TestMode")) != "false";
             var baseUrl   = testMode ? "https://app.sandbox.midtrans.com" : "https://app.midtrans.com";
-            var http = _httpClientFactory.CreateClient();
+            var http = _httpClientFactory.CreateClient(HttpName);
             var r = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/snap/v1/transactions");
             r.Headers.Authorization = new AuthenticationHeaderValue(
                 "Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{serverKey}:")));
             var payload = new
             {
-                transaction_details = new { order_id = $"BILL{req.BillId}", gross_amount = (long)req.Amount },
+                transaction_details = new { order_id = req.Reference, gross_amount = (long)req.Amount },
+                callbacks           = new { finish = req.ReturnUrl },
                 customer_details    = new { first_name = req.PatientName, email = req.PatientEmail, phone = req.PatientPhone }
             };
             r.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
@@ -320,8 +316,7 @@ namespace MedyxHMS.Services.Implementations
             if (!res.IsSuccessStatusCode)
                 return new PaymentGatewayResult { Success = false, Error = "Midtrans snap token creation failed." };
             var json  = await res.Content.ReadFromJsonAsync<JsonElement>();
-            var token = json.GetProperty("token").GetString();
-            return new PaymentGatewayResult { Success = true, ClientToken = token, GatewayKey = clientKey };
+            return new PaymentGatewayResult { Success = true, RedirectUrl = Text(json, "redirect_url"), ProviderId = req.Reference };
         }
 
         // ── Pesapal ──────────────────────────────────────────────────────────────
@@ -331,7 +326,7 @@ namespace MedyxHMS.Services.Implementations
             var consumerSecret = await Cfg("Payment:Pesapal:ConsumerSecret") ?? string.Empty;
             var testMode       = (await Cfg("Payment:Pesapal:TestMode")) != "false";
             var baseUrl        = testMode ? "https://cybqa.pesapal.com/pesapalv3" : "https://pay.pesapal.com/v3";
-            var http = _httpClientFactory.CreateClient();
+            var http = _httpClientFactory.CreateClient(HttpName);
             // Get token
             var tokenReq = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/api/Auth/RequestToken");
             tokenReq.Content = new StringContent(JsonSerializer.Serialize(new { consumer_key = consumerKey, consumer_secret = consumerSecret }), Encoding.UTF8, "application/json");
@@ -340,17 +335,23 @@ namespace MedyxHMS.Services.Implementations
                 return new PaymentGatewayResult { Success = false, Error = "Pesapal authentication failed." };
             var tokenJson  = await tokenRes.Content.ReadFromJsonAsync<JsonElement>();
             var token      = tokenJson.GetProperty("token").GetString();
+            // The address for server messages has to be registered first.
+            var register = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/api/URLSetup/RegisterIPN") { Content = Json(new { url = req.CallbackUrl, ipn_notification_type = "GET" }) };
+            register.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            var registered = await http.SendAsync(register);
+            if (!registered.IsSuccessStatusCode) return new PaymentGatewayResult { Success = false, Error = "Pesapal did not accept the notification address." };
+            var notification = Text(await registered.Content.ReadFromJsonAsync<JsonElement>(), "ipn_id");
             // Submit order
             var orderReq = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/api/Transactions/SubmitOrderRequest");
             orderReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             var orderPayload = new
             {
-                id                = $"BILL{req.BillId}",
+                id                = req.Reference,
                 currency          = req.Currency,
                 amount            = req.Amount,
                 description       = $"Bill #{req.BillNumber}",
                 callback_url      = req.ReturnUrl,
-                notification_id   = string.Empty,
+                notification_id   = notification,
                 billing_address   = new { email_address = req.PatientEmail, phone_number = req.PatientPhone, first_name = req.PatientName }
             };
             orderReq.Content = new StringContent(JsonSerializer.Serialize(orderPayload), Encoding.UTF8, "application/json");
@@ -358,15 +359,18 @@ namespace MedyxHMS.Services.Implementations
             if (!orderRes.IsSuccessStatusCode)
                 return new PaymentGatewayResult { Success = false, Error = "Pesapal order submission failed." };
             var orderJson = await orderRes.Content.ReadFromJsonAsync<JsonElement>();
-            var redirectUrl = orderJson.GetProperty("redirect_url").GetString();
-            return new PaymentGatewayResult { Success = true, RedirectUrl = redirectUrl };
+            return new PaymentGatewayResult { Success = true, RedirectUrl = Text(orderJson, "redirect_url"), ProviderId = Text(orderJson, "order_tracking_id") };
         }
 
         // ── Flutterwave ───────────────────────────────────────────────────────────
-        private PaymentGatewayResult InitiateFlutterwave(PaymentGatewayRequest req)
+        private async Task<PaymentGatewayResult> InitiateFlutterwave(PaymentGatewayRequest req)
         {
-            var pubKey = _db.Settings.AsNoTracking().FirstOrDefault(x => x.Key == "Payment:Flutterwave:PublicKey")?.Value ?? string.Empty;
-            return new PaymentGatewayResult { Success = true, GatewayKey = pubKey, ClientToken = req.BillId.ToString() };
+            var r = new HttpRequestMessage(HttpMethod.Post, "https://api.flutterwave.com/v3/payments") { Content = Json(new { tx_ref = req.Reference, amount = Plain(req.Amount), currency = req.Currency, redirect_url = req.ReturnUrl, customer = new { email = req.PatientEmail, name = req.PatientName } }) };
+            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await Cfg("Payment:Flutterwave:SecretKey"));
+            var res = await _httpClientFactory.CreateClient(HttpName).SendAsync(r);
+            if (!res.IsSuccessStatusCode) return new PaymentGatewayResult { Success = false, Error = "Flutterwave did not accept the payment." };
+            var json = await res.Content.ReadFromJsonAsync<JsonElement>();
+            return new PaymentGatewayResult { Success = true, RedirectUrl = Text(json.GetProperty("data"), "link"), ProviderId = req.Reference };
         }
 
         // ── iPay Africa ───────────────────────────────────────────────────────────
@@ -374,10 +378,10 @@ namespace MedyxHMS.Services.Implementations
         {
             var merchantId = _db.Settings.AsNoTracking().FirstOrDefault(x => x.Key == "Payment:IPayAfrica:MerchantId")?.Value ?? string.Empty;
             var hashKey    = _db.Settings.AsNoTracking().FirstOrDefault(x => x.Key == "Payment:IPayAfrica:HashKey")?.Value ?? string.Empty;
-            var orderId    = $"BILL{req.BillId}{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var orderId    = req.Reference;
             var hash       = Hmac256Hex(hashKey, $"{merchantId}{orderId}{req.Amount:0.00}{req.Currency}");
             var url = $"https://www.ipayafrica.com/ipn/?vendor={merchantId}&oid={orderId}&inv={req.BillNumber}&ttl={req.Amount:0.00}&curr={req.Currency}&p1=bill&p2=&p3=&p4=&cbk={HttpUtility.UrlEncode(req.ReturnUrl)}&cst=0&crl=0&hsh={hash}";
-            return new PaymentGatewayResult { Success = true, RedirectUrl = url, OrderId = orderId };
+            return new PaymentGatewayResult { Success = true, RedirectUrl = url, ProviderId = orderId };
         }
 
         // ── JazzCash ──────────────────────────────────────────────────────────────
@@ -394,26 +398,26 @@ namespace MedyxHMS.Services.Implementations
             var amount      = ((long)(req.Amount * 100)).ToString();
             var hashStr     = $"{password}&{merchantId}&{txnRefNo}&{txnDateTime}&{txnExpiry}&{amount}&{req.Currency}&C&{req.ReturnUrl}";
             var hash        = Hmac256Hex(password, hashStr);
-            var html = $@"<form id='jcForm' action='{baseUrl}' method='POST'>
-<input type='hidden' name='pp_Version' value='1.1'/>
-<input type='hidden' name='pp_TxnType' value='MWALLET'/>
-<input type='hidden' name='pp_Language' value='EN'/>
-<input type='hidden' name='pp_MerchantID' value='{merchantId}'/>
-<input type='hidden' name='pp_SubMerchantID' value=''/>
-<input type='hidden' name='pp_Password' value='{password}'/>
-<input type='hidden' name='pp_BankID' value='TBANK'/>
-<input type='hidden' name='pp_ProductID' value='RETL'/>
-<input type='hidden' name='pp_TxnRefNo' value='{txnRefNo}'/>
-<input type='hidden' name='pp_Amount' value='{amount}'/>
-<input type='hidden' name='pp_TxnCurrency' value='{req.Currency}'/>
-<input type='hidden' name='pp_TxnDateTime' value='{txnDateTime}'/>
-<input type='hidden' name='pp_BillReference' value='BILL{req.BillId}'/>
-<input type='hidden' name='pp_Description' value='Bill {req.BillNumber}'/>
-<input type='hidden' name='pp_TxnExpiryDateTime' value='{txnExpiry}'/>
-<input type='hidden' name='pp_ReturnURL' value='{req.ReturnUrl}'/>
-<input type='hidden' name='pp_SecureHash' value='{hash}'/>
-</form><script>document.getElementById('jcForm').submit();</script>";
-            return new PaymentGatewayResult { Success = true, PostFormHtml = html };
+            return new PaymentGatewayResult { Success = true, PostUrl = baseUrl, ProviderId = req.Reference, PostFields = new()
+            {
+                ["pp_Version"] = $"1.1",
+                ["pp_TxnType"] = $"MWALLET",
+                ["pp_Language"] = $"EN",
+                ["pp_MerchantID"] = $"{merchantId}",
+                ["pp_SubMerchantID"] = $"",
+                ["pp_Password"] = $"{password}",
+                ["pp_BankID"] = $"TBANK",
+                ["pp_ProductID"] = $"RETL",
+                ["pp_TxnRefNo"] = $"{txnRefNo}",
+                ["pp_Amount"] = $"{amount}",
+                ["pp_TxnCurrency"] = $"{req.Currency}",
+                ["pp_TxnDateTime"] = $"{txnDateTime}",
+                ["pp_BillReference"] = $"{req.Reference}",
+                ["pp_Description"] = $"Bill {req.BillNumber}",
+                ["pp_TxnExpiryDateTime"] = $"{txnExpiry}",
+                ["pp_ReturnURL"] = $"{req.ReturnUrl}",
+                ["pp_SecureHash"] = $"{hash}"
+            } };
         }
 
         // ── Billplz ──────────────────────────────────────────────────────────────
@@ -421,7 +425,7 @@ namespace MedyxHMS.Services.Implementations
         {
             var collectionId = await Cfg("Payment:Billplz:CollectionId") ?? string.Empty;
             var apiKey       = await Cfg("Payment:Billplz:ApiKey") ?? string.Empty;
-            var http = _httpClientFactory.CreateClient();
+            var http = _httpClientFactory.CreateClient(HttpName);
             var r = new HttpRequestMessage(HttpMethod.Post, "https://www.billplz.com/api/v3/bills");
             r.Headers.Authorization = new AuthenticationHeaderValue(
                 "Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{apiKey}:")));
@@ -433,14 +437,16 @@ namespace MedyxHMS.Services.Implementations
                 ["amount"]         = ((long)(req.Amount * 100)).ToString(),
                 ["description"]    = $"Bill #{req.BillNumber}",
                 ["callback_url"]   = req.CallbackUrl,
-                ["redirect_url"]   = req.ReturnUrl
+                ["redirect_url"]   = req.ReturnUrl,
+                ["reference_1_label"] = "Payment",
+                ["reference_1"]    = req.Reference
             });
             var res = await http.SendAsync(r);
             if (!res.IsSuccessStatusCode)
                 return new PaymentGatewayResult { Success = false, Error = "Billplz bill creation failed." };
             var json = await res.Content.ReadFromJsonAsync<JsonElement>();
             var url  = json.GetProperty("url").GetString();
-            return new PaymentGatewayResult { Success = true, RedirectUrl = url };
+            return new PaymentGatewayResult { Success = true, RedirectUrl = url, ProviderId = Text(json, "id") };
         }
 
         // ── SSLCommerz ───────────────────────────────────────────────────────────
@@ -450,7 +456,7 @@ namespace MedyxHMS.Services.Implementations
             var storePass = await Cfg("Payment:SSLCommerz:StorePassword") ?? string.Empty;
             var testMode = (await Cfg("Payment:SSLCommerz:TestMode")) != "false";
             var baseUrl  = testMode ? "https://sandbox.sslcommerz.com" : "https://securepay.sslcommerz.com";
-            var http = _httpClientFactory.CreateClient();
+            var http = _httpClientFactory.CreateClient(HttpName);
             var r = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/gwprocess/v4/api.php");
             r.Content = new FormUrlEncodedContent(new Dictionary<string, string>
             {
@@ -458,9 +464,9 @@ namespace MedyxHMS.Services.Implementations
                 ["store_passwd"]     = storePass,
                 ["total_amount"]     = req.Amount.ToString("0.00"),
                 ["currency"]         = req.Currency,
-                ["tran_id"]          = $"BILL{req.BillId}{DateTime.UtcNow:yyyyMMddHHmmss}",
+                ["tran_id"]          = req.Reference,
                 ["success_url"]      = req.ReturnUrl,
-                ["fail_url"]         = req.CancelUrl,
+                ["fail_url"]         = req.ReturnUrl,
                 ["cancel_url"]       = req.CancelUrl,
                 ["ipn_url"]          = req.CallbackUrl,
                 ["cus_name"]         = req.PatientName,
@@ -474,15 +480,16 @@ namespace MedyxHMS.Services.Implementations
             if (!res.IsSuccessStatusCode)
                 return new PaymentGatewayResult { Success = false, Error = "SSLCommerz initiation failed." };
             var json = await res.Content.ReadFromJsonAsync<JsonElement>();
+            if (Text(json, "status") == "FAILED") return new PaymentGatewayResult { Success = false, Error = "SSLCommerz did not accept the payment." };
             var url  = json.GetProperty("GatewayPageURL").GetString();
-            return new PaymentGatewayResult { Success = true, RedirectUrl = url };
+            return new PaymentGatewayResult { Success = true, RedirectUrl = url, ProviderId = req.Reference };
         }
 
         // ── Walkingm ─────────────────────────────────────────────────────────────
         private PaymentGatewayResult InitiateWalkingm(PaymentGatewayRequest req)
         {
             var clientId = _db.Settings.AsNoTracking().FirstOrDefault(x => x.Key == "Payment:Walkingm:ClientId")?.Value ?? string.Empty;
-            var url = $"https://walkingm.com/pay?client_id={clientId}&amount={req.Amount:0.00}&currency={req.Currency}&ref=BILL{req.BillId}&return_url={HttpUtility.UrlEncode(req.ReturnUrl)}&cancel_url={HttpUtility.UrlEncode(req.CancelUrl)}";
+            var url = $"https://walkingm.com/pay?client_id={clientId}&amount={req.Amount:0.00}&currency={req.Currency}&ref={req.Reference}&return_url={HttpUtility.UrlEncode(req.ReturnUrl)}&cancel_url={HttpUtility.UrlEncode(req.CancelUrl)}";
             return new PaymentGatewayResult { Success = true, RedirectUrl = url };
         }
 
@@ -493,56 +500,23 @@ namespace MedyxHMS.Services.Implementations
             var hashKey    = await Cfg("Payment:EasyPaisa:HashKey") ?? string.Empty;
             var testMode   = (await Cfg("Payment:EasyPaisa:TestMode")) != "false";
             var baseUrl    = testMode ? "https://easypay.easypaisa.com.pk/tpg/js" : "https://easypay.easypaisa.com.pk/tpg/js";
-            var orderId    = $"BILL{req.BillId}{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var orderId    = req.Reference;
             var expiry     = DateTime.Now.AddHours(1).ToString("yyyyMMddHHmmss");
             var hash       = Hmac256Hex(hashKey, $"{merchantId}|{orderId}|{req.Amount:0.00}|{req.Currency}|{expiry}");
             var url = $"{baseUrl}?storeId={merchantId}&orderId={orderId}&transactionAmount={req.Amount:0.00}&mobileAccountNo={req.PatientPhone}&emailAddress={req.PatientEmail}&transactionType=InitialRequest&tokenExpiry={expiry}&bankIdentificationNumber=&encryptedHashRequest={hash}&postBackURL={HttpUtility.UrlEncode(req.ReturnUrl)}";
-            return new PaymentGatewayResult { Success = true, RedirectUrl = url, OrderId = orderId };
+            return new PaymentGatewayResult { Success = true, RedirectUrl = url, ProviderId = orderId };
         }
 
         // ════════════════════════════════════════════════════════════════════════
-        // CALLBACK HANDLING
+        // CONFIRMATION
         // ════════════════════════════════════════════════════════════════════════
-        public async Task<PaymentGatewayCallbackResult> HandleCallbackAsync(string gateway, IQueryCollection query, IFormCollection form)
-        {
-            try
-            {
-                gateway = (gateway ?? string.Empty).ToLowerInvariant();
-                // Anybody can call the return address. A payment is booked only when the provider's own proof can be checked.
-                if (NotVerifiable.Contains(gateway)) return Fail(CheckByHand);
-                if (!SecretSettings.TryGetValue(gateway, out var secretSetting)) return Fail("Unknown payment provider.");
-                if (string.IsNullOrWhiteSpace(await Cfg(secretSetting))) return Fail("This payment provider is not set up.");
-                var result = gateway switch
-                {
-                    "paypal"      => await CallbackPayPal(query),
-                    "stripe"      => await CallbackStripe(query),
-                    "razorpay"    => await CallbackRazorpay(form),
-                    "payu"        => await CallbackPayU(form),
-                    "ccavenue"    => await CallbackCCAvenue(form),
-                    "paystack"    => await CallbackPaystack(query),
-                    "midtrans"    => await CallbackMidtrans(form),
-                    "pesapal"     => await CallbackPesapal(query),
-                    "flutterwave" => await CallbackFlutterwave(query),
-                    "ipayafrica"  => await CallbackIPayAfrica(form),
-                    "jazzcash"    => await CallbackJazzCash(form),
-                    "billplz"     => await CallbackBillplz(form),
-                    "sslcommerz"  => await CallbackSSLCommerz(form),
-                    _ => Fail("Unknown payment provider.")
-                };
-                if (result.Success && (result.Amount <= 0 || string.IsNullOrWhiteSpace(result.TransactionId))) return Fail(CheckByHand);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Callback handling failed for {Gateway}", gateway);
-                return Fail("Callback processing error.");
-            }
-        }
-
         private const string CheckByHand = "The payment could not be confirmed automatically. Check it in the account of the payment provider, then record it on the bill by hand.";
 
-        // These providers send back only plain values, or a signature this program cannot check yet.
-        private static readonly HashSet<string> NotVerifiable = new() { "paytm", "instamojo", "walkingm", "easypaisa" };
+        /// <summary>Providers this program asks itself what became of a payment. Only these are offered to patients.</summary>
+        public static readonly HashSet<string> CanLookup = new() { "paypal", "stripe", "razorpay", "paystack", "midtrans", "pesapal", "flutterwave", "billplz", "sslcommerz" };
+
+        /// <summary>Providers whose signed message through the browser is checked.</summary>
+        public static readonly HashSet<string> SignedReturn = new() { "payu", "ccavenue", "ipayafrica", "jazzcash" };
 
         // The secret a confirmation is checked with. Without it every check would be worthless.
         private static readonly Dictionary<string, string> SecretSettings = new()
@@ -554,87 +528,280 @@ namespace MedyxHMS.Services.Implementations
             ["sslcommerz"] = "Payment:SSLCommerz:StorePassword"
         };
 
-        /// <summary>The bill in a reference such as BILL12 or BILL12 followed by the time of the order (yyyyMMddHHmmss).</summary>
-        public static int BillOf(string? reference) =>
-            System.Text.RegularExpressions.Regex.Match(reference ?? string.Empty, @"^BILL-?(\d+?)(?:-?\d{14})?$") is { Success: true } m && int.TryParse(m.Groups[1].Value, out var id) ? id : 0;
+        public async Task<bool> IsSetUpAsync(string gateway) =>
+            (SecretSettings.TryGetValue(gateway, out var secret) || ByHandSettings.TryGetValue(gateway, out secret)) && !string.IsNullOrWhiteSpace(await Cfg(secret));
 
-        private static PaymentGatewayCallbackResult Fail(string error) =>
-            new() { Success = false, Error = error };
-
-        private static PaymentGatewayCallbackResult Ok(int billId, decimal amount, string txnId, string gateway) =>
-            new() { Success = true, BillId = billId, Amount = amount, TransactionId = txnId, Gateway = gateway };
-
-        private async Task<PaymentGatewayCallbackResult> CallbackPayPal(IQueryCollection q)
+        // These providers send back only plain values, or a signature this program cannot check. A person confirms the payment.
+        private static readonly Dictionary<string, string> ByHandSettings = new()
         {
-            var token    = q["token"].ToString();
-            var payerId  = q["PayerID"].ToString();
-            var clientId = await Cfg("Payment:PayPal:ClientId") ?? string.Empty;
-            var secret   = await Cfg("Payment:PayPal:ClientSecret") ?? string.Empty;
-            var testMode = (await Cfg("Payment:PayPal:TestMode")) != "false";
-            var baseUrl  = testMode ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
-            var http = _httpClientFactory.CreateClient();
-            var tokenReq = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/oauth2/token");
-            tokenReq.Headers.Authorization = new AuthenticationHeaderValue("Basic",
-                Convert.ToBase64String(Encoding.UTF8.GetBytes($"{clientId}:{secret}")));
-            tokenReq.Content = new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("grant_type", "client_credentials") });
-            var tokenRes = await http.SendAsync(tokenReq);
-            if (!tokenRes.IsSuccessStatusCode) return Fail("PayPal re-auth failed.");
-            var tokenJson  = await tokenRes.Content.ReadFromJsonAsync<JsonElement>();
-            var accessToken = tokenJson.GetProperty("access_token").GetString() ?? string.Empty;
-            if (string.IsNullOrEmpty(accessToken)) return Fail("PayPal re-auth token missing.");
-            var captureReq = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v2/checkout/orders/{token}/capture");
-            captureReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-            captureReq.Content = new StringContent("{}", Encoding.UTF8, "application/json");
-            var captureRes = await http.SendAsync(captureReq);
-            if (!captureRes.IsSuccessStatusCode) return Fail("PayPal capture failed.");
-            var captureJson = await captureRes.Content.ReadFromJsonAsync<JsonElement>();
-            var purchaseUnits = captureJson.GetProperty("purchase_units");
-            if (purchaseUnits.GetArrayLength() == 0) return Fail("PayPal capture response missing purchase_units.");
-            var unit0 = purchaseUnits[0];
-            var billId = int.TryParse(unit0.GetProperty("reference_id").GetString(), out var b) ? b : 0;
-            var captures = unit0.GetProperty("payments").GetProperty("captures");
-            if (captures.GetArrayLength() == 0) return Fail("PayPal capture response missing captures.");
-            var capture0  = captures[0];
-            var captureId = capture0.GetProperty("id").GetString() ?? string.Empty;
-            var amount    = decimal.TryParse(capture0.GetProperty("amount").GetProperty("value").GetString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a : 0m;
-            return Ok(billId, amount, captureId, "paypal");
+            ["paytm"] = "Payment:Paytm:MerchantKey", ["instamojo"] = "Payment:Instamojo:AuthToken", ["walkingm"] = "Payment:Walkingm:ClientId", ["easypaisa"] = "Payment:EasyPaisa:HashKey"
+        };
+
+        private static PaymentGatewayCallbackResult Fail(string error) => new() { Success = false, Error = error };
+        private static PaymentGatewayCallbackResult Waiting(string error = "The payment has not arrived yet.") => new() { Success = false, Open = true, Error = error };
+        private static PaymentGatewayCallbackResult Ok(string reference, decimal amount, string txnId, string gateway, string currency) =>
+            new() { Success = true, Reference = reference, Amount = amount, TransactionId = txnId, Gateway = gateway, Currency = currency.ToUpperInvariant() };
+
+        public async Task<PaymentGatewayCallbackResult> HandleCallbackAsync(string gateway, IQueryCollection query, IFormCollection form)
+        {
+            try
+            {
+                gateway = (gateway ?? string.Empty).ToLowerInvariant();
+                // Anybody can call the return address. A payment is booked only when the provider's own proof can be checked.
+                if (!SignedReturn.Contains(gateway)) return Fail(CheckByHand);
+                if (string.IsNullOrWhiteSpace(await Cfg(SecretSettings[gateway]))) return Fail("This payment provider is not set up.");
+                var result = gateway switch
+                {
+                    "payu"       => await CallbackPayU(form),
+                    "ccavenue"   => await CallbackCCAvenue(form),
+                    "ipayafrica" => await CallbackIPayAfrica(form),
+                    _            => await CallbackJazzCash(form)
+                };
+                return result.Success && (result.Amount <= 0 || string.IsNullOrWhiteSpace(result.TransactionId)) ? Fail(CheckByHand) : result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Callback handling failed for {Gateway}", gateway);
+                return Fail("Callback processing error.");
+            }
         }
 
-        private async Task<PaymentGatewayCallbackResult> CallbackStripe(IQueryCollection q)
+        public async Task<PaymentGatewayCallbackResult> LookupAsync(string gateway, string reference, string providerId)
         {
-            var sessionId = q["session_id"].ToString();
-            var secretKey = await Cfg("Payment:Stripe:SecretKey") ?? string.Empty;
-            var http = _httpClientFactory.CreateClient();
-            var r = new HttpRequestMessage(HttpMethod.Get, $"https://api.stripe.com/v1/checkout/sessions/{sessionId}");
-            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
-            var res = await http.SendAsync(r);
-            if (!res.IsSuccessStatusCode) return Fail("Stripe session retrieval failed.");
-            var json = await res.Content.ReadFromJsonAsync<JsonElement>();
-            if (json.GetProperty("payment_status").GetString() != "paid") return Fail("Payment not completed.");
-            var billId = int.Parse(json.GetProperty("metadata").GetProperty("bill_id").GetString() ?? "0");
-            var amount = decimal.Parse(json.GetProperty("amount_total").GetDecimal().ToString()) / 100m;
-            var paymentIntent = json.GetProperty("payment_intent").GetString() ?? string.Empty;
-            return Ok(billId, amount, paymentIntent, "stripe");
+            if (!CanLookup.Contains(gateway)) return Fail(CheckByHand);
+            if (!await IsSetUpAsync(gateway)) return Fail("This payment provider is not set up.");
+            try
+            {
+                var id = Uri.EscapeDataString(gateway is "stripe" or "paypal" or "razorpay" or "pesapal" or "billplz" ? providerId : reference);
+                if (id.Length == 0) return Waiting();
+                var result = gateway switch
+                {
+                    "stripe"      => await LookupStripe(id),
+                    "paypal"      => await LookupPayPal(id, reference),
+                    "razorpay"    => await LookupRazorpay(id),
+                    "paystack"    => await LookupPaystack(id),
+                    "midtrans"    => await LookupMidtrans(id),
+                    "pesapal"     => await LookupPesapal(id),
+                    "flutterwave" => await LookupFlutterwave(id),
+                    "billplz"     => await LookupBillplz(id),
+                    _             => await LookupSSLCommerz(id)
+                };
+                return result.Success && (result.Amount <= 0 || string.IsNullOrWhiteSpace(result.TransactionId)) ? Fail(CheckByHand) : result;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                return Waiting("The payment provider does not answer at the moment. The payment is checked again automatically.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Payment lookup failed at {Gateway}", gateway);
+                return Waiting("The answer of the payment provider could not be read. The payment is checked again automatically.");
+            }
         }
 
-        private async Task<PaymentGatewayCallbackResult> CallbackRazorpay(IFormCollection f)
+        /// <summary>A GET with its JSON answer; null when the provider does not know the payment (yet).</summary>
+        private async Task<JsonElement?> AskAsync(string url, AuthenticationHeaderValue? signIn)
         {
-            var paymentId = f["razorpay_payment_id"].ToString();
-            var orderId   = f["razorpay_order_id"].ToString();
-            var keyId     = await Cfg("Payment:Razorpay:KeyId") ?? string.Empty;
-            var secret    = await Cfg("Payment:Razorpay:KeySecret") ?? string.Empty;
-            if (!string.Equals(Hmac256Hex(secret, $"{orderId}|{paymentId}"), f["razorpay_signature"].ToString(), StringComparison.OrdinalIgnoreCase))
-                return Fail("Razorpay signature verification failed.");
-            // Bill and amount come from the order at Razorpay, not from the browser.
-            var r = new HttpRequestMessage(HttpMethod.Get, $"https://api.razorpay.com/v1/orders/{Uri.EscapeDataString(orderId)}");
-            r.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{keyId}:{secret}")));
-            var res = await _httpClientFactory.CreateClient().SendAsync(r);
-            if (!res.IsSuccessStatusCode) return Fail("Razorpay order check failed.");
-            var order = await res.Content.ReadFromJsonAsync<JsonElement>();
-            var billId = int.TryParse(order.GetProperty("receipt").GetString(), out var b) ? b : 0;
-            return Ok(billId, order.GetProperty("amount_paid").GetDecimal() / 100m, paymentId, "razorpay");
+            var r = new HttpRequestMessage(HttpMethod.Get, url);
+            r.Headers.Authorization = signIn;
+            var res = await _httpClientFactory.CreateClient(HttpName).SendAsync(r);
+            if ((int)res.StatusCode is 400 or 404) return null;
+            res.EnsureSuccessStatusCode();
+            return await res.Content.ReadFromJsonAsync<JsonElement>();
         }
 
+        private async Task<AuthenticationHeaderValue> BearerAsync(string setting) => new("Bearer", await Cfg(setting));
+        private static AuthenticationHeaderValue Basic(string? user, string? password) => new("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{user}:{password}")));
+        private static StringContent Json(object value) => new(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json");
+        private static string Plain(decimal amount) => amount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+
+        private static string Text(JsonElement e, string name) =>
+            e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) ? v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : v.ValueKind == JsonValueKind.Null ? "" : v.ToString() : "";
+
+        private static decimal Money(JsonElement e, string name) =>
+            decimal.TryParse(Text(e, name), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0m;
+
+        // Some currencies have no cents, some have a thousand parts.
+        private static int MinorDigits(string currency) => currency.ToUpperInvariant() switch
+        {
+            "BIF" or "CLP" or "DJF" or "GNF" or "JPY" or "KMF" or "KRW" or "MGA" or "PYG" or "RWF" or "VND" or "VUV" or "XAF" or "XOF" or "XPF" => 0,
+            "BHD" or "JOD" or "KWD" or "OMR" or "TND" => 3,
+            _ => 2
+        };
+        private static decimal MinorFactor(string currency) => MinorDigits(currency) switch { 0 => 1m, 3 => 1000m, _ => 100m };
+        public static long ToMinor(decimal amount, string currency) => (long)decimal.Round(amount * MinorFactor(currency), 0, MidpointRounding.AwayFromZero);
+        public static decimal FromMinor(decimal amount, string currency) => amount / MinorFactor(currency);
+
+        private async Task<PaymentGatewayCallbackResult> LookupStripe(string id)
+        {
+            if (await AskAsync($"https://api.stripe.com/v1/checkout/sessions/{id}", await BearerAsync("Payment:Stripe:SecretKey")) is not { } s) return Waiting();
+            if (Text(s, "payment_status") == "paid") return Ok(Text(s, "client_reference_id"), FromMinor(Money(s, "amount_total"), Text(s, "currency")), Text(s, "payment_intent"), "stripe", Text(s, "currency"));
+            return Text(s, "status") == "expired" ? Fail("The payment page has expired.") : Waiting();
+        }
+
+        private async Task<PaymentGatewayCallbackResult> LookupPayPal(string id, string reference)
+        {
+            var http = _httpClientFactory.CreateClient(HttpName);
+            var baseUrl = (await Cfg("Payment:PayPal:TestMode")) != "false" ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
+            var signIn = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/oauth2/token") { Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["grant_type"] = "client_credentials" }) };
+            signIn.Headers.Authorization = Basic(await Cfg("Payment:PayPal:ClientId"), await Cfg("Payment:PayPal:ClientSecret"));
+            var signedIn = await http.SendAsync(signIn);
+            signedIn.EnsureSuccessStatusCode();
+            var token = new AuthenticationHeaderValue("Bearer", Text(await signedIn.Content.ReadFromJsonAsync<JsonElement>(), "access_token"));
+            if (await AskAsync($"{baseUrl}/v2/checkout/orders/{id}", token) is not { } order) return Waiting();
+            if (Text(order, "status") == "APPROVED")
+            {
+                // The patient has agreed at PayPal; the money moves with this call. The same number never charges twice.
+                var capture = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v2/checkout/orders/{id}/capture") { Content = Json(new { }) };
+                capture.Headers.Authorization = token;
+                capture.Headers.Add("PayPal-Request-Id", reference + "-capture");
+                var captured = await http.SendAsync(capture);
+                if (!captured.IsSuccessStatusCode) return (int)captured.StatusCode == 422 ? Fail("PayPal declined the payment.") : Waiting();
+                order = await captured.Content.ReadFromJsonAsync<JsonElement>();
+            }
+            if (Text(order, "status") == "VOIDED") return Fail("The payment was cancelled.");
+            if (Text(order, "status") != "COMPLETED") return Waiting();
+            var unit = order.GetProperty("purchase_units")[0];
+            var payment = unit.GetProperty("payments").GetProperty("captures")[0];
+            return Text(payment, "status") switch
+            {
+                "COMPLETED" => Ok(Text(unit, "reference_id"), Money(payment.GetProperty("amount"), "value"), Text(payment, "id"), "paypal", Text(payment.GetProperty("amount"), "currency_code")),
+                "PENDING"   => Waiting("PayPal is still checking the payment."),
+                _           => Fail("PayPal declined the payment.")
+            };
+        }
+
+        private async Task<PaymentGatewayCallbackResult> LookupRazorpay(string id)
+        {
+            if (await AskAsync($"https://api.razorpay.com/v1/payment_links/{id}", await RazorpaySignInAsync()) is not { } link) return Waiting();
+            if (Text(link, "status") is "expired" or "cancelled") return Fail("The payment was cancelled or has expired.");
+            if (Text(link, "status") != "paid") return Waiting();
+            var payment = link.TryGetProperty("payments", out var list) && list.ValueKind == JsonValueKind.Array && list.GetArrayLength() > 0 ? Text(list[0], "payment_id") : Text(link, "id");
+            return Ok(Text(link, "reference_id"), FromMinor(Money(link, "amount_paid"), Text(link, "currency")), payment, "razorpay", Text(link, "currency"));
+        }
+
+        private async Task<PaymentGatewayCallbackResult> LookupPaystack(string reference)
+        {
+            if (await AskAsync($"https://api.paystack.co/transaction/verify/{reference}", await BearerAsync("Payment:Paystack:SecretKey")) is not { } json) return Waiting();
+            var data = json.GetProperty("data");
+            return Text(data, "status") switch
+            {
+                "success" => Ok(Text(data, "reference"), FromMinor(Money(data, "amount"), Text(data, "currency")), Text(data, "id"), "paystack", Text(data, "currency")),
+                "failed" or "reversed" => Fail("The payment was declined."),
+                _ => Waiting()
+            };
+        }
+
+        private async Task<PaymentGatewayCallbackResult> LookupMidtrans(string reference)
+        {
+            var baseUrl = (await Cfg("Payment:Midtrans:TestMode")) != "false" ? "https://api.sandbox.midtrans.com" : "https://api.midtrans.com";
+            if (await AskAsync($"{baseUrl}/v2/{reference}/status", Basic(await Cfg("Payment:Midtrans:ServerKey"), "")) is not { } t || Text(t, "status_code") == "404") return Waiting();
+            var status = Text(t, "transaction_status");
+            if (status is "deny" or "cancel" or "expire" or "failure") return Fail("The payment was declined, cancelled or has expired.");
+            if (status != "settlement" && !(status == "capture" && Text(t, "fraud_status") == "accept")) return Waiting();
+            return Ok(Text(t, "order_id"), Money(t, "gross_amount"), Text(t, "transaction_id"), "midtrans", Text(t, "currency"));
+        }
+
+        private async Task<PaymentGatewayCallbackResult> LookupPesapal(string id)
+        {
+            var baseUrl = (await Cfg("Payment:Pesapal:TestMode")) != "false" ? "https://cybqa.pesapal.com/pesapalv3" : "https://pay.pesapal.com/v3";
+            var signedIn = await _httpClientFactory.CreateClient(HttpName).PostAsync($"{baseUrl}/api/Auth/RequestToken", Json(new { consumer_key = await Cfg("Payment:Pesapal:ConsumerKey"), consumer_secret = await Cfg("Payment:Pesapal:ConsumerSecret") }));
+            signedIn.EnsureSuccessStatusCode();
+            var token = new AuthenticationHeaderValue("Bearer", Text(await signedIn.Content.ReadFromJsonAsync<JsonElement>(), "token"));
+            if (await AskAsync($"{baseUrl}/api/Transactions/GetTransactionStatus?orderTrackingId={id}", token) is not { } t) return Waiting();
+            return Text(t, "payment_status_description").ToLowerInvariant() switch
+            {
+                "completed" => Ok(Text(t, "merchant_reference"), Money(t, "amount"), Text(t, "confirmation_code") is { Length: > 0 } code ? code : id, "pesapal", Text(t, "currency")),
+                "failed" or "reversed" => Fail("The payment was declined."),
+                _ => Waiting()
+            };
+        }
+
+        private async Task<PaymentGatewayCallbackResult> LookupFlutterwave(string reference)
+        {
+            if (await AskAsync($"https://api.flutterwave.com/v3/transactions/verify_by_reference?tx_ref={reference}", await BearerAsync("Payment:Flutterwave:SecretKey")) is not { } json || !json.TryGetProperty("data", out var data)) return Waiting();
+            return Text(data, "status") switch
+            {
+                "successful" => Ok(Text(data, "tx_ref"), Money(data, "amount"), Text(data, "id"), "flutterwave", Text(data, "currency")),
+                "failed" => Fail("The payment was declined."),
+                _ => Waiting()
+            };
+        }
+
+        private async Task<PaymentGatewayCallbackResult> LookupBillplz(string id)
+        {
+            if (await AskAsync($"https://www.billplz.com/api/v3/bills/{id}", Basic(await Cfg("Payment:Billplz:ApiKey"), "")) is not { } bill) return Waiting();
+            return Text(bill, "paid").Equals("true", StringComparison.OrdinalIgnoreCase) ? Ok(Text(bill, "reference_1"), Money(bill, "paid_amount") / 100m, Text(bill, "id"), "billplz", "MYR") : Text(bill, "state") == "deleted" ? Fail("The payment was cancelled.") : Waiting();
+        }
+
+        private async Task<PaymentGatewayCallbackResult> LookupSSLCommerz(string reference)
+        {
+            var baseUrl = (await Cfg("Payment:SSLCommerz:TestMode")) != "false" ? "https://sandbox.sslcommerz.com" : "https://securepay.sslcommerz.com";
+            var store = $"store_id={Uri.EscapeDataString(await Cfg("Payment:SSLCommerz:StoreId") ?? "")}&store_passwd={Uri.EscapeDataString(await Cfg("Payment:SSLCommerz:StorePassword") ?? "")}";
+            if (await AskAsync($"{baseUrl}/validator/api/merchantTransIDvalidationAPI.php?tran_id={reference}&{store}&format=json", null) is not { } json) return Waiting();
+            var attempts = json.TryGetProperty("element", out var list) && list.ValueKind == JsonValueKind.Array ? list.EnumerateArray().ToList() : new();
+            var paid = attempts.FirstOrDefault(a => Text(a, "status") is "VALID" or "VALIDATED");
+            if (paid.ValueKind != JsonValueKind.Undefined) return Ok(Text(paid, "tran_id"), Money(paid, "currency_amount") is > 0 and var own ? own : Money(paid, "amount"), Text(paid, "bank_tran_id"), "sslcommerz", Text(paid, "currency_type") is { Length: 3 } c ? c : Text(paid, "currency"));
+            return attempts.Count > 0 && attempts.All(a => Text(a, "status") is "FAILED" or "CANCELLED" or "EXPIRED") ? Fail("The payment was declined or cancelled.") : Waiting();
+        }
+
+        // ── Server messages ─────────────────────────────────────
+        /// <summary>A server message only says which payment to look at; <see cref="LookupAsync"/> then asks the provider. Where a provider signs, the signature must be right.</summary>
+        public async Task<PaymentNotification> ReadNotificationAsync(string gateway, IHeaderDictionary headers, IQueryCollection query, string body)
+        {
+            static JsonElement Parse(string text) { try { return JsonDocument.Parse(text).RootElement; } catch (JsonException) { return default; } }
+            static JsonElement At(JsonElement e, params string[] path) { foreach (var p in path) { if (e.ValueKind != JsonValueKind.Object || !e.TryGetProperty(p, out var next)) return default; e = next; } return e; }
+            var no = new PaymentNotification(false);
+            var json = Parse(body);
+            switch (gateway)
+            {
+                case "stripe":
+                {
+                    var secret = await Cfg("Payment:Stripe:WebhookSecret");
+                    var parts = headers["Stripe-Signature"].ToString().Split(',').Select(p => p.Trim().Split('=', 2)).Where(p => p.Length == 2).ToList();
+                    var time = parts.FirstOrDefault(p => p[0] == "t")?[1];
+                    if (string.IsNullOrEmpty(secret) || !long.TryParse(time, out var sent) || Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - sent) > 300) return no;
+                    var wanted = Hmac256Hex(secret, $"{time}.{body}");
+                    return parts.Any(p => p[0] == "v1" && Same(p[1], wanted)) ? new(true, Text(At(json, "data", "object"), "client_reference_id"), Text(At(json, "data", "object"), "id")) : no;
+                }
+                case "paystack":
+                {
+                    var secret = await Cfg("Payment:Paystack:SecretKey");
+                    return !string.IsNullOrEmpty(secret) && Same(headers["x-paystack-signature"], Convert.ToHexString(HMACSHA512.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes(body)))) ? new(true, Text(At(json, "data"), "reference")) : no;
+                }
+                case "razorpay":
+                {
+                    var secret = await Cfg("Payment:Razorpay:WebhookSecret");
+                    return !string.IsNullOrEmpty(secret) && Same(headers["X-Razorpay-Signature"], Hmac256Hex(secret, body)) ? new(true, Text(At(json, "payload", "payment_link", "entity"), "reference_id"), Text(At(json, "payload", "payment_link", "entity"), "id")) : no;
+                }
+                case "midtrans":
+                {
+                    var key = await Cfg("Payment:Midtrans:ServerKey");
+                    return !string.IsNullOrEmpty(key) && Same(Text(json, "signature_key"), Sha512Hex($"{Text(json, "order_id")}{Text(json, "status_code")}{Text(json, "gross_amount")}{key}")) ? new(true, Text(json, "order_id")) : no;
+                }
+                case "flutterwave":
+                {
+                    var hash = await Cfg("Payment:Flutterwave:WebhookSecret");
+                    return !string.IsNullOrEmpty(hash) && Same(headers["verif-hash"], hash) ? new(true, Text(At(json, "data"), "tx_ref")) : no;
+                }
+                // These messages carry no signature this program checks. They can start a question to the provider, nothing else.
+                case "paypal":
+                    return new(true, "", Text(At(json, "resource", "supplementary_data", "related_ids"), "order_id") is { Length: > 0 } order ? order : Text(At(json, "resource"), "id"));
+                case "pesapal":
+                    return new(true, query["OrderMerchantReference"].ToString(), query["OrderTrackingId"].ToString());
+                case "billplz":
+                    return new(true, "", HttpUtility.ParseQueryString(body)["id"] ?? "");
+                case "sslcommerz":
+                    return new(true, HttpUtility.ParseQueryString(body)["tran_id"] ?? "");
+                default:
+                    return no;
+            }
+        }
+
+        private static bool Same(string? given, string wanted) =>
+            CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes((given ?? "").ToLowerInvariant()), Encoding.UTF8.GetBytes(wanted.ToLowerInvariant()));
+
+        // ── Signed messages through the browser ─────────────────
         private async Task<PaymentGatewayCallbackResult> CallbackPayU(IFormCollection f)
         {
             var status   = f["status"].ToString();
@@ -642,14 +809,13 @@ namespace MedyxHMS.Services.Implementations
             var txnId    = f["mihpayid"].ToString();
             var amount   = decimal.TryParse(f["amount"].ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a : 0m;
             var txnIdRef = f["txnid"].ToString(); // BILL{id}...
-            var billId   = BillOf(txnIdRef);
             // Verify hash
             var salt     = await Cfg("Payment:PayU:Salt") ?? string.Empty;
             var key      = await Cfg("Payment:PayU:MerchantKey") ?? string.Empty;
             var retroHash = Sha512Hex($"{salt}|{status}|||||||||||{f["email"]}|{f["firstname"]}|{f["productinfo"]}|{amount:0.00}|{txnIdRef}|{key}");
             if (!string.Equals(retroHash, f["hash"].ToString(), StringComparison.OrdinalIgnoreCase))
                 return Fail("PayU hash verification failed.");
-            return Ok(billId, amount, txnId, "payu");
+            return Ok(txnIdRef, amount, txnId, "payu", "");
         }
 
         private async Task<PaymentGatewayCallbackResult> CallbackCCAvenue(IFormCollection f)
@@ -662,87 +828,7 @@ namespace MedyxHMS.Services.Implementations
             var txnId   = parts.GetValueOrDefault("tracking_id") ?? string.Empty;
             var amount  = decimal.TryParse(parts.GetValueOrDefault("amount"), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a : 0m;
             var orderId = parts.GetValueOrDefault("order_id") ?? string.Empty;
-            var billId  = BillOf(orderId);
-            return Ok(billId, amount, txnId, "ccavenue");
-        }
-
-        private async Task<PaymentGatewayCallbackResult> CallbackPaystack(IQueryCollection q)
-        {
-            var reference = q["reference"].ToString();
-            var secretKey = await Cfg("Payment:Paystack:SecretKey") ?? string.Empty;
-            var http = _httpClientFactory.CreateClient();
-            var r = new HttpRequestMessage(HttpMethod.Get, $"https://api.paystack.co/transaction/verify/{reference}");
-            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
-            var res = await http.SendAsync(r);
-            if (!res.IsSuccessStatusCode) return Fail("Paystack verification failed.");
-            var json = await res.Content.ReadFromJsonAsync<JsonElement>();
-            var data = json.GetProperty("data");
-            if (data.GetProperty("status").GetString() != "success") return Fail("Paystack payment not successful.");
-            var amount = data.GetProperty("amount").GetDecimal() / 100m;
-            var txnId  = data.GetProperty("id").GetInt64().ToString();
-            // Extract bill ID from reference (format: BILL{id})
-            var billId = BillOf(reference);
-            return Ok(billId, amount, txnId, "paystack");
-        }
-
-        private async Task<PaymentGatewayCallbackResult> CallbackMidtrans(IFormCollection f)
-        {
-            var status   = f["transaction_status"].ToString();
-            if (status != "settlement" && status != "capture") return Fail("Midtrans payment not complete.");
-            var serverKey = await Cfg("Payment:Midtrans:ServerKey") ?? string.Empty;
-            if (!string.Equals(Sha512Hex($"{f["order_id"]}{f["status_code"]}{f["gross_amount"]}{serverKey}"), f["signature_key"].ToString(), StringComparison.OrdinalIgnoreCase))
-                return Fail("Midtrans signature verification failed.");
-            var txnId    = f["transaction_id"].ToString();
-            var amount   = decimal.TryParse(f["gross_amount"].ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a : 0m;
-            var orderId  = f["order_id"].ToString(); // BILL{id}
-            var billId   = BillOf(orderId);
-            return Ok(billId, amount, txnId, "midtrans");
-        }
-
-        private async Task<PaymentGatewayCallbackResult> CallbackPesapal(IQueryCollection q)
-        {
-            var trackingId = q["pesapal_transaction_tracking_id"].ToString();
-            var merchantRef = q["pesapal_merchant_reference"].ToString(); // BILL{id}
-            var consumerKey    = await Cfg("Payment:Pesapal:ConsumerKey") ?? string.Empty;
-            var consumerSecret = await Cfg("Payment:Pesapal:ConsumerSecret") ?? string.Empty;
-            var testMode       = (await Cfg("Payment:Pesapal:TestMode")) != "false";
-            var baseUrl        = testMode ? "https://cybqa.pesapal.com/pesapalv3" : "https://pay.pesapal.com/v3";
-            var http = _httpClientFactory.CreateClient();
-            var tokenReq = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/api/Auth/RequestToken");
-            tokenReq.Content = new StringContent(JsonSerializer.Serialize(new { consumer_key = consumerKey, consumer_secret = consumerSecret }), Encoding.UTF8, "application/json");
-            var tokenRes = await http.SendAsync(tokenReq);
-            if (!tokenRes.IsSuccessStatusCode) return Fail("Pesapal auth failed.");
-            var tokenJson = await tokenRes.Content.ReadFromJsonAsync<JsonElement>();
-            var token     = tokenJson.GetProperty("token").GetString();
-            var statusReq = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/api/Transactions/GetTransactionStatus?orderTrackingId={trackingId}");
-            statusReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            var statusRes = await http.SendAsync(statusReq);
-            if (!statusRes.IsSuccessStatusCode) return Fail("Pesapal status check failed.");
-            var statusJson = await statusRes.Content.ReadFromJsonAsync<JsonElement>();
-            if (statusJson.GetProperty("payment_status_description").GetString() != "Completed") return Fail("Pesapal payment not completed.");
-            var billId = BillOf(merchantRef);
-            var amount = statusJson.TryGetProperty("amount", out var amtEl) ? amtEl.GetDecimal() : 0m;
-            return Ok(billId, amount, trackingId, "pesapal");
-        }
-
-        private async Task<PaymentGatewayCallbackResult> CallbackFlutterwave(IQueryCollection q)
-        {
-            var status = q["status"].ToString();
-            if (status != "successful") return Fail("Flutterwave payment not successful.");
-            var txRef     = q["tx_ref"].ToString();
-            var txId      = q["transaction_id"].ToString();
-            var secretKey = await Cfg("Payment:Flutterwave:SecretKey") ?? string.Empty;
-            var http = _httpClientFactory.CreateClient();
-            var r = new HttpRequestMessage(HttpMethod.Get, $"https://api.flutterwave.com/v3/transactions/{txId}/verify");
-            r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secretKey);
-            var res = await http.SendAsync(r);
-            if (!res.IsSuccessStatusCode) return Fail("Flutterwave verification failed.");
-            var json = await res.Content.ReadFromJsonAsync<JsonElement>();
-            var data = json.GetProperty("data");
-            if (data.GetProperty("status").GetString() != "successful") return Fail("Flutterwave payment not verified.");
-            var amount = data.GetProperty("amount").GetDecimal();
-            var billId = BillOf(txRef);
-            return Ok(billId, amount, txId, "flutterwave");
+            return Ok(orderId, amount, txnId, "ccavenue", parts.GetValueOrDefault("currency") ?? "");
         }
 
         private async Task<PaymentGatewayCallbackResult> CallbackIPayAfrica(IFormCollection f)
@@ -752,14 +838,13 @@ namespace MedyxHMS.Services.Implementations
             var txnRef    = f["txncd"].ToString();
             var amount    = decimal.TryParse(f["mc"].ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a : 0m;
             var orderId   = f["id"].ToString(); // BILL{id}...
-            var billId    = BillOf(orderId);
             // Verify hash
             var merchantId = await Cfg("Payment:IPayAfrica:MerchantId") ?? string.Empty;
             var hashKey    = await Cfg("Payment:IPayAfrica:HashKey") ?? string.Empty;
             var expected   = Hmac256Hex(hashKey, $"{merchantId}{orderId}{amount:0.00}{f["curr"]}");
             if (!string.Equals(expected, f["hash"].ToString(), StringComparison.OrdinalIgnoreCase))
                 return Fail("iPay Africa hash mismatch.");
-            return Ok(billId, amount, txnRef, "ipayafrica");
+            return Ok(orderId, amount, txnRef, "ipayafrica", f["curr"].ToString());
         }
 
         private async Task<PaymentGatewayCallbackResult> CallbackJazzCash(IFormCollection f)
@@ -769,7 +854,6 @@ namespace MedyxHMS.Services.Implementations
             var txnId  = f["pp_TxnRefNo"].ToString();
             var amount = decimal.TryParse(f["pp_Amount"].ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a / 100m : 0m;
             var billRef = f["pp_BillReference"].ToString(); // BILL{id}
-            var billId  = BillOf(billRef);
             // Verify hash
             var password = await Cfg("Payment:JazzCash:Password") ?? string.Empty;
             var fields   = new[] { f["pp_Amount"].ToString(), f["pp_BankID"].ToString(), f["pp_BillReference"].ToString(),
@@ -781,37 +865,7 @@ namespace MedyxHMS.Services.Implementations
             var expected = Hmac256Hex(password, string.Join("&", fields.Where(x => !string.IsNullOrEmpty(x))));
             if (!string.Equals(expected, f["pp_SecureHash"].ToString(), StringComparison.OrdinalIgnoreCase))
                 return Fail("JazzCash hash verification failed.");
-            return Ok(billId, amount, txnId, "jazzcash");
-        }
-
-        private async Task<PaymentGatewayCallbackResult> CallbackBillplz(IFormCollection f)
-        {
-            var paid       = f["paid"].ToString().ToLowerInvariant() == "true";
-            if (!paid) return Fail("Billplz bill not paid.");
-            var billplzId  = f["id"].ToString();
-            var amount     = decimal.TryParse(f["paid_amount"].ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a / 100m : 0m;
-            var apiKey     = await Cfg("Payment:Billplz:ApiKey") ?? string.Empty;
-            // Verify x-signature
-            var sig        = Hmac256Hex(apiKey, $"id={billplzId}&paid={f["paid"]}&paid_amount={f["paid_amount"]}&paid_at={f["paid_at"]}&payment_method={f["payment_method"]}&state={f["state"]}&transaction_id={f["transaction_id"]}&url={f["url"]}");
-            if (!string.Equals(sig, f["x_signature"].ToString(), StringComparison.OrdinalIgnoreCase))
-                return Fail("Billplz signature verification failed.");
-            return Ok(0, amount, billplzId, "billplz");
-        }
-
-        private async Task<PaymentGatewayCallbackResult> CallbackSSLCommerz(IFormCollection f)
-        {
-            var status = f["status"].ToString();
-            if (status != "VALID" && status != "VALIDATED") return Fail("SSLCommerz payment not valid.");
-            var txnId  = f["tran_id"].ToString();
-            var amount = decimal.TryParse(f["amount"].ToString(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var a) ? a : 0m;
-            // tran_id = BILL{id}...
-            var billId = BillOf(txnId);
-            // Verify hash
-            var storePass = await Cfg("Payment:SSLCommerz:StorePassword") ?? string.Empty;
-            var verifyHash = Md5Hex(storePass + f["amount"] + f["currency_amount"] + f["store_amount"] + f["card_no"] + txnId + f["val_id"]).ToLowerInvariant();
-            if (!string.Equals(verifyHash, f["verify_sign"].ToString(), StringComparison.OrdinalIgnoreCase))
-                return Fail("SSLCommerz hash verification failed.");
-            return Ok(billId, amount, txnId, "sslcommerz");
+            return Ok(billRef, amount, txnId, "jazzcash", f["pp_TxnCurrency"].ToString());
         }
 
         // ════════════════════════════════════════════════════════════════════════

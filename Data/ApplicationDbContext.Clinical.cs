@@ -46,6 +46,11 @@ namespace MedyxHMS.Data
         // Connections to other programs
         public DbSet<FhirClient> FhirClients { get; set; }
         public DbSet<VideoVisit> VideoVisits { get; set; }
+        public DbSet<PaymentOrder> PaymentOrders { get; set; }
+        public DbSet<ClaimProfile> ClaimProfiles { get; set; }
+        public DbSet<ClaimBatch> ClaimBatches { get; set; }
+        public DbSet<ClaimBatchLine> ClaimBatchLines { get; set; }
+        public DbSet<ClaimResponse> ClaimResponses { get; set; }
         public DbSet<LabDevice> LabDevices { get; set; }
         public DbSet<LabDeviceTest> LabDeviceTests { get; set; }
         public DbSet<LabDeviceMessage> LabDeviceMessages { get; set; }
@@ -94,7 +99,8 @@ namespace MedyxHMS.Data
             typeof(PatientPreference), typeof(PrivacyRequest), typeof(DataBreach),
             typeof(ClinicalRuleVersion), typeof(ClinicalRuleTest), typeof(ClinicalRuleEvent), typeof(MedicineReferenceSet), typeof(MedicineReferenceItem),
             typeof(MedicineReferenceFact), typeof(MedicineLink), typeof(PatientAllergyReview), typeof(PatientAllergyEvent), typeof(FhirClient),
-            typeof(LabDevice), typeof(LabDeviceTest), typeof(LabDeviceMessage), typeof(LabDeviceResult), typeof(VideoVisit)
+            typeof(LabDevice), typeof(LabDeviceTest), typeof(LabDeviceMessage), typeof(LabDeviceResult), typeof(VideoVisit), typeof(PaymentOrder),
+            typeof(ClaimProfile), typeof(ClaimBatch), typeof(ClaimBatchLine), typeof(ClaimResponse)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -162,6 +168,12 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => new { r.PatientId, r.SubstanceKey }).IsUnique().HasFilter("[IsActive] = 1");
 
             modelBuilder.Entity<FhirClient>().HasIndex(c => c.ClientId).IsUnique();
+            modelBuilder.Entity<ClaimProfile>().HasIndex(p => p.TpaProviderId).IsUnique();
+            modelBuilder.Entity<ClaimBatch>().HasIndex(b => b.BatchNumber);
+            modelBuilder.Entity<ClaimResponse>().HasIndex(r => new { r.TpaProviderId, r.HospitalId, r.ContentHash }).IsUnique();
+            modelBuilder.Entity<PaymentOrder>().HasIndex(o => o.Reference).IsUnique();
+            modelBuilder.Entity<PaymentOrder>().HasIndex(o => new { o.Gateway, o.TransactionId }).IsUnique().HasFilter("[TransactionId] <> ''");
+            modelBuilder.Entity<PaymentOrder>().HasIndex(o => new { o.Status, o.NextCheckAt });
             modelBuilder.Entity<VideoVisit>().HasIndex(v => v.LiveConsultationSessionId).IsUnique();
             modelBuilder.Entity<LabDeviceTest>().HasIndex(t => new { t.LabDeviceId, t.DeviceCode }).IsUnique();
             modelBuilder.Entity<LabDeviceMessage>().HasIndex(m => new { m.LabDeviceId, m.ContentHash }).IsUnique();
@@ -189,6 +201,10 @@ namespace MedyxHMS.Data
             ApplyHospitalFilter<CareTask>(modelBuilder);
             ApplyHospitalFilter<LabQcRun>(modelBuilder);
             ApplyHospitalFilter<LabDevice>(modelBuilder);
+            ApplyHospitalFilter<PaymentOrder>(modelBuilder);
+            ApplyHospitalFilter<ClaimBatch>(modelBuilder);
+            ApplyHospitalFilter<ClaimResponse>(modelBuilder);
+            modelBuilder.Entity<ClaimBatchLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.ClaimBatch.HospitalId == HospitalFilterId);
             modelBuilder.Entity<VideoVisit>().HasQueryFilter(v => !HospitalFilterEnabled || v.Session.HospitalId == HospitalFilterId);
             ApplyHospitalFilter<LabDeviceMessage>(modelBuilder);
             modelBuilder.Entity<LabDeviceTest>().HasQueryFilter(t => !HospitalFilterEnabled || t.LabDevice.HospitalId == HospitalFilterId);

@@ -14,6 +14,11 @@ namespace MedyxHMS.Services.Clinical
             services.AddScoped<Integration.LabDeviceService>();
             services.AddScoped<Integration.PacsService>();
             services.AddScoped<Integration.TelemedicineService>();
+            services.AddScoped<Integration.OnlinePaymentService>();
+            services.AddScoped<Integration.ClaimExchangeService>();
+            services.AddHostedService<Integration.OnlinePaymentWorker>();
+            services.AddTransient<Integration.PaymentSimulatorHandler>();
+            services.AddHttpClient(Implementations.PaymentGatewayService.HttpName, c => c.Timeout = TimeSpan.FromSeconds(20)).AddHttpMessageHandler<Integration.PaymentSimulatorHandler>();
             services.AddHostedService<Integration.LabDeviceListener>();
             // The PACS answers directly: a redirect could carry the sign-in elsewhere.
             services.AddHttpClient("pacs").ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });

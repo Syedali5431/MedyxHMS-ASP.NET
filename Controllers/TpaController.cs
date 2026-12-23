@@ -103,6 +103,20 @@ namespace MedyxHMS.Controllers
                 return View(model);
             }
 
+            var bill = model.BillId == null ? null : await _context.Bills.AsNoTracking().FirstOrDefaultAsync(b => b.Id == model.BillId);
+            var refusal = !await _context.TpaProviders.AnyAsync(p => p.Id == model.TpaProviderId && p.IsActive) ? "Choose the insurer."
+                : model.ClaimedAmount <= 0 ? "Enter the claimed amount."
+                : model.BillId != null && bill?.PatientId != model.PatientId ? "The bill belongs to another patient."
+                : bill != null && model.ClaimedAmount > bill.TotalAmount ? "The claim is higher than the bill."
+                : !string.IsNullOrWhiteSpace(model.ClaimNumber) && await _context.TpaClaims.IgnoreQueryFilters().AnyAsync(c => c.ClaimNumber == model.ClaimNumber) ? "This claim number exists already." : null;
+            if (refusal != null)
+            {
+                TempData["ErrorMessage"] = refusal;
+                return RedirectToAction(nameof(CreateClaim));
+            }
+            // A new claim starts at the beginning. Approval and payment have their own steps with their own checks.
+            model = new TpaClaim { TpaProviderId = model.TpaProviderId, PatientId = model.PatientId, BillId = model.BillId, ClaimNumber = model.ClaimNumber, ClaimedAmount = model.ClaimedAmount, ClaimDate = model.ClaimDate, Remarks = model.Remarks };
+
             if (string.IsNullOrWhiteSpace(model.ClaimNumber))
                 model.ClaimNumber = $"TPA-{DateTime.Now:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
 

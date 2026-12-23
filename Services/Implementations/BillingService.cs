@@ -134,13 +134,17 @@ namespace MedyxHMS.Services.Implementations
                 _context.Payments.Add(payment);
 
                 // Update bill
-                var bill = await _context.Bills.FindAsync(payment.BillId);
-                if (bill != null)
+                var bill = await _context.Bills.IgnoreQueryFilters().FirstOrDefaultAsync(b => b.Id == payment.BillId);
+                // Without its bill a payment would be money nobody can explain.
+                if (bill == null)
                 {
-                    bill.PaidAmount += payment.Amount;
-                    bill.PendingAmount = bill.TotalAmount - bill.PaidAmount;
-                    bill.Status = GetBillStatus(bill.PendingAmount, bill.TotalAmount);
+                    await transaction.RollbackAsync();
+                    _context.Entry(payment).State = EntityState.Detached;
+                    return false;
                 }
+                bill.PaidAmount += payment.Amount;
+                bill.PendingAmount = bill.TotalAmount - bill.PaidAmount;
+                bill.Status = GetBillStatus(bill.PendingAmount, bill.TotalAmount);
 
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();

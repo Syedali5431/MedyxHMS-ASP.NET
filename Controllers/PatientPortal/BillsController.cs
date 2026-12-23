@@ -1,5 +1,7 @@
 ﻿using MedyxHMS.Extensions;
 using MedyxHMS.DTOs;
+using MedyxHMS.Services.Clinical;
+using MedyxHMS.Services.Integration;
 using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -16,11 +18,13 @@ namespace MedyxHMS.Controllers.PatientPortal
     {
         private readonly IPatientPortalService _patientPortalService;
         private readonly IExportService _exportService;
+        private readonly OnlinePaymentService _payments;
 
-        public BillsController(IPatientPortalService patientPortalService, IExportService exportService)
+        public BillsController(IPatientPortalService patientPortalService, IExportService exportService, OnlinePaymentService payments)
         {
             _patientPortalService = patientPortalService;
             _exportService = exportService;
+            _payments = payments;
         }
 
         // GET: /PatientPortal/Bills/Index
@@ -133,60 +137,57 @@ namespace MedyxHMS.Controllers.PatientPortal
             return View(viewModel);
         }
 
+        private async Task<MedyxHMS.Models.Bill?> OwnBillAsync(string? id)
+        {
+            var patientId = await ResolveCurrentPatientIdAsync();
+            var bill = patientId.HasValue && !string.IsNullOrEmpty(id) ? await _patientPortalService.GetBillDetailsAsync(id) : null;
+            return bill?.PatientId == patientId ? bill : null;
+        }
+
         // GET: /PatientPortal/Bills/Pay/5
         public async Task<IActionResult> Pay(string id)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId))
-            {
-                return LocalRedirect("/PatientPortal/Account/Login");
-            }
-
-            var patientId = await ResolveCurrentPatientIdAsync();
-            if (!patientId.HasValue)
-            {
-                return LocalRedirect("/PatientPortal/Account/Login");
-            }
-
-            var bill = await _patientPortalService.GetBillDetailsAsync(id);
-            if (bill == null || !bill.CanPay)
-            {
-                return NotFound();
-            }
-
-            // Verify patient owns this bill
-            if (bill.PatientId != patientId.Value)
-            {
-                return Forbid();
-            }
-
-            var viewModel = new PatientPortalPaymentViewModel
-            {
-                BillId = id,
-                BillAmount = bill.TotalAmount,
-                PendingAmount = bill.TotalAmount - bill.PaidAmount,
-                PaymentAmount = bill.TotalAmount - bill.PaidAmount
-            };
-
-            return View(viewModel);
+            var bill = await OwnBillAsync(id);
+            if (bill == null || !bill.CanPay) return NotFound();
+            ViewBag.Gateway = await _payments.PortalGatewayAsync();
+            ViewBag.Currency = await _payments.CurrencyAsync();
+            return View(new PatientPortalPaymentViewModel { BillId = id, BillAmount = bill.TotalAmount, PendingAmount = bill.PendingAmount, PaymentAmount = bill.PendingAmount });
         }
 
-        // POST: /PatientPortal/Bills/Pay/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Pay(string id, PatientPortalPaymentViewModel viewModel)
+        /// <summary>Hands over to the page of the payment provider. Card details are entered there and never here.</summary>
+        [HttpPost, ActionName("Pay"), ValidateAntiForgeryToken]
+        public async Task<IActionResult> StartPayment(string id)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId))
+            var bill = await OwnBillAsync(id);
+            if (bill == null) return NotFound();
+            try
             {
-                return LocalRedirect("/PatientPortal/Account/Login");
+                var (_, next) = await _payments.StartAsync(bill, await _payments.PortalGatewayAsync() ?? "", "Portal", $"{Request.Scheme}://{Request.Host}");
+                return BillingController.ToProvider(this, next);
             }
+            catch (ClinicalException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+                return RedirectToAction(nameof(Details), new { id });
+            }
+        }
 
-            // Online payment is not integrated for the patient portal yet. This action used to report
-            // "Payment processed successfully" with a made-up transaction id without recording anything,
-            // so never claim a payment that was not taken.
-            TempData["WarningMessage"] = "Online payment is not available yet. Please pay the amount due at the hospital billing counter.";
-            return RedirectToAction("Details", new { id });
+        /// <summary>What became of a payment. An open one is asked about again.</summary>
+        [HttpGet("{reference}")]
+        public async Task<IActionResult> Payment(string reference)
+        {
+            var order = await _payments.FindAsync(reference);
+            if (order == null || await OwnBillAsync(order.BillId.ToString()) == null) return NotFound();
+            if (order.Status == MedyxHMS.Models.PaymentOrder.Started) await _payments.CheckAsync(order);
+            return View(order);
+        }
+
+        /// <summary>All online payments of the patient.</summary>
+        [HttpGet]
+        public async Task<IActionResult> Payments()
+        {
+            var patientId = await ResolveCurrentPatientIdAsync();
+            return patientId.HasValue ? View(await _payments.ForPatientAsync(patientId.Value)) : LocalRedirect("/PatientPortal/Account/Login");
         }
 
         // GET: /PatientPortal/Bills/Download/5

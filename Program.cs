@@ -379,6 +379,8 @@ app.UseMiddleware<ProtectedFilesMiddleware>();
 app.UseStaticFiles();
 
 app.UseRouting();
+// After routing, which applies the size limit of the page before anything reads the body.
+app.UseMiddleware<MedyxHMS.Extensions.InputValidationMiddleware>();
 
 // Enable CORS
 app.UseCors("AllowConfiguredOrigins");

@@ -46,3 +46,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `guides/reference.js` | Function list, menu and page directory |
 
 After changing a page run the four tools in this order. Restart the program after `build-help-index.js`.
+
+## Payments and claims
+
+`payments.js` starts a simulated provider on port 5699. Start the test copy with `Payments__Simulator=http://127.0.0.1:5699` (Development only). It changes the payment settings and puts them back. `claims.js` needs nothing extra.

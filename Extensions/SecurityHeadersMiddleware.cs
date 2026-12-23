@@ -344,7 +344,6 @@ namespace MedyxHMS.Extensions
             app.UseMiddleware<RateLimitingMiddleware>();
 
             // Apply input validation
-            app.UseMiddleware<InputValidationMiddleware>();
 
             // Apply API security
             app.UseMiddleware<ApiSecurityMiddleware>();

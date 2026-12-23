@@ -14,11 +14,21 @@
         </div>
     </div>
 
-    <div class="alert alert-info">
-        <i class="fas fa-info-circle me-1"></i>
-        Online payment is not available yet. Please pay the amount due at the hospital billing counter
-        and quote your bill reference. Your bill will show as paid once the payment is recorded.
-    </div>
+    @if (ViewBag.Gateway is string gateway)
+    {
+        <form method="post" asp-action="Pay" asp-route-id="@Model.BillId" class="card shadow-sm mb-3"><div class="card-body">
+            <p>You pay <strong>@Model.PendingAmount.ToString("0.00") @ViewBag.Currency</strong> on the page of our payment provider (<span class="text-capitalize">@gateway</span>). Your card details are entered there; the hospital never sees or stores them.</p>
+            <button type="submit" class="btn btn-success btn-lg"><i class="fas fa-lock me-1"></i>Go to secure payment</button>
+        </div></form>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-1"></i>
+            Online payment is not available at the moment. Please pay the amount due at the hospital billing counter
+            and quote your bill reference. Your bill will show as paid once the payment is recorded.
+        </div>
+    }
 
     <div class="d-flex gap-2">
         <a asp-action="Details" asp-route-id="@Model.BillId" class="btn btn-outline-primary"><i class="fas fa-eye me-1"></i>View bill</a>

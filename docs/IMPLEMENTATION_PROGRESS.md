@@ -31,5 +31,14 @@ Branch `feature/v2.1-remaining-features`. Updated after each stage.
 - **Tests:** [TELEMEDICINE_TEST_REPORT.md](testing/TELEMEDICINE_TEST_REPORT.md).
 - **Open:** calls over the internet need a TURN server of the hospital; iPhone and real cameras not tested.
 
+## Stage 6: claims and portal payments (24 December 2026)
+
+- **Done:** online payments on the provider's page, confirmed by the server, booked once, with review, refunds on record and statement comparison; claim files and answers per insurer with checks, resubmission and settlement on the bill.
+- **Files:** `Services/Integration/OnlinePaymentService.cs`, `ClaimExchangeService.cs`, `Models/Integration/PaymentOrder.cs`, `ClaimExchange.cs`, `PaymentGatewayService.cs`, `BillingController`, `BillsController`, `ClaimsController`, `TpaController`, views, `Program.cs` (order of the content check).
+- **Database:** 5 new tables (178 in all).
+- **Tests:** payments 21, claims 10, unit 290, portal 24, security 72, clinical 55, operations 47, FHIR 24, analysers 22, video 27; all passed.
+- **Remaining:** provider sandboxes and insurer formats need the hospital's accounts and agreements. See `docs/finance/` and `docs/testing/PAYMENT_TEST_REPORT.md`.
+
 ## Next
-Stage 6: claims and portal payments.
+
+Stage 7: help assistant.

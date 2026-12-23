@@ -16,7 +16,7 @@ namespace MedyxHMS.Services.Security
         private static readonly string[] SecretNames =
         {
             "Secret", "SecretKey", "ClientSecret", "ConsumerSecret", "KeySecret", "Password", "StorePassword", "ApiKey", "AuthToken",
-            "Salt", "WorkingKey", "HashKey", "MerchantKey", "ServerKey", "IntegritySalt", "XSignatureKey"
+            "Salt", "WorkingKey", "HashKey", "MerchantKey", "ServerKey", "IntegritySalt", "XSignatureKey", "WebhookSecret"
         };
 
         public static void Initialize(IDataProtectionProvider provider) => _protector = provider.CreateProtector("MedyxHMS.StoredSecrets");

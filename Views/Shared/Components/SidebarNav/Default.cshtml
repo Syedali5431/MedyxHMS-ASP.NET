@@ -259,7 +259,7 @@
         {
             ("Roster", "roster", "fa-calendar-week", "Staff Roster", new[] { ("/Roster", "Roster"), ("/Roster/Mine", "My Shifts") }),
             ("Procurement", "procurement", "fa-cart-flatbed", "Purchasing", new[] { ("/Procurement", "Requests and Orders"), ("/Procurement/Expiry", "Expiry Dates"), ("/Procurement/Transfers", "Stock Transfers") }),
-            ("TPA", "claims", "fa-file-shield", "Insurance Claims", new[] { ("/Claims", "Claims") }),
+            ("TPA", "claims", "fa-file-shield", "Insurance Claims", new[] { ("/Claims", "Claims"), ("/Claims/Exchange", "Files for Insurers") }),
         };
     }
     @foreach (var g in operationsGroups)
@@ -296,6 +296,7 @@
                  class="collapse @(Model.IsActive("/Billing") ? "show" : "")">
                 <ul class="nav flex-column ms-3">
                     @if (await Nav.CanAccessAsync("/Billing")) { <li><a href="/Billing" class="staff-sidebar-sublink">Bills</a></li> }
+                    @if (await Nav.CanAccessAsync("/Billing/OnlinePayments")) { <li><a href="/Billing/OnlinePayments" class="staff-sidebar-sublink">Online Payments</a></li> }
                     @if (await Nav.CanAccessAsync("/Billing/Create")) { <li><a href="/Billing/Create" class="staff-sidebar-sublink">New Bill</a></li> }
                 </ul>
             </div>
