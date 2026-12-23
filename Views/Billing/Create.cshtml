@@ -23,7 +23,7 @@
             <div class="row g-3">
                 <div class="col-md-4">
                     <label asp-for="Bill.PatientId" class="form-label"></label>
-                    <select asp-for="Bill.PatientId" class="form-select">
+                    <select data-patient-list asp-for="Bill.PatientId" class="form-select">
                         <option value="0">Select patient</option>
                         @foreach (var p in (ViewBag.Patients as IEnumerable<MedyxHMS.Models.Patient>) ?? Enumerable.Empty<MedyxHMS.Models.Patient>())
                         {

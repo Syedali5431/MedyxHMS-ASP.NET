@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using MedyxHMS.Extensions;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;

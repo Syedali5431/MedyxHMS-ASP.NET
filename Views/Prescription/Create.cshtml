@@ -32,7 +32,7 @@
 
                         <div class="mb-3" id="patientBox">
                             <label class="form-label" for="prescriptioncr-PrescriptionPatientId-1">Patient <span class="text-danger">*</span></label>
-                            <select id="prescriptioncr-PrescriptionPatientId-1" name="Prescription.PatientId" class="form-select">
+                            <select data-patient-list id="prescriptioncr-PrescriptionPatientId-1" name="Prescription.PatientId" class="form-select">
                                 <option value="">-- Select Patient --</option>
                                 @foreach (var p in (ViewBag.Patients as List<MedyxHMS.Models.Patient>) ?? new List<MedyxHMS.Models.Patient>())
                                 {

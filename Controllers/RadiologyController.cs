@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 ﻿using MedyxHMS.Extensions;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
@@ -40,42 +41,26 @@ namespace MedyxHMS.Controllers
             ViewBag.TotalPages = (int)Math.Ceiling(allTests.Count() / (double)pageSize);
             ViewBag.CurrentPage = page;
             ViewBag.PageSize = pageSize;
+            ViewBag.TotalRecords = allTests.Count();
 
             return View(tests);
         }
 
-        public async Task<IActionResult> Dashboard()
+        public async Task<IActionResult> Dashboard([FromServices] MedyxHMS.Data.ApplicationDbContext db)
         {
-            var results = (await _radiologyService.GetAllRadiologyResultsAsync()).ToList();
+            var results = db.RadiologyResults.AsNoTracking();
             var tests = (await _radiologyService.GetAllRadiologyTestsAsync()).ToList();
 
-            var today = DateTime.Today;
-            var todayResults = results.Where(r => r.OrderDate.Date == today).ToList();
-            var pendingResults = results.Where(r => r.Status != "Completed" && r.Status != "Cancelled").ToList();
-            var completedToday = results.Where(r => r.Status == "Completed" && r.ResultDate.HasValue && r.ResultDate.Value.Date == today).ToList();
-
-            bool IsCritical(RadiologyResult r)
-            {
-                if (r.Status != "Completed" || string.IsNullOrWhiteSpace(r.Impression))
-                    return false;
-
-                var impression = r.Impression.ToLowerInvariant();
-                return !impression.Contains("unremarkable") && !impression.Contains("normal") && !impression.Contains("no abnormality");
-            }
-
-            var criticalResults = results.Where(IsCritical).ToList();
+            DateTime today = DateTime.Today, tomorrow = today.AddDays(1);
+            var critical = results.Where(r => r.Status == "Completed" && r.Impression != null && r.Impression != "" && !r.Impression.Contains("unremarkable") && !r.Impression.Contains("normal") && !r.Impression.Contains("no abnormality"));
 
             var testsByCategory = tests
                 .GroupBy(t => t.Category)
                 .ToDictionary(g => g.Key, g => g.Count());
 
-            var resultsByStatus = results
-                .GroupBy(r => r.Status)
-                .ToDictionary(g => g.Key, g => g.Count());
+            var resultsByStatus = (await results.GroupBy(r => r.Status).Select(g => new { g.Key, Count = g.Count() }).ToListAsync()).ToDictionary(g => g.Key ?? "Unknown", g => g.Count);
 
-            var criticalFindingsList = criticalResults
-                .OrderByDescending(r => r.ResultDate ?? r.OrderDate)
-                .Take(10)
+            var criticalFindingsList = (await critical.Include(r => r.Patient).Include(r => r.RadiologyTest).OrderByDescending(r => r.ResultDate ?? r.OrderDate).Take(10).ToListAsync())
                 .Select(r => new RadiologyResultDto
                 {
                     Id = r.Id,
@@ -96,10 +81,10 @@ namespace MedyxHMS.Controllers
 
             var viewModel = new RadiologyDashboardViewModel
             {
-                TodayTests = todayResults.Count,
-                PendingTests = pendingResults.Count,
-                CompletedToday = completedToday.Count,
-                CriticalFindings = criticalResults.Count,
+                TodayTests = await results.CountAsync(r => r.OrderDate >= today && r.OrderDate < tomorrow),
+                PendingTests = resultsByStatus.Where(s => s.Key != "Completed" && s.Key != "Cancelled").Sum(s => s.Value),
+                CompletedToday = await results.CountAsync(r => r.Status == "Completed" && r.ResultDate >= today && r.ResultDate < tomorrow),
+                CriticalFindings = await critical.CountAsync(),
                 CriticalFindingsList = criticalFindingsList,
                 TestsByCategory = testsByCategory,
                 ResultsByStatus = resultsByStatus
@@ -195,25 +180,13 @@ namespace MedyxHMS.Controllers
 
         // ======== Radiology Results Management ========
 
-        public async Task<IActionResult> Results(int page = 1, int pageSize = 10, string status = "All")
+        public async Task<IActionResult> Results([FromServices] MedyxHMS.Data.ApplicationDbContext db, int page = 1, int pageSize = 10, string status = "All")
         {
-            if (pageSize < 1) pageSize = 10;
-            if (page < 1) page = 1;
-            IEnumerable<RadiologyResult> results;
-
-            if (status == "All")
-                results = await _radiologyService.GetAllRadiologyResultsAsync();
-            else
-                results = await _radiologyService.GetRadiologyResultsByStatusAsync(status);
-
-            var paginatedResults = results
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
-
-            ViewBag.TotalPages = (int)Math.Ceiling(results.Count() / (double)pageSize);
-            ViewBag.CurrentPage = page;
-            ViewBag.PageSize = pageSize;
+            var query = db.RadiologyResults.AsNoTracking().Include(r => r.Patient).Include(r => r.RadiologyTest).Where(r => status == "All" || r.Status == status);
+            var (paginatedResults, info) = await query.OrderByDescending(r => r.CreatedDate).ThenByDescending(r => r.Id).PageAsync(page, pageSize);
+            ViewBag.TotalRecords = info.Total;
+            ViewBag.CurrentPage = info.Page;
+            ViewBag.PageSize = info.Size;
             ViewBag.CurrentStatus = status;
 
             return View(paginatedResults);
@@ -222,7 +195,7 @@ namespace MedyxHMS.Controllers
         [HttpGet]
         public async Task<IActionResult> OrderTest()
         {
-            var patients = await _patientService.GetAllPatientsAsync();
+            var patients = await HttpContext.PatientChoicesAsync();
             var tests = await _radiologyService.GetActiveRadiologyTestsAsync();
 
             ViewBag.Patients = patients;
@@ -236,7 +209,7 @@ namespace MedyxHMS.Controllers
         {
             if (!ModelState.IsValid)
             {
-                var patients = await _patientService.GetAllPatientsAsync();
+                var patients = await HttpContext.PatientChoicesAsync();
                 var tests = await _radiologyService.GetActiveRadiologyTestsAsync();
                 ViewBag.Patients = patients;
                 ViewBag.Tests = tests;
@@ -254,7 +227,7 @@ namespace MedyxHMS.Controllers
             catch (Exception ex)
             {
                 ModelState.AddModelError("", $"Error ordering radiology test: {ex.ForUser()}");
-                var patients = await _patientService.GetAllPatientsAsync();
+                var patients = await HttpContext.PatientChoicesAsync();
                 var tests = await _radiologyService.GetActiveRadiologyTestsAsync();
                 ViewBag.Patients = patients;
                 ViewBag.Tests = tests;

@@ -46,6 +46,15 @@ Branch `feature/v2.1-remaining-features`. Updated after each stage.
 - **Tests:** unit 128, browser 123, without a model 4, languages 8; all passed. Everyday questions answered with the right topic: 46% before, 65% with the model.
 - **Remaining:** about a third of loosely worded questions still need a second try. See `docs/ai/CHATBOT_EVALUATION_REPORT.md`.
 
+## Stage 8: security, performance, accessibility (24 December 2026)
+
+- **Done:** posted records limited to form fields; checks of insurance, vehicles, stock and insurers; scripts only with a one-time mark; all libraries local; lists paged by the database, patient search in forms, nine indexes; labels, colours for 22 themes, skip link, keyboard.
+- **Files:** `Extensions/PostedRecordRules.cs`, `Paging.cs`, `Services/Implementations/ListIndexes.cs`, `Views/Shared/_Pager.cshtml`, `wwwroot/css/accessible-colours.css`, `wwwroot/lib`, list controllers, about 150 views.
+- **Database:** nine indexes, no change of tables.
+- **Tests:** unit 296; security 74, attack 18, permissions 3, keyboard 6, performance 3, accessibility on 294 pages; clinical 55, operations 47, portal 26, pages 9, payments 21, claims 10, FHIR 24, analysers 22, video 27, medication safety 23, reports 10, superadmin 13; all passed.
+- **Reports:** [security](security/SECURITY_AUDIT_REPORT.md), [performance](performance/PERFORMANCE_TEST_REPORT.md), [accessibility](accessibility/ACCESSIBILITY_REPORT.md).
+- **Remaining:** independent penetration test; screen reader tests; Firefox, Safari and real phones.
+
 ## Next
 
-Stage 8: security, performance, offline files, accessibility.
+Stage 9: every page, module and role.

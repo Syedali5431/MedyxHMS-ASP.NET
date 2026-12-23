@@ -22,7 +22,7 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold" asp-for="PatientId">Patient (optional)</label>
-                    <select asp-for="PatientId" class="form-select">
+                    <select data-patient-list asp-for="PatientId" class="form-select">
                         <option value="">-- External / Walk-in --</option>
                         @foreach (var p in (IEnumerable<MedyxHMS.Models.Patient>)ViewBag.Patients)
                         {

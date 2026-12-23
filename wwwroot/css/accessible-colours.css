@@ -12,3 +12,8 @@
 .btn-outline-secondary:not(:hover, .active, :active, .show) { color: var(--hms-text-muted, #565e64); }
 .btn-info, .btn-warning { color: #212529; }
 .alert code { color: #8a1c57; }
+
+/* The first stop of the Tab key: past the menu to the content. Only seen while it has the focus. */
+.skip-link { position: absolute; left: -9999px; top: .5rem; z-index: 2000; padding: .5rem 1rem; background: #fff; color: #0a3a8f; border: 2px solid #0a3a8f; border-radius: .25rem; }
+.skip-link:focus { left: .5rem; }
+main:focus { outline: none; }

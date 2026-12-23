@@ -1,3 +1,4 @@
+using MedyxHMS.Extensions;
 using MedyxHMS.Data;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
@@ -73,11 +74,7 @@ namespace MedyxHMS.Controllers
                 .ToListAsync();
             ViewBag.Admissions = admitted.GroupBy(a => a.BedId).ToDictionary(g => g.Key, g => g.Max(a => a.Id));
 
-            var availablePatients = await _context.Patients
-                .Where(p => p.IsActive)
-                .OrderBy(p => p.FirstName)
-                .Select(p => new { p.Id, Name = p.FirstName + " " + p.LastName, p.PatientId })
-                .ToListAsync();
+            var availablePatients = (await HttpContext.PatientChoicesAsync()).Select(p => new { p.Id, Name = p.FirstName + " " + p.LastName, p.PatientId }).ToList();
             ViewBag.Patients = availablePatients;
 
             return View(beds);

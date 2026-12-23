@@ -19,6 +19,7 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="patient-portal-body">
+    <a class="skip-link" href="#content">Skip to the content</a>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container-fluid">
             <a class="navbar-brand d-flex align-items-center gap-2" href="@(signedIn ? "/PatientPortal/Dashboard" : "/")">
@@ -184,7 +185,7 @@
             }
 
             <!-- Main Content -->
-            <main class="@(signedIn ? "col-md-9 ms-sm-auto col-lg-10" : "col-12") px-md-4 main-content">
+            <main id="content" tabindex="-1" class="@(signedIn ? "col-md-9 ms-sm-auto col-lg-10" : "col-12") px-md-4 main-content">
                 <!-- Alerts -->
                 @if (TempData["SuccessMessage"] != null)
                 {

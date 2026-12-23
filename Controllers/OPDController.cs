@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Data;
+using MedyxHMS.Extensions;
+using MedyxHMS.Data;
 using MedyxHMS.DTOs;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Interfaces;
@@ -36,12 +37,12 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> Index(string filter = "all", int page = 1, int pageSize = 10,
             DateTime? startDate = null, DateTime? endDate = null, int? doctorId = null, int? patientId = null)
         {
-            var visits = await _opdService.GetAllOPDVisitsAsync();
+            var visits = _context.OPDVisits.AsNoTracking().Include(v => v.Patient).Include(v => v.Doctor).AsQueryable();
 
             // Apply filters
             if (!string.IsNullOrEmpty(filter) && filter != "all")
             {
-                visits = visits.Where(v => string.Equals(v.PaymentStatus, filter, StringComparison.OrdinalIgnoreCase));
+                visits = visits.Where(v => v.PaymentStatus == filter);
             }
 
             if (startDate.HasValue)
@@ -64,17 +65,13 @@ namespace MedyxHMS.Controllers
                 visits = visits.Where(v => v.PatientId == patientId.Value);
             }
 
-            var visitList = visits
-                .OrderByDescending(v => v.VisitDate)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
+            var (visitList, info) = await visits.OrderByDescending(v => v.VisitDate).ThenByDescending(v => v.Id).PageAsync(page, pageSize);
 
             var viewModel = new OPDVisitViewModel
             {
-                CurrentPage = page,
-                PageSize = pageSize,
-                TotalRecords = visits.Count(),
+                CurrentPage = info.Page,
+                PageSize = info.Size,
+                TotalRecords = info.Total,
                 Filter = filter,
                 StartDate = startDate,
                 EndDate = endDate,
@@ -106,19 +103,19 @@ namespace MedyxHMS.Controllers
 
         public async Task<IActionResult> Dashboard()
         {
-            var visits = (await _opdService.GetAllOPDVisitsAsync()).ToList();
+            var visits = _context.OPDVisits.AsNoTracking();
 
             var today = DateTime.Today;
             var weekStart = today.AddDays(-(int)today.DayOfWeek);
             var monthStart = new DateTime(today.Year, today.Month, 1);
 
-            var todayVisits = visits.Where(v => v.VisitDate.Date == today).ToList();
-            var weekVisits = visits.Where(v => v.VisitDate.Date >= weekStart).ToList();
-            var monthVisits = visits.Where(v => v.VisitDate.Date >= monthStart).ToList();
+            var since = weekStart < monthStart ? weekStart : monthStart;
+            var days = await visits.Where(v => v.VisitDate >= since).GroupBy(v => v.VisitDate.Date).Select(g => new { Day = g.Key, Count = g.Count(), Fees = g.Sum(v => v.ConsultationFee) }).ToListAsync();
+            var todayVisits = days.Where(d => d.Day == today).ToList();
+            var weekVisits = days.Where(d => d.Day >= weekStart).ToList();
+            var monthVisits = days.Where(d => d.Day >= monthStart).ToList();
 
-            var recentVisits = visits
-                .OrderByDescending(v => v.VisitDate)
-                .Take(10)
+            var recentVisits = (await visits.Include(v => v.Patient).Include(v => v.Doctor).ThenInclude(d => d.Department).OrderByDescending(v => v.VisitDate).Take(10).ToListAsync())
                 .Select(v => new OPDVisitDto
                 {
                     Id = v.Id,
@@ -137,20 +134,15 @@ namespace MedyxHMS.Controllers
                 })
                 .ToList();
 
-            var visitsByDepartment = visits
-                .Where(v => v.Doctor?.Department != null)
-                .GroupBy(v => v.Doctor.Department.Name)
-                .ToDictionary(g => g.Key, g => g.Count());
+            var visitsByDepartment = (await visits.Where(v => v.Doctor.Department != null).GroupBy(v => v.Doctor.Department.Name).Select(g => new { g.Key, Count = g.Count() }).ToListAsync()).ToDictionary(g => g.Key, g => g.Count);
 
-            var topDoctors = visits
-                .Where(v => v.Doctor != null)
-                .GroupBy(v => new { v.DoctorId, v.Doctor.FirstName, v.Doctor.LastName })
+            var topDoctors = (await visits.GroupBy(v => new { v.DoctorId, v.Doctor.FirstName, v.Doctor.LastName }).Select(g => new { g.Key, Count = g.Count() }).OrderByDescending(g => g.Count).Take(5).ToListAsync())
                 .Select(g => new StaffDto
                 {
                     Id = g.Key.DoctorId.ToString(),
                     FirstName = g.Key.FirstName,
                     LastName = g.Key.LastName,
-                    VisitCount = g.Count()
+                    VisitCount = g.Count
                 })
                 .OrderByDescending(d => d.VisitCount)
                 .Take(5)
@@ -158,12 +150,12 @@ namespace MedyxHMS.Controllers
 
             var viewModel = new OPDDashboardViewModel
             {
-                TodayVisits = todayVisits.Count,
-                ThisWeekVisits = weekVisits.Count,
-                ThisMonthVisits = monthVisits.Count,
-                TodayRevenue = todayVisits.Sum(v => v.ConsultationFee),
-                ThisWeekRevenue = weekVisits.Sum(v => v.ConsultationFee),
-                ThisMonthRevenue = monthVisits.Sum(v => v.ConsultationFee),
+                TodayVisits = todayVisits.Sum(d => d.Count),
+                ThisWeekVisits = weekVisits.Sum(d => d.Count),
+                ThisMonthVisits = monthVisits.Sum(d => d.Count),
+                TodayRevenue = todayVisits.Sum(d => d.Fees),
+                ThisWeekRevenue = weekVisits.Sum(d => d.Fees),
+                ThisMonthRevenue = monthVisits.Sum(d => d.Fees),
                 RecentVisits = recentVisits,
                 TopDoctors = topDoctors,
                 VisitsByDepartment = visitsByDepartment
@@ -255,7 +247,7 @@ namespace MedyxHMS.Controllers
 
         public async Task<IActionResult> Create(int? patientId, int? doctorId)
         {
-            var patients = await _patientService.GetAllPatientsAsync();
+            var patients = await HttpContext.PatientChoicesAsync();
             // OPDVisit.DoctorId is an int FK into the Doctors table (see Models/OPD.cs), not the
             // Staff table (whose Id is a string ApplicationUser Id) - must source from Doctors.
             var doctors = await _context.Doctors.Where(d => d.IsActive).OrderBy(d => d.FirstName).ToListAsync();
@@ -359,7 +351,7 @@ namespace MedyxHMS.Controllers
             }
 
             // Reload dropdown data if validation fails
-            var patients = await _patientService.GetAllPatientsAsync();
+            var patients = await HttpContext.PatientChoicesAsync();
             var doctors = await _context.Doctors.Where(d => d.IsActive).OrderBy(d => d.FirstName).ToListAsync();
 
             model.Patients = patients.Select(p => new PatientDto

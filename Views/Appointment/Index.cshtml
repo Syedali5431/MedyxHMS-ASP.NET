@@ -275,6 +275,7 @@
                         </tbody>
                     </table>
                 </div>
+                <partial name="_Pager" model="(MedyxHMS.Extensions.PageInfo)ViewBag.Pager" />
             }
         </div>
     </div>
@@ -305,13 +306,8 @@
     </div>
 </div>
 
-@section Styles {
-    <link rel="stylesheet" href="~/lib/datatables.net-bs5-1.13.11/css/dataTables.bootstrap5.min.css" asp-append-version="true" />
-}
 
 @section Scripts {
-    <script src="~/lib/datatables.net-1.13.11/js/jquery.dataTables.min.js" asp-append-version="true"></script>
-    <script src="~/lib/datatables.net-bs5-1.13.11/js/dataTables.bootstrap5.min.js" asp-append-version="true"></script>
     <script>
         // Appointment Charts
         new Chart(document.getElementById('apptStatusChart'), {
@@ -331,15 +327,6 @@
             options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
         });
 
-        $(document).ready(function() {
-            // Initialize DataTable only when plugin is available.
-            if ($.fn && $.fn.DataTable) {
-                $('#dataTable').DataTable({
-                    "pageLength": 25,
-                    "order": [[ 2, "asc" ]] // Sort by date/time ascending
-                });
-            }
-        });
 
         function confirmDelete(appointmentId, patientName, appointmentDateTime) {
             const text = s => $('<i>').text(s ?? '').html(); // names are shown as text, never as HTML

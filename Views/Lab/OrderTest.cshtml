@@ -28,7 +28,7 @@
 
                         <div class="mb-3">
                             <label asp-for="PatientId" class="form-label">Patient *</label>
-                            <select asp-for="PatientId" class="form-control" required>
+                            <select data-patient-list asp-for="PatientId" class="form-control" required>
                                 <option value="">Select Patient</option>
                                 @foreach (var patient in (IEnumerable<Patient>)ViewBag.Patients)
                                 {

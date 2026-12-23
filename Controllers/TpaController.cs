@@ -88,7 +88,7 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> CreateClaim()
         {
             ViewBag.Providers = await _context.TpaProviders.Where(p => p.IsActive).OrderBy(p => p.Name).ToListAsync();
-            ViewBag.Patients = await _context.Patients.OrderBy(p => p.FirstName).ToListAsync();
+            ViewBag.Patients = await HttpContext.PatientChoicesAsync();
             ViewBag.Bills = await _context.Bills.OrderByDescending(b => b.CreatedDate).Take(200).ToListAsync();
             return View(new TpaClaim { ClaimDate = DateTime.Today });
         }
@@ -99,7 +99,7 @@ namespace MedyxHMS.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.Providers = await _context.TpaProviders.Where(p => p.IsActive).ToListAsync();
-                ViewBag.Patients = await _context.Patients.ToListAsync();
+                ViewBag.Patients = await HttpContext.PatientChoicesAsync();
                 ViewBag.Bills = await _context.Bills.OrderByDescending(b => b.CreatedDate).Take(200).ToListAsync();
                 return View(model);
             }

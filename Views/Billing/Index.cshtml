@@ -102,25 +102,7 @@
         </table>
     </div>
 
-    @if (Model.TotalPages > 1)
-    {
-        <nav aria-label="Billing pagination" class="mt-4">
-            <ul class="pagination justify-content-center">
-                <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
-                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)" asp-route-filter="@Model.Filter">Previous</a>
-                </li>
-                @for (var i = 1; i <= Model.TotalPages; i++)
-                {
-                    <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
-                        <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-filter="@Model.Filter">@i</a>
-                    </li>
-                }
-                <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
-                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)" asp-route-filter="@Model.Filter">Next</a>
-                </li>
-            </ul>
-        </nav>
-    }
+    <partial name="_Pager" model="new MedyxHMS.Extensions.PageInfo(Model.CurrentPage, Model.PageSize, Model.TotalRecords)" />
 }
 else
 {

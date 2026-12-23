@@ -50,45 +50,41 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> Index(string status = "all", int page = 1, int pageSize = 10,
             DateTime? startDate = null, DateTime? endDate = null, int? doctorId = null, int? patientId = null)
         {
-            var admissions = await _ipdService.GetAllIPDAdmissionsAsync();
+            var admissions = _context.IPDAdmissions.AsNoTracking().Include(a => a.Patient).Include(a => a.Doctor).ThenInclude(d => d.Department).Include(a => a.Bed).ThenInclude(b => b.Ward).AsQueryable();
 
             // Apply filters
             if (!string.IsNullOrEmpty(status) && status != "all")
             {
-                admissions = admissions.Where(a => string.Equals(a.Status, status, StringComparison.OrdinalIgnoreCase)).ToList();
+                admissions = admissions.Where(a => a.Status == status);
             }
 
             if (startDate.HasValue)
             {
-                admissions = admissions.Where(a => a.AdmissionDate >= startDate.Value.Date).ToList();
+                admissions = admissions.Where(a => a.AdmissionDate >= startDate.Value.Date);
             }
 
             if (endDate.HasValue)
             {
-                admissions = admissions.Where(a => a.AdmissionDate <= endDate.Value.Date.AddDays(1).AddTicks(-1)).ToList();
+                admissions = admissions.Where(a => a.AdmissionDate <= endDate.Value.Date.AddDays(1).AddTicks(-1));
             }
 
             if (doctorId.HasValue)
             {
-                admissions = admissions.Where(a => a.DoctorId == doctorId.Value).ToList();
+                admissions = admissions.Where(a => a.DoctorId == doctorId.Value);
             }
 
             if (patientId.HasValue)
             {
-                admissions = admissions.Where(a => a.PatientId == patientId.Value).ToList();
+                admissions = admissions.Where(a => a.PatientId == patientId.Value);
             }
 
-            var admissionList = admissions
-                .OrderByDescending(a => a.AdmissionDate)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
+            var (admissionList, info) = await admissions.OrderByDescending(a => a.AdmissionDate).ThenByDescending(a => a.Id).PageAsync(page, pageSize);
 
             var viewModel = new IPDAdmissionViewModel
             {
-                CurrentPage = page,
-                PageSize = pageSize,
-                TotalRecords = admissions.Count(),
+                CurrentPage = info.Page,
+                PageSize = info.Size,
+                TotalRecords = info.Total,
                 Status = status,
                 StartDate = startDate,
                 EndDate = endDate,
@@ -199,7 +195,7 @@ namespace MedyxHMS.Controllers
         [Authorize(Roles = "Admin,SuperAdmin,Doctor,Staff,Nurse")]
         public async Task<IActionResult> Create(int? patientId)
         {
-            var patients = await _patientService.GetAllPatientsAsync();
+            var patients = await HttpContext.PatientChoicesAsync();
             // IPDAdmission.DoctorId is an int FK into the Doctors table (see Models/OPD.cs), not
             // the Staff table (whose Id is a string ApplicationUser Id) - must source from Doctors.
             var doctors = await _context.Doctors.Where(d => d.IsActive).OrderBy(d => d.FirstName).ToListAsync();
@@ -290,7 +286,7 @@ namespace MedyxHMS.Controllers
             }
 
             // Reload dropdown data if validation fails
-            var patients = await _patientService.GetAllPatientsAsync();
+            var patients = await HttpContext.PatientChoicesAsync();
             var doctors = await _context.Doctors.Where(d => d.IsActive).OrderBy(d => d.FirstName).ToListAsync();
             var wards = await _wardService.GetAllWardsAsync();
             var availableBeds = await _bedService.GetAvailableBedsAsync();

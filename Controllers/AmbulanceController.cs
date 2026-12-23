@@ -1,3 +1,4 @@
+using MedyxHMS.Extensions;
 using MedyxHMS.Data;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Implementations;
@@ -110,9 +111,7 @@ namespace MedyxHMS.Controllers
                 .Where(v => v.Status == "Available")
                 .OrderBy(v => v.VehicleNumber)
                 .ToListAsync();
-            ViewBag.Patients = await _context.Patients
-                .OrderBy(p => p.FirstName)
-                .ToListAsync();
+            ViewBag.Patients = await HttpContext.PatientChoicesAsync();
             return View(new AmbulanceDispatch { DispatchTime = DateTime.Now });
         }
 
@@ -123,7 +122,7 @@ namespace MedyxHMS.Controllers
             {
                 ViewBag.Vehicles = await _context.AmbulanceVehicles
                     .Where(v => v.Status == "Available").ToListAsync();
-                ViewBag.Patients = await _context.Patients.ToListAsync();
+                ViewBag.Patients = await HttpContext.PatientChoicesAsync();
                 return View(model);
             }
 

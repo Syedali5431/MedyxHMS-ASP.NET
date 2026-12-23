@@ -67,6 +67,7 @@ namespace MedyxHMS.Services.Implementations
 
             // Clinical upgrade: create missing tables from the EF model and the starting values they need.
             var created = await MedyxHMS.Services.Clinical.ClinicalSchema.EnsureAsync(_context);
+            await ListIndexes.EnsureAsync(_context);
             if (created.Count > 0)
                 _logger.LogInformation("Clinical tables created: {Tables}", string.Join(", ", created));
             await MedyxHMS.Services.Clinical.ClinicalSchema.SeedAsync(_context);

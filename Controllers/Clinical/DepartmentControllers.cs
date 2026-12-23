@@ -1,3 +1,4 @@
+using MedyxHMS.Extensions;
 using System.Text;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Clinical;

@@ -1,4 +1,5 @@
-﻿using MedyxHMS.Data;
+using MedyxHMS.Extensions;
+using MedyxHMS.Data;
 using MedyxHMS.DTOs;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Clinical;
@@ -33,23 +34,16 @@ namespace MedyxHMS.Controllers
 
         public async Task<IActionResult> Index(string filter = "all", int page = 1, int pageSize = 10)
         {
-            var bills = await _billingService.GetAllBillsAsync();
+            var bills = _db.Bills.AsNoTracking().Include(b => b.Patient).Include(b => b.BillItems).Include(b => b.Payments).AsSplitQuery();
             if (!string.IsNullOrEmpty(filter) && filter != "all")
-            {
-                bills = bills.Where(b => string.Equals(b.Status, filter, StringComparison.OrdinalIgnoreCase));
-            }
-
-            var billList = bills
-                .OrderByDescending(b => b.CreatedDate)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
+                bills = bills.Where(b => b.Status == filter);
+            var (billList, info) = await bills.OrderByDescending(b => b.CreatedDate).ThenByDescending(b => b.Id).PageAsync(page, pageSize);
 
             var viewModel = new BillViewModel
             {
-                CurrentPage = page,
-                PageSize = pageSize,
-                TotalRecords = bills.Count(),
+                CurrentPage = info.Page,
+                PageSize = info.Size,
+                TotalRecords = info.Total,
                 Filter = filter,
                 Bills = billList.Select(b => new DTOs.BillDto
                 {
@@ -307,8 +301,7 @@ namespace MedyxHMS.Controllers
 
         private async Task LoadPatientsAsync()
         {
-            ViewBag.Patients = await _db.Patients.AsNoTracking().Where(p => p.IsActive)
-                .OrderBy(p => p.FirstName).ThenBy(p => p.LastName).ToListAsync();
+            ViewBag.Patients = await HttpContext.PatientChoicesAsync();
         }
 
         [HttpPost]

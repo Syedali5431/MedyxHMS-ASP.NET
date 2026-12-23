@@ -45,55 +45,36 @@ namespace MedyxHMS.Controllers
 
         // GET: Appointment
         [HttpGet]
-        public async Task<IActionResult> Index(string searchTerm, string statusFilter, DateTime? dateFilter, int? doctorFilter)
+        public async Task<IActionResult> Index(string searchTerm, string statusFilter, DateTime? dateFilter, int? doctorFilter, int page = 1)
         {
             if (!await HasPermissionAsync("Appointment", "View"))
             {
                 return Forbid();
             }
 
-            var appointments = await _appointmentService.GetAllAppointmentsAsync();
-
-            // Apply filters
-            if (!string.IsNullOrEmpty(searchTerm))
+            var query = FilterAppointments(searchTerm, statusFilter, dateFilter, doctorFilter);
+            var (rows, info) = await query.OrderByDescending(a => a.AppointmentDate).ThenBy(a => a.AppointmentTime).ThenBy(a => a.Id).PageAsync(page, 25);
+            DateTime today = DateTime.Today, tomorrow = today.AddDays(1);
+            var counts = await query.GroupBy(a => 1).Select(g => new
             {
-                appointments = appointments.Where(a =>
-                    a.Patient.FirstName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                    a.Patient.LastName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                    a.Patient.PatientId.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                    (a.Doctor != null && a.Doctor.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)));
-            }
+                Today = g.Count(a => a.AppointmentDate >= today && a.AppointmentDate < tomorrow),
+                Upcoming = g.Count(a => a.AppointmentDate >= tomorrow),
+                Completed = g.Count(a => a.Status == "Completed")
+            }).FirstOrDefaultAsync();
 
-            if (!string.IsNullOrEmpty(statusFilter) && statusFilter != "All")
-            {
-                appointments = appointments.Where(a => a.Status == statusFilter);
-            }
-
-            if (dateFilter.HasValue)
-            {
-                appointments = appointments.Where(a => a.AppointmentDate.Date == dateFilter.Value.Date);
-            }
-
-            if (doctorFilter.HasValue)
-            {
-                appointments = appointments.Where(a => a.DoctorId == doctorFilter.Value);
-            }
-
-            var appointmentDtos = appointments.Select(MapToDto).ToList();
-            var availableDoctors = await GetAvailableDoctorsAsync();
-
+            ViewBag.Pager = info;
             var viewModel = new AppointmentIndexViewModel
             {
-                Appointments = appointmentDtos.OrderByDescending(a => a.AppointmentDate).ThenBy(a => a.AppointmentTime),
+                Appointments = rows.Select(MapToDto).ToList(),
                 SearchTerm = searchTerm,
                 StatusFilter = statusFilter,
                 DateFilter = dateFilter,
                 DoctorFilter = doctorFilter,
-                TotalAppointments = appointmentDtos.Count,
-                TodayAppointments = appointmentDtos.Count(a => a.AppointmentDate.Date == DateTime.Today),
-                UpcomingAppointments = appointmentDtos.Count(a => a.AppointmentDate.Date > DateTime.Today),
-                CompletedAppointments = appointmentDtos.Count(a => a.Status == "Completed"),
-                AvailableDoctors = availableDoctors
+                TotalAppointments = info.Total,
+                TodayAppointments = counts?.Today ?? 0,
+                UpcomingAppointments = counts?.Upcoming ?? 0,
+                CompletedAppointments = counts?.Completed ?? 0,
+                AvailableDoctors = await GetAvailableDoctorsAsync()
             };
 
             return View(viewModel);
@@ -109,25 +90,7 @@ namespace MedyxHMS.Controllers
             if (format != "csv" && format != "pdf")
                 return BadRequest("Only CSV and PDF exports are supported.");
 
-            var appointments = await _appointmentService.GetAllAppointmentsAsync();
-
-            if (!string.IsNullOrEmpty(searchTerm))
-            {
-                appointments = appointments.Where(a =>
-                    a.Patient.FirstName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                    a.Patient.LastName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                    a.Patient.PatientId.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                    (a.Doctor != null && a.Doctor.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)));
-            }
-
-            if (!string.IsNullOrEmpty(statusFilter) && statusFilter != "All")
-                appointments = appointments.Where(a => a.Status == statusFilter);
-
-            if (dateFilter.HasValue)
-                appointments = appointments.Where(a => a.AppointmentDate.Date == dateFilter.Value.Date);
-
-            if (doctorFilter.HasValue)
-                appointments = appointments.Where(a => a.DoctorId == doctorFilter.Value);
+            var appointments = await FilterAppointments(searchTerm, statusFilter, dateFilter, doctorFilter).ToListAsync();
 
             var headers = new[] { "Patient", "Patient ID", "Doctor", "Date", "Time", "Type", "Status", "Symptoms" };
             var rows = appointments
@@ -171,15 +134,8 @@ namespace MedyxHMS.Controllers
             var startOfWeek = currentDate.AddDays(-(int)currentDate.DayOfWeek);
             var endOfWeek = startOfWeek.AddDays(6);
 
-            var appointments = await _appointmentService.GetAllAppointmentsAsync();
-            var weekAppointments = appointments
-                .Where(a => a.AppointmentDate >= startOfWeek && a.AppointmentDate <= endOfWeek)
-                .ToList();
-
-            if (doctorId.HasValue)
-            {
-                weekAppointments = weekAppointments.Where(a => a.DoctorId == doctorId.Value).ToList();
-            }
+            var weekAppointments = await FilterAppointments(null, null, null, doctorId)
+                .Where(a => a.AppointmentDate >= startOfWeek && a.AppointmentDate < startOfWeek.AddDays(7)).ToListAsync();
 
             var appointmentDtos = weekAppointments.Select(MapToDto).ToList();
             var doctors = await GetAvailableDoctorsAsync();
@@ -206,70 +162,53 @@ namespace MedyxHMS.Controllers
                 return Forbid();
             }
 
-            var allAppointments = await _appointmentService.GetAllAppointmentsAsync();
-            var appointmentsList = allAppointments.ToList();
-            var allDtos = appointmentsList.Select(MapToDto).ToList();
-
-            var todayAppointments = allDtos
-                .Where(a => a.AppointmentDate.Date == DateTime.Today)
-                .ToList();
-
-            var upcomingAppointments = allDtos
-                .Where(a => a.AppointmentDate.Date > DateTime.Today && a.AppointmentDate.Date <= DateTime.Today.AddDays(7))
-                .OrderBy(a => a.AppointmentDate)
-                .ThenBy(a => a.AppointmentTime)
-                .Take(10)
-                .ToList();
+            // Everything is counted by the database; only the rows that are shown are read.
+            DateTime today = DateTime.Today, tomorrow = today.AddDays(1), nextWeek = today.AddDays(8);
+            var all = _context.Appointments.AsNoTracking();
+            var shown = all.Include(a => a.Patient).Include(a => a.Doctor);
+            var todayAppointments = (await shown.Where(a => a.AppointmentDate >= today && a.AppointmentDate < tomorrow).OrderBy(a => a.AppointmentTime).ToListAsync()).Select(MapToDto).ToList();
+            var upcomingAppointments = (await shown.Where(a => a.AppointmentDate >= tomorrow && a.AppointmentDate < nextWeek).OrderBy(a => a.AppointmentDate).ThenBy(a => a.AppointmentTime).Take(10).ToListAsync()).Select(MapToDto).ToList();
+            var recentActivities = (await shown.OrderByDescending(a => a.UpdatedDate ?? a.CreatedDate).Take(10).ToListAsync()).Select(a => new RecentAppointmentActivityItem
+            {
+                Timestamp = a.UpdatedDate ?? a.CreatedDate,
+                Action = a.UpdatedDate.HasValue ? "Updated" : "Created",
+                PatientName = a.Patient != null ? $"{a.Patient.FirstName} {a.Patient.LastName}" : "Unknown",
+                DoctorName = a.Doctor?.Name ?? "Unknown",
+                Details = $"{a.AppointmentType} — {a.Status}",
+                UserName = string.IsNullOrWhiteSpace(a.UpdatedBy) ? a.CreatedBy : a.UpdatedBy
+            }).ToList();
 
             bool IsNoShow(string status) =>
                 (status ?? string.Empty).Replace("-", " ").Trim().Equals("No Show", StringComparison.OrdinalIgnoreCase);
 
-            var doctors = await GetAvailableDoctorsAsync();
-            var specializationByDoctorId = doctors.ToDictionary(d => d.Id, d => d.Specialization);
-
-            var doctorPerformance = allDtos
-                .GroupBy(a => new { a.DoctorId, a.DoctorName })
-                .Select(g =>
+            var groups = await all.GroupBy(a => new { a.DoctorId, a.Status, a.AppointmentType }).Select(g => new { g.Key.DoctorId, g.Key.Status, g.Key.AppointmentType, Count = g.Count() }).ToListAsync();
+            var days = await all.GroupBy(a => a.AppointmentDate.Date).Select(g => new { Day = g.Key, Count = g.Count() }).ToListAsync();
+            var hours = await all.GroupBy(a => a.AppointmentTime.Hours).Select(g => new { Hour = g.Key, Count = g.Count() }).ToListAsync();
+            var doctors = (await _context.Doctors.AsNoTracking().ToListAsync()).ToDictionary(d => d.Id);
+            var specialization = (await GetAvailableDoctorsAsync()).ToDictionary(d => d.Id, d => d.Specialization);
+            var doctorPerformance = groups.GroupBy(g => g.DoctorId).Select(g =>
+            {
+                var total = g.Sum(x => x.Count);
+                var completed = g.Where(x => x.Status == "Completed").Sum(x => x.Count);
+                return new DoctorPerformanceItem
                 {
-                    var total = g.Count();
-                    var completed = g.Count(a => a.Status == "Completed");
-                    var noShow = g.Count(a => IsNoShow(a.Status));
-                    return new DoctorPerformanceItem
-                    {
-                        DoctorName = g.Key.DoctorName,
-                        Specialization = specializationByDoctorId.TryGetValue(g.Key.DoctorId, out var spec) ? spec : string.Empty,
-                        TotalAppointments = total,
-                        CompletedAppointments = completed,
-                        CompletionRate = total > 0 ? Math.Round((decimal)completed / total * 100, 1) : 0,
-                        AverageWaitTime = 0,
-                        NoShowRate = total > 0 ? Math.Round((decimal)noShow / total * 100, 1) : 0
-                    };
-                })
-                .OrderByDescending(d => d.TotalAppointments)
-                .Take(10)
-                .ToList();
-
-            var recentActivities = allDtos
-                .OrderByDescending(a => a.UpdatedDate ?? a.CreatedDate)
-                .Take(10)
-                .Select(a => new RecentAppointmentActivityItem
-                {
-                    Timestamp = a.UpdatedDate ?? a.CreatedDate,
-                    Action = a.UpdatedDate.HasValue ? "Updated" : "Created",
-                    PatientName = a.PatientName,
-                    DoctorName = a.DoctorName,
-                    Details = $"{a.AppointmentType} — {a.Status}",
-                    UserName = string.IsNullOrWhiteSpace(a.UpdatedBy) ? a.CreatedBy : a.UpdatedBy
-                })
-                .ToList();
+                    DoctorName = doctors.TryGetValue(g.Key, out var doctor) ? doctor.Name : "Unknown",
+                    Specialization = specialization.TryGetValue(g.Key, out var name) ? name : string.Empty,
+                    TotalAppointments = total,
+                    CompletedAppointments = completed,
+                    CompletionRate = Math.Round((decimal)completed / total * 100, 1),
+                    AverageWaitTime = 0,
+                    NoShowRate = Math.Round((decimal)g.Where(x => IsNoShow(x.Status)).Sum(x => x.Count) / total * 100, 1)
+                };
+            }).OrderByDescending(d => d.TotalAppointments).Take(10).ToList();
 
             var orderedDays = new[]
             {
                 DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
                 DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
             };
-            var weeklyTrends = allDtos.GroupBy(a => a.AppointmentDate.DayOfWeek).ToDictionary(g => g.Key, g => g.Count());
-            var peakHours = allDtos.GroupBy(a => a.AppointmentTime.Hours).ToDictionary(g => g.Key, g => g.Count());
+            var weeklyTrends = days.GroupBy(d => d.Day.DayOfWeek).ToDictionary(g => g.Key, g => g.Sum(d => d.Count));
+            var peakHours = hours.ToDictionary(h => h.Hour, h => h.Count);
 
             var viewModel = new AppointmentDashboardViewModel
             {
@@ -279,15 +218,11 @@ namespace MedyxHMS.Controllers
                 CancelledToday = todayAppointments.Count(a => a.Status == "Cancelled"),
                 TodayAppointmentsList = todayAppointments,
                 UpcomingAppointmentsList = upcomingAppointments,
-                AppointmentsByType = allDtos
-                    .GroupBy(a => a.AppointmentType)
-                    .ToDictionary(g => g.Key, g => g.Count()),
-                AppointmentsByStatus = allDtos
-                    .GroupBy(a => a.Status)
-                    .ToDictionary(g => g.Key, g => g.Count()),
-                TotalAppointments = allDtos.Count,
-                TotalCompleted = allDtos.Count(a => a.Status == "Completed"),
-                TotalNoShow = allDtos.Count(a => IsNoShow(a.Status)),
+                AppointmentsByType = groups.GroupBy(g => g.AppointmentType ?? "Other").ToDictionary(g => g.Key, g => g.Sum(x => x.Count)),
+                AppointmentsByStatus = groups.GroupBy(g => g.Status ?? "Unknown").ToDictionary(g => g.Key, g => g.Sum(x => x.Count)),
+                TotalAppointments = groups.Sum(g => g.Count),
+                TotalCompleted = groups.Where(g => g.Status == "Completed").Sum(g => g.Count),
+                TotalNoShow = groups.Where(g => IsNoShow(g.Status)).Sum(g => g.Count),
                 DoctorPerformance = doctorPerformance,
                 RecentActivities = recentActivities,
                 WeeklyTrendsLabels = orderedDays.Select(d => d.ToString().Substring(0, 3)).ToList(),
@@ -417,7 +352,7 @@ namespace MedyxHMS.Controllers
             if (!string.IsNullOrEmpty(patientSearchTerm))
             {
                 viewModel.PatientSearchTerm = patientSearchTerm;
-                viewModel.PatientSearchResults = (await _patientService.SearchPatientsAsync(patientSearchTerm))
+                viewModel.PatientSearchResults = (await _patientService.SearchPatientsAsync(patientSearchTerm)).Take(50)
                     .Select(MapPatientToDto)
                     .ToList();
             }
@@ -834,6 +769,18 @@ namespace MedyxHMS.Controllers
         }
 
         // Helper Methods
+        private IQueryable<Appointment> FilterAppointments(string searchTerm, string statusFilter, DateTime? dateFilter, int? doctorFilter)
+        {
+            var query = _context.Appointments.AsNoTracking().Include(a => a.Patient).Include(a => a.Doctor).AsQueryable();
+            foreach (var word in (searchTerm ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(5))
+                query = query.Where(a => a.Patient.FirstName.Contains(word) || a.Patient.LastName.Contains(word) || a.Patient.PatientId.Contains(word)
+                    || a.Doctor.FirstName.Contains(word) || a.Doctor.LastName.Contains(word));
+            if (!string.IsNullOrEmpty(statusFilter) && statusFilter != "All") query = query.Where(a => a.Status == statusFilter);
+            if (dateFilter is { } day) query = query.Where(a => a.AppointmentDate >= day.Date && a.AppointmentDate < day.Date.AddDays(1));
+            if (doctorFilter.HasValue) query = query.Where(a => a.DoctorId == doctorFilter.Value);
+            return query;
+        }
+
         private AppointmentDto MapToDto(Appointment appointment)
         {
             return new AppointmentDto
@@ -909,8 +856,7 @@ namespace MedyxHMS.Controllers
 
         private async Task<IEnumerable<PatientDto>> GetRecentPatientsAsync()
         {
-            var patients = await _patientService.GetAllPatientsAsync();
-            return patients.Take(10).Select(MapPatientToDto);
+            return (await _context.Patients.AsNoTracking().Where(p => p.IsActive).OrderByDescending(p => p.CreatedDate).Take(10).ToListAsync()).Select(MapPatientToDto).ToList();
         }
 
         // GET: Appointment/IsFree – used by the edit page while the person chooses a time.

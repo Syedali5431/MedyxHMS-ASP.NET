@@ -44,4 +44,28 @@
         }
     }
     window.addEventListener('load', reachable); window.addEventListener('resize', reachable);
+
+    // Forms offer the newest 100 patients. When there are more, a search box above the list finds all others.
+    for (const list of document.querySelectorAll('select[data-patient-list]')) {
+        if (list.options.length < 100) continue;
+        const box = document.createElement('input'), first = [...list.options].map(o => o.cloneNode(true)), note = document.createElement('div');
+        box.type = 'search'; box.className = 'form-control mb-1'; box.placeholder = 'Search all patients: name, number or phone'; box.setAttribute('aria-label', 'Search all patients by name, number or phone'); box.autocomplete = 'off';
+        note.className = 'form-text'; note.setAttribute('role', 'status'); note.textContent = 'The list shows the newest patients.';
+        list.before(box); list.after(note); let timer, asked = 0;
+        box.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+        box.addEventListener('input', () => {
+            clearTimeout(timer); timer = setTimeout(async () => {
+                const q = box.value.trim(), mine = ++asked;
+                const show = (options, text) => { list.replaceChildren(...options); note.textContent = text; list.dispatchEvent(new Event('change', { bubbles: true })); };
+                if (q.length < 2) { show(first.map(o => o.cloneNode(true)), 'The list shows the newest patients.'); return; }
+                try {
+                    const reply = await fetch('/PatientLookup?q=' + encodeURIComponent(q)); if (!reply.ok) throw new Error(reply.status);
+                    const found = await reply.json(); if (mine !== asked) return;
+                    const options = found.map(p => new Option(p.text + ' - ' + p.detail, p.id)); if (first[0] && !(Number(first[0].value) > 0)) options.unshift(first[0].cloneNode(true));
+                    if (found.length === 1) options[options.length - 1].selected = true;
+                    show(options, found.length === 0 ? 'No patient found.' : found.length === 15 ? 'The first 15 patients. Type more to narrow the search.' : found.length + (found.length === 1 ? ' patient found.' : ' patients found.'));
+                } catch { if (mine === asked) note.textContent = 'The search did not work. Please try again.'; }
+            }, 250);
+        });
+    }
 })();

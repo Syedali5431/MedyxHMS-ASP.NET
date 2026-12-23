@@ -16,7 +16,20 @@ const routeOf = u => new URL(u, base).pathname.replace(/\/\d+$/, '').replace(/\/
       const result = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
       for (const v of result.violations) for (const node of v.nodes) add(v.id, v.impact, url, { html: node.html.slice(0, 230), target: node.target.join(' ').slice(0, 160), why: (node.failureSummary || '').split('\n').slice(1, 3).join(' ').trim().slice(0, 220) });
   };
-  if (process.env.THEMES) {
+  if (process.env.RECORDS) {
+    // Pages that need a record, or the super administrator.
+    const id = (table, where = '1=1') => sql(`SELECT TOP 1 Id FROM ${table} WHERE ${where} ORDER BY Id DESC`).trim() || '0', p = id('Patients', "Id IN (SELECT PatientId FROM IPDAdmissions WHERE Status = 'Admitted') AND Id NOT IN (SELECT PatientId FROM PatientRestrictions WHERE IsActive = 1)"), adm = id('IPDAdmissions', "Status = 'Admitted' AND PatientId = " + p), forms = ['nursing-admission', 'nursing-daily', 'ot-anaesthesia', 'ot-checklist', 'ot-preop', 'ot-procedure', 'ot-recovery', 'wound-care'];
+    const user = sql("SELECT Id FROM AspNetUsers WHERE Email = 'nurse.uat@hospital.com'").trim();
+    const list = {
+      superadmin: ['/SecuritySettings', '/SecuritySettings/Backups', '/ModuleManagement', '/ModuleManagement/Users', '/ModuleManagement/UserAccess?userId=' + user, '/License', '/Hospital/UserAccess?userId=' + user, '/AccountsApproval/ResetPassword/' + user, '/Report/Design/' + id('ReportTemplates'), '/Report/Preview/' + id('ReportTemplates')],
+      admin: ['/BedManagement/EditWard/' + id('Wards'), '/BirthDeath/DeathDetails/' + id('DeathRecords'), '/Cms/EditNotice/' + id('CmsNotices'), '/DecisionSupport/Rule/' + id('ClinicalRules'), '/Emar/Labels/' + adm, '/Equipment/Edit/' + id('Equipment'), '/Lab/EditResult/' + id('LabResults', "Status <> 'Completed'"), '/Lab/ResultDetails/' + id('LabResults'), '/LabDevices/Message/' + id('LabDeviceMessages'), '/OperationTheatre/Edit/' + id('OTSchedules'), '/OperationTheatre/TheatreDetails/' + id('OperationTheatres'), '/OperationTheatre/TheatreEdit/' + id('OperationTheatres'), '/Patient/InsuranceCreate?patientId=' + p, '/Patient/InsuranceList?patientId=1', '/Patient/InsuranceEdit/' + id('PatientInsurances'), '/PatientRecords?patientId=' + p, '/PatientRecords/Index/' + p, '/Prescription/EditMedicine/' + id('Medicines'), '/Prescription/MedicineDetails/' + id('Medicines'), '/Radiology/EditResult/' + id('RadiologyResults', "Status <> 'Completed'"), '/Radiology/ResultDetails/' + id('RadiologyResults'), '/Staff/ChangePassword', '/Vendors/Edit/' + id('Vendors'), '/ChatbotAdmin'],
+      doctor: ['/ClinicalChart/Chart/' + p, '/ClinicalChart/Note/' + id('ClinicalNotes', 'PatientId = ' + p), '/ClinicalChart/FormEntry/' + id('ClinicalFormEntries', 'PatientId = ' + p), '/Orders/Create?patientId=' + p, '/Specialty/Case/' + id('SpecialtyCases'), ...forms.map(k => `/ClinicalChart/Form?key=${k}&patientId=${p}`)],
+      patient: ['/PatientPortal/Appointments/Reschedule/' + id('Appointments', "PatientId = (SELECT TOP 1 p.Id FROM Patients p JOIN AspNetUsers u ON u.Id = p.UserId WHERE u.Email = 'patient.uat@hospital.com') AND AppointmentDate > GETDATE()")]
+    };
+    for (const [role, urls] of Object.entries(list)) { const page = await signIn(browser, role); await page.emulateMedia({ reducedMotion: 'reduce' }); for (const url of urls) { const r = await page.goto(base + url, { waitUntil: 'load' }).catch(() => null); if (!r || r.status() !== 200 || /AccessDenied|EmergencyAccess/.test(page.url())) { console.log('  not opened', role, url, r && r.status(), page.url().replace(base, '')); continue; } seen.push(role + ' ' + url); await scan(page, url); } await page.context().close(); }
+    roles.length = 0; roles.push('records');
+  }
+  else if (process.env.THEMES) {
     // Each part has its own person, so the parts can run side by side.
     const [a, b] = process.env.THEMES.split('/').map(Number), role = ['admin', 'doctor', 'nurse', 'receptionist'][a - 1], page = await signIn(browser, role); await page.emulateMedia({ reducedMotion: 'reduce' });
     const row = "UserId = (SELECT Id FROM AspNetUsers WHERE Email = '" + role + ".uat@hospital.com')", before = sql('SELECT ThemeId FROM UserThemePreferences WHERE ' + row).trim();

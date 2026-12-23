@@ -1,7 +1,5 @@
 using MedyxHMS.Data;
 using MedyxHMS.Models;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 // Purpose: Long lists are cut into pages by the database, and forms offer the newest patients plus a search,
@@ -53,28 +51,6 @@ namespace MedyxHMS.Extensions
                 .Where(f => f.Key.EndsWith("patientId", StringComparison.OrdinalIgnoreCase)).Select(f => int.TryParse(f.Value, out var id) ? id : 0).Where(id => id > 0 && list.All(p => p.Id != id)).Distinct().Take(5).ToList();
             if (chosen.Count > 0) list.AddRange(await db.Patients.AsNoTracking().Where(p => chosen.Contains(p.Id)).ToListAsync());
             return list.OrderBy(p => p.FirstName).ThenBy(p => p.LastName).ToList();
-        }
-    }
-}
-
-namespace MedyxHMS.Controllers
-{
-    /// <summary>Finds patients for the lists in forms. Only for staff; the hospital filter of the database applies.</summary>
-    [Authorize]
-    public class PatientLookupController : Controller
-    {
-        private readonly ApplicationDbContext _db;
-        public PatientLookupController(ApplicationDbContext db) => _db = db;
-
-        [HttpGet]
-        public async Task<IActionResult> Find(string? q)
-        {
-            if (!User.Claims.Any(c => c.Type == System.Security.Claims.ClaimTypes.Role && c.Value != "Patient")) return Forbid();
-            var words = (q ?? string.Empty).Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(4).ToList();
-            if (words.Sum(w => w.Length) < 2) return Json(Array.Empty<object>());
-            var found = _db.Patients.AsNoTracking().Where(p => p.IsActive);
-            foreach (var word in words) found = found.Where(p => p.FirstName.Contains(word) || p.LastName.Contains(word) || p.PatientId.Contains(word) || p.Phone.Contains(word));
-            return Json(await found.OrderBy(p => p.FirstName).ThenBy(p => p.LastName).Take(30).Select(p => new { id = p.Id, text = p.FirstName + " " + p.LastName + " - " + p.PatientId }).ToListAsync());
         }
     }
 }

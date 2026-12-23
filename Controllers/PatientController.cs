@@ -42,7 +42,7 @@ namespace MedyxHMS.Controllers
 
         // GET: Patient
         [HttpGet]
-        public async Task<IActionResult> Index(string searchTerm)
+        public async Task<IActionResult> Index(string searchTerm, int page = 1)
         {
             // Check permissions
             if (!await HasPermissionAsync("Patient", "View"))
@@ -50,19 +50,20 @@ namespace MedyxHMS.Controllers
                 return Forbid();
             }
 
-            var patients = string.IsNullOrWhiteSpace(searchTerm)
-                ? await _patientService.GetAllPatientsAsync()
-                : await _patientService.SearchPatientsAsync(searchTerm);
+            var matching = _context.Patients.AsNoTracking().AsQueryable();
+            foreach (var word in (searchTerm ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(5))
+                matching = matching.Where(p => p.FirstName.Contains(word) || p.LastName.Contains(word) || p.Email.Contains(word) || p.Phone.Contains(word) || p.PatientId.Contains(word));
+            var (rows, info) = await matching.Where(p => p.IsActive).OrderByDescending(p => p.CreatedDate).ThenByDescending(p => p.Id).PageAsync(page, 25);
+            var inactive = await matching.CountAsync(p => !p.IsActive);
 
-            var patientDtos = patients.Select(MapToDto).ToList();
-
+            ViewBag.Pager = info;
             var viewModel = new PatientIndexViewModel
             {
-                Patients = patientDtos,
+                Patients = rows.Select(MapToDto).ToList(),
                 SearchTerm = searchTerm,
-                TotalPatients = patientDtos.Count,
-                ActivePatients = patientDtos.Count(p => p.IsActive),
-                InactivePatients = patientDtos.Count(p => !p.IsActive)
+                TotalPatients = info.Total + inactive,
+                ActivePatients = info.Total,
+                InactivePatients = inactive
             };
 
             return View(viewModel);

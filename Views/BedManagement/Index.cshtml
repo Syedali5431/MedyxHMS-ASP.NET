@@ -319,7 +319,7 @@
 					<p>Assigning bed: <strong id="assignBedNumber"></strong> <span class="text-muted small" id="assignBedStatus"></span></p>
 					<div class="mb-3">
 						<label class="form-label fw-bold" for="assignPatientId">Select Patient</label>
-						<select name="patientId" id="assignPatientId" class="form-select" required>
+						<select data-patient-list name="patientId" id="assignPatientId" class="form-select" required>
 							<option value="">— Choose a patient —</option>
 							@foreach (dynamic pt in patients)
 							{

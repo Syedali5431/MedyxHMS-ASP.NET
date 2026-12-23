@@ -37,7 +37,7 @@
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <label for="Visit_PatientId" class="form-label">Patient <span class="text-danger">*</span></label>
-                                <select name="Visit.PatientId" id="Visit_PatientId" class="form-select" required data-call="getPatientDetails" data-on="change">
+                                <select data-patient-list name="Visit.PatientId" id="Visit_PatientId" class="form-select" required data-call="getPatientDetails" data-on="change">
                                     <option value="">-- Select Patient --</option>
                                     @foreach (var patient in Model.Patients)
                                     {

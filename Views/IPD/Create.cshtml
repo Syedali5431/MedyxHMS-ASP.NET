@@ -21,7 +21,7 @@
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <label class="form-label" for="ipdcreate-AdmissionPatientId-1">Patient <span class="text-danger">*</span></label>
-                                <select id="ipdcreate-AdmissionPatientId-1" name="Admission.PatientId" class="form-select" required>
+                                <select data-patient-list id="ipdcreate-AdmissionPatientId-1" name="Admission.PatientId" class="form-select" required>
                                     <option value="">-- Select Patient --</option>
                                     @foreach (var patient in Model.Patients)
                                     {

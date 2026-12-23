@@ -103,19 +103,7 @@
                     </table>
                 </div>
 
-                @if ((int)ViewBag.TotalPages > 1)
-                {
-                    <nav aria-label="Page navigation">
-                        <ul class="pagination justify-content-center">
-                            @for (int i = 1; i <= (int)ViewBag.TotalPages; i++)
-                            {
-                                <li class="page-item @(i == (int)ViewBag.CurrentPage ? "active" : "")">
-                                    <a class="page-link" href="@Url.Action("Index", "Lab", new { page = i, search = ViewBag.Search as string, from = ViewBag.FromDate as string, to = ViewBag.ToDate as string })">@i</a>
-                                </li>
-                            }
-                        </ul>
-                    </nav>
-                }
+                <partial name="_Pager" model="new MedyxHMS.Extensions.PageInfo((int)ViewBag.CurrentPage, (int)ViewBag.PageSize, (int)ViewBag.TotalRecords)" />
             }
             else
             {

@@ -58,12 +58,12 @@
                         @if (isEdit)
                         {
                             var p = patients.FirstOrDefault(x => x.Id == Model.PatientId);
-                            <input class="form-control" value="@(p != null ? $"{p.FirstName} {p.LastName} - {p.PatientId}" : Model.PatientId.ToString())" disabled />
+                            <input aria-label="Patient" class="form-control" value="@(p != null ? $"{p.FirstName} {p.LastName} - {p.PatientId}" : Model.PatientId.ToString())" disabled />
                             <input type="hidden" asp-for="PatientId" />
                         }
                         else
                         {
-                            <select asp-for="PatientId" class="form-select" required>
+                            <select data-patient-list asp-for="PatientId" class="form-select" required>
                                 <option value="">Select patient</option>
                                 @foreach (var p in patients)
                                 {

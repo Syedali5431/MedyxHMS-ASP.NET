@@ -27,6 +27,7 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
+    <a class="skip-link" href="#content">Skip to the content</a>
     @if (Context.Items.ContainsKey("LicenseContinuity")) { <div class="alert alert-danger rounded-0 mb-0 py-2 text-center" role="status"><i class="fas fa-triangle-exclamation me-2"></i>@MedyxHMS.Extensions.LicenseContinuity.Notice</div> }
     <header>
         <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-0">
@@ -177,7 +178,7 @@
                 </div>
             </nav>
             <div class="staff-main-content">
-                <main role="main" class="pb-3 px-3 pt-2">
+                <main id="content" tabindex="-1" role="main" class="pb-3 px-3 pt-2">
                     <partial name="_StatusMessages" model="bodyHtml" />
                     @Html.Raw(bodyHtml)
                 </main>
@@ -187,7 +188,7 @@
     else
     {
         <div class="container">
-            <main role="main" class="pb-3">
+            <main id="content" tabindex="-1" role="main" class="pb-3">
                 <partial name="_StatusMessages" model="bodyHtml" />
                 @Html.Raw(bodyHtml)
             </main>
