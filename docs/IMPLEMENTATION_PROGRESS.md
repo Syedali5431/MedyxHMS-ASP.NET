@@ -55,6 +55,31 @@ Branch `feature/v2.1-remaining-features`. Updated after each stage.
 - **Reports:** [security](security/SECURITY_AUDIT_REPORT.md), [performance](performance/PERFORMANCE_TEST_REPORT.md), [accessibility](accessibility/ACCESSIBILITY_REPORT.md).
 - **Remaining:** independent penetration test; screen reader tests; Firefox, Safari and real phones.
 
+## Stage 9: every page, module and role (24 December 2026)
+
+- **Done:** list of all 803 addresses read from the program; every page and saving action asked for as eleven roles and a visitor; every page opened, its buttons pressed and forms sent; workflows across departments; 16 faults found, repaired and guarded by tests (R1 to R16).
+- **Files:** `BillingService.cs`, `BillingController.cs`, `AccountsApprovalController.cs`, `OPDController.cs`, `PatientController.cs`, `AppointmentController.cs`, `ConcurrentSessionService.cs`, `ReportService.cs`, `Extensions/SaveAudit.cs`, `SecurityHeadersMiddleware.cs`, 16 views and two style files; tests `roles.js`, `workflows.js`, `records.js`, `matrices.js`, `PageInventoryTests.cs`.
+- **Database:** no change.
+- **Tests and results:** [REGRESSION_TEST_REPORT.md](testing/REGRESSION_TEST_REPORT.md).
+- **Remaining:** see "Not tested" in that report.
+
+## Stage 10: pictures and guides (24 December 2026)
+
+- **Done:** 138 pictures of the running program, 27 guides by module, 11 by role, function list, menu, page directory.
+- **Files:** `docs/screenshots`, `docs/user-guides`, `docs/reference`, `tests/browser/screenshots.js`, `tests/browser/guides`.
+- **Tests:** the guide builder stops when a picture or page is missing; it ended without a problem.
+
+## Stage 11: PRD and technical documents (24 December 2026)
+
+- **Done:** PRD with MD50 to MD63; traceability matrix checked by a script; six architecture documents; functionality, modules, README, runbook, index.
+- **Files:** `docs/reference`, `docs/architecture`, `tests/browser/guides/traceability.js`.
+- **Tests:** all links between the documents checked.
+
+## Stage 12: final verification (24 December 2026)
+
+- **Done:** clean build, rule tests, all browser suites, every page with every theme, large database, database scripts, new installation in an empty database (179 tables, 37 modules, no error in the log).
+- **Report:** [FINAL_IMPLEMENTATION_REPORT_V2_1.md](FINAL_IMPLEMENTATION_REPORT_V2_1.md).
+
 ## Next
 
-Stage 9: every page, module and role.
+Clinical approval, real partners, outside security test, acceptance by users. These are decisions and tasks of the hospital.

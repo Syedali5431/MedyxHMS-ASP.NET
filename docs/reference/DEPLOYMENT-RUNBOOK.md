@@ -1,6 +1,6 @@
 # Deployment Runbook
 
-> Last updated: 2026-12-20
+> Last updated: 2026-12-24
 
 ## Purpose
 
@@ -45,6 +45,16 @@ This version adds 39 tables and 7 modules. It changes no existing table content.
 **Going back:** the old version ignores the new tables. Publish the old files again. Records made in the new modules stay in the database. Since 21 December 2026 two-step keys and provider passwords are encrypted, and older versions cannot read them: after going back, two-step sign-in must be set up again and the provider passwords entered again. Restore the backup only if you accept losing everything entered since.
 
 **Licence:** existing licences stay valid. The new modules are covered by the module they extend (`ModuleEntitlementMiddleware.LicensedThrough`), so the vendor tool MedyxHMS-Lic needs no change.
+
+## Upgrade to version 2.1
+
+The same steps. This version adds tables for medicine reference, rule versions, FHIR, analysers, video, payments and claim files, and nine indexes; 179 tables afterwards. It changes no existing table content. All new links are off until they are set up.
+
+Afterwards:
+
+1. Accounts that came from sign-up requests in an older version may have no staff record. Add it under **Staff**, otherwise single rights do not apply to them.
+2. Reference data and rules stay without effect until a qualified person approved them.
+3. The analyser listener needs its port open in the laboratory network only.
 
 ## Help assistant (optional local model)
 

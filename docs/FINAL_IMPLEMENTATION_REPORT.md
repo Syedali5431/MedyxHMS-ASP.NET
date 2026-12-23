@@ -1,4 +1,6 @@
-# MedyxHMS upgrade: final report
+# MedyxHMS upgrade: final report of version 2.0
+
+> Later work: [FINAL_IMPLEMENTATION_REPORT_V2_1.md](FINAL_IMPLEMENTATION_REPORT_V2_1.md).
 
 **Date:** 2026-12-20 · **Branch:** `feature/clinical-modules-and-local-ai` (not pushed) · Base: `main`
 

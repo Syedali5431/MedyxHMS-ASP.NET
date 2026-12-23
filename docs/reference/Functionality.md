@@ -1,6 +1,6 @@
 # MedyxHMS — Functionality Reference
 
-> **Date**: 2026-12-20 | **Architecture**: Controllers → Services → Data (EF Core). Step-by-step instructions: [user guides](../user-guides/INDEX.md). Open points: [PRD, section 30](PRD.md#30-known-limitations).
+> **Date**: 2026-12-24 | **Architecture**: Controllers → Services → Data (EF Core). Step-by-step instructions: [user guides](../user-guides/INDEX.md). Open points: [PRD, section 30](PRD.md#30-known-limitations).
 
 ---
 
@@ -10,7 +10,7 @@
 **Files:** `Models/ApplicationUser.cs`, `Program.cs` (lines 35–46)
 
 - ASP.NET Core Identity with `ApplicationUser : IdentityUser`
-- Password policy: 8+ chars, requires digit, lowercase, uppercase
+- Password policy (`Services/Security/PasswordRules.cs`): 12 or more characters with digit, small letter, capital and sign, not containing the user name
 - Email-based login with optional Employee ID lookup
 - Role-based authorization with 12 roles: SuperAdmin, Admin, Doctor, Nurse, Staff, Accountant, Receptionist, Pharmacist, LabTechnician, Pathologist, Radiologist, Patient
 
@@ -851,3 +851,59 @@
 
 - Pages needed for patients stay open for people who treat or register patients, with a red notice
 - Administration, finance, reports and settings close until renewal. A SuperAdmin can always renew
+
+---
+
+## 53. Medicine reference and alert rules
+
+**Files:** `Services/Clinical/MedicineReferenceService.cs`, `RuleGovernanceService.cs`, `DecisionSupportService.cs`
+
+- Import of a licensed edition with source, licence and date. A second person approves it. The program supplies no medical content
+- Medicines of the hospital are linked to the reference; only links that were confirmed count
+- Alert rules have versions, tests, an approving authority, effective and review dates, and can be set back
+- Allergies keep who verified them and every change
+
+## 54. FHIR interface
+
+**Files:** `Controllers/Integration/FhirController.cs`, `Services/Integration/FhirService.cs`, `FhirMapper.cs`
+
+- R4, reading only, 14 kinds of resources. Each program has its own access for one hospital, with an end date
+- Confidential charts are never given out. Every request is in the audit log
+- Guide: [FHIR_API_GUIDE.md](../integrations/FHIR_API_GUIDE.md)
+
+## 55. Laboratory analysers and image archive
+
+**Files:** `Services/Integration/LabDeviceService.cs`, `LabDeviceListener.cs`, `AnalyserFormats.cs`, `PacsService.cs`
+
+- HL7 v2, ASTM and CSV over the network, a folder or upload. Codes and units are matched per device; repeats are recognised
+- Messages that do not fit wait in a list. A pathologist signs every result
+- DICOMweb: studies and series of the patient, preview, link to the viewer
+
+## 56. Video consultations
+
+**Files:** `Services/Integration/TelemedicineService.cs`, `Controllers/LiveConsultationController.cs`, `wwwroot/js/video-room.js`
+
+- Consent, waiting room, video room for doctor and patient, summary released to the patient, follow-up
+- Nothing is recorded. Calls over the internet need a TURN server
+
+## 57. Online payments
+
+**Files:** `Services/Integration/OnlinePaymentService.cs`, `Services/Implementations/PaymentGatewayService.cs`, `BillingService.cs`
+
+- The patient pays on the page of the provider; card details never reach the program
+- Booked once, after the server asked the provider. Doubtful payments wait for a person. Refunds and comparison with the statement
+- A payment is never more than is owed, also with two cashiers at once
+
+## 58. Claim files
+
+**Files:** `Services/Integration/ClaimExchangeService.cs`, `Controllers/Clinical/DepartmentControllers.cs`
+
+- Checks before sending, file per insurer (CSV or XML), record of sending, reading of answers, settlement on the bill, resubmission
+
+## 59. Record of changes, form protection, long lists
+
+**Files:** `Extensions/SaveAudit.cs`, `PostedRecordRules.cs`, `Paging.cs`, `Services/Implementations/ListIndexes.cs`
+
+- Every saving action of a signed-in person leaves an audit entry: page, kind and number of the record
+- A form changes only the fields it shows
+- Lists come in pages from the database; forms find a patient by name, number or phone
