@@ -39,7 +39,9 @@ const pages = require('../../Help/pages.json').map(p => p.url).filter(u => /^\/P
     await Promise.all([page.waitForNavigation(), page.getByRole('button', { name: 'Reschedule' }).click()]); if (last()[2].startsWith('2020')) throw new Error('moved to the past');
   });
   await attempt('cancels it', async () => {
-    await visit(page, '/PatientPortal/Appointments'); await page.locator(`[data-bs-target="#cancelModal"][data-args="${id}"]`).first().click(); await page.waitForTimeout(700);
+    const button = page.locator(`[data-bs-target="#cancelModal"][data-args="${id}"]`); // may be on a later page of the list
+    for (let n = 1; n < 20; n++) { await visit(page, '/PatientPortal/Appointments?page=' + n); if (await button.count()) break; }
+    await button.first().click(); await page.waitForTimeout(700);
     await Promise.all([page.waitForNavigation(), page.locator('#cancelModal button[type=submit]').click()]); if (last()[1] !== 'Cancelled') throw new Error(last()[1]);
   });
   await attempt('changes the profile', async () => {

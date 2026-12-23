@@ -15,13 +15,13 @@ These are figures of one computer. A server in a hospital, the network and real 
 
 ## Result
 
-**Before, 23 of 219 pages needed more than a second, the slowest 14 seconds. Now none does.**
+**Before, 23 of 219 pages needed more than a second, the slowest 14 seconds. Now none does.** The first opening after a start of the program can take longer (audit log once: 1.4 s).
 
 | Page | Before | After |
 |---|---:|---:|
 | Bills | 14.1 s, 950 KB | 0.05 s, 88 KB |
 | Appointments | 13.1 s, **195 MB** | 0.15 s, 135 KB |
-| Appointment dashboard | 10.5 s | 0.9 s |
+| Appointment dashboard | 10.5 s | 0.5 s |
 | Appointment calendar | 10.2 s | 0.05 s |
 | Results to review | 7.5 s | 0.4 s |
 | Laboratory results | 5.2 s, 1.8 MB | 0.05 s, 92 KB |
@@ -43,13 +43,13 @@ Other main pages now (median / 95 of 100 are faster than):
 | Reports | 0.04 s | 0.05 s |
 | Inventory | 0.04 s | 0.04 s |
 | Patient portal | 0.24 s | 0.25 s |
-| Audit log of a week as a file (about 30,000 rows) | 0.86 s | 1.0 s |
+| Audit log of a week as a file (about 30,000 rows) | 0.39 s | 0.49 s |
 
 | People at the same time, no pauses | Pages a second | Median | 95% | Refused |
 |---:|---:|---:|---:|---:|
-| 10 | 58 | 0.11 s | 0.47 s | 0 |
-| 25 | 77 | 0.21 s | 0.89 s | 0 |
-| 50 | 78 | 0.45 s | 1.65 s | 0 |
+| 10 | 67 | 0.08 s | 0.41 s | 0 |
+| 25 | 81 | 0.20 s | 0.84 s | 0 |
+| 50 | 86 | 0.41 s | 1.51 s | 0 |
 
 ## What was wrong
 

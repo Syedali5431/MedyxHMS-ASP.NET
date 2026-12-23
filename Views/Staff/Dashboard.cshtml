@@ -140,7 +140,7 @@
                 <div class="card-body">
                     @if (Model.StaffByDepartment.Any())
                     {
-                        <canvas id="departmentChart" width="100%" height="300"></canvas>
+                        <div style="position:relative;height:300px"><canvas id="departmentChart"></canvas></div>
                         <div class="mt-3">
                             <div class="row">
                                 @foreach (var dept in Model.StaffByDepartment.OrderByDescending(d => d.Value))
@@ -176,7 +176,7 @@
                 <div class="card-body">
                     @if (Model.StaffByRole.Any())
                     {
-                        <canvas id="roleChart" width="100%" height="300"></canvas>
+                        <div style="position:relative;height:300px"><canvas id="roleChart"></canvas></div>
                         <div class="mt-3">
                             <div class="row">
                                 @foreach (var role in Model.StaffByRole.OrderByDescending(r => r.Value))

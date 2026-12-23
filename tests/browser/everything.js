@@ -9,6 +9,8 @@ const limit = +(process.env.PAGES || 500);
 // Never pressed or sent: it would end the session, lock the test account or touch the machine.
 const skipUrl = /Logout|\/Account\/(ForceChangePassword|DisableMFA|EnableMFA|CompleteMFASetup|VerifyMFA)|Download|Export|Pdf|Excel|\/Backups?\b|PrintTest|\/uploads\/|Synthetic/i;
 const skipForm = /Logout|MFA|ChangePassword|ResetPassword|Backup|ModuleManagement|SecuritySettings|\/License|SelectHospital|\/Hospital\/Switch|Deactivate|\/Staff\/Delete|\/Account\/|TestConnection|Smtp|Printer|RunRetention|Purge|DeleteMyHistory|WithdrawConsent|SaveRole|UpdateRole|Permission|UserAccess|PatientPortal\/Account/i;
+// AXE=1 also checks each page once for accessibility (WCAG A and AA).
+const axe = process.env.AXE ? fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8') : null;
 const template = u => { const x = new URL(u, base); return x.pathname.replace(/\/\d+(?=\/|$)/g, '/#').replace(/\/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '/#').toLowerCase().replace(/\/$/, '') + '?' + [...x.searchParams.keys()].sort().join('&'); };
 
 async function pressAll(page, url, out) {
@@ -76,7 +78,7 @@ const sendForm = (page, index) => page.evaluate(async index => {
 (async () => {
   const browser = await open(), report = {};
   for (const role of roles) {
-    const out = report[role] = { pages: 0, presses: 0, forms: 0, bad: [], dead: [], pressed: new Set(), links: [] };
+    const out = report[role] = { pages: 0, presses: 0, forms: 0, bad: [], dead: [], visited: [], pressed: new Set(), links: [] };
     let page; try { page = await signIn(browser, role); } catch (e) { check(`${role}: sign in`, false, e.message); continue; }
     const start = role === 'patient' ? ['/PatientPortal/Dashboard', '/PatientPortal/Settings', '/PatientPortal/Settings/Security'] : ['/'];
     const from = {}, queue = [...start], seen = new Map(), forms = new Map();
@@ -91,6 +93,8 @@ const sendForm = (page, index) => page.evaluate(async index => {
       if (r.status() >= 400) out.bad.push(`${url}: status ${r.status()}`);
       else if (/AccessDenied|FeatureLocked/.test(here)) out.bad.push(`${url}: offered but closed (${here.split('?')[0]}), from ${from[url]}`);
       page.problems = page.problems.filter(p => !/429/.test(p)); if (page.problems.length) out.bad.push(`${url}: ${[...new Set(page.problems)].join('; ').slice(0, 300)}`);
+      const first = !out.visited.some(v => v.key === key); out.visited.push({ key, url, status: r.status(), title: await page.title().catch(() => '') });
+      if (axe && first && r.status() === 200) { await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().map(a => a.finished.catch(() => 0))), new Promise(r => setTimeout(r, 2000))])); await page.evaluate(axe + ';0'); const v = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }).then(r => r.violations.map(v => v.id + ' ' + v.nodes[0].html.slice(0, 160)))); for (const x of v) out.bad.push(`${url}: accessibility ${x}`); }
       const text = await page.evaluate(() => document.querySelector('main, .content-wrapper')?.innerText || document.body.innerText).catch(() => '');
       const odd = text.match(/.{0,50}(coming soon|not implemented|will be implemented|placeholder|lorem ipsum|undefined|NaN\b|\[object Object\]|System\.Collections|Models\.[A-Z]\w+).{0,60}/i); if (odd && !/Chatbot|Audit/i.test(url)) out.bad.push(`${url}: text "${odd[0].trim()}"`);
       for (const a of await links().catch(() => [])) {
@@ -106,7 +110,7 @@ const sendForm = (page, index) => page.evaluate(async index => {
     }
     for (const [key, [url, i]] of process.env.FORMS === '0' ? [] : forms) {
       try {
-        await visit(page, url); const r = await sendForm(page, i); if (!r) continue; out.forms++;
+        await visit(page, url); const r = await sendForm(page, i); if (!r) continue; out.forms++; (out.sent ??= []).push({ key, on: url, status: r.status });
         if (r.status >= 500 || r.crash || [400, 404, 405, 415].includes(r.status)) out.bad.push(`form ${key} (on ${url}): ${r.status} ${r.crash.trim().slice(0, 260)}`);
       } catch (e) { out.bad.push(`form ${key} (on ${url}): ${e.message.split('\n')[0]}`); }
     }

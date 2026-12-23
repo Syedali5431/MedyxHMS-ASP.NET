@@ -390,16 +390,14 @@ namespace MedyxHMS.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Pay(PaymentViewModel viewModel)
         {
-            if (!ModelState.IsValid)
-            {
-                return View(viewModel);
-            }
-
-            if (!int.TryParse(viewModel.BillId, out var billId))
-            {
-                ModelState.AddModelError(string.Empty, "Invalid bill identifier.");
-                return View(viewModel);
-            }
+            // Only a bill of the own hospital, and never more than is owed.
+            var bill = int.TryParse(viewModel.BillId, out var billId) ? await _db.Bills.AsNoTracking().Include(b => b.Patient).FirstOrDefaultAsync(b => b.Id == billId) : null;
+            if (bill == null) return NotFound();
+            var owed = bill.TotalAmount - bill.PaidAmount;
+            (viewModel.BillNumber, viewModel.BillAmount, viewModel.PendingAmount, viewModel.PatientName) = (bill.BillNumber, bill.TotalAmount, owed, $"{bill.Patient?.FirstName} {bill.Patient?.LastName}".Trim());
+            if (owed <= 0) ModelState.AddModelError(nameof(viewModel.Amount), "This bill is already paid.");
+            else if (viewModel.Amount > owed) ModelState.AddModelError(nameof(viewModel.Amount), $"Only {owed:N2} is owed on this bill.");
+            if (!ModelState.IsValid) return View(viewModel);
 
             var payment = new Payment
             {
@@ -414,13 +412,14 @@ namespace MedyxHMS.Controllers
                 ProcessedBy = User.Identity?.Name ?? "System"
             };
 
-            var success = await _billingService.ProcessPaymentAsync(payment);
+            var success = await _billingService.ProcessPaymentAsync(payment, notMoreThanOwed: true);
             if (!success)
             {
                 ModelState.AddModelError(string.Empty, "Payment processing failed. Please try again.");
                 return View(viewModel);
             }
 
+            await HttpContext.RequestServices.GetRequiredService<IAuditService>().LogActivityAsync(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, "PAYMENT", "Bill", billId.ToString(), $"Paid before: {bill.PaidAmount:N2} of {bill.TotalAmount:N2}", $"{payment.Amount:N2} {payment.PaymentMethod}, payment {payment.Id}");
             return RedirectToAction(nameof(Details), new { id = billId });
         }
 

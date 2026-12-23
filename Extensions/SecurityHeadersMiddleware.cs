@@ -216,7 +216,17 @@ namespace MedyxHMS.Extensions
             if (context.Request.ContentType?.Contains("application/json") == true)
             {
                 context.Request.EnableBuffering();
-                var body = await new StreamReader(context.Request.Body).ReadToEndAsync();
+                string body;
+                try
+                {
+                    body = await new StreamReader(context.Request.Body).ReadToEndAsync();
+                }
+                catch (BadHttpRequestException ex)
+                {
+                    // Too large or broken off: the sender's mistake, not a fault of the program.
+                    context.Response.StatusCode = ex.StatusCode;
+                    return;
+                }
                 context.Request.Body.Position = 0;
 
                 if (ContainsMaliciousPatterns(body))

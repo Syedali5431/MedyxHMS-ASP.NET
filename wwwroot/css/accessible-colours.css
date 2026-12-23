@@ -11,6 +11,10 @@
 .btn-outline-info:not(:hover, .active, :active, .show) { color: var(--hms-info-text, #055160); border-color: var(--hms-info-text, #087990); }
 .btn-outline-secondary:not(:hover, .active, :active, .show) { color: var(--hms-text-muted, #565e64); }
 .btn-info, .btn-warning { color: #212529; }
+/* Numbers in code letters take the colour of the text around them; the pink of Bootstrap is too light on tinted cards. */
+code { color: inherit; }
+/* The light greys are for pictures only; words in them take the readable grey of the theme. */
+.text-gray-500, .text-gray-600, .text-gray-700, :is(h1, h2, h3, h4, h5, h6, p, td, span, small, div).text-gray-300, :is(h1, h2, h3, h4, h5, h6, p, td, span, small, div).text-gray-400 { color: var(--hms-text-muted, #565e64) !important; }
 .alert code { color: #8a1c57; }
 
 /* The first stop of the Tab key: past the menu to the content. Only seen while it has the focus. */

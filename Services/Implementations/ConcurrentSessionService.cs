@@ -25,6 +25,26 @@ namespace MedyxHMS.Services.Implementations
 
         public async Task<ConcurrentLoginDecision> TryRegisterLoginAsync(string userId, string activeRole, string sessionId, string? ipAddress, string? userAgent)
         {
+            // Other requests write the time of the last activity in the same rows. When the database ends one of two
+            // transactions that wait for each other, nothing was saved, and the sign-in is simply tried again.
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    return await RegisterLoginAsync(userId, activeRole, sessionId, ipAddress, userAgent);
+                }
+                catch (Exception ex) when (attempt < 4 && IsDeadlock(ex))
+                {
+                    foreach (var entry in _context.ChangeTracker.Entries<UserSession>().ToList()) entry.State = EntityState.Detached;
+                    await Task.Delay(attempt * Random.Shared.Next(30, 90));
+                }
+            }
+        }
+
+        private static bool IsDeadlock(Exception ex) => (ex as SqlException ?? ex.InnerException as SqlException)?.Number == 1205;
+
+        private async Task<ConcurrentLoginDecision> RegisterLoginAsync(string userId, string activeRole, string sessionId, string? ipAddress, string? userAgent)
+        {
             try
             {
                 var now = DateTime.UtcNow;

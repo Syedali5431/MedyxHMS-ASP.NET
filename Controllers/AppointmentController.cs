@@ -168,7 +168,9 @@ namespace MedyxHMS.Controllers
             var shown = all.Include(a => a.Patient).Include(a => a.Doctor);
             var todayAppointments = (await shown.Where(a => a.AppointmentDate >= today && a.AppointmentDate < tomorrow).OrderBy(a => a.AppointmentTime).ToListAsync()).Select(MapToDto).ToList();
             var upcomingAppointments = (await shown.Where(a => a.AppointmentDate >= tomorrow && a.AppointmentDate < nextWeek).OrderBy(a => a.AppointmentDate).ThenBy(a => a.AppointmentTime).Take(10).ToListAsync()).Select(MapToDto).ToList();
-            var recentActivities = (await shown.OrderByDescending(a => a.UpdatedDate ?? a.CreatedDate).Take(10).ToListAsync()).Select(a => new RecentAppointmentActivityItem
+            // First the ten numbers, then their rows: sorting whole rows of a large table is slow.
+            var recentIds = await all.OrderByDescending(a => a.UpdatedDate ?? a.CreatedDate).Select(a => a.Id).Take(10).ToListAsync();
+            var recentActivities = (await shown.Where(a => recentIds.Contains(a.Id)).ToListAsync()).OrderByDescending(a => a.UpdatedDate ?? a.CreatedDate).Select(a => new RecentAppointmentActivityItem
             {
                 Timestamp = a.UpdatedDate ?? a.CreatedDate,
                 Action = a.UpdatedDate.HasValue ? "Updated" : "Created",
@@ -182,8 +184,7 @@ namespace MedyxHMS.Controllers
                 (status ?? string.Empty).Replace("-", " ").Trim().Equals("No Show", StringComparison.OrdinalIgnoreCase);
 
             var groups = await all.GroupBy(a => new { a.DoctorId, a.Status, a.AppointmentType }).Select(g => new { g.Key.DoctorId, g.Key.Status, g.Key.AppointmentType, Count = g.Count() }).ToListAsync();
-            var days = await all.GroupBy(a => a.AppointmentDate.Date).Select(g => new { Day = g.Key, Count = g.Count() }).ToListAsync();
-            var hours = await all.GroupBy(a => a.AppointmentTime.Hours).Select(g => new { Hour = g.Key, Count = g.Count() }).ToListAsync();
+            var times = await all.GroupBy(a => new { Day = a.AppointmentDate.Date, Hour = a.AppointmentTime.Hours }).Select(g => new { g.Key.Day, g.Key.Hour, Count = g.Count() }).ToListAsync();
             var doctors = (await _context.Doctors.AsNoTracking().ToListAsync()).ToDictionary(d => d.Id);
             var specialization = (await GetAvailableDoctorsAsync()).ToDictionary(d => d.Id, d => d.Specialization);
             var doctorPerformance = groups.GroupBy(g => g.DoctorId).Select(g =>
@@ -207,8 +208,8 @@ namespace MedyxHMS.Controllers
                 DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
                 DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
             };
-            var weeklyTrends = days.GroupBy(d => d.Day.DayOfWeek).ToDictionary(g => g.Key, g => g.Sum(d => d.Count));
-            var peakHours = hours.ToDictionary(h => h.Hour, h => h.Count);
+            var weeklyTrends = times.GroupBy(d => d.Day.DayOfWeek).ToDictionary(g => g.Key, g => g.Sum(d => d.Count));
+            var peakHours = times.GroupBy(h => h.Hour).ToDictionary(g => g.Key, g => g.Sum(h => h.Count));
 
             var viewModel = new AppointmentDashboardViewModel
             {

@@ -32,7 +32,7 @@ namespace MedyxHMS.Services.Implementations
         public async Task<List<dynamic>> GenerateDepartmentReportAsync(int? departmentId, DateTime startDate, DateTime endDate)
         {
             endDate = EndOfDay(endDate);
-            var cacheKey = $"report:department:{departmentId?.ToString() ?? "all"}:{startDate:yyyyMMdd}:{endDate:yyyyMMdd}";
+            var cacheKey = $"report:department:{departmentId?.ToString() ?? "all"}:{startDate:yyyyMMdd}:{endDate:yyyyMMdd}" + HospitalCacheSuffix;
             var cached = await _cacheService.GetAsync<List<DepartmentReportCacheItem>>(cacheKey);
             if (cached != null)
             {
@@ -48,45 +48,51 @@ namespace MedyxHMS.Services.Implementations
                     .ToList();
             }
 
-            try
+            // The stored procedure lists the staff of the whole group; with an active hospital the filtered query below is used.
+            if (!_hospitalContext.FilterEnabled)
             {
-                var rows = await ExecuteStoredProcedureAsync(
-                    "sp_GetDepartmentReport",
-                    new List<SqlParameter>
-                    {
-                        new("@StartDate", startDate),
-                        new("@EndDate", endDate),
-                        new("@DepartmentId", departmentId?.ToString() ?? (object)DBNull.Value)
-                    });
-
-                var mapped = rows.Select(r => new DepartmentReportCacheItem
+                try
                 {
-                    StaffId = GetString(r, "StaffId"),
-                    StaffName = GetString(r, "StaffName"),
-                    Department = GetString(r, "Department"),
-                    AttendanceDays = GetInt(r, "PresentDays"),
-                    ApprovedLeaves = GetInt(r, "ApprovedLeaves")
-                }).ToList();
+                    var rows = await ExecuteStoredProcedureAsync(
+                        "sp_GetDepartmentReport",
+                        new List<SqlParameter>
+                        {
+                            new("@StartDate", startDate),
+                            new("@EndDate", endDate),
+                            new("@DepartmentId", departmentId?.ToString() ?? (object)DBNull.Value)
+                        });
 
-                await _cacheService.SetAsync(cacheKey, mapped, 10);
-                return mapped
-                    .Select(i => (dynamic)new
+                    var mapped = rows.Select(r => new DepartmentReportCacheItem
                     {
-                        i.StaffId,
-                        i.StaffName,
-                        i.AttendanceDays,
-                        i.ApprovedLeaves,
-                        i.Department
-                    })
-                    .ToList();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Stored procedure path failed for department report. Falling back to LINQ query.");
+                        StaffId = GetString(r, "StaffId"),
+                        StaffName = GetString(r, "StaffName"),
+                        Department = GetString(r, "Department"),
+                        AttendanceDays = GetInt(r, "PresentDays"),
+                        ApprovedLeaves = GetInt(r, "ApprovedLeaves")
+                    }).ToList();
+
+                    await _cacheService.SetAsync(cacheKey, mapped, 10);
+                    return mapped
+                        .Select(i => (dynamic)new
+                        {
+                            i.StaffId,
+                            i.StaffName,
+                            i.AttendanceDays,
+                            i.ApprovedLeaves,
+                            i.Department
+                        })
+                        .ToList();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Stored procedure path failed for department report. Falling back to LINQ query.");
+                }
             }
 
+            var hospital = _hospitalContext.FilterEnabled ? _hospitalContext.ActiveHospitalId : null;
             var staffList = await _context.Staff
                 .Where(s => !departmentId.HasValue || s.Id == departmentId.ToString())
+                .Where(s => hospital == null || _context.UserHospitalAccesses.Any(a => a.UserId == s.Id && a.HospitalId == hospital))
                 .ToListAsync();
 
             var report = new List<dynamic>();
@@ -747,13 +753,7 @@ namespace MedyxHMS.Services.Implementations
 
         public async Task<IEnumerable<GeneratedReport>> GetGeneratedReportsAsync(string reportType = null, DateTime? startDate = null, DateTime? endDate = null)
         {
-            var cacheKey = $"report:generated:{reportType ?? "all"}:{startDate?.ToString("yyyyMMdd") ?? "na"}:{endDate?.ToString("yyyyMMdd") ?? "na"}";
-            var cached = await _cacheService.GetAsync<List<GeneratedReport>>(cacheKey);
-            if (cached != null)
-            {
-                return cached;
-            }
-
+            // Not cached: a report that was just made by the schedule must be in the list when its notice arrives.
             var query = _context.GeneratedReports.AsQueryable();
 
             if (!string.IsNullOrEmpty(reportType))
@@ -769,7 +769,6 @@ namespace MedyxHMS.Services.Implementations
                 .Include(gr => gr.StaffGenerated)
                 .ToListAsync();
 
-            await _cacheService.SetAsync(cacheKey, reports, 5);
             return reports;
         }
 

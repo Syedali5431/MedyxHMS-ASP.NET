@@ -12,6 +12,7 @@ const { base, open, signIn, attempt, check, finish, visit, sql, root } = require
     if (!(await admin.locator('table').innerText()).includes(name + ' ' + pattern)) throw new Error((await admin.locator('main').innerText()).slice(0, 200));
   });
   await attempt('the server produces it when it is due', async () => {
+    await visit(admin, '/Report/GeneratedReports'); // the list was open shortly before: the new report must appear all the same
     id = sql(`SELECT Id FROM ReportSchedules WHERE ReportName='${name} Monthly'`).trim(); sql(`UPDATE ReportSchedules SET NextRunDate=DATEADD(MINUTE,-1,GETDATE()) WHERE Id=${id}`);
     for (let i = 0; i < 40 && !report; i++) { await admin.waitForTimeout(3000); report = sql(`SELECT Id FROM GeneratedReports WHERE ReportName='${name} Monthly'`).trim(); }
     if (!report) throw new Error('nothing after two minutes'); if (sql(`SELECT CASE WHEN NextRunDate>GETDATE() AND LastRunDate IS NOT NULL THEN 1 ELSE 0 END FROM ReportSchedules WHERE Id=${id}`).trim() !== '1') throw new Error('the next date is not set');

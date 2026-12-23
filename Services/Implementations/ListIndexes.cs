@@ -21,7 +21,9 @@ namespace MedyxHMS.Services.Implementations
                 var usable = string.Join(" AND ", columns.Replace(" DESC", string.Empty).Split(',').Select(c => $"COL_LENGTH(N'dbo.{table}', N'{c}') > 0")); // -1 = nvarchar(max), which has no index
                 var list = string.Join(", ", columns.Split(',').Select(c => c.EndsWith(" DESC") ? $"[{c[..^5]}] DESC" : $"[{c}]"));
                 // Constants of this class only: no value of a user is part of the statement.
+#pragma warning disable EF1002 // see the line above
                 await db.Database.ExecuteSqlRawAsync($"IF {usable} AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'{name}' AND object_id = OBJECT_ID(N'dbo.{table}')) CREATE INDEX [{name}] ON [dbo].[{table}] ({list});");
+#pragma warning restore EF1002
             }
         }
     }

@@ -110,6 +110,30 @@ namespace MedyxHMS.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            // The rights of a role (such as adding patients) hang on the staff record. Without it the person could
+            // sign in but not work, and would be missing in the staff list.
+            var role = request.RequestedRole == "Patient" ? null : await _context.Roles.FirstOrDefaultAsync(r => r.Name == request.RequestedRole);
+            if (role != null)
+            {
+                if (!await _context.Staff.IgnoreQueryFilters().AnyAsync(s => s.Id == targetUser.Id))
+                {
+                    if (await _context.Staff.IgnoreQueryFilters().AnyAsync(s => s.EmployeeId == targetUser.EmployeeId))
+                    {
+                        TempData["ErrorMessage"] = $"Employee ID {targetUser.EmployeeId} already belongs to another member of staff. The account was not activated.";
+                        return RedirectToAction(nameof(Index));
+                    }
+                    _context.Staff.Add(new Staff
+                    {
+                        Id = targetUser.Id, EmployeeId = targetUser.EmployeeId ?? targetUser.Id, FirstName = targetUser.FirstName ?? string.Empty, LastName = targetUser.LastName ?? string.Empty,
+                        Department = string.Empty, Designation = role.Name, DateOfJoining = DateTime.Today, Email = targetUser.Email ?? string.Empty, Phone = targetUser.PhoneNumber ?? string.Empty,
+                        Address = string.Empty, About = string.Empty, IsActive = true, CreatedDate = DateTime.Now, User = targetUser
+                    });
+                }
+                if (!await _context.StaffRoles.AnyAsync(s => s.StaffId == targetUser.Id && s.RoleId == role.Id))
+                    _context.StaffRoles.Add(new StaffRole { StaffId = targetUser.Id, RoleId = role.Id, AssignedDate = DateTime.Now, AssignedBy = actor.Email ?? actor.Id });
+                await _context.SaveChangesAsync();
+            }
+
             targetUser.IsActive = true;
             // Activation happens only after explicit approval by Admin/SuperAdmin.
             await _userManager.UpdateAsync(targetUser);

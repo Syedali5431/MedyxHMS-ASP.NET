@@ -15,7 +15,7 @@ const shut = page => /AccessDenied|FeatureLocked|Account\/Login/.test(page.url()
   const foreign = (table, where = '1=1') => one(`SELECT TOP 1 Id FROM ${table} WHERE HospitalId<>${home} AND ${where} ORDER BY Id DESC`);
   for (const [who, page, url, table] of [['doctor', doctor, '/IPD/Details/', 'IPDAdmissions'], ['doctor', doctor, '/OPD/Details/', 'OPDVisits'], ['doctor', doctor, '/Lab/ResultDetails/', 'LabResults'], ['doctor', doctor, '/Radiology/ResultDetails/', 'RadiologyResults'],
     ['doctor', doctor, '/Appointment/Details/', 'Appointments'], ['accountant', accountant, '/Billing/Details/', 'Bills'], ['accountant', accountant, '/PurchaseBills/Details/', 'PurchaseBills']]) {
-    const same = one(`SELECT TOP 1 Id FROM ${table} WHERE HospitalId=${home} ORDER BY Id DESC`);
+    const same = one(`SELECT TOP 1 Id FROM ${table} WHERE HospitalId=${home}${table === 'PurchaseBills' ? '' : ' AND PatientId NOT IN (SELECT PatientId FROM PatientRestrictions)'} ORDER BY Id DESC`); // a confidential chart asks for a reason first
     if (same) await attempt(`${who} opens ${url}{id} of the own hospital`, async () => { const r = await visit(page, url + same); if (r.status() !== 200 || shut(page) || !page.url().toLowerCase().includes((url + same).toLowerCase())) throw new Error(r.status() + ' ' + page.url()); });
     const id = foreign(table); if (!id) { console.log('SKIP  no row of another hospital in ' + table); continue; }
     await attempt(`${who} cannot open ${url}{id} of another hospital`, async () => {

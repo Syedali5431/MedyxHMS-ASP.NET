@@ -1,5 +1,35 @@
 # MedyxHMS test report
 
+# Version 2.1, 24 December 2026
+
+Branch `feature/v2.1-remaining-features`. Test copy of the database with invented patients; the live system was not tested.
+
+**431 rule tests and 706 browser checks passed, 0 failed**, after the last change of the program each suite that touches it was run again.
+
+| Check | Result |
+|---|---|
+| Rule tests (xUnit) | 431 passed |
+| Browser suites | 706 checks passed |
+| Every page as eleven roles, buttons pressed, forms sent | 3,363 page visits, 397 buttons, 728 forms, no fault left |
+| Every page and saving action against the rights of twelve kinds of visitor | No difference |
+| WCAG 2.2 A and AA with axe-core, 22 colour themes | No fault left |
+| Speed with 40,000 patients, 219 pages | None above one second; the first opening after a start took up to 1.4 s |
+| Database scripts and a new installation | 179 tables, 37 modules, no error |
+| Clean build of program and licence tool | 0 errors, 0 warnings |
+
+| Report | Content |
+|---|---|
+| [REGRESSION_TEST_REPORT.md](testing/REGRESSION_TEST_REPORT.md) | All suites with numbers, faults found and fixed, what was not tested |
+| [PAGE_TEST_MATRIX.md](testing/PAGE_TEST_MATRIX.md) | Every page and who opened it |
+| [MODULE_TEST_MATRIX.md](testing/MODULE_TEST_MATRIX.md) | Every module |
+| [ROLE_PERMISSION_TESTS.md](testing/ROLE_PERMISSION_TESTS.md) | Every role against every page and saving action |
+| [Medicine safety](testing/MEDICATION_SAFETY_TESTS.md), [FHIR](testing/FHIR_TEST_REPORT.md), [analysers and archive](testing/DIAGNOSTIC_INTEGRATION_TESTS.md), [video](testing/TELEMEDICINE_TEST_REPORT.md), [payments and claims](testing/PAYMENT_TEST_REPORT.md) | Tests of the new parts |
+| [Assistant](ai/CHATBOT_EVALUATION_REPORT.md), [security](security/SECURITY_AUDIT_REPORT.md), [performance](performance/PERFORMANCE_TEST_REPORT.md), [accessibility](accessibility/ACCESSIBILITY_REPORT.md) | Checks across the program |
+
+**Not tested:** real devices and partners, printers and scanners, Firefox, Safari, real phones, screen readers, all report figures by hand, many people over a real network. The acceptance tests by users ([UAT](testing/UAT.md), [SAT](testing/SAT.md)) were not carried out.
+
+# Version 2.0, 20 and 21 December 2026
+
 **Date:** 2026-12-20 · **Branch:** `feature/clinical-modules-and-local-ai`
 
 **247 rule tests and 392 browser checks passed, 0 failed, 0 skipped** on the final code of 2026-12-20.

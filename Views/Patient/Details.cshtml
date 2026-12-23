@@ -103,7 +103,7 @@
                             <div class="mb-3">
                                 <i class="fas fa-envelope text-primary mr-2"></i>
                                 <strong>Email:</strong><br>
-                                <a href="mailto:@Model.Patient.Email">@Model.Patient.Email</a>
+                                @if (string.IsNullOrWhiteSpace(Model.Patient.Email)) { <span class="text-muted">Not recorded</span> } else { <a href="mailto:@Model.Patient.Email">@Model.Patient.Email</a> }
                             </div>
                             <div class="mb-3">
                                 <i class="fas fa-phone text-success mr-2"></i>

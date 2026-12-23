@@ -561,7 +561,10 @@ namespace MedyxHMS.Controllers
         {
             try
             {
+                var visit = await _context.OPDVisits.AsNoTracking().FirstOrDefaultAsync(v => v.Id == id);
                 var result = await _opdService.DeleteOPDVisitAsync(id);
+                if (result && visit != null)
+                    await HttpContext.RequestServices.GetRequiredService<IAuditService>().LogActivityAsync(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, "DELETE", "OPDVisit", id.ToString(), $"Patient {visit.PatientId}, doctor {visit.DoctorId}, visit of {visit.VisitDate:yyyy-MM-dd HH:mm}");
                 if (result)
                 {
                     TempData["Success"] = "OPD visit deleted successfully.";

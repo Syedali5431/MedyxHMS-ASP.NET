@@ -613,7 +613,7 @@ namespace MedyxHMS.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            if (!await _context.Patients.AnyAsync(p => p.Id == model.PatientId)) return NotFound();
+            if (!await _context.Patients.AnyAsync(p => p.Id == model.PatientId && p.IsActive)) return NotFound();
             model.Id = 0;
             _context.PatientInsurances.Add(model);
             await _context.SaveChangesAsync();
@@ -628,8 +628,10 @@ namespace MedyxHMS.Controllers
             var ins = await _context.PatientInsurances.FindAsync(id);
             if (ins == null) return NotFound();
 
+            // Same rule as the list: the insurance of a removed patient is not opened or changed.
             var patient = await _patientService.GetPatientByIdAsync(ins.PatientId);
-            ViewBag.PatientName = patient != null ? $"{patient.FirstName} {patient.LastName}" : "";
+            if (patient == null) return NotFound();
+            ViewBag.PatientName = $"{patient.FirstName} {patient.LastName}";
             return View(ins);
         }
 
@@ -647,7 +649,7 @@ namespace MedyxHMS.Controllers
             }
 
             // The record stays with its patient, whatever number was posted.
-            var stored = await _context.PatientInsurances.FirstOrDefaultAsync(i => i.Id == model.Id && i.PatientId == model.PatientId);
+            var stored = await _context.PatientInsurances.FirstOrDefaultAsync(i => i.Id == model.Id && i.PatientId == model.PatientId && i.Patient.IsActive);
             if (stored == null) return NotFound();
             (stored.ProviderName, stored.PolicyNumber, stored.InsurancePlan, stored.HolderName, stored.ContactNumber, stored.ValidFrom, stored.ValidTo, stored.Notes, stored.IsActive, stored.UpdatedAtUtc) =
                 (model.ProviderName, model.PolicyNumber, model.InsurancePlan, model.HolderName, model.ContactNumber, model.ValidFrom, model.ValidTo, model.Notes ?? "", model.IsActive, DateTime.UtcNow);

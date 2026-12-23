@@ -51,10 +51,11 @@ namespace MedyxHMS.Controllers
             if (string.Equals(export, "csv", StringComparison.OrdinalIgnoreCase))
             {
                 var headers = new[] { "Timestamp", "User", "Action", "Entity", "Entity ID", "IP Address" };
-                var rows = (await logs.ToListAsync()).Select(x => (IReadOnlyList<string>)new[]
+                // Only the columns of the file are read, not the old and new values of each change.
+                var rows = (await logs.Select(a => new { a.Timestamp, UserName = a.User != null ? a.User.UserName : null, a.UserId, a.Action, a.EntityName, a.EntityId, a.IpAddress }).ToListAsync()).Select(x => (IReadOnlyList<string>)new[]
                 {
                     x.Timestamp.ToString("yyyy-MM-dd HH:mm:ss"),
-                    x.User?.UserName ?? x.UserId ?? string.Empty,
+                    x.UserName ?? x.UserId ?? string.Empty,
                     x.Action ?? string.Empty,
                     x.EntityName ?? string.Empty,
                     x.EntityId ?? string.Empty,

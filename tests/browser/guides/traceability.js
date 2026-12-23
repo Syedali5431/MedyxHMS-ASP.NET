@@ -1,0 +1,92 @@
+// Writes docs/reference/TRACEABILITY_MATRIX.md: requirement -> code -> tables -> tests -> guide -> state.
+// Fails when a controller, service, table, test or guide named here does not exist. Usage: node guides/traceability.js
+const fs = require('fs'), path = require('path'), root = path.join(__dirname, '../../..');
+const V = 'IMPLEMENTED AND VERIFIED', N = 'IMPLEMENTED BUT NOT FULLY TESTED', P = 'PARTIALLY IMPLEMENTED', B = 'BLOCKED BY EXTERNAL DEPENDENCY', C = 'REQUIRES CLINICAL VALIDATION', X = 'NOT IMPLEMENTED';
+// id, requirement, controllers, services, tables, tests, guide, state, note
+const rows = [
+  ['MD1', 'Sign-in and dashboard', 'Account Dashboard', 'ConcurrentSessionService SecurityPolicyService MFAService', 'UserSessions', 'security sign-in-together SecurityRulesTests', 'getting-started', V],
+  ['MD2', 'Patient registration, insurance, documents, search, export', 'Patient PatientRecords PatientLookup', 'PatientService', 'Patients PatientInsurances PatientDocuments', 'workflows clinical records PatientRecordsTests', 'patients', V],
+  ['MD3', 'Appointments, conflicts, website requests', 'Appointment Cms Site', 'AppointmentService', 'Appointments PublicAppointmentRequests', 'workflows portal', 'appointments', V],
+  ['MD4', 'Outpatient visits with fee and bill', 'OPD', 'OPDService', 'OPDVisits', 'workflows', 'outpatients', V],
+  ['MD5', 'Admissions, transfers, charges, discharge report', 'IPD Discharge', 'IPDService DischargeService', 'IPDAdmissions DischargeSummaries', 'clinical operations', 'inpatients', V],
+  ['MD6', 'Bills, payments, receipts', 'Billing', 'BillingService', 'Bills BillItems Payments', 'workflows payments', 'billing', V, 'Never more than is owed, also with two cashiers at once'],
+  ['MD7', 'Prescriptions, medicines, stock, expiry', 'Prescription', 'PrescriptionService', 'Prescriptions Medicines', 'everything records', 'pharmacy', V],
+  ['MD8', 'Laboratory from order to signature', 'Lab', 'LabService', 'LabTests LabResults LabSampleEvents', 'operations', 'laboratory', V],
+  ['MD9', 'Radiology from order to report', 'Radiology', 'RadiologyService', 'RadiologyTests RadiologyResults', 'operations', 'radiology', V],
+  ['MD10', 'Blood stock and issue', 'BloodBank', 'BloodBankService', 'BloodInventories BloodIssues', 'everything pages', 'blood-ambulance', V],
+  ['MD11', 'Theatre schedule without double booking', 'OperationTheatre', 'OperationTheatreService', 'OTSchedules OperationTheatres OTBlocks', 'workflows operations OperationTheatreServiceTests', 'operation-theatre', V],
+  ['MD12', 'Front office, births and deaths, ambulance', 'FrontOffice BirthDeath Ambulance', 'FrontOfficeService', 'VisitorLogs ComplaintRecords BirthRecords DeathRecords AmbulanceDispatches', 'everything pages', 'patients', V],
+  ['MD13', 'Attendance', 'Attendance', 'AttendanceService', 'StaffAttendances', 'everything', 'staff-roster', V],
+  ['MD14', 'Leave', 'Leave', 'LeaveService', 'LeaveRequests LeaveBalances', 'everything', 'staff-roster', V],
+  ['MD15', 'Payroll', 'Payroll', 'PayrollService', 'PayrollRecords', 'everything', 'payroll', N, 'Figures were not compared with a payroll made by hand'],
+  ['MD16', 'Certificates and identity cards', 'Certificate', 'CertificateService', 'CertificateRecords IdCardRecords', 'everything', 'administration', V],
+  ['MD17', 'Referrals', 'Referral', 'ReferralService', 'Referrals', 'everything', 'outpatients', V],
+  ['MD18', 'Reports, own templates, schedule', 'Report SystemManagement', 'ReportEngine ReportService ScheduledReportRunner', 'ReportTemplates ReportDesigns ReportSchedules GeneratedReports', 'reports records ScheduledReportTests', 'reports', N, 'All 44 reports are made as PDF; their figures were not all calculated by hand'],
+  ['MD19', 'Patient portal', 'Appointments Bills MedicalRecords Documents DischargeReports Settings', 'PatientPortalService', 'PatientPreferences', 'portal PatientPortalRouteContractTests', 'patient-portal', V],
+  ['MD20', 'Start-up data for mobile apps', 'App', '', '', 'MedyxHMS.MobileApi.Tests', null, P, 'There is no mobile app and no interface for clinical data'],
+  ['MD21', 'Help assistant', 'Chatbot ChatbotAdmin', 'ChatbotService AssistantBrain HelpIndex', 'ChatSessions ChatMessages ChatFeedback', 'assistant assistant-offline MedyxHMS.Chatbot.Security.Tests', 'assistant', V, 'About two thirds of loosely worded questions find the right topic at once'],
+  ['MD22', 'Website and its content', 'Site Cms PublicSiteAdmin', '', 'CmsPages CmsNotices CmsMenuItems', 'attack records', 'administration', V],
+  ['MD23', 'Signed licence', 'License', 'LicenseService LicenseFileService', 'LicenseRecords LicenseAuditLogs', 'licence-expired LicenseTrustTests', 'administration', V],
+  ['MD24', 'Messages, mail and SMS', 'Messaging Notifications', 'SystemNotificationService', 'InternalMessages SystemNotifications NotificationDeliveryLogs', 'DeliveryLogTests everything', 'reports', B, 'Works inside the program; mail and SMS need the accounts of the hospital'],
+  ['MD25', 'Audit log', 'Audit', 'AuditService', 'AuditLogs UserActionLogs', 'workflows security', 'administration', V, 'Since 2.1 every saving action leaves an entry (Extensions/SaveAudit.cs)'],
+  ['MD26', 'Staff and accounts with approval', 'Staff AccountsApproval', 'StaffService', 'Staff StaffRoles AccountApprovalRequests', 'records permissions', 'staff-roster', V],
+  ['MD27', 'Module switches', 'ModuleManagement', 'ModuleService', 'SystemModules UserModuleAccesses', 'superadmin permissions', 'administration', V],
+  ['MD28', 'Several hospitals in one installation', 'Hospital', 'HospitalContext', 'Hospitals UserHospitalAccesses', 'HospitalGroupTests security', 'administration', V],
+  ['MD29', 'Patient chart', 'ClinicalChart', 'ChartService', 'PatientAllergies PatientProblems VitalSigns ClinicalNotes PatientConsents', 'clinical ClinicalSafetyTests', 'patient-chart', V],
+  ['MD30', 'Orders with history', 'Orders', 'OrderService', 'ClinicalOrders ClinicalOrderEvents', 'clinical operations', 'orders-results', V],
+  ['MD31', 'Result review and escalation', 'Results', 'ResultReviewService', 'ResultReviews', 'operations', 'orders-results', V],
+  ['MD32', 'Clinical alerts', 'DecisionSupport', 'DecisionSupportService RuleGovernanceService', 'ClinicalRules ClinicalRuleVersions ClinicalAlerts', 'clinical medication-safety MedicationSafetyTests', 'orders-results', C, 'The program ships no rules. Each rule needs tests and the approval of a second doctor'],
+  ['MD33', 'Emergency department', 'Emergency', 'EmergencyService', 'EmergencyVisits TriageCategories', 'clinical', 'emergency', C, 'The triage scale must be approved by the hospital'],
+  ['MD34', 'Nursing', 'Nursing', 'NursingService', 'NurseAssignments CareTasks NursingCarePlans FluidRecords ShiftHandovers', 'clinical', 'nursing', V],
+  ['MD35', 'Medicine rounds', 'Emar', 'MedicationAdministrationService', 'MedicationOrders MedicationAdministrations', 'clinical medication-safety', 'medication-chart', V, 'Real wristband scanners were not available'],
+  ['MD36', 'Beds: plan, reservation, cleaning', 'BedManagement BedFlow', 'BedService WardService', 'Beds Wards BedEvents BedReservations', 'clinical operations BedServiceTests', 'inpatients', V],
+  ['MD37', 'Theatre team and records', 'TheatreRecords', 'OperationsService', 'SurgicalTeamMembers ClinicalFormEntries', 'workflows operations', 'operation-theatre', C, 'Works; the forms must be approved by the hospital'],
+  ['MD38', 'Laboratory quality control and import', 'LabQuality', 'OperationsService', 'LabQcRuns', 'operations', 'laboratory', V],
+  ['MD39', 'Imaging worklist and authorisation', 'Imaging', 'OperationsService', 'ImagingStudies', 'operations diagnostics', 'radiology', V],
+  ['MD40', 'Claims with allowed steps', 'Claims Tpa', 'OperationsService', 'TpaClaims TpaClaimEvents TpaProviders', 'operations claims', 'insurance', V],
+  ['MD41', 'Purchasing and transfers', 'Procurement Inventory PurchaseBills Vendors', 'SupplyService', 'PurchaseRequests PurchaseOrders StockTransfers InventoryItems', 'operations', 'inventory-purchasing', V],
+  ['MD42', 'Shift roster', 'Roster', 'RosterService', 'RosterEntries RosterShifts', 'operations', 'staff-roster', V],
+  ['MD43', 'Quality, incidents, infection control', 'Quality InfectionControl QualityDocuments Training', 'QualityService', 'QualityIncidents CapaActions InfectionCases ControlledDocuments', 'operations everything', 'quality-safety', V],
+  ['MD44', 'Specialist programmes', 'Specialty', '', 'SpecialtyCases ClinicalFormEntries', 'operations', 'specialist-services', C, 'The content of the forms needs approval'],
+  ['MD45', 'Telemedicine', 'LiveConsultation VideoVisits', 'TelemedicineService', 'LiveConsultationSessions VideoVisits', 'telemedicine VideoRoomTests', 'telemedicine', V, 'Tested with artificial cameras in one network. Calls over the internet need a TURN server of the hospital'],
+  ['MD46', 'Care goes on after licence expiry', '', '', '', 'licence-expired', 'administration', V],
+  ['MD47', 'Privacy requests, breach register', 'Privacy', '', 'PrivacyRequests DataBreaches', 'portal security', 'administration', N, 'The legal texts need the approval of the hospital'],
+  ['MD48', 'Staff dashboard and bulk changes', 'Staff', 'StaffService', 'Staff', 'records everything', 'staff-roster', V],
+  ['MD49', 'Account security in the portal', 'Settings', 'MFAService', 'UserSessions', 'portal', 'patient-portal', V],
+  ['MD50', 'Medicine reference: import with licence, approval by a second person, link to own medicines', 'MedicineReference', 'MedicineReferenceService', 'MedicineReferenceSets MedicineReferenceItems MedicineReferenceFacts MedicineLinks', 'medication-safety MedicationSafetyTests', 'pharmacy', C, 'No medical content is supplied: a licensed source and approval are needed'],
+  ['MD51', 'Versions, tests, approval and way back for alert rules', 'DecisionSupport', 'RuleGovernanceService', 'ClinicalRuleVersions ClinicalRuleTests ClinicalRuleEvents', 'medication-safety clinical', 'orders-results', V],
+  ['MD52', 'Verification and history of allergies', 'ClinicalChart', 'ChartService', 'PatientAllergyEvents PatientAllergyReviews', 'medication-safety', 'patient-chart', V],
+  ['MD53', 'FHIR R4 interface for reading', 'Fhir Integrations', 'FhirService FhirMapper', 'FhirClients', 'fhir FhirTests', 'administration', N, 'Checked with the official .NET model; not against the HL7 validator or a real partner'],
+  ['MD54', 'Analysers over HL7 v2 and ASTM', 'LabDevices', 'LabDeviceService LabDeviceListener', 'LabDevices LabDeviceTests LabDeviceMessages LabDeviceResults', 'diagnostics DiagnosticIntegrationTests', 'laboratory', B, 'Works with simulated analysers; no real device was available'],
+  ['MD55', 'Image archive over DICOMweb', 'Imaging Integrations', 'PacsService', 'ImagingStudies', 'diagnostics DiagnosticIntegrationTests', 'radiology', B, 'Works with a simulated archive; no real one was available'],
+  ['MD56', 'Online payments with proof, refunds and statement comparison', 'Billing Bills', 'OnlinePaymentService PaymentGatewayService', 'PaymentOrders', 'payments PaymentGatewayTests', 'billing', B, 'Works with a simulated provider; needs the merchant account of the hospital'],
+  ['MD57', 'Claim files and answers of insurers', 'Claims', 'ClaimExchangeService', 'ClaimProfiles ClaimBatches ClaimBatchLines ClaimResponses', 'claims ClaimExchangeTests', 'insurance', B, 'Needs the file layout and agreement of each insurer'],
+  ['MD58', 'Assistant: topic search with the local model, page help, rating', 'Chatbot', 'AssistantModel', 'ChatFeedback', 'assistant MedyxHMS.Chatbot.Security.Tests', 'assistant', V],
+  ['MD59', 'Posted records limited to the fields of the form', '', '', '', 'PostedRecordRulesTests attack', null, V, 'Extensions/PostedRecordRules.cs'],
+  ['MD60', 'Lists paged in the database, patient search in forms', 'PatientLookup', 'ListIndexes', '', 'performance', 'patients', V, 'Measured with 40,000 patients on one computer; not with many people at once over a network'],
+  ['MD61', 'Accessibility: labels, colours of all themes, keyboard', '', '', '', 'accessibility keyboard ThemePaletteTests', 'getting-started', N, 'No WCAG A or AA fault found by axe-core; not tested by people with a screen reader'],
+  ['MD62', 'Mobile app for staff or patients', '', '', '', '', null, X, 'Outside of this version'],
+  ['MD63', 'Single sign-on (SAML, OpenID Connect, Active Directory)', '', '', '', '', null, X, 'Outside of this version'],
+];
+const all = dir => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? (/^(bin|obj|node_modules|results)$/.test(e.name) ? [] : all(dir + '/' + e.name)) : [dir + '/' + e.name]);
+const code = [...all('Controllers'), ...all('Services'), ...all('Extensions')].filter(f => f.endsWith('.cs')).map(f => [f, fs.readFileSync(path.join(root, f), 'utf8')]), tests = all('tests').filter(f => /\.(cs|js|csproj)$/.test(f));
+const context = all('Data').filter(f => /DbContext.*\.cs$/.test(f)).map(f => fs.readFileSync(path.join(root, f), 'utf8')).join(''), problems = [], words = s => s.split(' ').filter(Boolean);
+const find = (kind, name) => { const c = name + (kind === 'controller' ? 'Controller' : ''), hit = code.filter(([f]) => kind !== 'controller' || f.startsWith('Controllers')).find(([, t]) => new RegExp(`class ${c}\\b`).test(t)); if (!hit) { problems.push(`${kind} ${c}`); return c; } return `[${c}](../../${hit[0]})`; };
+const test = n => { const hit = tests.find(f => [n + '.js', n + '.cs', n + '.csproj'].includes(path.basename(f))); if (!hit) { problems.push('test ' + n); return n; } return `[${n.replace('MedyxHMS.', '')}](../../${hit})`; };
+const line = ([id, title, c, s, t, k, g, state, note]) => { for (const x of words(t)) if (!new RegExp(`DbSet<[\\w.]+> ${x}\\b`).test(context)) problems.push(`table ${x} (${id})`); if (g && !fs.existsSync(path.join(root, `docs/user-guides/module-${g}.md`))) problems.push('guide ' + g); return `| ${id} | ${title} | ${words(c).map(x => find('controller', x)).join(', ') || '–'} | ${words(s).map(x => find('service', x)).join(', ') || '–'} | ${words(t).map(x => '`' + x + '`').join(', ') || '–'} | ${words(k).map(test).join(', ') || '–'} | ${g ? `[guide](../user-guides/module-${g}.md)` : '–'} | ${state} | ${note || ''} |`; };
+const count = {}; for (const r of rows) count[r[7]] = (count[r[7]] || 0) + 1;
+fs.writeFileSync(path.join(root, 'docs/reference/TRACEABILITY_MATRIX.md'), `# Traceability matrix
+
+> Written by \`node tests/browser/guides/traceability.js\`. The script checks that every file, table, test and guide named here exists.
+
+Each requirement of the [PRD](PRD.md) with its code, tables, tests, guide and state. "Verified" means: works in the running program and is covered by a test that was run ([REGRESSION_TEST_REPORT.md](../testing/REGRESSION_TEST_REPORT.md)). It does not mean approved for use with patients.
+
+| State | Requirements |
+|---|---|
+${[V, N, P, C, B, X].map(s => `| ${s} | ${count[s] || 0} |`).join('\n')}
+
+| ID | Requirement | Controllers | Services | Tables | Tests | Guide | State | Note |
+|---|---|---|---|---|---|---|---|---|
+${rows.map(line).join('\n')}
+`);
+console.log(`${rows.length} requirements:`, JSON.stringify(count)); if (problems.length) { console.log([...new Set(problems)].map(x => 'PROBLEM missing ' + x).join('\n')); process.exit(1); }
