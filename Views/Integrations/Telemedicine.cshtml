@@ -1,0 +1,13 @@
+@{ ViewData["Title"] = "Video Settings"; var v = (Dictionary<string, string>)ViewBag.Values; string Of(string k) => v.GetValueOrDefault(k, ""); }
+<div class="container-fluid mt-3">
+    <h1 class="h4">Video consultations</h1>
+    <partial name="_Tabs" model="@("Telemedicine")" />
+    <p class="text-muted">Doctor and patient are connected directly. In the same network this works without any setting. Over the internet most hospitals need their own STUN and TURN server (for example coturn), because firewalls block direct connections. A TURN server passes on the encrypted call and cannot read it.</p>
+    <form method="post" asp-action="SaveTelemedicine" class="card shadow-sm"><div class="card-body row g-3">
+        <div class="col-md-6"><label class="form-label" for="ts">STUN server</label><input id="ts" name="stun" value="@Of("Telemedicine:StunUrl")" maxlength="300" class="form-control" placeholder="stun:turn.example:3478" /></div>
+        <div class="col-md-6"><label class="form-label" for="tt">TURN server</label><input id="tt" name="turn" value="@Of("Telemedicine:TurnUrl")" maxlength="300" class="form-control" placeholder="turns:turn.example:5349" /></div>
+        <div class="col-md-6"><label class="form-label" for="tp">Shared secret of the TURN server</label><input id="tp" name="secret" type="password" maxlength="300" autocomplete="new-password" class="form-control" placeholder="@(Of("Telemedicine:Turn:Secret") == "" ? "static-auth-secret of coturn" : "Saved. Leave empty to keep it")" /></div>
+        <div class="col-md-3"><label class="form-label" for="tb">Room opens before (minutes)</label><input id="tb" name="before" type="number" min="0" max="120" value="@Of("Telemedicine:OpenMinutesBefore")" required class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label" for="ta">Room closes after (minutes)</label><input id="ta" name="after" type="number" min="0" max="240" value="@Of("Telemedicine:CloseMinutesAfter")" required class="form-control" /></div>
+        <div class="col-12"><button class="btn btn-primary" type="submit">Save</button></div></div></form>
+</div>

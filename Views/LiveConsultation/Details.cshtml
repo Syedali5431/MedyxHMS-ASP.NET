@@ -1,96 +1,24 @@
-@model MedyxHMS.Models.LiveConsultationSession
+@model LiveConsultationSession
 @{
-    ViewData["Title"] = "Session Details";
-    var statusBadge = Model.Status switch
-    {
-        "InProgress" => "bg-warning text-dark",
-        "Completed"  => "bg-success",
-        "Cancelled"  => "bg-danger",
-        _            => "bg-secondary"
-    };
+    ViewData["Title"] = "Video Consultation"; var v = (VideoVisit)ViewBag.Visit; string state = ViewBag.State; bool mine = ViewBag.Mine; var window = ((DateTime From, DateTime To))ViewBag.Window;
+    var builtIn = Model.Platform == "MedyxHMS"; var live = Model.Status is "Scheduled" or "InProgress"; var manage = mine || User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
 }
-
-<div class="container mt-3" style="max-width:680px">
-    <div class="d-flex align-items-center mb-3 gap-2">
-        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
-            <i class="fas fa-arrow-left me-1"></i>All Sessions
-        </a>
-    </div>
-
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show">@TempData["SuccessMessage"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-    }
-
-    <div class="card shadow-sm">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <div>
-                <h5 class="mb-0">@Model.DoctorName &amp; @Model.PatientName</h5>
-                <small class="text-muted">@Model.ScheduledAt.ToString("dddd, MMMM dd, yyyy 'at' HH:mm")</small>
-            </div>
-            <span class="badge @statusBadge fs-6">@Model.Status</span>
-        </div>
-        <div class="card-body">
-            <div class="row mb-2">
-                <div class="col-4 fw-semibold text-muted">Platform</div>
-                <div class="col-8">@Model.Platform</div>
-            </div>
-            <div class="row mb-2">
-                <div class="col-4 fw-semibold text-muted">Duration</div>
-                <div class="col-8">@Model.DurationMinutes minutes</div>
-            </div>
-            @if (!string.IsNullOrEmpty(Model.MeetingId))
-            {
-                <div class="row mb-2">
-                    <div class="col-4 fw-semibold text-muted">Meeting ID</div>
-                    <div class="col-8"><code>@Model.MeetingId</code></div>
-                </div>
-            }
-            @if (!string.IsNullOrEmpty(Model.MeetingPassword))
-            {
-                <div class="row mb-2">
-                    <div class="col-4 fw-semibold text-muted">Password</div>
-                    <div class="col-8"><code>@Model.MeetingPassword</code></div>
-                </div>
-            }
-            @if (!string.IsNullOrEmpty(Model.Notes))
-            {
-                <div class="row mb-3">
-                    <div class="col-4 fw-semibold text-muted">Notes</div>
-                    <div class="col-8">@Model.Notes</div>
-                </div>
-            }
-
-            @if (Model.Status == "Scheduled" || Model.Status == "InProgress")
-            {
-                <a href="@Model.MeetingLink" target="_blank" class="btn btn-success me-2">
-                    <i class="fas fa-video me-1"></i>Join Meeting
-                </a>
-            }
-        </div>
-        <div class="card-footer bg-transparent">
-            <div class="d-flex gap-2 flex-wrap">
-                @if (Model.Status != "Cancelled" && Model.Status != "Completed")
-                {
-                    <form asp-action="UpdateStatus" method="post" class="d-inline">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="id" value="@Model.Id" />
-                        <input type="hidden" name="status" value="InProgress" />
-                        <button type="submit" class="btn btn-warning btn-sm">Mark In Progress</button>
-                    </form>
-                    <form asp-action="UpdateStatus" method="post" class="d-inline">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="id" value="@Model.Id" />
-                        <input type="hidden" name="status" value="Completed" />
-                        <button type="submit" class="btn btn-success btn-sm">Mark Completed</button>
-                    </form>
-                    <form asp-action="Cancel" method="post" class="d-inline">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="id" value="@Model.Id" />
-                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Cancel this session?')">Cancel Session</button>
-                    </form>
-                }
-            </div>
-        </div>
-    </div>
+<div class="container mt-3" style="max-width:820px">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary mb-3">All consultations</a>
+    <div class="card shadow-sm mb-3"><div class="card-header d-flex justify-content-between"><h1 class="h5 mb-0">@Model.DoctorName and @Model.PatientName</h1>@ClinicalUi.Badge(Model.Status switch { "InProgress" => "In progress", "NoShow" => "Missed", _ => Model.Status })</div><div class="card-body">
+        <dl class="row mb-0"><dt class="col-sm-4">Time</dt><dd class="col-sm-8">@ClinicalUi.When(Model.ScheduledAt), @Model.DurationMinutes minutes</dd><dt class="col-sm-4">Platform</dt><dd class="col-sm-8">@(builtIn ? "Built in" : Model.Platform)</dd>
+            <dt class="col-sm-4">Patient's agreement</dt><dd class="col-sm-8">@(v.ConsentAt == null ? "Not given yet" : "Given " + ClinicalUi.When(v.ConsentAt))</dd><dt class="col-sm-4">Patient arrived</dt><dd class="col-sm-8">@ClinicalUi.When(v.PatientArrivedAt)</dd>
+            @if (v.EndedAt != null) { <dt class="col-sm-4">Ended</dt><dd class="col-sm-8">@ClinicalUi.When(v.EndedAt) by @v.EndedBy</dd> }@if (v.ConnectionProblems > 0) { <dt class="col-sm-4">Interruptions</dt><dd class="col-sm-8">@v.ConnectionProblems</dd> }@if (v.StatusReason != "") { <dt class="col-sm-4">Reason</dt><dd class="col-sm-8">@v.StatusReason</dd> }
+            @if (manage && Model.Notes != "") { <dt class="col-sm-4">Notes for staff</dt><dd class="col-sm-8">@Model.Notes</dd> }@if (mine && live && Model.MeetingId != "") { <dt class="col-sm-4">Meeting number</dt><dd class="col-sm-8"><code>@Model.MeetingId</code></dd> }@if (mine && live && Model.MeetingPassword != "") { <dt class="col-sm-4">Meeting password</dt><dd class="col-sm-8"><code>@Model.MeetingPassword</code></dd> }</dl>
+        @if (live && mine) { <div class="mt-3">@if (state == "open") { if (builtIn) { <a class="btn btn-success" asp-action="Room" asp-route-id="@Model.Id"><i class="fas fa-video me-1"></i>Open the room</a> } else if (Model.MeetingLink != "") { <a class="btn btn-success" href="@Model.MeetingLink" target="_blank" rel="noopener noreferrer"><i class="fas fa-video me-1"></i>Open the meeting</a> } } else { <p class="text-muted mb-0">@(state == "early" ? "The room opens at " + ClinicalUi.When(window.From) + "." : "The time of this consultation is over. Finish it below.")</p> }</div> }
+        else if (live) { <p class="text-muted mt-3 mb-0">Only the doctor of this consultation can open the room.</p> }
+    </div></div>
+    @if (mine && (Model.Status == "Completed" || (live && state != "early"))) { <div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold">@(live ? "Finish the consultation" : "Summary and follow-up")</div><form method="post" asp-action="Complete" class="card-body"><input type="hidden" name="id" value="@Model.Id" />
+        <label class="form-label" for="cs">Summary for the patient</label><textarea id="cs" name="summary" rows="4" maxlength="2000" class="form-control mb-2">@v.PatientSummary</textarea><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="cr" name="release" value="true" checked="@(v.SummaryReleasedAt != null)" /><label class="form-check-label" for="cr">Show this summary to the patient in the portal</label></div>
+        <div class="row g-2 align-items-end"><div class="col-md-4"><label class="form-label" for="cf">Follow-up on</label><input id="cf" type="date" name="followUp" value="@v.FollowUpOn?.ToString("yyyy-MM-dd")" class="form-control" /></div><div class="col-auto"><button class="btn btn-primary" type="submit">@(live ? "Finish and save" : "Save")</button></div></div></form></div> }
+    @if (v.FollowUpOn != null) { <div class="alert alert-info">Follow-up wanted on @ClinicalUi.Day(v.FollowUpOn). <a href="/Appointment/Create?patientId=@Model.PatientId">Book an appointment</a> or <a href="/LiveConsultation/Schedule?patientId=@Model.PatientId">plan a video consultation</a>.</div> }
+    @if (live) { <div class="d-flex gap-2 flex-wrap mb-4">
+        @if (manage && !builtIn && Model.Status == "Scheduled") { <form method="post" asp-action="UpdateStatus"><input type="hidden" name="id" value="@Model.Id" /><button class="btn btn-outline-primary btn-sm" name="status" value="InProgress" type="submit">Has started</button></form> }
+        @if (manage && Model.Status == "Scheduled" && Model.ScheduledAt <= DateTime.Now) { <form method="post" asp-action="UpdateStatus"><input type="hidden" name="id" value="@Model.Id" /><button class="btn btn-outline-secondary btn-sm" name="status" value="NoShow" type="submit">Patient did not come</button></form> }
+        @if (manage || User.IsInRole("Receptionist")) { <form method="post" asp-action="UpdateStatus" class="d-flex gap-2"><input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="status" value="Cancelled" /><input name="reason" required maxlength="300" class="form-control form-control-sm" placeholder="Reason" aria-label="Reason for cancelling" /><button class="btn btn-outline-danger btn-sm text-nowrap" type="submit">Cancel consultation</button></form> }</div> }
 </div>

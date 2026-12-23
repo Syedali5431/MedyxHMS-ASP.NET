@@ -1,3 +1,5 @@
+@inject MedyxHMS.Services.Interfaces.IModuleService Modules
+@inject MedyxHMS.Services.Interfaces.ILicenseService License
 @{
     // Staff can open the sign-up page of the portal, but the menu belongs to patients.
     var signedIn = User.IsInRole("Patient");
@@ -123,6 +125,14 @@
                                 <i class="fas fa-calendar-alt"></i> My Appointments
                             </a>
                         </li>
+                        @if (await Modules.IsModuleEnabledForUserAsync("LiveConsultation", User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "", false) && await License.IsModuleLicensedForCurrentLicenseAsync("LiveConsultation"))
+                        {
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "VideoVisits" ? "active" : "")" href="/PatientPortal/VideoVisits">
+                                <i class="fas fa-video"></i> Video Visits
+                            </a>
+                        </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MedicalRecords" ? "active" : "")" 
                                asp-area="PatientPortal" asp-controller="MedicalRecords" asp-action="Index">

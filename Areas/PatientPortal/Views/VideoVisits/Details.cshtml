@@ -1,0 +1,28 @@
+@model VideoVisit
+@{
+    ViewData["Title"] = "Video Visit"; Layout = "~/Areas/PatientPortal/Views/Shared/_Layout.cshtml"; var s = Model.Session; string state = ViewBag.State; var window = ((DateTime From, DateTime To))ViewBag.Window; var builtIn = s.Platform == "MedyxHMS";
+}
+<a class="btn btn-sm btn-outline-secondary mb-3" href="/PatientPortal/VideoVisits">All video visits</a>
+<h1 class="page-title">Video visit with @s.DoctorName</h1>
+<p>@ClinicalUi.When(s.ScheduledAt), @s.DurationMinutes minutes. @ClinicalUi.Badge(s.Status switch { "InProgress" => "In progress", "NoShow" => "Missed", _ => s.Status })</p>
+@if (state is "open" or "early")
+{
+    <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Before the visit</div><div class="card-body"><ol class="mb-0"><li>Use a phone, tablet or computer with camera and microphone and a current browser.</li><li>Find a quiet, private place with a good connection.</li><li>Have your medicines and your questions at hand.</li><li>Open the waiting room a few minutes early. It opens at @window.From.ToString("HH:mm").</li><li>When the browser asks for camera and microphone, choose "Allow".</li></ol></div></div>
+    @if (Model.ConsentAt == null)
+    {
+        <form method="post" asp-antiforgery="true" action="/PatientPortal/VideoVisits/Agree/@s.Id" class="card shadow-sm mb-3"><div class="card-header fw-semibold">Your agreement</div><div class="card-body"><p>@MedyxHMS.Services.Integration.TelemedicineService.Consent</p><div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="ag" name="agreed" value="true" required /><label class="form-check-label" for="ag">I have read this and I agree</label></div><button class="btn btn-primary" type="submit">Save my agreement</button> <span class="text-muted">If you do not agree, please call us for a visit in person.</span></div></form>
+    }
+    else if (state == "early") { <div class="alert alert-info">You are ready. Come back at @ClinicalUi.When(window.From).</div> }
+    else if (!builtIn && Model.PatientArrivedAt != null)
+    {
+        <div class="card shadow-sm mb-3"><div class="card-body"><p>This visit takes place on @(s.Platform == "Custom" ? "another platform" : s.Platform).</p>@if (s.MeetingLink.StartsWith("https://")) { <a class="btn btn-success" href="@s.MeetingLink" target="_blank" rel="noopener noreferrer">Open the video visit</a> }@if (s.MeetingId != "") { <p class="mt-3 mb-0">Meeting number: <code>@s.MeetingId</code></p> }@if (s.MeetingPassword != "") { <p class="mb-0">Password: <code>@s.MeetingPassword</code></p> }</div></div>
+    }
+    else { <form method="post" asp-antiforgery="true" action="/PatientPortal/VideoVisits/Enter/@s.Id"><button class="btn btn-success btn-lg" type="submit"><i class="fas fa-video"></i> @(builtIn ? "Enter the waiting room" : "Show the link")</button></form> }
+}
+else if (state == "closed") { <div class="alert alert-warning">The time of this visit is over. If you could not take part, please contact us.</div> }
+else if (state == "cancelled") { <div class="alert alert-warning">This visit did not take place. Please contact us for a new time.</div> }
+@if (state == "ended")
+{
+    <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Summary from your doctor</div><div class="card-body">@if (Model.SummaryReleasedAt != null) { <div style="white-space:pre-line">@Model.PatientSummary</div> } else { <span class="text-muted">Your doctor has not written a summary for the portal.</span> }</div></div>
+    @if (Model.FollowUpOn != null) { <div class="alert alert-info">Your doctor would like to see you again on @ClinicalUi.Day(Model.FollowUpOn). <a href="/PatientPortal/Appointments/Book">Book an appointment</a></div> }
+}

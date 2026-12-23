@@ -45,6 +45,7 @@ namespace MedyxHMS.Data
 
         // Connections to other programs
         public DbSet<FhirClient> FhirClients { get; set; }
+        public DbSet<VideoVisit> VideoVisits { get; set; }
         public DbSet<LabDevice> LabDevices { get; set; }
         public DbSet<LabDeviceTest> LabDeviceTests { get; set; }
         public DbSet<LabDeviceMessage> LabDeviceMessages { get; set; }
@@ -93,7 +94,7 @@ namespace MedyxHMS.Data
             typeof(PatientPreference), typeof(PrivacyRequest), typeof(DataBreach),
             typeof(ClinicalRuleVersion), typeof(ClinicalRuleTest), typeof(ClinicalRuleEvent), typeof(MedicineReferenceSet), typeof(MedicineReferenceItem),
             typeof(MedicineReferenceFact), typeof(MedicineLink), typeof(PatientAllergyReview), typeof(PatientAllergyEvent), typeof(FhirClient),
-            typeof(LabDevice), typeof(LabDeviceTest), typeof(LabDeviceMessage), typeof(LabDeviceResult)
+            typeof(LabDevice), typeof(LabDeviceTest), typeof(LabDeviceMessage), typeof(LabDeviceResult), typeof(VideoVisit)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -161,6 +162,7 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => new { r.PatientId, r.SubstanceKey }).IsUnique().HasFilter("[IsActive] = 1");
 
             modelBuilder.Entity<FhirClient>().HasIndex(c => c.ClientId).IsUnique();
+            modelBuilder.Entity<VideoVisit>().HasIndex(v => v.LiveConsultationSessionId).IsUnique();
             modelBuilder.Entity<LabDeviceTest>().HasIndex(t => new { t.LabDeviceId, t.DeviceCode }).IsUnique();
             modelBuilder.Entity<LabDeviceMessage>().HasIndex(m => new { m.LabDeviceId, m.ContentHash }).IsUnique();
             modelBuilder.Entity<LabDeviceMessage>().HasIndex(m => new { m.Status, m.NextAttemptAt });
@@ -187,6 +189,7 @@ namespace MedyxHMS.Data
             ApplyHospitalFilter<CareTask>(modelBuilder);
             ApplyHospitalFilter<LabQcRun>(modelBuilder);
             ApplyHospitalFilter<LabDevice>(modelBuilder);
+            modelBuilder.Entity<VideoVisit>().HasQueryFilter(v => !HospitalFilterEnabled || v.Session.HospitalId == HospitalFilterId);
             ApplyHospitalFilter<LabDeviceMessage>(modelBuilder);
             modelBuilder.Entity<LabDeviceTest>().HasQueryFilter(t => !HospitalFilterEnabled || t.LabDevice.HospitalId == HospitalFilterId);
             modelBuilder.Entity<LabDeviceResult>().HasQueryFilter(r => !HospitalFilterEnabled || r.LabDeviceMessage.HospitalId == HospitalFilterId);

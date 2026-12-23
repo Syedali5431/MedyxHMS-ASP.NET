@@ -13,6 +13,7 @@ namespace MedyxHMS.Services.Clinical
             services.AddScoped<Integration.FhirAccess>();
             services.AddScoped<Integration.LabDeviceService>();
             services.AddScoped<Integration.PacsService>();
+            services.AddScoped<Integration.TelemedicineService>();
             services.AddHostedService<Integration.LabDeviceListener>();
             // The PACS answers directly: a redirect could carry the sign-in elsewhere.
             services.AddHttpClient("pacs").ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });

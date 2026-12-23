@@ -93,6 +93,32 @@ namespace MedyxHMS.Controllers.Integration
         [HttpPost]
         public Task<IActionResult> TestPacs([FromServices] PacsService pacs) => Do(pacs.TestAsync, "The PACS answered.");
 
+        // ── Video consultations ──────────────────────────────────
+        [HttpGet]
+        public async Task<IActionResult> Telemedicine()
+        {
+            var values = await Db.Settings.AsNoTracking().Where(s => s.Key.StartsWith("Telemedicine:")).ToDictionaryAsync(s => s.Key, s => s.Value ?? "");
+            values["Telemedicine:Turn:Secret"] = string.IsNullOrEmpty(values.GetValueOrDefault("Telemedicine:Turn:Secret")) ? "" : "saved";
+            ViewBag.Values = values;
+            return View();
+        }
+
+        [HttpPost]
+        public Task<IActionResult> SaveTelemedicine(string? stun, string? turn, string? secret, int before, int after) => Do(async () =>
+        {
+            static bool Fits(string? url, string kind) => string.IsNullOrWhiteSpace(url) || System.Text.RegularExpressions.Regex.IsMatch(url.Trim(), $"^{kind}s?:[A-Za-z0-9.\\-]+(:[0-9]{{1,5}})?(\\?transport=(udp|tcp))?$");
+            if (!Fits(stun, "stun")) throw new ClinicalException("The STUN server must look like stun:turn.example:3478.");
+            if (!Fits(turn, "turn")) throw new ClinicalException("The TURN server must look like turns:turn.example:5349.");
+            if (before is < 0 or > 120 || after is < 0 or > 240) throw new ClinicalException("Check the minutes.");
+            var values = new Dictionary<string, string> { ["Telemedicine:StunUrl"] = ClinicalStore.Cut(stun, 300), ["Telemedicine:TurnUrl"] = ClinicalStore.Cut(turn, 300), ["Telemedicine:OpenMinutesBefore"] = before.ToString(), ["Telemedicine:CloseMinutesAfter"] = after.ToString() };
+            if (!string.IsNullOrWhiteSpace(secret)) values["Telemedicine:Turn:Secret"] = Services.Security.SecretProtector.Protect(secret.Trim()) ?? "";
+            else if (values["Telemedicine:TurnUrl"] == "") values["Telemedicine:Turn:Secret"] = "";
+            foreach (var row in await Db.Settings.Where(s => s.Key.StartsWith("Telemedicine:")).ToListAsync())
+                if (values.TryGetValue(row.Key, out var value)) row.Value = value;
+            await Db.SaveChangesAsync();
+            await _store.AuditAsync("UPDATE", "Telemedicine", "settings", $"STUN {values["Telemedicine:StunUrl"]}, TURN {values["Telemedicine:TurnUrl"]}, {before}/{after} minutes");
+        }, "The settings were saved.");
+
         [HttpPost]
         public Task<IActionResult> DisableFhirClient(int id) => Do(async () =>
         {

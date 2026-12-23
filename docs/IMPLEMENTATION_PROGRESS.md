@@ -25,5 +25,11 @@ Branch `feature/v2.1-remaining-features`. Updated after each stage.
 - **Tests:** [DIAGNOSTIC_INTEGRATION_TESTS.md](testing/DIAGNOSTIC_INTEGRATION_TESTS.md).
 - **Open:** real equipment, live ASTM, vendor protocols, DICOM modality worklist.
 
+## Stage 5: video consultations (done, tested on one computer)
+- **Work:** own video room (browser to browser), consent, waiting room, time window, course, released summary and follow-up, portal page, STUN/TURN settings. Free status texts, missing audit entries and open access for all staff were removed.
+- **Files:** `Services/Integration/TelemedicineService.cs`, `Controllers/LiveConsultationController.cs`, `Controllers/PatientPortal/VideoVisitsController.cs`, `Views/Shared/_VideoRoom.cshtml`, `wwwroot/js/video-room.js`. 1 new table.
+- **Tests:** [TELEMEDICINE_TEST_REPORT.md](testing/TELEMEDICINE_TEST_REPORT.md).
+- **Open:** calls over the internet need a TURN server of the hospital; iPhone and real cameras not tested.
+
 ## Next
-Stage 5: telemedicine.
+Stage 6: claims and portal payments.

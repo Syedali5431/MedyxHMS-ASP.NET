@@ -17,6 +17,9 @@ namespace MedyxHMS.Extensions
     /// </summary>
     public static class SecurityHeadersExtensions
     {
+        /// <summary>The only pages that may ask for camera and microphone.</summary>
+        public static bool IsVideoRoom(PathString path) => path.StartsWithSegments("/LiveConsultation/Room") || path.StartsWithSegments("/PatientPortal/VideoVisits/Room");
+
         public static IApplicationBuilder UseSecurityHeaders(this IApplicationBuilder app)
         {
             app.Use(async (context, next) =>
@@ -59,7 +62,7 @@ namespace MedyxHMS.Extensions
 
                 // Feature Policy / Permissions Policy
                 response.Headers["Permissions-Policy"] =
-                    "geolocation=(), microphone=(), camera=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()";
+                    (IsVideoRoom(context.Request.Path) ? "geolocation=(), microphone=(self), camera=(self)" : "geolocation=(), microphone=(), camera=()") + ", usb=(), accelerometer=(), gyroscope=(), magnetometer=()";
 
                 // Cross-Origin policies
                 // Not on the public website: its Contact / Location pages embed Google Maps, which a page with

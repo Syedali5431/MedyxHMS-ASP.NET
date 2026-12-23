@@ -1,0 +1,40 @@
+@model (VideoVisit Visit, string Role, string Path, string Back)
+@{ var s = Model.Visit.Session; var doctor = Model.Role == "clinician"; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="referrer" content="no-referrer" />
+    <title>Video consultation | Medyx HMS</title>
+    <link rel="stylesheet" href="~/css/video-room.css" asp-append-version="true" />
+</head>
+<body>
+<main id="room" data-id="@s.Id" data-role="@Model.Role" data-path="@Model.Path" data-back="@Model.Back">
+    @Html.AntiForgeryToken()
+    <header><h1>Video consultation</h1><p>@(doctor ? s.PatientName : s.DoctorName), @s.ScheduledAt.ToString("dd-MMM-yyyy HH:mm")</p></header>
+    <p id="status" role="status" aria-live="polite">Starting camera and microphone…</p>
+    <div id="stage"><video id="other" autoplay playsinline aria-label="Picture of the @(doctor ? "patient" : "doctor")"></video><video id="own" autoplay playsinline muted aria-label="Your own picture"></video></div>
+    <div id="controls" role="group" aria-label="Controls">
+        @if (doctor) { <button type="button" id="admit" class="go" hidden>Let the patient in</button> }
+        <button type="button" id="mic" aria-pressed="false">Mute microphone</button>
+        <button type="button" id="cam" aria-pressed="false">Turn camera off</button>
+        <button type="button" id="again" hidden>Connect again</button>
+        @if (doctor) { <button type="button" id="extend" hidden>15 minutes more</button> <button type="button" id="finish" class="stop">Finish</button> }
+        else { <button type="button" id="leave" class="stop">Leave</button> }
+    </div>
+    <p class="note">Sound and picture go encrypted and directly between you and the @(doctor ? "patient" : "doctor"). This program does not record them.@(doctor ? "" : " In an emergency call the emergency number.")</p>
+    @if (doctor)
+    {
+        <dialog id="end" aria-labelledby="endTitle"><form method="post" action="/LiveConsultation/Complete">
+            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@s.Id" />
+            <h2 id="endTitle">Finish the consultation</h2>
+            <label for="es">Summary for the patient</label><textarea id="es" name="summary" rows="5" maxlength="2000"></textarea>
+            <label class="line"><input type="checkbox" name="release" value="true" /> Show this summary to the patient in the portal</label>
+            <label for="ef">Follow-up on (optional)</label><input id="ef" type="date" name="followUp" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            <p class="note">Write your medical note in the chart as usual. It is not shown to the patient here.</p>
+            <div id="endButtons"><button type="submit" class="stop">Finish and save</button> <button type="button" id="stay">Go back to the call</button></div>
+        </form></dialog>
+    }
+</main>
+<script src="~/js/video-room.js" asp-append-version="true"></script>
+</body>
+</html>

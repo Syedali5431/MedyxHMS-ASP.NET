@@ -30,6 +30,7 @@ namespace MedyxHMS.Extensions
             ("/Referral", "Referral"),
             ("/Report", "Report"),
             ("/PatientPortal", "PatientPortal"),
+            ("/PatientPortal/VideoVisits", "LiveConsultation"),
             ("/Ambulance", "Ambulance"),
             ("/BirthDeath", "BirthDeath"),
             ("/Tpa", "TPA"),

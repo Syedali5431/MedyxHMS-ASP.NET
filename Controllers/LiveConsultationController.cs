@@ -1,121 +1,116 @@
-using MedyxHMS.Data;
 using MedyxHMS.Models;
-using MedyxHMS.Services.Implementations;
-using MedyxHMS.Services.Interfaces;
+using MedyxHMS.Services.Clinical;
+using MedyxHMS.Services.Integration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 
+// Purpose: Video consultations, the staff side. Planning is for the front desk and the wards; the room itself opens
+// for the doctor of the consultation only.
 namespace MedyxHMS.Controllers
 {
-    // Staff only: the patient-portal role must not reach this staff area (it exposes other patients' data).
-    [Authorize(Roles = AppRoles.Staff)]
-    public class LiveConsultationController : Controller
+    [Authorize(Roles = "SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff")]
+    public class LiveConsultationController : ClinicalController
     {
-        private readonly ApplicationDbContext _context;
-        private readonly IAuditService _audit;
+        private readonly TelemedicineService _video;
+        public LiveConsultationController(TelemedicineService video) => _video = video;
 
-        public LiveConsultationController(ApplicationDbContext context, IAuditService audit)
+        [HttpGet]
+        public async Task<IActionResult> Index(string show = "open")
         {
-            _context = context;
-            _audit = audit;
-        }
-
-        // ── List ──────────────────────────────────────────────────
-
-        public async Task<IActionResult> Index()
-        {
-            var sessions = await _context.LiveConsultationSessions
-                .Include(s => s.Patient)
-                .OrderByDescending(s => s.ScheduledAt)
-                .ToListAsync();
+            var query = Db.LiveConsultationSessions.AsNoTracking().Include(s => s.Patient).AsQueryable();
+            // A doctor sees the own consultations.
+            if (Me.IsDoctor && !Me.IsManager) query = query.Where(s => s.DoctorUserId == Me.Id);
+            if (show != "all") query = query.Where(s => s.Status == "Scheduled" || s.Status == "InProgress");
+            ViewBag.Show = show == "all" ? "all" : "open";
+            var sessions = await (show == "all" ? query.OrderByDescending(s => s.ScheduledAt) : query.OrderBy(s => s.ScheduledAt)).Take(300).ToListAsync();
+            var ids = sessions.Select(s => s.Id).ToList();
+            ViewBag.Visits = await Db.VideoVisits.AsNoTracking().Where(v => ids.Contains(v.LiveConsultationSessionId)).ToDictionaryAsync(v => v.LiveConsultationSessionId);
             return View(sessions);
         }
 
-        // ── Schedule ──────────────────────────────────────────────
-
-        public async Task<IActionResult> Schedule()
+        [HttpGet]
+        public async Task<IActionResult> Schedule(int? patientId)
         {
-            ViewBag.Patients = await _context.Patients.OrderBy(p => p.FirstName).ToListAsync();
-            ViewBag.Doctors = await _context.Users.OrderBy(u => u.UserName)
-                .Select(u => new { u.Id, u.UserName }).ToListAsync();
-            return View(new LiveConsultationSession
-            {
-                ScheduledAt = DateTime.Now.AddHours(1),
-                DurationMinutes = 30,
-                Platform = "Zoom"
-            });
+            ViewBag.Doctors = await _video.DoctorsAsync();
+            var patient = patientId == null ? null : await Db.Patients.AsNoTracking().FirstOrDefaultAsync(p => p.Id == patientId);
+            var next = DateTime.Now.AddHours(1);
+            return View(new LiveConsultationSession { PatientId = patient?.Id, PatientName = patient == null ? "" : $"{patient.FirstName} {patient.LastName}", DoctorUserId = Me.IsDoctor ? Me.Id : "", ScheduledAt = next.Date.AddHours(next.Hour), Platform = TelemedicineService.BuiltIn });
         }
 
-        [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> Schedule(LiveConsultationSession model)
+        [HttpPost]
+        public async Task<IActionResult> Schedule([Bind("PatientId,DoctorUserId,ScheduledAt,DurationMinutes,Platform,MeetingLink,MeetingId,MeetingPassword,Notes")] LiveConsultationSession model)
         {
-            if (!ModelState.IsValid)
+            try
             {
-                ViewBag.Patients = await _context.Patients.OrderBy(p => p.FirstName).ToListAsync();
-                ViewBag.Doctors = await _context.Users.OrderBy(u => u.UserName)
-                    .Select(u => new { u.Id, u.UserName }).ToListAsync();
+                var id = await _video.ScheduleAsync(model);
+                TempData["SuccessMessage"] = "The video consultation was planned. The patient sees it in the portal.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            catch (ClinicalException ex)
+            {
+                ModelState.Clear();
+                ModelState.AddModelError("", ex.Message);
+                ViewBag.Doctors = await _video.DoctorsAsync();
+                model.PatientName = await Db.Patients.Where(p => p.Id == model.PatientId).Select(p => p.FirstName + " " + p.LastName).FirstOrDefaultAsync() ?? "";
                 return View(model);
             }
-
-            // Validate meeting link scheme for security (prevent javascript: URLs)
-            if (!string.IsNullOrWhiteSpace(model.MeetingLink) &&
-                !model.MeetingLink.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-            {
-                ModelState.AddModelError(nameof(model.MeetingLink), "Meeting link must start with https://");
-                ViewBag.Patients = await _context.Patients.ToListAsync();
-                ViewBag.Doctors = await _context.Users.Select(u => new { u.Id, u.UserName }).ToListAsync();
-                return View(model);
-            }
-
-            model.CreatedDate = DateTime.Now;
-            _context.LiveConsultationSessions.Add(model);
-            await _context.SaveChangesAsync();
-            await _audit.LogActivityAsync(User.FindFirstValue(ClaimTypes.NameIdentifier),
-                "CREATE", "LiveConsultation", model.Id.ToString(), null,
-                $"Doctor: {model.DoctorName}, Patient: {model.PatientName}, At: {model.ScheduledAt:g}");
-            TempData["SuccessMessage"] = "Consultation scheduled.";
-            return RedirectToAction(nameof(Index));
         }
 
-        // ── Details / Join ────────────────────────────────────────
-
+        [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
-            var session = await _context.LiveConsultationSessions
-                .Include(s => s.Patient)
-                .FirstOrDefaultAsync(s => s.Id == id);
-            if (session == null) return NotFound();
+            var session = await Db.LiveConsultationSessions.AsNoTracking().Include(s => s.Patient).FirstOrDefaultAsync(s => s.Id == id);
+            if (session == null || (Me.IsDoctor && !Me.IsManager && session.DoctorUserId != Me.Id)) return NotFound();
+            ViewBag.Visit = await Db.VideoVisits.AsNoTracking().FirstOrDefaultAsync(v => v.LiveConsultationSessionId == id) ?? new VideoVisit();
+            ViewBag.State = await _video.StateAsync(session);
+            ViewBag.Window = await _video.WindowAsync(session);
+            ViewBag.Mine = session.DoctorUserId == Me.Id;
             return View(session);
         }
 
-        // ── Update status ─────────────────────────────────────────
+        [HttpPost]
+        public Task<IActionResult> UpdateStatus(int id, string? status, string? reason) => Do(() => _video.MoveAsync(id, status, reason), "The status was saved.");
 
-        [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateStatus(int id, string status)
+        // ── The room, for the doctor of the consultation ─────────
+        [HttpGet, Authorize(Roles = "Doctor")]
+        public async Task<IActionResult> Room(int id)
         {
-            var session = await _context.LiveConsultationSessions.FindAsync(id);
-            if (session == null) return NotFound();
-
-            session.Status = status;
-            await _context.SaveChangesAsync();
-            TempData["SuccessMessage"] = $"Session marked as {status}.";
-            return RedirectToAction(nameof(Index));
+            var visit = await _video.JoinAsync(id);
+            return View(visit);
         }
 
-        // ── Cancel ────────────────────────────────────────────────
-
-        [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> Cancel(int id)
+        [HttpGet, Authorize(Roles = "Doctor")]
+        public async Task<IActionResult> Servers(int id)
         {
-            var session = await _context.LiveConsultationSessions.FindAsync(id);
-            if (session == null) return NotFound();
-
-            session.Status = "Cancelled";
-            await _context.SaveChangesAsync();
-            TempData["SuccessMessage"] = "Consultation cancelled.";
-            return RedirectToAction(nameof(Index));
+            await _video.ForClinicianAsync(id);
+            return Json(await _video.IceServersAsync());
         }
+
+        [HttpPost, Authorize(Roles = "Doctor")]
+        public async Task<IActionResult> Poll(int id, long after) => await _video.PollAsync(id, VideoRooms.Clinician, after) is { } state ? Json(state) : NotFound();
+
+        [HttpPost, Authorize(Roles = "Doctor"), RequestSizeLimit(200_000)]
+        public async Task<IActionResult> Signal(int id, string? data) => await _video.SignalAsync(id, VideoRooms.Clinician, data) ? NoContent() : BadRequest();
+
+        [HttpPost, Authorize(Roles = "Doctor")]
+        public async Task<IActionResult> Admit(int id)
+        {
+            try { await _video.AdmitAsync(id); return NoContent(); }
+            catch (ClinicalException ex) { return BadRequest(new { message = ex.Message }); }
+        }
+
+        [HttpPost, Authorize(Roles = "Doctor")]
+        public async Task<IActionResult> Problem(int id) { await _video.ReportProblemAsync(id, VideoRooms.Clinician); return NoContent(); }
+
+        [HttpPost, Authorize(Roles = "Doctor")]
+        public async Task<IActionResult> Extend(int id)
+        {
+            try { await _video.ExtendAsync(id); return NoContent(); }
+            catch (ClinicalException ex) { return BadRequest(new { message = ex.Message }); }
+        }
+
+        [HttpPost, Authorize(Roles = "Doctor")]
+        public Task<IActionResult> Complete(int id, string? summary, bool release, DateTime? followUp) => Do(() => _video.CompleteAsync(id, summary, release, followUp), release ? "Saved. The patient can read the summary in the portal." : "Saved. Nothing was released to the patient.", $"/LiveConsultation/Details/{id}");
     }
 }
