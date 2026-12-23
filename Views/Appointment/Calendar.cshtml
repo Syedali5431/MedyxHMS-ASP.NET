@@ -37,16 +37,16 @@
         <div class="card-header py-3">
             <form method="get" class="row align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label">View Type</label>
-                    <select name="viewType" class="form-control" data-do="submit" data-on="change">
+                    <label class="form-label" for="appointmentcal-viewType-1">View Type</label>
+                    <select id="appointmentcal-viewType-1" name="viewType" class="form-control" data-do="submit" data-on="change">
                         <option value="month" selected="@(Model.ViewType == "month")">Month View</option>
                         <option value="week" selected="@(Model.ViewType == "week")">Week View</option>
                         <option value="day" selected="@(Model.ViewType == "day")">Day View</option>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Doctor Filter</label>
-                    <select name="doctorFilter" class="form-control" data-do="submit" data-on="change">
+                    <label class="form-label" for="appointmentcal-doctorFilter-2">Doctor Filter</label>
+                    <select id="appointmentcal-doctorFilter-2" name="doctorFilter" class="form-control" data-do="submit" data-on="change">
                         <option value="">All Doctors</option>
                         @foreach (var doctor in Model.AvailableDoctors)
                         {
@@ -55,8 +55,8 @@
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Status Filter</label>
-                    <select name="statusFilter" class="form-control" data-do="submit" data-on="change">
+                    <label class="form-label" for="appointmentcal-statusFilter-3">Status Filter</label>
+                    <select id="appointmentcal-statusFilter-3" name="statusFilter" class="form-control" data-do="submit" data-on="change">
                         <option value="">All Statuses</option>
                         @foreach (var status in Model.StatusOptions)
                         {

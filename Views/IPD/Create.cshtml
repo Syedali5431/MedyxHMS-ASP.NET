@@ -20,8 +20,8 @@
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label">Patient <span class="text-danger">*</span></label>
-                                <select name="Admission.PatientId" class="form-select" required>
+                                <label class="form-label" for="ipdcreate-AdmissionPatientId-1">Patient <span class="text-danger">*</span></label>
+                                <select id="ipdcreate-AdmissionPatientId-1" name="Admission.PatientId" class="form-select" required>
                                     <option value="">-- Select Patient --</option>
                                     @foreach (var patient in Model.Patients)
                                     {
@@ -30,8 +30,8 @@
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Doctor <span class="text-danger">*</span></label>
-                                <select name="Admission.DoctorId" class="form-select" required>
+                                <label class="form-label" for="ipdcreate-AdmissionDoctorId-2">Doctor <span class="text-danger">*</span></label>
+                                <select id="ipdcreate-AdmissionDoctorId-2" name="Admission.DoctorId" class="form-select" required>
                                     <option value="">-- Select Doctor --</option>
                                     @foreach (var doctor in Model.Doctors)
                                     {
@@ -43,14 +43,14 @@
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label">Admission Type <span class="text-danger">*</span></label>
-                                <select name="Admission.AdmissionType" class="form-select" required>
+                                <label class="form-label" for="ipdcreate-AdmissionAdmissionType-3">Admission Type <span class="text-danger">*</span></label>
+                                <select id="ipdcreate-AdmissionAdmissionType-3" name="Admission.AdmissionType" class="form-select" required>
                                     <option value="Planned">Planned</option>
                                     <option value="Emergency">Emergency</option>
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Ward <span class="text-danger">*</span></label>
+                                <label class="form-label" for="wardSelect">Ward <span class="text-danger">*</span></label>
                                 <select id="wardSelect" class="form-select" data-call="loadAvailableBeds" data-on="change">
                                     <option value="">-- Select Ward --</option>
                                     @foreach (var ward in Model.Wards)
@@ -63,30 +63,30 @@
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label">Bed <span class="text-danger">*</span></label>
+                                <label class="form-label" for="bedSelect">Bed <span class="text-danger">*</span></label>
                                 <select name="Admission.BedId" id="bedSelect" class="form-select">
                                     <option value="">-- Select Bed --</option>
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Daily Charges <span class="text-danger">*</span></label>
-                                <input type="number" name="Admission.DailyCharges" class="form-control" step="0.01" required>
+                                <label class="form-label" for="ipdcreate-AdmissionDailyCharges-4">Daily Charges <span class="text-danger">*</span></label>
+                                <input id="ipdcreate-AdmissionDailyCharges-4" type="number" name="Admission.DailyCharges" class="form-control" step="0.01" required>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Diagnosis <span class="text-danger">*</span></label>
-                            <textarea name="Admission.Diagnosis" class="form-control" rows="2" required></textarea>
+                            <label class="form-label" for="ipdcreate-AdmissionDiagnosis-5">Diagnosis <span class="text-danger">*</span></label>
+                            <textarea id="ipdcreate-AdmissionDiagnosis-5" name="Admission.Diagnosis" class="form-control" rows="2" required></textarea>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Treatment</label>
-                            <textarea name="Admission.Treatment" class="form-control" rows="2"></textarea>
+                            <label class="form-label" for="ipdcreate-AdmissionTreatment-6">Treatment</label>
+                            <textarea id="ipdcreate-AdmissionTreatment-6" name="Admission.Treatment" class="form-control" rows="2"></textarea>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Notes</label>
-                            <textarea name="Admission.Notes" class="form-control" rows="2"></textarea>
+                            <label class="form-label" for="ipdcreate-AdmissionNotes-7">Notes</label>
+                            <textarea id="ipdcreate-AdmissionNotes-7" name="Admission.Notes" class="form-control" rows="2"></textarea>
                         </div>
 
                         <div class="d-grid gap-2 d-md-flex justify-content-md-end">

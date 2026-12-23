@@ -74,12 +74,12 @@
         <div class="card-body">
             <form method="get" asp-action="Index" class="row g-3 align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label">Date</label>
-                    <input type="date" class="form-control" name="date" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+                    <label class="form-label" for="attendanceinde-date-1">Date</label>
+                    <input id="attendanceinde-date-1" type="date" class="form-control" name="date" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
                 </div>
                 <div class="col-md-5">
-                    <label class="form-label">Staff</label>
-                    <select class="form-select" name="staffId">
+                    <label class="form-label" for="attendanceinde-staffId-2">Staff</label>
+                    <select id="attendanceinde-staffId-2" class="form-select" name="staffId">
                         <option value="">All staff</option>
                         @foreach (var staff in Model.StaffOptions)
                         {
@@ -107,7 +107,7 @@
                 <input type="hidden" asp-for="SelectedDate" />
                 <input type="hidden" asp-for="StaffIdFilter" />
                 <div class="col-md-3">
-                    <label class="form-label">Staff</label>
+                    <label class="form-label" asp-for="ManualAttendance.StaffId">Staff</label>
                     <select asp-for="ManualAttendance.StaffId" class="form-select" required>
                         <option value="">Select staff</option>
                         @foreach (var staff in Model.StaffOptions)
@@ -117,11 +117,11 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Date</label>
+                    <label class="form-label" asp-for="ManualAttendance.AttendanceDate">Date</label>
                     <input asp-for="ManualAttendance.AttendanceDate" type="date" class="form-control" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Status</label>
+                    <label class="form-label" asp-for="ManualAttendance.Status">Status</label>
                     <select asp-for="ManualAttendance.Status" class="form-select">
                         <option>Present</option>
                         <option>Absent</option>
@@ -130,15 +130,15 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Check-In</label>
+                    <label class="form-label" asp-for="ManualAttendance.CheckInTime">Check-In</label>
                     <input asp-for="ManualAttendance.CheckInTime" type="datetime-local" class="form-control" />
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Check-Out</label>
+                    <label class="form-label" asp-for="ManualAttendance.CheckOutTime">Check-Out</label>
                     <input asp-for="ManualAttendance.CheckOutTime" type="datetime-local" class="form-control" />
                 </div>
                 <div class="col-md-9">
-                    <label class="form-label">Notes</label>
+                    <label class="form-label" asp-for="ManualAttendance.Notes">Notes</label>
                     <input asp-for="ManualAttendance.Notes" class="form-control" placeholder="Optional notes" />
                 </div>
                 <div class="col-md-3">

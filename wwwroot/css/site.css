@@ -1004,3 +1004,8 @@ html.desktop-view {
 
 /* Code (item codes, order numbers) inside coloured table rows takes the row's text colour. */
 .table-danger code, .table-warning code, .table-success code, .table-info code, .table-primary code, .table-secondary code { color: inherit; font-weight: 600; }
+
+/* People who switched off animations in their system get none. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

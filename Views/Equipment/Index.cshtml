@@ -37,15 +37,15 @@
 
     <form method="get" class="row g-2 mb-3">
         <input type="hidden" name="filter" value="@filter" />
-        <div class="col-sm-4"><input name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Search name, asset tag, serial no., location" /></div>
+        <div class="col-sm-4"><input aria-label="Search name, asset tag, serial no., location" name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Search name, asset tag, serial no., location" /></div>
         <div class="col-sm-3">
-            <select name="category" class="form-select form-select-sm">
+            <select aria-label="All categories" name="category" class="form-select form-select-sm">
                 <option value="">All categories</option>
                 @foreach (var c in EquipmentController.Categories) { <option value="@c" selected="@(ViewBag.Category == c)">@c</option> }
             </select>
         </div>
         <div class="col-sm-3">
-            <select name="status" class="form-select form-select-sm">
+            <select aria-label="All statuses" name="status" class="form-select form-select-sm">
                 <option value="">All statuses</option>
                 @foreach (var s in EquipmentController.Statuses) { <option value="@s" selected="@(ViewBag.Status == s)">@s</option> }
             </select>

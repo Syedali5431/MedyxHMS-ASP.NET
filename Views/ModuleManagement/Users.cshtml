@@ -22,9 +22,9 @@
     <form method="get" class="row g-2 mb-4">
         <div class="col-md-5">
             <div class="input-group">
-                <input type="text" name="search" value="@Model.SearchTerm"
+                <input aria-label="Search by name, email, or employee ID" type="text" name="search" value="@Model.SearchTerm"
                        class="form-control" placeholder="Search by name, email, or employee ID…" />
-                <button type="submit" class="btn btn-primary">
+                <button aria-label="Search" title="Search" type="submit" class="btn btn-primary">
                     <i class="fas fa-search"></i>
                 </button>
                 @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))

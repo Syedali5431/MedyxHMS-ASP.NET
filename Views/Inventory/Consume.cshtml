@@ -17,7 +17,7 @@
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
                 <div class="row g-3 mb-3">
                     <div class="col-md-8">
-                        <label asp-for="InventoryItemId" class="form-label fw-semibold">Item <span class="text-danger">*</span></label>
+                        <label for="itemSelect" asp-for="InventoryItemId" class="form-label fw-semibold">Item <span class="text-danger">*</span></label>
                         <select asp-for="InventoryItemId" class="form-select" id="itemSelect">
                             <option value="0">Choose…</option>
                             @foreach (var i in items)
@@ -58,7 +58,7 @@
                         <div class="form-text">Added to today's open "Consumables" bill of the patient (a new bill is opened if needed).</div>
                     </div>
                     <div class="col-md-6">
-                        <label asp-for="UnitPrice" class="form-label fw-semibold">Price per unit (if charged)</label>
+                        <label for="priceInput" asp-for="UnitPrice" class="form-label fw-semibold">Price per unit (if charged)</label>
                         <input asp-for="UnitPrice" type="number" step="0.01" min="0" class="form-control" id="priceInput" />
                         <span asp-validation-for="UnitPrice" class="text-danger small"></span>
                     </div>

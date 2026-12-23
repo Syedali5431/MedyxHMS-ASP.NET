@@ -26,8 +26,8 @@
     <div class="card-body">
         <form method="get" class="row align-items-end">
             <div class="col-md-4">
-                <label class="form-label">Filter By Status</label>
-                <select name="filter" class="form-select">
+                <label class="form-label" for="appointmentsin-filter-1">Filter By Status</label>
+                <select id="appointmentsin-filter-1" name="filter" class="form-select">
                     <option value="all" selected="@(Model.Filter == "all")">All Appointments</option>
                     <option value="upcoming" selected="@(Model.Filter == "upcoming")">Upcoming</option>
                     <option value="completed" selected="@(Model.Filter == "completed")">Completed</option>

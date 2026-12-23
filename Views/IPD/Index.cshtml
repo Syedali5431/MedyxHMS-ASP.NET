@@ -125,12 +125,12 @@
                                 </td>
                                 <td>@(admission.DaysAdmitted?.ToString() ?? "-")</td>
                                 <td>
-                                    <a href="@Url.Action("Details", "IPD", new { id = admission.Id })" class="btn btn-sm btn-info">
+                                    <a aria-label="View" title="View" href="@Url.Action("Details", "IPD", new { id = admission.Id })" class="btn btn-sm btn-info">
                                         <i class="fas fa-eye"></i>
                                     </a>
                                     @if (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Doctor"))
                                     {
-                                        <a href="@Url.Action("Edit", "IPD", new { id = admission.Id })" class="btn btn-sm btn-warning">
+                                        <a aria-label="Edit" title="Edit" href="@Url.Action("Edit", "IPD", new { id = admission.Id })" class="btn btn-sm btn-warning">
                                             <i class="fas fa-edit"></i>
                                         </a>
                                     }

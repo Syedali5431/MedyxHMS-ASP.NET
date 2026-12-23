@@ -23,7 +23,7 @@
 
     <form method="get" class="row g-2 mb-3">
         <div class="col-md-3">
-            <select name="status" class="form-select form-select-sm">
+            <select aria-label="Pending" name="status" class="form-select form-select-sm">
                 <option value="Pending" selected="@(Model.StatusFilter == "Pending")">Pending</option>
                 <option value="Approved" selected="@(Model.StatusFilter == "Approved")">Approved</option>
                 <option value="Rejected" selected="@(Model.StatusFilter == "Rejected")">Rejected</option>
@@ -82,7 +82,7 @@
                                     <form asp-action="Reject" method="post" class="d-inline ms-1">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@row.RequestId" />
-                                        <input type="text"
+                                        <input aria-label="Reject reason" type="text"
                                                name="reason"
                                                value="@(rejectErrorRequestId == row.RequestId ? rejectErrorReason : string.Empty)"
                                                class="form-control form-control-sm d-inline-block @(rejectErrorRequestId == row.RequestId && !string.IsNullOrWhiteSpace(rejectErrorMessage) ? "is-invalid" : string.Empty)"

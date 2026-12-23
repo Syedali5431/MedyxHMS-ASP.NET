@@ -1,0 +1,21 @@
+@model MedyxHMS.Extensions.PageInfo
+@{
+    // The links keep every filter of the page; only the page number changes. ViewData["PageKey"] is for pages with two lists.
+    var key = ViewData["PageKey"] as string ?? "page";
+    string To(int page) => Context.Request.PathBase + Context.Request.Path + QueryString.Create(Context.Request.Query.Where(q => !string.Equals(q.Key, key, StringComparison.OrdinalIgnoreCase)).Append(new(key, page.ToString())));
+}
+@if (Model.Pages > 1)
+{
+    <nav aria-label="Pages of the list" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+        <span class="small text-muted">@(((Model.Page - 1) * Model.Size + 1).ToString("N0"))–@Math.Min(Model.Page * Model.Size, Model.Total).ToString("N0") of @Model.Total.ToString("N0")</span>
+        <ul class="pagination mb-0 flex-wrap">
+            <li class="page-item @(Model.Page == 1 ? "disabled" : "")">@if (Model.Page == 1) { <span class="page-link">Previous</span> } else { <a class="page-link" rel="prev" href="@To(Model.Page - 1)">Previous</a> }</li>
+            @foreach (var p in Model.Links())
+            {
+                if (p == 0) { <li class="page-item disabled"><span class="page-link" aria-hidden="true">…</span></li> }
+                else { <li class="page-item @(p == Model.Page ? "active" : "")"><a class="page-link" href="@To(p)" aria-label="Page @p" aria-current="@(p == Model.Page ? "page" : null)">@p</a></li> }
+            }
+            <li class="page-item @(Model.Page == Model.Pages ? "disabled" : "")">@if (Model.Page == Model.Pages) { <span class="page-link">Next</span> } else { <a class="page-link" rel="next" href="@To(Model.Page + 1)">Next</a> }</li>
+        </ul>
+    </nav>
+}

@@ -262,3 +262,17 @@ html.desktop-view {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
 }
+
+/* People who switched off animations in their system get none. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Text colours that can be read on white and light grey. */
+main .text-warning, .patient-portal-content .text-warning { color: #8a5a00 !important; }
+.patient-portal-content .text-info { color: #087990 !important; }
+.patient-portal-content .text-success { color: #146c43 !important; }
+.patient-portal-content .text-danger { color: #b02a37 !important; }
+.patient-portal-content .text-primary { color: #0a4fc0 !important; }
+.btn-outline-light:not(:hover, :active) { color: #fff; }
+.patient-portal-content .card-header.bg-primary { background-color: #0a58ca !important; }

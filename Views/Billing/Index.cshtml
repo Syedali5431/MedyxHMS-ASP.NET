@@ -32,8 +32,8 @@
     <div class="card-body">
         <form asp-action="Index" method="get" class="row g-3 align-items-end">
             <div class="col-md-3">
-                <label class="form-label">Filter Status</label>
-                <select name="filter" class="form-select">
+                <label class="form-label" for="billingindex-filter-1">Filter Status</label>
+                <select id="billingindex-filter-1" name="filter" class="form-select">
                     <option value="all">All</option>
                     <option value="Unpaid">Unpaid</option>
                     <option value="Partially Paid">Partially Paid</option>
@@ -80,7 +80,7 @@
                         <td><span class="badge @bill.StatusBadgeClass">@bill.Status</span></td>
                         <td>@bill.DueDate?.ToString("MMM dd, yyyy")</td>
                         <td class="text-end">
-                            <a asp-action="Details" asp-route-id="@bill.Id" class="btn btn-sm btn-outline-primary me-1">
+                            <a aria-label="View" title="View" asp-action="Details" asp-route-id="@bill.Id" class="btn btn-sm btn-outline-primary me-1">
                                 <i class="fas fa-eye"></i>
                             </a>
                             <a asp-action="ThermalReceipt" asp-route-id="@bill.Id" target="_blank" class="btn btn-sm btn-outline-secondary me-1" title="Thermal receipt">
@@ -91,7 +91,7 @@
                             </a>
                             @if (bill.CanPay)
                             {
-                                <a asp-action="Pay" asp-route-id="@bill.Id" class="btn btn-sm btn-outline-success">
+                                <a aria-label="Pay" title="Pay" asp-action="Pay" asp-route-id="@bill.Id" class="btn btn-sm btn-outline-success">
                                     <i class="fas fa-credit-card"></i>
                                 </a>
                             }

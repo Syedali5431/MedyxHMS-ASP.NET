@@ -22,10 +22,10 @@
     </div>
 
     <form method="get" class="row g-2 mb-3">
-        <div class="col-sm-3"><input name="from" type="date" value="@from.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
-        <div class="col-sm-3"><input name="to" type="date" value="@to.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+        <div class="col-sm-3"><input aria-label="From" name="from" type="date" value="@from.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+        <div class="col-sm-3"><input aria-label="To" name="to" type="date" value="@to.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
         <div class="col-sm-4">
-            <select name="department" class="form-select form-select-sm">
+            <select aria-label="All departments" name="department" class="form-select form-select-sm">
                 <option value="">All departments</option>
                 @foreach (var d in departments) { <option value="@d" selected="@(ViewBag.Department == d)">@d</option> }
             </select>

@@ -45,7 +45,7 @@
 
     <form method="get" class="row g-2 mb-3">
         <div class="col-sm-8 col-md-6 col-lg-4">
-            <input type="text"
+            <input aria-label="Search report by key, name, or purpose" type="text"
                    name="search"
                    value="@Model.SearchTerm"
                    class="form-control"
@@ -127,7 +127,7 @@
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="reportKey" value="@row.Key" />
                                         <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                        <select name="isActive" class="form-select form-select-sm mb-2">
+                                        <select aria-label="Is active" name="isActive" class="form-select form-select-sm mb-2">
                                             @if (row.IsActive)
                                             {
                                                 <option value="true" selected>Active</option>

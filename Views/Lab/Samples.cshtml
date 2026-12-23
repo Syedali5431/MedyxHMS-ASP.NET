@@ -14,8 +14,8 @@
             <small class="text-muted">Label, collect, receive and authorise samples. Every step is recorded in the sample's chain of custody.</small>
         </div>
         <form asp-action="Scan" method="get" class="d-flex gap-1">
-            <input name="code" class="form-control form-control-sm" placeholder="Scan / type accession no." autofocus autocomplete="off" style="min-width:220px" />
-            <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-barcode"></i></button>
+            <input aria-label="Scan / type accession no." name="code" class="form-control form-control-sm" placeholder="Scan / type accession no." autofocus autocomplete="off" style="min-width:220px" />
+            <button aria-label="Print label" title="Print label" type="submit" class="btn btn-sm btn-primary"><i class="fas fa-barcode"></i></button>
         </form>
     </div>
 
@@ -57,7 +57,7 @@
                                         <form asp-action="CollectSample" asp-route-id="@r.Id" method="post" class="d-flex gap-1">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                            <select name="sampleType" class="form-select form-select-sm" style="width:auto">
+                                            <select aria-label="Sample type" name="sampleType" class="form-select form-select-sm" style="width:auto">
                                                 @foreach (var t in LabTraceabilityService.SampleTypes) { <option value="@t" selected="@(r.SampleType == t)">@t</option> }
                                             </select>
                                             <button type="submit" class="btn btn-sm btn-primary text-nowrap">@(tab == "rejected" ? "Re-collect" : "Collected")</button>

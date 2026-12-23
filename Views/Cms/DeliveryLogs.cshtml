@@ -11,34 +11,34 @@
 
     <form method="get" class="row g-2 mb-4">
         <div class="col-md-2">
-            <select name="channel" class="form-select form-select-sm">
+            <select aria-label="All Channels" name="channel" class="form-select form-select-sm">
                 <option value="">All Channels</option>
                 <option value="Email" selected="@(Model.ChannelFilter == "Email")">Email</option>
                 <option value="SMS" selected="@(Model.ChannelFilter == "SMS")">SMS</option>
             </select>
         </div>
         <div class="col-md-2">
-            <select name="status" class="form-select form-select-sm">
+            <select aria-label="All Statuses" name="status" class="form-select form-select-sm">
                 <option value="">All Statuses</option>
                 <option value="Sent" selected="@(Model.StatusFilter == "Sent")">Sent</option>
                 <option value="Failed" selected="@(Model.StatusFilter == "Failed")">Failed</option>
             </select>
         </div>
         <div class="col-md-2">
-            <select name="isTest" class="form-select form-select-sm">
+            <select aria-label="All Types" name="isTest" class="form-select form-select-sm">
                 <option value="" selected="@(Model.IsTestFilter == null)">All Types</option>
                 <option value="true" selected="@(Model.IsTestFilter == true)">Test Only</option>
                 <option value="false" selected="@(Model.IsTestFilter == false)">Production Only</option>
             </select>
         </div>
         <div class="col-md-2">
-            <input type="text" name="recipient" value="@Model.RecipientFilter" class="form-control form-control-sm" placeholder="Recipient..." />
+            <input aria-label="Recipient" type="text" name="recipient" value="@Model.RecipientFilter" class="form-control form-control-sm" placeholder="Recipient..." />
         </div>
         <div class="col-md-2">
-            <input type="date" name="dateFrom" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            <input aria-label="Date from" type="date" name="dateFrom" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
         </div>
         <div class="col-md-2">
-            <input type="date" name="dateTo" value="@Model.DateTo?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            <input aria-label="Date to" type="date" name="dateTo" value="@Model.DateTo?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
         </div>
         <div class="col-auto">
             <button type="submit" class="btn btn-secondary btn-sm">Filter</button>

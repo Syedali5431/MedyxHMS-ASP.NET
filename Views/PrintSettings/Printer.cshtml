@@ -67,7 +67,7 @@
                 </div>
 
                 <div class="col-md-4">
-                    <label asp-for="PaperSize" class="form-label fw-semibold">Paper</label>
+                    <label for="paperSize" asp-for="PaperSize" class="form-label fw-semibold">Paper</label>
                     <select asp-for="PaperSize" class="form-select" id="paperSize">
                         <option value="80mm" data-type="Receipt">80 mm roll</option>
                         <option value="58mm" data-type="Receipt">58 mm roll</option>
@@ -77,7 +77,7 @@
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label asp-for="PrintLanguage" class="form-label fw-semibold">Print language</label>
+                    <label for="printLanguage" asp-for="PrintLanguage" class="form-label fw-semibold">Print language</label>
                     <select asp-for="PrintLanguage" class="form-select" id="printLanguage">
                         <option value="@Printer.LanguageEscPos" data-type="Receipt">ESC/POS (thermal printers)</option>
                         <option value="@Printer.LanguagePdf" data-type="Document">PDF (direct PDF printing)</option>

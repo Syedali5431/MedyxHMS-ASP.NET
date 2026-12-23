@@ -13,6 +13,9 @@
 
     var primaryColor = NormalizeColor(await SettingService.GetSettingValueAsync("PublicSitePrimaryColor"), "#1a5276");
     var accentColor = NormalizeColor(await SettingService.GetSettingValueAsync("PublicSiteAccentColor"), "#2980b9");
+    // The chosen colour carries white text and is used for text on white: a pale one is deepened until both can be read.
+    var accentReadable = MedyxHMS.Services.Implementations.ThemePalette.Readable(MedyxHMS.Services.Implementations.ThemePalette.Parse(accentColor)!.Value,
+        new[] { new MedyxHMS.Services.Implementations.ThemePalette.Rgb(244, 248, 251) }, new MedyxHMS.Services.Implementations.ThemePalette.Rgb(0, 0, 0));
     var surfaceColor = NormalizeColor(await SettingService.GetSettingValueAsync("PublicSiteSurfaceColor"), "#f4f8fb");
 
     var headingStyleRaw = (await SettingService.GetSettingValueAsync("PublicSiteHeadingStyle") ?? "Normal").Trim();
@@ -39,10 +42,11 @@
     <link rel="stylesheet" href="~/lib/bootstrap-5.3.3/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/font-awesome-6.5.2/css/all.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/accessible-colours.css" asp-append-version="true" />
     <style>
         :root {
             --site-primary: @primaryColor;
-            --site-accent: @accentColor;
+            --site-accent: @accentReadable;
             --site-surface: @surfaceColor;
             --site-heading-transform: @headingTransform;
             --site-button-radius: @buttonRadius;
@@ -50,7 +54,7 @@
         body { background: var(--site-surface); }
         h1, h2, h3, h4, h5 { text-transform: var(--site-heading-transform); }
         .site-header { background: var(--site-primary); color: #fff; }
-        .site-header a { color: color-mix(in srgb, var(--site-accent) 45%, #ffffff 55%); }
+        .site-header a { color: color-mix(in srgb, var(--site-accent) 25%, #ffffff 75%); }
         .site-header a:hover { color: #fff; }
         .site-hero { background: linear-gradient(135deg, var(--site-primary), var(--site-accent)); color:#fff; padding:60px 0; }
         .notice-card { border-left: 4px solid var(--site-accent); }

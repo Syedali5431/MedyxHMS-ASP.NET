@@ -197,19 +197,19 @@
 		<div class="card-body py-2">
 			<div class="row g-2 align-items-end">
 				<div class="col-md-3">
-					<label class="form-label mb-1 fw-semibold" style="font-size:.78rem">Block Name</label>
+					<label class="form-label mb-1 fw-semibold" style="font-size:.78rem" for="filterBlock">Block Name</label>
 					<select id="filterBlock" class="form-select form-select-sm">
 						<option value="">All Blocks</option>
 					</select>
 				</div>
 				<div class="col-md-2">
-					<label class="form-label mb-1 fw-semibold" style="font-size:.78rem">Floor No</label>
+					<label class="form-label mb-1 fw-semibold" style="font-size:.78rem" for="filterFloor">Floor No</label>
 					<select id="filterFloor" class="form-select form-select-sm">
 						<option value="">All Floors</option>
 					</select>
 				</div>
 				<div class="col-md-3">
-					<label class="form-label mb-1 fw-semibold" style="font-size:.78rem">Ward Name</label>
+					<label class="form-label mb-1 fw-semibold" style="font-size:.78rem" for="filterWard">Ward Name</label>
 					<select id="filterWard" class="form-select form-select-sm">
 						<option value="">All Wards</option>
 						@foreach (var w in wards)
@@ -219,7 +219,7 @@
 					</select>
 				</div>
 				<div class="col-md-2">
-					<label class="form-label mb-1 fw-semibold" style="font-size:.78rem">Room Number</label>
+					<label class="form-label mb-1 fw-semibold" style="font-size:.78rem" for="filterRoom">Room Number</label>
 					<select id="filterRoom" class="form-select form-select-sm">
 						<option value="">All Rooms</option>
 					</select>
@@ -318,7 +318,7 @@
 					</div>
 					<p>Assigning bed: <strong id="assignBedNumber"></strong> <span class="text-muted small" id="assignBedStatus"></span></p>
 					<div class="mb-3">
-						<label class="form-label fw-bold">Select Patient</label>
+						<label class="form-label fw-bold" for="assignPatientId">Select Patient</label>
 						<select name="patientId" id="assignPatientId" class="form-select" required>
 							<option value="">— Choose a patient —</option>
 							@foreach (dynamic pt in patients)
@@ -378,7 +378,7 @@
 				<div class="modal-body">
 					<p>Transfer patient from bed: <strong id="transferFromBedNumber"></strong></p>
 					<div class="mb-3">
-						<label class="form-label fw-bold">Target Bed (Available only)</label>
+						<label class="form-label fw-bold" for="transferToBedId">Target Bed (Available only)</label>
 						<select name="toBedId" id="transferToBedId" class="form-select" required>
 							<option value="">— Choose target bed —</option>
 							@foreach (var bed in Model.Where(b => b.Status == "Available"))

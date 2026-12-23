@@ -25,10 +25,10 @@
             <form method="post" asp-action="AddComplaint" class="row g-3 align-items-end">
                 @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="StatusFilter" />
-                <div class="col-md-3"><label class="form-label">Name</label><input asp-for="NewComplaint.ComplainantName" class="form-control" required /></div>
-                <div class="col-md-2"><label class="form-label">Phone</label><input asp-for="NewComplaint.Phone" class="form-control" /></div>
-                <div class="col-md-3"><label class="form-label">Subject</label><input asp-for="NewComplaint.Subject" class="form-control" required /></div>
-                <div class="col-md-3"><label class="form-label">Description</label><input asp-for="NewComplaint.Description" class="form-control" /></div>
+                <div class="col-md-3"><label class="form-label" asp-for="NewComplaint.ComplainantName">Name</label><input asp-for="NewComplaint.ComplainantName" class="form-control" required /></div>
+                <div class="col-md-2"><label class="form-label" asp-for="NewComplaint.Phone">Phone</label><input asp-for="NewComplaint.Phone" class="form-control" /></div>
+                <div class="col-md-3"><label class="form-label" asp-for="NewComplaint.Subject">Subject</label><input asp-for="NewComplaint.Subject" class="form-control" required /></div>
+                <div class="col-md-3"><label class="form-label" asp-for="NewComplaint.Description">Description</label><input asp-for="NewComplaint.Description" class="form-control" /></div>
                 <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">Add</button></div>
             </form>
         </div>
@@ -53,13 +53,13 @@
                                     <form method="post" asp-action="UpdateComplaintStatus" class="d-grid gap-1">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@c.Id" />
-                                        <select name="status" class="form-select form-select-sm">
+                                        <select aria-label="Open" name="status" class="form-select form-select-sm">
                                             <option selected="@(c.Status == "Open")">Open</option>
                                             <option selected="@(c.Status == "InProgress")">InProgress</option>
                                             <option selected="@(c.Status == "Resolved")">Resolved</option>
                                             <option selected="@(c.Status == "Closed")">Closed</option>
                                         </select>
-                                        <input type="text" name="resolutionNotes" class="form-control form-control-sm" placeholder="Resolution notes" />
+                                        <input aria-label="Resolution notes" type="text" name="resolutionNotes" class="form-control form-control-sm" placeholder="Resolution notes" />
                                         <button class="btn btn-sm btn-primary" type="submit">Save</button>
                                     </form>
                                 </td>

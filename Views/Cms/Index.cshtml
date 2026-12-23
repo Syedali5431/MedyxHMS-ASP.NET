@@ -36,14 +36,14 @@
     <!-- Filters -->
     <form method="get" class="row g-2 mb-4">
         <div class="col-md-3">
-            <select name="status" class="form-select form-select-sm">
+            <select aria-label="All Statuses" name="status" class="form-select form-select-sm">
                 <option value="">All Statuses</option>
                 <option value="Published" selected="@(Model.StatusFilter == "Published")">Published</option>
                 <option value="Draft" selected="@(Model.StatusFilter == "Draft")">Draft</option>
             </select>
         </div>
         <div class="col-md-4">
-            <input type="text" name="search" value="@Model.SearchTerm" class="form-control form-control-sm" placeholder="Search title or slug..." />
+            <input aria-label="Search title or slug" type="text" name="search" value="@Model.SearchTerm" class="form-control form-control-sm" placeholder="Search title or slug..." />
         </div>
         <div class="col-auto">
             <button type="submit" class="btn btn-secondary btn-sm">Filter</button>

@@ -15,9 +15,9 @@
     {
         <details class="card shadow-sm mb-3"><summary class="card-header fw-semibold">Amend this note</summary><div class="card-body">
             <form method="post" asp-action="AmendNote" asp-route-id="@n.Id">
-                <label class="form-label small">Title</label><input name="title" value="@n.Title" required maxlength="200" class="form-control mb-2" />
-                <label class="form-label small">Note</label><textarea name="body" rows="8" required maxlength="20000" class="form-control mb-2">@n.Body</textarea>
-                <label class="form-label small">Why are you changing it?</label><input name="reason" required maxlength="300" class="form-control mb-3" />
+                <label class="form-label small" for="clinicalchartn-title-1">Title</label><input id="clinicalchartn-title-1" name="title" value="@n.Title" required maxlength="200" class="form-control mb-2" />
+                <label class="form-label small" for="clinicalchartn-body-2">Note</label><textarea id="clinicalchartn-body-2" name="body" rows="8" required maxlength="20000" class="form-control mb-2">@n.Body</textarea>
+                <label class="form-label small" for="clinicalchartn-reason-3">Why are you changing it?</label><input id="clinicalchartn-reason-3" name="reason" required maxlength="300" class="form-control mb-3" />
                 <button class="btn btn-primary" type="submit">Save new version</button>
             </form></div></details>
     }

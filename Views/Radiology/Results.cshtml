@@ -125,14 +125,14 @@
                                         }
                                     </td>
                                     <td>
-                                        <a href="@Url.Action("ResultDetails", "Radiology", new { id = result.Id })" class="btn btn-sm btn-info">
+                                        <a aria-label="View" title="View" href="@Url.Action("ResultDetails", "Radiology", new { id = result.Id })" class="btn btn-sm btn-info">
                                             <i class="fas fa-eye"></i>
                                         </a>
-                                        <a href="@Url.Action("EditResult", "Radiology", new { id = result.Id })" class="btn btn-sm btn-warning">
+                                        <a aria-label="Edit" title="Edit" href="@Url.Action("EditResult", "Radiology", new { id = result.Id })" class="btn btn-sm btn-warning">
                                             <i class="fas fa-edit"></i>
                                         </a>
                                         <form asp-antiforgery="true" method="post" action="@Url.Action("DeleteResult", "Radiology", new { id = result.Id })" style="display:inline;">
-                                            <button type="submit" class="btn btn-sm btn-danger" data-confirm="Are you sure?">
+                                            <button aria-label="Delete" title="Delete" type="submit" class="btn btn-sm btn-danger" data-confirm="Are you sure?">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </form>

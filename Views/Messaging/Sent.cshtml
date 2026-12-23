@@ -57,7 +57,7 @@
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@m.Id" />
                                     <input type="hidden" name="folder" value="sent" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Delete?">
+                                    <button aria-label="Delete" title="Delete" type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Delete?">
                                         <i class="fas fa-trash-alt"></i>
                                     </button>
                                 </form>

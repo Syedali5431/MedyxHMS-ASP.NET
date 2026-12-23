@@ -9,16 +9,16 @@
             <form asp-action="Upload" method="post" enctype="multipart/form-data">
                 @Html.AntiForgeryToken()
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
-                    <input name="Title" class="form-control" required />
+                    <label class="form-label fw-semibold" for="downloadcenter-Title-1">Title <span class="text-danger">*</span></label>
+                    <input id="downloadcenter-Title-1" name="Title" class="form-control" required />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Description</label>
-                    <textarea name="Description" class="form-control" rows="2"></textarea>
+                    <label class="form-label fw-semibold" for="downloadcenter-Description-2">Description</label>
+                    <textarea id="downloadcenter-Description-2" name="Description" class="form-control" rows="2"></textarea>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Category</label>
-                    <select name="Category" class="form-select">
+                    <label class="form-label fw-semibold" for="downloadcenter-Category-3">Category</label>
+                    <select id="downloadcenter-Category-3" name="Category" class="form-select">
                         <option>Form</option>
                         <option>Policy</option>
                         <option>SOP</option>
@@ -32,8 +32,8 @@
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">File <span class="text-danger">*</span></label>
-                    <input type="file" name="file" class="form-control" required
+                    <label class="form-label fw-semibold" for="downloadcenter-file-4">File <span class="text-danger">*</span></label>
+                    <input id="downloadcenter-file-4" type="file" name="file" class="form-control" required
                            accept=".pdf,.docx,.xlsx,.doc,.xls,.txt,.png,.jpg" />
                     <small class="text-muted">Allowed: PDF, Word, Excel, TXT, PNG, JPG</small>
                 </div>

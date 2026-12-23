@@ -36,4 +36,12 @@
         if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) return stop(e);
         if (form.dataset.busy) { const button = form.querySelector('button'); if (button) { button.disabled = true; button.innerText = form.dataset.busy; } }
     }, true);
+
+    // Wide tables that scroll can also be reached and scrolled with the keyboard.
+    function reachable() {
+        for (const box of document.querySelectorAll('.table-responsive, .overflow-auto')) {
+            if (box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1) { if (!box.hasAttribute('tabindex')) { box.tabIndex = 0; if (!box.hasAttribute('role')) { box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Table, scroll to see more'); } } }
+        }
+    }
+    window.addEventListener('load', reachable); window.addEventListener('resize', reachable);
 })();

@@ -17,7 +17,7 @@
 
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label">Patient</label>
+                        <label class="form-label" asp-for="PatientId">Patient</label>
                         <select asp-for="PatientId" class="form-select" required>
                             <option value="">Select patient</option>
                             @foreach (var p in (IEnumerable<Patient>)ViewBag.Patients)

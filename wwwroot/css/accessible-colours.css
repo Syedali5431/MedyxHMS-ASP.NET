@@ -1,0 +1,14 @@
+/* Colours of Bootstrap that are too light to read (WCAG 2.2 asks for 4.5 : 1). The staff pages take the colours worked out
+   for the chosen theme (ThemePalette); the patient portal and the public site have no theme and use the value after the comma. */
+.badge.bg-warning, .badge.bg-info, .badge.badge-warning, .badge.badge-info { color: #212529 !important; }
+.badge.bg-success, .badge.badge-success { background-color: #146c43 !important; }
+.badge.bg-secondary, .badge.badge-secondary { background-color: #565e64 !important; color: #fff !important; }
+.badge.bg-danger, .badge.badge-danger { background-color: #b02a37 !important; }
+.btn-outline-primary:not(:hover, .active, :active, .show) { color: var(--hms-primary-text, #0a4fc0); }
+.btn-outline-danger:not(:hover, .active, :active, .show) { color: var(--hms-danger-text, #b02a37); }
+.btn-outline-success:not(:hover, .active, :active, .show) { color: var(--hms-success-text, #146c43); }
+.btn-outline-warning:not(:hover, .active, :active, .show) { color: var(--hms-warning-text, #7a4f00); border-color: var(--hms-warning-text, #a06b00); }
+.btn-outline-info:not(:hover, .active, :active, .show) { color: var(--hms-info-text, #055160); border-color: var(--hms-info-text, #087990); }
+.btn-outline-secondary:not(:hover, .active, :active, .show) { color: var(--hms-text-muted, #565e64); }
+.btn-info, .btn-warning { color: #212529; }
+.alert code { color: #8a1c57; }

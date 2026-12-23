@@ -14,7 +14,7 @@
     @* Blood Group Filter *@
     <form method="get" asp-action="Index" class="row g-2 mb-3">
         <div class="col-auto">
-            <select name="bloodGroup" class="form-select form-select-sm" data-do="submit" data-on="change">
+            <select aria-label="All Blood Groups" name="bloodGroup" class="form-select form-select-sm" data-do="submit" data-on="change">
                 <option value="">All Blood Groups</option>
                 @foreach (var bg in new[] { "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-" })
                 {

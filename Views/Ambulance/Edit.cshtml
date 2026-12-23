@@ -12,17 +12,17 @@
                 <div asp-validation-summary="All" class="text-danger mb-3"></div>
                 <input type="hidden" asp-for="Id" />
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Vehicle Number</label>
+                    <label class="form-label fw-semibold" asp-for="VehicleNumber">Vehicle Number</label>
                     <input asp-for="VehicleNumber" class="form-control" />
                     <span asp-validation-for="VehicleNumber" class="text-danger small"></span>
                 </div>
                 <div class="row g-3 mb-3">
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Model</label>
+                        <label class="form-label fw-semibold" asp-for="Model">Model</label>
                         <input asp-for="Model" class="form-control" />
                     </div>
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Status</label>
+                        <label class="form-label fw-semibold" asp-for="Status">Status</label>
                         <select asp-for="Status" class="form-select">
                             <option>Available</option>
                             <option>Dispatched</option>
@@ -32,16 +32,16 @@
                 </div>
                 <div class="row g-3 mb-3">
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Driver Name</label>
+                        <label class="form-label fw-semibold" asp-for="DriverName">Driver Name</label>
                         <input asp-for="DriverName" class="form-control" />
                     </div>
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Driver Contact</label>
+                        <label class="form-label fw-semibold" asp-for="DriverContact">Driver Contact</label>
                         <input asp-for="DriverContact" class="form-control" />
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Notes</label>
+                    <label class="form-label fw-semibold" asp-for="Notes">Notes</label>
                     <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
                 </div>
                 <div class="d-flex gap-2">

@@ -29,13 +29,13 @@
                         <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
                         <div class="mb-3">
-                            <label asp-for="Title" class="form-label fw-semibold"></label>
+                            <label for="titleInput" asp-for="Title" class="form-label fw-semibold"></label>
                             <input asp-for="Title" class="form-control" id="titleInput" placeholder="Notice Title" />
                             <span asp-validation-for="Title" class="text-danger small"></span>
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="Slug" class="form-label fw-semibold">
+                            <label for="slugInput" asp-for="Slug" class="form-label fw-semibold">
                                 Slug
                                 <small class="text-muted fw-normal">(URL identifier)</small>
                             </label>

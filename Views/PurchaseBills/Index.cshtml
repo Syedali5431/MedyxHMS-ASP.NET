@@ -25,19 +25,19 @@
 
     <form method="get" class="row g-2 mb-3">
         <div class="col-sm-3">
-            <select name="vendorId" class="form-select form-select-sm">
+            <select aria-label="All vendors" name="vendorId" class="form-select form-select-sm">
                 <option value="">All vendors</option>
                 @foreach (var v in vendors) { <option value="@v.Id" selected="@(ViewBag.VendorId == v.Id)">@v.Name</option> }
             </select>
         </div>
         <div class="col-sm-3">
-            <select name="status" class="form-select form-select-sm">
+            <select aria-label="All statuses" name="status" class="form-select form-select-sm">
                 <option value="">All statuses</option>
                 @foreach (var s in new[] { "Draft", "Submitted", "Approved", "Rejected", "Received", "Cancelled" }) { <option value="@s" selected="@(ViewBag.Status == s)">@s</option> }
             </select>
         </div>
         <div class="col-sm-3">
-            <select name="payment" class="form-select form-select-sm">
+            <select aria-label="Any payment status" name="payment" class="form-select form-select-sm">
                 <option value="">Any payment status</option>
                 @foreach (var s in new[] { "Unpaid", "Partially paid", "Paid" }) { <option value="@s" selected="@(ViewBag.Payment == s)">@s</option> }
             </select>

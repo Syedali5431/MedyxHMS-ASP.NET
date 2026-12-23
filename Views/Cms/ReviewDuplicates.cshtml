@@ -129,7 +129,7 @@
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@request.Id" />
                                         <input type="hidden" name="returnToDuplicateReview" value="true" />
-                                        <textarea name="adminNotes" rows="2" class="form-control form-control-sm" maxlength="300" placeholder="Add review note (optional)">@request.AdminNotes</textarea>
+                                        <textarea aria-label="Add review note (optional)" name="adminNotes" rows="2" class="form-control form-control-sm" maxlength="300" placeholder="Add review note (optional)">@request.AdminNotes</textarea>
                                         <div class="d-flex gap-1">
                                             <button type="submit" name="status" value="Confirmed" class="btn btn-success btn-sm">Confirm</button>
                                             <button type="submit" name="status" value="Cancelled" class="btn btn-danger btn-sm">Cancel</button>

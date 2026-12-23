@@ -1,0 +1,33 @@
+// Answer times of the server on a large synthetic database (never on the live system).
+//   MEDYX_URL=http://localhost:5601 node performance.js scan        every page once; the slow ones are listed
+//   ... node performance.js                                        the main pages ten times, then many people at the same time
+const fs = require('fs'), path = require('path');
+const { base, open, signIn, finish, check } = require('./common');
+const MAIN = { admin: { dashboard: '/Home/Index', 'patient list': '/Patient', 'patient search': '/Patient?searchTerm=Lena', 'staff help search (Ctrl K)': '/Search/Find?q=PF123', appointments: '/Appointment', calendar: '/Appointment/Calendar', 'bills': '/Billing', 'laboratory results': '/Lab/Results', 'audit log': '/Audit', 'audit file': '/Audit?export=csv', 'reports': '/Reports', inventory: '/Inventory' }, patient: { 'patient portal': '/PatientPortal/Dashboard' } };
+const LIMIT = 1000, mode = process.argv[2] || 'main', quantile = (a, q) => a.sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * q))];
+(async () => {
+  const browser = await open(), out = { at: new Date().toISOString(), mode, rows: [] };
+  const time = async (page, url) => { const t = performance.now(); const r = await page.request.get(base + url, { timeout: 60000, maxRedirects: 5 }).catch(e => ({ status: () => 0, url: () => '', body: async () => Buffer.alloc(0) })); const size = (await r.body()).length;
+    // A refusal answers quickly: it must not count as a fast page.
+    const elsewhere = /LicenseExpired|AccessDenied|Account\/Login/.exec(r.url()); return { ms: performance.now() - t, status: elsewhere ? elsewhere[0] : r.status(), size }; };
+  if (mode === 'scan') {
+    const pages = JSON.parse(fs.readFileSync(path.join(__dirname, '../../Help/pages.json'), 'utf8')).map(p => p.url);
+    for (const role of ['admin', 'patient']) { const page = await signIn(browser, role); for (const url of pages.filter(u => u.startsWith('/PatientPortal') === (role === 'patient'))) { const r = await time(page, url); if (r.status === 404 || r.status === 400) continue; if (r.status === 'LicenseExpired' || r.status === 429) throw new Error(url + ': ' + r.status); out.rows.push({ url, ...r }); } }
+    for (const r of out.rows.sort((a, b) => b.ms - a.ms).filter(r => r.ms > 400 || r.size > 1.5e6 || r.status >= 500 || !r.status)) console.log(`${Math.round(r.ms)} ms  ${(r.size / 1024).toFixed(0)} KB  ${r.status}  ${r.url}`);
+    check(`none of ${out.rows.length} pages needs more than ${LIMIT} ms`, out.rows.every(r => r.ms < LIMIT), `${out.rows.filter(r => r.ms >= LIMIT).length} pages`);
+  } else {
+    const login = []; let admin; for (let i = 0; i < 3; i++) { const t = performance.now(); admin = await signIn(browser, 'admin'); login.push(performance.now() - t); }
+    console.log(`sign-in with the browser: ${Math.round(quantile(login, .5))} ms`); out.login = login;
+    for (const [role, list] of Object.entries(MAIN)) { const page = role === 'admin' ? admin : await signIn(browser, role); for (const [name, url] of Object.entries(list)) { const all = []; let last; for (let i = 0; i < 11; i++) { last = await time(page, url); if (i) all.push(last.ms); } const row = { name, url, status: last.status, median: Math.round(quantile(all, .5)), p95: Math.round(quantile(all, .95)), kb: Math.round(last.size / 1024) }; out.rows.push(row); console.log(`${name.padEnd(28)} ${String(row.median).padStart(6)} ms  p95 ${String(row.p95).padStart(6)} ms  ${row.kb} KB  ${row.status}`); } }
+    const team = []; for (const role of ['admin', 'superadmin', 'doctor', 'nurse', 'receptionist', 'accountant', 'pharmacist', 'lab', 'radiologist']) { const page = role === 'admin' ? admin : await signIn(browser, role), urls = []; for (const u of [...Object.values(MAIN.admin).filter(u => !/export/.test(u)), '/OPD', '/IPD', '/Prescription', '/BedFlow', '/Pharmacy', '/Radiology/Results', '/Emar', '/Messaging']) if ((await time(page, u)).status === 200) urls.push(u); team.push([page, urls]); }
+    for (const people of [10, 25, 50]) {
+      // Everybody opens one page after the other without a pause: far more than people at desks do. Several accounts, because
+      // each person may ask for the same page only 100 times a minute.
+      const all = []; let bad = 0; const end = performance.now() + 12000;
+      await Promise.all(Array.from({ length: people }, async (_, i) => { const [page, urls] = team[i % team.length]; for (let n = i; performance.now() < end; n++) { const r = await time(page, urls[n % urls.length]); all.push(r.ms); if (r.status !== 200) { bad++; out.bad = r.status; } } }));
+      const row = { people, perSecond: Math.round(all.length / 12), median: Math.round(quantile(all, .5)), p95: Math.round(quantile(all, .95)), bad }; out.rows.push(row); console.log(`${people} at the same time: ${row.perSecond} pages a second, median ${row.median} ms, p95 ${row.p95} ms, ${bad} refused${bad ? ' (' + out.bad + ')' : ''}`);
+    }
+    const slow = out.rows.filter(r => r.name && r.median >= LIMIT); check(`the main pages answer within ${LIMIT} ms`, !slow.length, slow.map(r => r.name).join(', '));
+  }
+  fs.writeFileSync(path.join(__dirname, 'results', `performance-${mode}${process.env.TAG || ''}.json`), JSON.stringify(out, null, 1)); await browser.close(); finish('performance');
+})().catch(e => { console.error(e); process.exit(1); });

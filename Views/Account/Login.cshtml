@@ -26,14 +26,14 @@
                     @* Step 1: credentials. An account with one hospital is signed in straight after this step. *@
                     <div id="credentialsStep">
                         <div class="mb-3">
-                            <label asp-for="Email" class="form-label fw-semibold"></label>
+                            <label for="emailInput" asp-for="Email" class="form-label fw-semibold"></label>
                             <input asp-for="Email" class="form-control" placeholder="Email, Username, or Employee ID"
                                    autocomplete="username" id="emailInput" />
                             <span asp-validation-for="Email" class="text-danger small"></span>
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="Password" class="form-label fw-semibold"></label>
+                            <label for="passwordInput" asp-for="Password" class="form-label fw-semibold"></label>
                             <div class="input-group">
                                 <input asp-for="Password" class="form-control" id="passwordInput"
                                        autocomplete="current-password" />

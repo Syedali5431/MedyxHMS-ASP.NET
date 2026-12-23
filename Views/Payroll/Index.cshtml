@@ -29,12 +29,12 @@
         <div class="card-body">
             <form method="get" asp-action="Index" class="row g-3 align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label">Month</label>
-                    <input type="month" name="month" value="@Model.SelectedMonth.ToString("yyyy-MM")" class="form-control" />
+                    <label class="form-label" for="payrollindex-month-1">Month</label>
+                    <input id="payrollindex-month-1" type="month" name="month" value="@Model.SelectedMonth.ToString("yyyy-MM")" class="form-control" />
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Staff</label>
-                    <select name="staffId" class="form-select">
+                    <label class="form-label" for="payrollindex-staffId-2">Staff</label>
+                    <select id="payrollindex-staffId-2" name="staffId" class="form-select">
                         <option value="">All staff</option>
                         @foreach (var s in Model.StaffOptions)
                         {
@@ -88,8 +88,8 @@
                                         <form method="post" asp-action="MarkPaid" class="d-grid gap-1">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@item.Id" />
-                                            <input type="date" name="paymentDate" class="form-control form-control-sm" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
-                                            <input type="text" name="notes" class="form-control form-control-sm" placeholder="Notes" />
+                                            <input aria-label="Payment date" type="date" name="paymentDate" class="form-control form-control-sm" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                            <input aria-label="Notes" type="text" name="notes" class="form-control form-control-sm" placeholder="Notes" />
                                             <button class="btn btn-sm btn-success" type="submit">Mark Paid</button>
                                         </form>
                                     }

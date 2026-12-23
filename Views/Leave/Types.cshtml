@@ -26,19 +26,19 @@
                     <form method="post" asp-action="CreateType">
                         @Html.AntiForgeryToken()
                         <div class="mb-3">
-                            <label class="form-label">Name</label>
+                            <label class="form-label" asp-for="NewLeaveType.Name">Name</label>
                             <input asp-for="NewLeaveType.Name" class="form-control" required />
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Description</label>
+                            <label class="form-label" asp-for="NewLeaveType.Description">Description</label>
                             <input asp-for="NewLeaveType.Description" class="form-control" />
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Default Days Per Year</label>
+                            <label class="form-label" asp-for="NewLeaveType.DefaultDaysPerYear">Default Days Per Year</label>
                             <input asp-for="NewLeaveType.DefaultDaysPerYear" type="number" min="0" class="form-control" required />
                         </div>
                         <div class="form-check mb-3">
-                            <input asp-for="NewLeaveType.IsActive" class="form-check-input" />
+                            <input aria-label="Is active" asp-for="NewLeaveType.IsActive" class="form-check-input" />
                             <label class="form-check-label">Active</label>
                         </div>
                         <button class="btn btn-primary" type="submit">Create</button>

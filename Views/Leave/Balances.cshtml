@@ -14,12 +14,12 @@
         <div class="card-body">
             <form method="get" asp-action="Balances" class="row g-3 align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label">Year</label>
-                    <input type="number" class="form-control" name="year" value="@Model.Year" min="2000" max="2100" />
+                    <label class="form-label" for="leavebalances-year-1">Year</label>
+                    <input id="leavebalances-year-1" type="number" class="form-control" name="year" value="@Model.Year" min="2000" max="2100" />
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Staff</label>
-                    <select name="staffId" class="form-select">
+                    <label class="form-label" for="leavebalances-staffId-2">Staff</label>
+                    <select id="leavebalances-staffId-2" name="staffId" class="form-select">
                         <option value="">All staff</option>
                         @foreach (var s in Model.StaffOptions)
                         {

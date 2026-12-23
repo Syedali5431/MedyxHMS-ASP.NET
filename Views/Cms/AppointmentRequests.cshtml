@@ -20,7 +20,7 @@
     <!-- Filters -->
     <form method="get" class="row g-2 mb-4">
         <div class="col-md-2">
-            <select name="status" class="form-select form-select-sm">
+            <select aria-label="All Statuses" name="status" class="form-select form-select-sm">
                 <option value="">All Statuses</option>
                 <option value="Pending" selected="@(Model.StatusFilter == "Pending")">Pending</option>
                 <option value="Confirmed" selected="@(Model.StatusFilter == "Confirmed")">Confirmed</option>
@@ -28,7 +28,7 @@
             </select>
         </div>
         <div class="col-md-3">
-            <input type="text" name="search" value="@Model.SearchTerm"
+            <input aria-label="Patient, phone, or doctor" type="text" name="search" value="@Model.SearchTerm"
                    class="form-control form-control-sm" placeholder="Patient, phone, or doctor..." />
         </div>
         <div class="col-md-2">

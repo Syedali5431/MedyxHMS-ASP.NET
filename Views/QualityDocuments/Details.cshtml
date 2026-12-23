@@ -63,7 +63,7 @@
                                         <form asp-action="Decide" method="post" class="d-flex gap-1 flex-wrap">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="versionId" value="@v.Id" />
-                                            <input name="comments" class="form-control form-control-sm" placeholder="Comments (required to reject)" style="min-width:140px;flex:1" />
+                                            <input aria-label="Comments (required to reject)" name="comments" class="form-control form-control-sm" placeholder="Comments (required to reject)" style="min-width:140px;flex:1" />
                                             <button type="submit" name="approve" value="true" class="btn btn-sm btn-success">Approve</button>
                                             <button type="submit" name="approve" value="false" class="btn btn-sm btn-outline-danger">Reject</button>
                                         </form>
@@ -96,8 +96,8 @@
                         {
                             <form asp-action="UploadVersion" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
                                 @Html.AntiForgeryToken()
-                                <div class="col-md-5"><input type="file" name="file" class="form-control form-control-sm" /></div>
-                                <div class="col-md-5"><input name="changeSummary" class="form-control form-control-sm" placeholder="What changed?" /></div>
+                                <div class="col-md-5"><input aria-label="File" type="file" name="file" class="form-control form-control-sm" /></div>
+                                <div class="col-md-5"><input aria-label="What changed?" name="changeSummary" class="form-control form-control-sm" placeholder="What changed?" /></div>
                                 <div class="col-md-2"><button type="submit" class="btn btn-sm btn-primary w-100">Upload</button></div>
                             </form>
                         }
@@ -109,8 +109,8 @@
                     <div class="card-body">
                         <form asp-action="MarkObsolete" asp-route-id="@Model.Id" method="post" data-confirm="Withdraw this document? It stays in the system for the record.">
                             @Html.AntiForgeryToken()
-                            <label class="form-label small fw-semibold">Withdraw document</label>
-                            <input name="reason" class="form-control form-control-sm mb-2" placeholder="Reason" />
+                            <label class="form-label small fw-semibold" for="qualitydocumen-reason-1">Withdraw document</label>
+                            <input id="qualitydocumen-reason-1" name="reason" class="form-control form-control-sm mb-2" placeholder="Reason" />
                             <button type="submit" class="btn btn-sm btn-outline-dark">Mark obsolete</button>
                         </form>
                     </div>

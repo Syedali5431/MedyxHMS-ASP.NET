@@ -123,7 +123,7 @@
                                                     <button type="submit" class="btn btn-sm btn-outline-secondary" formaction="@Url.Action("TestConnection", new { id = p.Id })" formnovalidate title="Check that the printer answers on the network (prints nothing)"><i class="fas fa-plug me-1"></i>Test connection</button>
                                                     <button type="submit" class="btn btn-sm btn-outline-success" formaction="@Url.Action("TestPrint", new { id = p.Id })" formnovalidate title="Print a test page"><i class="fas fa-print me-1"></i>Test print</button>
                                                     <a asp-action="Printer" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit me-1"></i>Edit</a>
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger" formaction="@Url.Action("DeletePrinter", new { id = p.Id })" formnovalidate data-confirm="Remove the printer @p.Name?"><i class="fas fa-trash"></i></button>
+                                                    <button aria-label="Delete" title="Delete" type="submit" class="btn btn-sm btn-outline-danger" formaction="@Url.Action("DeletePrinter", new { id = p.Id })" formnovalidate data-confirm="Remove the printer @p.Name?"><i class="fas fa-trash"></i></button>
                                                 </div>
                                             }
                                             else

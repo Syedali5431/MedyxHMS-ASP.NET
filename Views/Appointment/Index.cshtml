@@ -129,13 +129,13 @@
         <div class="card-header py-3">
             <form method="get" class="row align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label">Search</label>
-                    <input type="text" name="searchTerm" value="@Model.SearchTerm"
+                    <label class="form-label" for="appointmentind-searchTerm-1">Search</label>
+                    <input id="appointmentind-searchTerm-1" type="text" name="searchTerm" value="@Model.SearchTerm"
                            class="form-control" placeholder="Patient name, ID, or doctor...">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Status</label>
-                    <select name="statusFilter" class="form-control">
+                    <label class="form-label" for="appointmentind-statusFilter-2">Status</label>
+                    <select id="appointmentind-statusFilter-2" name="statusFilter" class="form-control">
                         @foreach (var status in Model.StatusOptions)
                         {
                             <option value="@status" selected="@(Model.StatusFilter == status)">@status</option>
@@ -143,13 +143,13 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Date</label>
-                    <input type="date" name="dateFilter" value="@Model.DateFilter?.ToString("yyyy-MM-dd")"
+                    <label class="form-label" for="appointmentind-dateFilter-3">Date</label>
+                    <input id="appointmentind-dateFilter-3" type="date" name="dateFilter" value="@Model.DateFilter?.ToString("yyyy-MM-dd")"
                            class="form-control">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Doctor</label>
-                    <select name="doctorFilter" class="form-control">
+                    <label class="form-label" for="appointmentind-doctorFilter-4">Doctor</label>
+                    <select id="appointmentind-doctorFilter-4" name="doctorFilter" class="form-control">
                         <option value="">All Doctors</option>
                         @foreach (var doctor in Model.AvailableDoctors)
                         {

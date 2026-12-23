@@ -15,12 +15,12 @@
                     <form asp-action="ScheduleReport" method="post">
                         @Html.AntiForgeryToken()
                         <div class="mb-2">
-                            <label class="form-label">Report Name</label>
-                            <input name="ReportName" class="form-control" required />
+                            <label class="form-label" for="reportschedule-ReportName-1">Report Name</label>
+                            <input id="reportschedule-ReportName-1" name="ReportName" class="form-control" required />
                         </div>
                         <div class="mb-2">
-                            <label class="form-label">Report Type</label>
-                            <select name="ReportType" class="form-select" required>
+                            <label class="form-label" for="reportschedule-ReportType-2">Report Type</label>
+                            <select id="reportschedule-ReportType-2" name="ReportType" class="form-select" required>
                                 <option>Department</option>
                                 <option>Financial</option>
                                 <option>Occupancy</option>
@@ -29,8 +29,8 @@
                             </select>
                         </div>
                         <div class="mb-2">
-                            <label class="form-label">Recurrence</label>
-                            <select name="RecurrencePattern" class="form-select" required>
+                            <label class="form-label" for="reportschedule-RecurrencePattern-3">Recurrence</label>
+                            <select id="reportschedule-RecurrencePattern-3" name="RecurrencePattern" class="form-select" required>
                                 <option>Daily</option>
                                 <option>Weekly</option>
                                 <option>Monthly</option>
@@ -39,12 +39,12 @@
                             </select>
                         </div>
                         <div class="mb-2">
-                            <label class="form-label">Time of Day</label>
-                            <input name="TimeOfDay" type="time" value="08:00" class="form-control" required />
+                            <label class="form-label" for="reportschedule-TimeOfDay-4">Time of Day</label>
+                            <input id="reportschedule-TimeOfDay-4" name="TimeOfDay" type="time" value="08:00" class="form-control" required />
                         </div>
                         <div class="mb-2">
-                            <label class="form-label">Email Recipients</label>
-                            <input name="EmailRecipients" class="form-control" placeholder="a@x.com,b@y.com" />
+                            <label class="form-label" for="reportschedule-EmailRecipients-5">Email Recipients</label>
+                            <input id="reportschedule-EmailRecipients-5" name="EmailRecipients" class="form-control" placeholder="a@x.com,b@y.com" />
                             <div class="form-text">They get a notice that the report is ready, without figures. The PDF is kept under <a asp-action="GeneratedReports">Generated Reports</a>.</div>
                         </div>
                         <div class="form-check mb-3">
