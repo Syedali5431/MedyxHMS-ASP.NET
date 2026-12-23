@@ -139,7 +139,34 @@ namespace MedyxHMS.Controllers
             var study = await Db.ImagingStudies.AsNoTracking().FirstOrDefaultAsync(s => s.RadiologyResultId == id) ?? new ImagingStudy { RadiologyResultId = id };
             ViewBag.Study = study;
             ViewBag.ViewerUrl = await _operations.ViewerUrlAsync(study.StudyInstanceUid);
+            ViewBag.ShowSeries = study.StudyInstanceUid.Length > 0 && await HttpContext.RequestServices.GetRequiredService<Services.Integration.PacsService>().IsOnAsync();
             return View(result);
+        }
+
+        private async Task<string?> LinkedStudyAsync(int id)
+        {
+            var result = await Db.RadiologyResults.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
+            if (result == null) return null;
+            await _chart.RequireAccessAsync(result.PatientId);
+            var uid = await Db.ImagingStudies.AsNoTracking().Where(s => s.RadiologyResultId == id).Select(s => s.StudyInstanceUid).FirstOrDefaultAsync();
+            return string.IsNullOrEmpty(uid) ? null : uid;
+        }
+
+        /// <summary>The series of the linked study. Loaded after the page, so that a slow PACS does not hold it up.</summary>
+        [HttpGet]
+        public async Task<IActionResult> Series(int id, [FromServices] Services.Integration.PacsService pacs)
+        {
+            if (await LinkedStudyAsync(id) is not { } uid) return NotFound();
+            try { return PartialView("_Series", (id, await pacs.SeriesAsync(uid), "")); }
+            catch (ClinicalException ex) { return PartialView("_Series", (id, new List<Services.Integration.PacsSeries>(), ex.Message)); }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Preview(int id, string? series, [FromServices] Services.Integration.PacsService pacs)
+        {
+            if (!Services.Integration.PacsService.IsUid(series) || await LinkedStudyAsync(id) is not { } uid) return NotFound();
+            try { return await pacs.PreviewAsync(uid, series!) is { } picture ? File(picture.Content, picture.Type) : NotFound(); }
+            catch (ClinicalException) { return NotFound(); }
         }
 
         [HttpPost]

@@ -95,3 +95,11 @@
         }, 300);
     });
 })();
+
+// Parts that come from another system are loaded after the page.
+document.querySelectorAll('[data-load]').forEach(async function (box) {
+    try {
+        const reply = await fetch(box.dataset.load);
+        box.innerHTML = reply.ok ? await reply.text() : 'This part could not be loaded.';
+    } catch { box.textContent = 'This part could not be loaded.'; }
+});

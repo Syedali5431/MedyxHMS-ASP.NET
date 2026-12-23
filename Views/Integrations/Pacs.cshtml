@@ -1,0 +1,15 @@
+@{ ViewData["Title"] = "Image Archive"; var v = (Dictionary<string, string>)ViewBag.Values; string Of(string k) => v.GetValueOrDefault(k, ""); }
+<div class="container-fluid mt-3">
+    <h1 class="h4">Image archive (PACS)</h1>
+    <partial name="_Tabs" model="@("Pacs")" />
+    <p class="text-muted">The program finds the images of an examination in your PACS through DICOMweb by the order number, checks the patient number and shows small previews. The images stay in the PACS.</p>
+    <form method="post" asp-action="SavePacs" class="card shadow-sm mb-3"><div class="card-body row g-3">
+        <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="pe" name="enabled" value="true" checked="@(Of("Pacs:Enabled") == "true")" /><label class="form-check-label" for="pe">Connected</label></div></div>
+        <div class="col-md-6"><label class="form-label" for="pu">DICOMweb address</label><input id="pu" name="address" type="url" value="@Of("Pacs:DicomWebUrl")" maxlength="500" class="form-control" placeholder="https://pacs.example/dicom-web" /></div>
+        <div class="col-md-6"><label class="form-label" for="pv">Viewer address</label><input id="pv" name="viewer" value="@Of("Pacs:ViewerUrlTemplate")" maxlength="500" class="form-control" placeholder="https://viewer.example/viewer?StudyInstanceUIDs={StudyUid}" /></div>
+        <div class="col-md-3"><label class="form-label" for="ps">Sign-in</label><select id="ps" name="signIn" class="form-select">@foreach (var s in MedyxHMS.Services.Integration.PacsService.SignIns) { <option value="@s" selected="@(s == Of("Pacs:SignIn"))">@(s == "Basic" ? "User name and password" : s == "Bearer" ? "Access token" : "None")</option> }</select></div>
+        <div class="col-md-4"><label class="form-label" for="pn">User name</label><input id="pn" name="username" value="@Of("Pacs:Username")" maxlength="200" autocomplete="off" class="form-control" /></div>
+        <div class="col-md-5"><label class="form-label" for="pp">Password or token</label><input id="pp" name="password" type="password" maxlength="2000" autocomplete="new-password" class="form-control" placeholder="@(Of("Pacs:Password") == "" ? "" : "Saved. Leave empty to keep it")" /></div>
+        <div class="col-12"><button class="btn btn-primary" type="submit">Save</button></div></div></form>
+    <form method="post" asp-action="TestPacs"><button class="btn btn-outline-primary" type="submit">Test the connection</button></form>
+</div>

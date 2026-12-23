@@ -1,0 +1,7 @@
+@model (int Id, List<MedyxHMS.Services.Integration.PacsSeries> Series, string Problem)
+@if (Model.Problem != "") { <p class="text-warning-emphasis mb-0">@Model.Problem</p> }
+else if (Model.Series.Count == 0) { <p class="text-muted mb-0">The PACS has no images for this study yet.</p> }
+else {
+    <div class="d-flex flex-wrap gap-2">@foreach (var s in Model.Series) { var name = string.IsNullOrWhiteSpace(s.Description) ? "Series" : s.Description; <figure class="border rounded p-1 mb-0" style="width:140px"><img src="/Imaging/Preview/@Model.Id?series=@s.Uid" alt="Preview: @s.Modality @name" width="128" height="128" loading="lazy" style="object-fit:contain;background:#000" /><figcaption class="small">@s.Modality @name<br />@s.Images images</figcaption></figure> }</div>
+    <p class="small text-muted mt-1 mb-0">Previews for orientation only. Do not use them for a diagnosis.</p>
+}

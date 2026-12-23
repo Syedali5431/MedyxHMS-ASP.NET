@@ -1,0 +1,19 @@
+@model LabDevice
+@{ ViewData["Title"] = "Analyser"; var manage = User.IsInRole("Admin") || User.IsInRole("SuperAdmin"); var link = manage || User.IsInRole("Pathologist"); }
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between mb-3"><h1 class="h4">@Model.Name</h1><div><a class="btn btn-sm btn-outline-secondary" href="/LabDevices">All analysers</a> <a class="btn btn-sm btn-outline-primary" href="/LabDevices/Messages?deviceId=@Model.Id&amp;show=all">Messages</a></div></div>
+    @if (Model.Connection == LabDevice.Folder) { <div class="alert alert-info">The analyser or its computer puts finished files into the folder <code>analysers/@Model.Id/in</code> of the server's data folder. They are taken within 15 seconds.</div> }
+    @if (Model.Connection == LabDevice.Network) { <div class="alert alert-info">Set the analyser to send HL7 v2 over MLLP to port @Model.Port of this server. Only @Model.Address may connect. The connection is not encrypted: use a separate laboratory network.</div> }
+    @if (!string.IsNullOrEmpty(Model.LastProblem)) { <div class="alert alert-warning">Last problem, @ClinicalUi.When(Model.LastProblemAt): @Model.LastProblem</div> }
+    <h2 class="h5">Codes and tests</h2>
+    <p class="text-muted">Results with a code that is not in this list are refused.</p>
+    <div class="card shadow-sm table-responsive mb-3"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Code of the analyser</th><th>Our test</th><th>Unit</th><th>Linked by</th><th></th></tr></thead><tbody>
+        @foreach (var t in Model.Tests.OrderBy(t => t.DeviceCode)) { <tr><td><code>@t.DeviceCode</code></td><td>@t.LabTest.TestName</td><td>@(t.Unit == "" ? "none" : t.Unit)</td><td class="small">@t.ConfirmedBy, @ClinicalUi.Day(t.ConfirmedAt)</td><td>@if (link) { <form method="post" asp-action="UnlinkTest"><input type="hidden" name="id" value="@t.Id" /><button class="btn btn-sm btn-outline-danger" type="submit">Remove</button></form> }</td></tr> }
+        @if (Model.Tests.Count == 0) { <tr><td colspan="5" class="text-center text-muted py-3">No code is linked yet.</td></tr> }
+    </tbody></table></div>
+    @if (link) { <form method="post" asp-action="LinkTest" class="card card-body shadow-sm mb-4"><div class="row g-2 align-items-end"><input type="hidden" name="deviceId" value="@Model.Id" />
+        <div class="col-md-3"><label class="form-label" for="lc">Code of the analyser</label><input id="lc" name="code" required maxlength="60" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label" for="lt">Our test</label><select id="lt" name="testId" required class="form-select"><option value="">Choose…</option>@foreach (var t in (List<LabTest>)ViewBag.Tests) { <option value="@t.Id">@t.TestName @(string.IsNullOrEmpty(t.Unit) ? "" : $"({t.Unit})")</option> }</select></div>
+        <div class="col-md-3"><label class="form-label" for="lu">Unit the analyser sends</label><input id="lu" name="unit" maxlength="40" class="form-control" placeholder="Empty: unit of the test" /></div><div class="col-md-2"><button class="btn btn-primary" type="submit">Link</button></div></div></form> }
+    @if (manage) { <h2 class="h5">Set-up</h2><div class="card shadow-sm"><partial name="_Device" model="Model" /></div> }
+</div>

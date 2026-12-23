@@ -19,5 +19,11 @@ Branch `feature/v2.1-remaining-features`. Updated after each stage.
 - **Faults found on the way and fixed:** people signing in at the same moment could get an error page (database deadlock in `ConcurrentSessionService`); one person signing in on two devices at once could too (`AccountController`). Test: `tests/browser/sign-in-together.js`, 0 of 3 rounds before, all after.
 - **Open:** AU Core conformance, SMART App Launch, partner agreements.
 
+## Stage 4: laboratory analysers and PACS (done with simulated equipment)
+- **Work:** message queue for HL7 v2, ASTM and CSV; network listener, folders, upload; code links, retry, list of open messages. PACS sign-in, patient check, series and previews.
+- **Files:** `Services/Integration/AnalyserFormats.cs`, `LabDeviceService.cs`, `LabDeviceListener.cs`, `PacsService.cs`, `Controllers/Integration/LabDevicesController.cs`, `Views/LabDevices`, `Views/Integrations/Pacs.cshtml`. 4 new tables.
+- **Tests:** [DIAGNOSTIC_INTEGRATION_TESTS.md](testing/DIAGNOSTIC_INTEGRATION_TESTS.md).
+- **Open:** real equipment, live ASTM, vendor protocols, DICOM modality worklist.
+
 ## Next
-Stage 4: laboratory analysers and DICOM.
+Stage 5: telemedicine.

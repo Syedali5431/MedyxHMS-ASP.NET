@@ -1,0 +1,14 @@
+@model LabDeviceMessage
+@{ ViewData["Title"] = "Analyser Message"; var open = Model.Status is LabDeviceMessage.Waiting or LabDeviceMessage.Failed; }
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between mb-2"><h1 class="h4">Message of @Model.LabDevice.Name @ClinicalUi.Badge(Model.Status)</h1><a class="btn btn-sm btn-outline-secondary" href="/LabDevices/Messages">Messages</a></div>
+    <p class="text-muted">Received @ClinicalUi.When(Model.ReceivedAt) by @Model.Source.ToLowerInvariant()@(Model.ControlId == "" ? "" : ", number " + Model.ControlId)@(Model.Repeats > 0 ? $", sent {Model.Repeats + 1} times" : "").@if (Model.HandledAt != null) { <text> Closed by @Model.HandledBy, @ClinicalUi.When(Model.HandledAt).</text> }</p>
+    @if (Model.Problem != "") { <div class="alert alert-warning">@Model.Problem</div> }
+    <div class="card shadow-sm table-responsive mb-3"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Sample</th><th>Code</th><th>Value</th><th>Flag</th><th>Measured</th><th>Status</th><th>Reason</th><th></th></tr></thead><tbody>
+        @foreach (var r in Model.Results.OrderBy(r => r.Position)) { <tr><td>@r.SampleId</td><td><code>@r.DeviceCode</code></td><td>@r.Value @r.Unit</td><td>@r.Flag</td><td>@ClinicalUi.When(r.MeasuredAt)</td><td>@ClinicalUi.Badge(r.Status == LabDeviceResult.Imported ? "Done" : r.Status)</td><td class="small">@r.Reason</td><td>@if (r.LabResultId != null) { <a class="btn btn-sm btn-outline-primary" href="/Lab/ResultDetails/@r.LabResultId">Check result</a> }</td></tr> }
+        @if (Model.Results.Count == 0) { <tr><td colspan="8" class="text-center text-muted py-3">The message could not be read.</td></tr> }
+    </tbody></table></div>
+    @if (open) { <div class="d-flex gap-2 flex-wrap mb-3">@if (Model.Results.Count > 0) { <form method="post" asp-action="Retry"><input type="hidden" name="id" value="@Model.Id" /><button class="btn btn-primary" type="submit">Try again now</button></form> }
+        <form method="post" asp-action="Dismiss" class="d-flex gap-2"><input type="hidden" name="id" value="@Model.Id" /><input name="reason" required maxlength="300" class="form-control" placeholder="Reason, for example: entered by hand" aria-label="Reason" /><button class="btn btn-outline-secondary" type="submit">Dismiss</button></form></div> }
+    <details><summary>Message as received</summary><pre class="border rounded p-2 mt-2 small" style="white-space:pre-wrap">@Model.Content.Replace("\r\n", "\n").Replace('\r', '\n')</pre></details>
+</div>

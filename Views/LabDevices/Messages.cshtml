@@ -1,0 +1,11 @@
+@model List<LabDeviceMessage>
+@{ ViewData["Title"] = "Analyser Messages"; string show = ViewBag.Show; int? deviceId = ViewBag.DeviceId; }
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between mb-3"><h1 class="h4">Analyser messages</h1><a class="btn btn-sm btn-outline-secondary" href="/LabDevices">Analysers</a></div>
+    <form method="get" class="row g-2 mb-3"><div class="col-md-4"><select name="deviceId" class="form-select" aria-label="Analyser"><option value="">All analysers</option>@foreach (var d in (List<LabDevice>)ViewBag.Devices) { <option value="@d.Id" selected="@(d.Id == deviceId)">@d.Name</option> }</select></div>
+        <div class="col-md-3"><select name="show" class="form-select" aria-label="Which messages"><option value="open" selected="@(show == "open")">Needs attention</option><option value="all" selected="@(show == "all")">All messages</option></select></div><div class="col-auto"><button class="btn btn-outline-primary" type="submit">Show</button></div></form>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Received</th><th>Analyser</th><th>Results</th><th>Status</th><th>Details</th><th></th></tr></thead><tbody>
+        @foreach (var m in Model) { <tr><td>@ClinicalUi.When(m.ReceivedAt)@if (m.Repeats > 0) { <div class="small text-muted">sent @(m.Repeats + 1) times</div> }</td><td>@m.LabDevice.Name</td><td>@m.Results.Count(r => r.Status == LabDeviceResult.Imported) of @m.Results.Count entered</td><td>@ClinicalUi.Badge(m.Status)</td><td class="small">@m.Problem@if (m.NextAttemptAt != null) { <div class="text-muted">Tried again @ClinicalUi.When(m.NextAttemptAt)</div> }</td><td><a class="btn btn-sm btn-outline-primary" href="/LabDevices/Message/@m.Id">Open</a></td></tr> }
+        @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">@(show == "open" ? "Nothing needs attention." : "No messages.")</td></tr> }
+    </tbody></table></div>
+</div>

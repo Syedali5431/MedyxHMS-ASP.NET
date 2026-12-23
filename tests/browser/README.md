@@ -22,6 +22,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `operations.js` | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, specialist cases, and the discharge of that patient. Run `clinical.js` before it |
 | `medication-safety.js` | Reference data, allergy verification, two people recording the same dose at once. Run `clinical.js` before it |
 | `fhir.js` | The FHIR interface over HTTP. Run `clinical.js` before it |
+| `diagnostics.js` | A simulated analyser (HL7 over the network) and a simulated PACS |
 | `sign-in-together.js` | Ten people sign in at the same moment, one person on four devices. Run it alone: it is heavy |
 | `pages.js` | Every page of every role opens without errors |
 | `security.js` | Closed pages, other people's records, files, uploads, forged forms and payments, lockout |

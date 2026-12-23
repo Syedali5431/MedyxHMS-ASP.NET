@@ -59,6 +59,40 @@ namespace MedyxHMS.Controllers.Integration
             return View("FhirSecret", client);
         }
 
+        // ── Image archive ────────────────────────────────────────
+        private static readonly string[] PacsKeys = { "Pacs:Enabled", "Pacs:DicomWebUrl", "Pacs:ViewerUrlTemplate", "Pacs:SignIn", "Pacs:Username", "Pacs:Password" };
+
+        [HttpGet]
+        public async Task<IActionResult> Pacs()
+        {
+            var values = await Db.Settings.AsNoTracking().Where(s => PacsKeys.Contains(s.Key)).ToDictionaryAsync(s => s.Key, s => s.Value ?? "");
+            // The page learns only whether a password is saved.
+            values["Pacs:Password"] = string.IsNullOrEmpty(values.GetValueOrDefault("Pacs:Password")) ? "" : "saved";
+            ViewBag.Values = values;
+            return View();
+        }
+
+        [HttpPost]
+        public Task<IActionResult> SavePacs(bool enabled, string? address, string? viewer, string? signIn, string? username, string? password) => Do(async () =>
+        {
+            static bool IsWeb(string? url) => Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme is "https" or "http" && u.UserInfo.Length == 0;
+            var mode = ClinicalStore.OneOf(signIn, "Sign-in", PacsService.SignIns);
+            if (enabled && !IsWeb(address)) throw new ClinicalException("Enter the DICOMweb address of the PACS.");
+            if (!string.IsNullOrWhiteSpace(viewer) && (!viewer.Contains("{StudyUid}") || !IsWeb(viewer.Replace("{StudyUid}", "1")))) throw new ClinicalException("The viewer address must be a web address that contains {StudyUid}.");
+            var values = new Dictionary<string, string> { ["Pacs:Enabled"] = enabled ? "true" : "false", ["Pacs:DicomWebUrl"] = ClinicalStore.Cut(address, 500), ["Pacs:ViewerUrlTemplate"] = ClinicalStore.Cut(viewer, 500), ["Pacs:SignIn"] = mode, ["Pacs:Username"] = ClinicalStore.Cut(username, 200) };
+            var old = await _store.SettingAsync("Pacs:DicomWebUrl");
+            if (!string.IsNullOrEmpty(password)) values["Pacs:Password"] = Services.Security.SecretProtector.Protect(password.Trim()) ?? "";
+            // A saved password is never sent to a new address or kept without need.
+            else if (mode == "None" || !string.Equals(old, values["Pacs:DicomWebUrl"], StringComparison.OrdinalIgnoreCase)) values["Pacs:Password"] = "";
+            foreach (var row in await Db.Settings.Where(s => PacsKeys.Contains(s.Key)).ToListAsync())
+                if (values.TryGetValue(row.Key, out var value)) row.Value = value;
+            await Db.SaveChangesAsync();
+            await _store.AuditAsync("UPDATE", "Pacs", "settings", $"{(enabled ? "on" : "off")}, {values["Pacs:DicomWebUrl"]}, sign-in {mode}");
+        }, "The settings were saved.");
+
+        [HttpPost]
+        public Task<IActionResult> TestPacs([FromServices] PacsService pacs) => Do(pacs.TestAsync, "The PACS answered.");
+
         [HttpPost]
         public Task<IActionResult> DisableFhirClient(int id) => Do(async () =>
         {

@@ -15,7 +15,8 @@ namespace MedyxHMS.BedManagement.Tests;
 public class SecurityRulesTests
 {
     // Everything here is meant for visitors without an account. A new public page must be added on purpose.
-    private static readonly string[] PublicControllers = { "AppController", "HomeController", "SiteController" };
+    // FhirController has its own sign-in for programs (tests/browser/fhir.js checks that nothing opens without a token).
+    private static readonly string[] PublicControllers = { "AppController", "HomeController", "SiteController", "FhirController" };
     private static readonly string[] PublicActions =
     {
         "AccountController.Login", "AccountController.ValidateCredentials", "AccountController.ConfirmEmail", "AccountController.CheckRoles", "AccountController.SelectRole", "AccountController.AccessDenied", "AccountController.ForgotPassword",

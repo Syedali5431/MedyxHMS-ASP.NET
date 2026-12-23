@@ -77,6 +77,9 @@ namespace MedyxHMS.Services.Clinical
                 ("Emergency:VisitFee", "0", "decimal", "Clinical", "Emergency attendance charge added to the bill at disposition (0 = no charge)."),
                 ("Pacs:Enabled", "false", "bool", "Imaging", "Connect to a PACS through DICOMweb (QIDO-RS)."),
                 ("Pacs:DicomWebUrl", "", "string", "Imaging", "DICOMweb base address, for example https://pacs.example/dicom-web"),
+                ("Pacs:SignIn", "None", "string", "Imaging", "Sign-in at the PACS: None, Basic or Bearer."),
+                ("Pacs:Username", "", "string", "Imaging", "User name at the PACS."),
+                ("Pacs:Password", "", "string", "Imaging", "Password or access token at the PACS, stored encrypted."),
                 ("Pacs:ViewerUrlTemplate", "", "string", "Imaging", "Web viewer address with {StudyUid}, for example https://viewer.example/viewer?StudyInstanceUIDs={StudyUid}"),
             };
             var known = await db.Settings.Select(s => s.Key).ToListAsync();
