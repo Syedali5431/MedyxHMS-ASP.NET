@@ -62,7 +62,6 @@ These pages are open to Radiologist. Fewer pages appear when a module is switche
 | Inventory | Items, Transactions, Low Stock, Record Consumption, Consumption Report |
 | Messaging | Inbox, Sent, Compose |
 | Download Center | Files |
-| Live Consultation | Sessions, Schedule |
 | Bed Management | Bed Overview |
 | Quality & Compliance | Report Incident, Incidents, Corrective Actions, Controlled Documents, Training Records, Equipment Register |
 | System Management | Report List, Download Report, Theme Management |

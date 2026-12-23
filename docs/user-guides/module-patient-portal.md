@@ -47,7 +47,7 @@ Open **Medical Records** and choose **Pathology**, **Radiology**, **Prescription
 
 ### How do I pay my bill?
 
-Open **Bills & Payments**. **View Details** shows the items and **Download** saves the invoice. Click **Pay Bill** to pay online if your hospital offers it. Otherwise pay at the billing desk.
+Open **Bills & Payments**. **View Details** shows the items and **Download** saves the invoice. Click **Pay Bill** to pay online if your hospital offers it. You pay on the page of the payment provider; your card details are never entered here. Otherwise pay at the billing desk.
 
 ### How do I change my details or password?
 
@@ -68,6 +68,19 @@ Open **Settings > Privacy**. **Download** saves your information as a spreadshee
 ### How do I send a document to the hospital?
 
 Open **My Documents**, choose a category, enter a title, choose the file (PDF, JPG, PNG or DOCX, at most 10 MB) and click **Upload**.
+
+### Where do I see if my online payment arrived?
+
+Open **Bills & Payments** and then **My online payments**. **Open** shows the state and the **Receipt (PDF)**. If a payment is not confirmed yet, click **Check again** and do not pay a second time. If it stays open, contact the billing desk.
+
+### How do I join my video visit?
+
+1. Open **Video Visits** and open your visit.
+2. Read the information, tick that you agree and click **Save my agreement**.
+3. Come back shortly before the time and click **Enter the waiting room**. Allow the camera and the microphone.
+4. Wait until the doctor lets you in.
+
+The doctor's summary is on the same page afterwards. In an emergency do not wait for a video visit: call the emergency number.
 
 ## 8. Important buttons
 

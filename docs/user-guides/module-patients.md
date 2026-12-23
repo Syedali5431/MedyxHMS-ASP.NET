@@ -16,8 +16,8 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 | Page | In the menu under | Roles |
 |---|---|---|
-| Patient Management | Patients > Patient List | Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, Lab Technician, Pathologist, Radiologist |
-| Add New Patient | Patients > Add Patient | Admin, Nurse, Receptionist, Accountant, Pharmacist, Lab Technician, Pathologist, Radiologist |
+| Patient Management | Patients > Patient List | All staff |
+| Add New Patient | Patients > Add Patient | SuperAdmin, Admin, Nurse, Receptionist, Accountant, Pharmacist, Lab Technician, Pathologist, Radiologist |
 | Birth Records | Birth / Death > Birth Records | All staff |
 | New Birth Record | Birth / Death > New Birth | All staff |
 | Death Records | Birth / Death > Death Records | All staff |
@@ -39,6 +39,8 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 ## 6. The main screen
 
+- Long lists come in pages of 25 or 50: use **Previous** and **Next** at the bottom.
+- Where a form asks for a patient, type a name, number or phone in the search box above the list.
 - **Patient List** has a search box for name, email, phone or patient ID.
 - Opening a patient shows the details with buttons for **Insurance**, **Records & Documents**, the discharge reports and, for clinical staff, the **Patient chart**.
 

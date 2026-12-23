@@ -88,7 +88,6 @@ Open the patient under **Nursing > Ward Nursing**, choose the **Assessments and 
 | **Ward list** | Nursing | Goes to the list. |
 | **New order** | Nursing | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Add** | Nursing | Opens the form for a new entry, or saves it when you are already on the form. |
-| **Cancel** | Nursing | Leaves the page without saving. |
 | **Save observations** | Nursing | Saves this step with your name and the time. |
 | **Add plan** | Nursing | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Complete form** | Nursing | Saves this step with your name and the time. |
@@ -126,7 +125,7 @@ Open the patient under **Nursing > Ward Nursing**, choose the **Assessments and 
 | Background: why the patient is here | Yes | text |
 | Assessment: how the patient is doing | Yes | text |
 
-The form has 20 more optional or less used fields.
+The form has 19 more optional or less used fields.
 
 ## 10. Example
 

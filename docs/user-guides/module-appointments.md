@@ -16,9 +16,9 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 | Page | In the menu under | Roles |
 |---|---|---|
-| Appointment Management | Appointments > All Appointments | Admin, Doctor, Nurse, Receptionist |
-| Schedule Appointment | Appointments > Schedule New | Admin, Doctor, Receptionist |
-| Appointment Calendar | Appointments > Calendar | Admin, Doctor, Nurse, Receptionist |
+| Appointment Management | Appointments > All Appointments | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
+| Schedule Appointment | Appointments > Schedule New | SuperAdmin, Admin, Doctor, Receptionist |
+| Appointment Calendar | Appointments > Calendar | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 
 ## 4. Required permissions
 

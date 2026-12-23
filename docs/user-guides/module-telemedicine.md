@@ -4,13 +4,13 @@
 
 ## 1. Module overview
 
-Planning online consultations and opening the meeting.
+Planning online consultations and holding them in the video room of MedyxHMS or in another service.
 
-> **Not included:** Video itself. You need a video service; MedyxHMS stores the link and the plan.
+> **Not included:** Recording of calls, and calls with more than two sides. Outside the hospital network a TURN server of the hospital may be needed.
 
 ## 2. Purpose
 
-See a patient by video through the video service your hospital uses.
+See a patient by video without another program.
 
 ## 3. Who can access it
 
@@ -18,8 +18,8 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 | Page | In the menu under | Roles |
 |---|---|---|
-| Live Consultations | Live Consultation > Sessions | All staff |
-| Schedule Consultation | Live Consultation > Schedule | All staff |
+| Video Consultations | Live Consultation > Sessions | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
+| Plan a Video Consultation | Live Consultation > Schedule | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 
 ## 4. Required permissions
 
@@ -36,72 +36,97 @@ These roles have the pages in their menu. Your hospital can give one person seve
 ## 6. The main screen
 
 - **Sessions** lists planned and finished sessions.
+- The page of a session shows consent, waiting room and history. **Open the room** starts the video.
+- Patients find their visits in the portal under **Video Visits**.
 
 ## 7. Step by step
 
 ### How do I hold an online consultation (telemedicine)?
 
 1. Open **Live Consultation > Schedule**.
-2. Choose the doctor, enter the patient, date, time and length.
-3. Paste the **Meeting Link** of your video service and click **Schedule**.
-4. At the time of the visit, open the session with **Details** and join from there.
+2. Choose the patient, the doctor, the date and time and the duration.
+3. Leave the platform on **Built in** to use the video room of MedyxHMS. For another service choose it and enter the **Meeting link**.
+4. Click **Plan consultation**. The patient sees the visit in the portal under **Video Visits** and agrees to it there.
+5. At the time of the visit open the consultation and click **Open the room**. The patient waits until you click **Let the patient in**.
+6. Click **Finish**, write the summary and click **Finish and save**.
 
-MedyxHMS does not make the video call itself. It stores the link of the service your hospital uses.
+The room opens only a short time before the visit. The call is not recorded.
+
+### Why does my camera or microphone not work in the video room?
+
+1. Allow the camera and the microphone when the browser asks. If you refused before, change it at the lock symbol next to the address.
+2. Close other programs that use the camera.
+3. Check that the address starts with https. Browsers block the camera on other addresses.
+4. Click **Connect again** in the room.
+
+If both people see the room but no picture arrives, the network needs a TURN server. An administrator sets it up under **Connections > Video consultations**.
 
 ## 8. Important buttons
 
 | Button | On the page | What it does |
 |---|---|---|
-| **Schedule Session** | Live Consultations | Opens the form for a new entry, or saves it when you are already on the form. |
-| **Details** | Live Consultations | Opens the entry. |
-| **Schedule** | Schedule Consultation | Opens the form for a new entry, or saves it when you are already on the form. |
-| **Cancel** | Schedule Consultation | Leaves the page without saving. |
-| **All Sessions** | Session Details | Goes to the list. |
-| **Mark In Progress** | Session Details | Saves this step with your name and the time. |
-| **Mark Completed** | Session Details | Saves this step with your name and the time. |
-| **Cancel Session** | Session Details | Stops the entry. A reason is usually required. |
+| **Open** | Video Consultations | Opens the entry. |
+| **All** | Video Consultations | Goes to the list. |
+| **Plan a consultation** | Video Consultations | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Plan consultation** | Plan a Video Consultation | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Cancel** | Plan a Video Consultation | Leaves the page without saving. |
+| **All consultations** | Video Consultation | Goes to the list. |
+| **Cancel consultation** | Video Consultation | Stops the entry. A reason is usually required. |
 
 ## 9. Important form fields
 
-**Schedule Consultation**
+**Plan a Video Consultation**
 
 | Field | Required | Kind |
 |---|---|---|
-| Doctor User | Yes | choose from a list |
-| Doctor Name | Yes | text |
-| Patient Name | Yes | text |
-| Scheduled At | Yes | date and time |
+| Doctor | Yes | choose from a list |
+| Date and time | Yes | date and time |
 | Duration (minutes) | Yes | number |
-| Meeting Link | Yes | text |
-| Patient Record | No | choose from a list |
+| Find a patient | No | text |
 | Platform | No | choose from a list |
-| Meeting ID | No | text |
-| Meeting Password | No | text |
-| Notes | No | text |
+| Meeting link | No | text |
+| Meeting number | No | text |
+| Meeting password | No | text |
+| Notes for staff | No | text |
+
+**Video Consultation**
+
+| Field | Required | Kind |
+|---|---|---|
+| Reason for cancelling | Yes | text |
 
 ## 10. Example
 
-1. The receptionist creates the meeting in the hospital's video service and copies the link.
-2. The receptionist plans the session and pastes the link.
-3. The doctor opens the session, joins, and records the consultation as an OPD visit or chart note.
+1. The receptionist plans the session and leaves the platform on **Built in**.
+2. The patient opens **Video Visits** in the portal, agrees and enters the waiting room at the time of the visit.
+3. The doctor clicks **Open the room** and **Let the patient in**.
+4. Afterwards the doctor clicks **Finish** and writes the summary. It is kept with the visit.
 
 ## 11. Screenshots
 
 All pictures come from the running application with invented patients.
 
-![Online consultations](../screenshots/telemedicine-sessions.png)
+![Video consultations](../screenshots/telemedicine-sessions.png)
 
-*Online consultations. Page `/LiveConsultation`, signed in as Doctor.*
+*Video consultations. Page `/LiveConsultation?show=all`, signed in as Doctor.*
 
 ![Planning an online consultation](../screenshots/telemedicine-schedule.png)
 
 *Planning an online consultation. Page `/LiveConsultation/Schedule`, signed in as Doctor.*
 
+![A video consultation with consent and history](../screenshots/telemedicine-session.png)
+
+*A video consultation with consent and history. Page `/LiveConsultation/Details/{id}`, signed in as Doctor.*
+
+![Video visits in the patient portal](../screenshots/patient-portal-video-visits.png)
+
+*Video visits in the patient portal. Page `/PatientPortal/VideoVisits`, signed in as patient.*
+
 ## 12. Common errors
 
 | Message or problem | What to do |
 |---|---|
-| "Meeting link must start with https://" | Copy the complete link from the video service. |
+| Meeting link must start with https:// | Copy the complete link from the video service. |
 
 ## 13. Troubleshooting
 
@@ -114,9 +139,13 @@ All pictures come from the running application with invented patients.
 
 **Is a video service included?**
 
-No. MedyxHMS stores the link only.
+Yes, a video room for two sides. Another service can be used by pasting its link.
 
-> **Safety:** Use a video service your hospital has approved for patient data.
+**Is the call recorded?**
+
+No.
+
+> **Safety:** Not for emergencies. If you use another service, it must be approved by your hospital for patient data.
 
 ## 15. Related modules
 

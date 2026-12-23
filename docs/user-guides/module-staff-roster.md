@@ -16,7 +16,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 | Page | In the menu under | Roles |
 |---|---|---|
-| Staff Management | Human Resource > Staff | Admin |
+| Staff Management | Human Resource > Staff | SuperAdmin, Admin |
 | Staff Roster | Staff Roster > Roster | All staff |
 | My Shifts | Staff Roster > My Shifts | All staff |
 | Staff Attendance | Human Resource > Attendance | SuperAdmin, Admin, Doctor, Nurse |

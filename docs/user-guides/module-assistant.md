@@ -39,7 +39,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 ## 6. The main screen
 
 - The **round button** at the bottom right opens the assistant on every page.
-- Suggestions fit the page you are on.
+- Suggestions fit the page you are on. **About this page** explains its fields and buttons.
 - Under each answer: links to the page, **helpful / not helpful**, and **Ask a person**.
 
 ## 7. Step by step

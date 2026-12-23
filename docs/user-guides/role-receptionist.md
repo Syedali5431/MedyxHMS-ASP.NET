@@ -85,7 +85,7 @@ These pages are open to Receptionist. Fewer pages appear when a module is switch
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |
 | Staff Roster | Roster, My Shifts |
 | Purchasing | Requests and Orders, Expiry Dates |
-| Insurance Claims | Claims |
+| Insurance Claims | Claims, Files for Insurers |
 | Billing | Bills, New Bill |
 | Front Office | Overview, Visitors, Complaints |
 | Patients | Patient List, Add Patient |

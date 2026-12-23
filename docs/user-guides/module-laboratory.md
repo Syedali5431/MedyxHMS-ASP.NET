@@ -20,6 +20,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 | Specimen Tracking | Pathology > Specimen Tracking | SuperAdmin, Admin, Doctor, Lab Technician, Pathologist |
 | Lab Results | Pathology > Results | SuperAdmin, Admin, Doctor, Lab Technician, Pathologist |
 | Laboratory Quality Control | Laboratory Quality > Quality Control and Import | SuperAdmin, Admin, Lab Technician, Pathologist |
+| Laboratory Analysers | Laboratory Quality > Analysers | SuperAdmin, Admin, Lab Technician, Pathologist |
 
 ## 4. Required permissions
 
@@ -40,6 +41,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 - **Specimen Tracking** shows each sample and where it is.
 - **Results** lists requests by status.
 - **Quality Control and Import** shows control runs and the analyser import.
+- **Analysers** lists connected devices, their tests and every message they sent.
 
 ## 7. Step by step
 
@@ -87,11 +89,32 @@ While the last control of a test is rejected, results of that test cannot be imp
 
 ### How do I import results from an analyser?
 
+Connected analysers send their results by themselves: see **Laboratory Quality > Analysers**. For other machines:
 1. Export the results from the analyser as a CSV file with the columns accession, value and comment.
 2. Open **Laboratory Quality > Quality Control and Import**, choose the file and click **Import**.
 3. The page lists each line that was imported or not, with the reason.
 
 Imported results still have to be checked and signed off.
+
+### Where can I see laboratory results and reports?
+
+Open **Pathology > Results**. **Ordered**, **In Progress** and **Completed** show the tests by state. Open a line to see the result and to print its label. Doctors find the results that wait for their review under **Patient Charts > Results to Review**, and all results of one patient in the patient's chart.
+
+### How do I connect a laboratory analyser?
+
+1. Open **Laboratory Quality > Analysers** and fill in **Add an analyser**: name, message format, connection. Click **Save analyser**.
+2. Open the analyser and link each code to one of our tests under **Codes and tests**, with the unit the analyser sends.
+3. Send a sample as a test and check the result under **Messages**.
+
+Results from an analyser still need the usual check and release.
+
+### An analyser result did not arrive. What can I do?
+
+1. Open **Laboratory Quality > Analysers** and click **Messages that need attention**.
+2. Open the message. It shows the reason: for example an unknown sample number, a code without a test, or another unit.
+3. Correct the cause and click **Try again now**. Use **Dismiss** only when the message is not needed.
+
+If there is no message at all, check the connection of the analyser.
 
 ## 8. Important buttons
 
@@ -108,12 +131,14 @@ Imported results still have to be checked and signed off.
 | **Completed** | Lab Results | Saves this step with your name and the time. |
 | **Save** | Edit Lab Result | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **Edit Result** | Lab Result Details | Opens the entry so that you can change it, or saves the change. |
-| **Reject** | Lab Result Details | Stops the entry. A reason is usually required. |
 | **Sign off result** | Lab Result Details | It finishes the document in your name and locks it. Later corrections need a new version, a reopening or a reason, depending on the page. |
 | **Back to Tests** | Create Lab Test | Goes to the list. |
 | **Create Test** | Create Lab Test | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Save run** | Laboratory Quality Control | Saves this step with your name and the time. |
 | **Import** | Laboratory Quality Control | Sends a file to the system. |
+| **Save analyser** | Laboratory Analysers | Saves this step with your name and the time. |
+| **Show** | Analyser Messages | Shows only the rows that match your choice. Nothing is changed. |
+| **Open** | Analyser Messages | Opens the entry. |
 
 ## 9. Important form fields
 
@@ -155,6 +180,20 @@ Imported results still have to be checked and signed off.
 | Analyser | No | text |
 | Corrective action | No | text |
 
+**Laboratory Analysers**
+
+| Field | Required | Kind |
+|---|---|---|
+| Name | Yes | text |
+| Manufacturer and model | No | text |
+| Serial number | No | text |
+| Message format | No | choose from a list |
+| Sample number (HL7) | No | choose from a list |
+| Connection | No | choose from a list |
+| IP address | No | text |
+| Our port | No | number |
+| In use | No | tick box |
+
 ## 10. Example
 
 1. The doctor's order appears under **Results** as ordered.
@@ -186,6 +225,14 @@ All pictures come from the running application with invented patients.
 
 *Quality control and analyser import. Page `/LabQuality`, signed in as Lab Technician.*
 
+![Connected analysers](../screenshots/laboratory-analysers.png)
+
+*Connected analysers. Page `/LabDevices`, signed in as Lab Technician.*
+
+![Messages of the analysers](../screenshots/laboratory-analyser-messages.png)
+
+*Messages of the analysers. Page `/LabDevices/Messages`, signed in as Lab Technician.*
+
 ## 12. Common errors
 
 | Message or problem | What to do |
@@ -205,7 +252,11 @@ All pictures come from the running application with invented patients.
 
 **Which files can be imported?**
 
-CSV with the columns accession, value and comment. A direct analyser connection is not included.
+CSV with the columns accession, value and comment. Analysers can also send results directly with HL7 or ASTM; an administrator sets the device up under **Analysers**.
+
+**Is a result from an analyser final?**
+
+No. It waits for a technician to accept it and for the sign-off, like a typed result.
 
 > **Safety:** Critical limits apply only after a doctor has validated them. Report critical values by telephone as your laboratory policy requires.
 

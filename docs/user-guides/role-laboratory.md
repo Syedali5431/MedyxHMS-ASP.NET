@@ -59,6 +59,18 @@ More: [Laboratory (pathology)](module-laboratory.md), [Orders, results and clini
 
 More: [Laboratory (pathology)](module-laboratory.md)
 
+### Look after the analysers
+
+1. Open **Laboratory Quality > Analysers** and click **Messages that need attention**.
+2. Open a message. It names the reason, such as an unknown sample or code.
+3. Correct the cause and click **Try again now**. Results still need the usual check and sign-off.
+
+![Messages of the analysers](../screenshots/laboratory-analyser-messages.png)
+
+*Messages of the analysers. Page `/LabDevices/Messages`, signed in as Lab Technician.*
+
+More: [Laboratory (pathology)](module-laboratory.md)
+
 ## Your menu
 
 These pages are open to Lab Technician / Pathologist. Fewer pages appear when a module is switched off.
@@ -67,7 +79,7 @@ These pages are open to Lab Technician / Pathologist. Fewer pages appear when a 
 |---|---|
 | (top level) | Dashboard, Notifications |
 | Patient Charts | Charts, Orders, Results to Review |
-| Laboratory Quality | Quality Control and Import |
+| Laboratory Quality | Quality Control and Import, Analysers |
 | Infection and Quality | Infection Control |
 | Pathology | Lab Tests, Results, Specimen Tracking |
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |
@@ -80,7 +92,6 @@ These pages are open to Lab Technician / Pathologist. Fewer pages appear when a 
 | Inventory | Items, Transactions, Low Stock, Record Consumption, Consumption Report |
 | Messaging | Inbox, Sent, Compose |
 | Download Center | Files |
-| Live Consultation | Sessions, Schedule |
 | Bed Management | Bed Overview |
 | Quality & Compliance | Report Incident, Incidents, Corrective Actions, Controlled Documents, Training Records, Equipment Register |
 | System Management | Report List, Download Report, Theme Management |
@@ -89,7 +100,7 @@ These pages are open to Lab Technician / Pathologist. Fewer pages appear when a 
 
 - Only a pathologist can sign off.
 - Critical limits apply only after a doctor has validated them.
-- Analysers are not connected directly. Results can be imported from a CSV file.
+- A result from an analyser is never released by itself.
 
 ## Rules to remember
 

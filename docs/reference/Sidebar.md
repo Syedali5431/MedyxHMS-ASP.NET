@@ -12,6 +12,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Finance | `/Report/FinancialReport` | SuperAdmin, Admin, Accountant |
 | Notifications | `/Notifications` | All staff |
 | Audit Logs | `/Audit` | SuperAdmin, Admin |
+| User Actions | `/Audit/UserActions` | SuperAdmin |
 
 ## Patient Charts
 
@@ -22,6 +23,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Results to Review | `/Results` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist, Radiologist |
 | Clinical Alerts | `/DecisionSupport` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Alert Rules | `/DecisionSupport/Rules` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Medicine Reference | `/MedicineReference` | SuperAdmin, Admin, Doctor, Pharmacist |
 | Emergency Access Review | `/ClinicalChart/AccessReview` | SuperAdmin, Admin |
 
 ## Emergency
@@ -57,6 +59,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Entry | Address | Roles |
 |---|---|---|
 | Quality Control and Import | `/LabQuality` | SuperAdmin, Admin, LabTechnician, Pathologist |
+| Analysers | `/LabDevices` | SuperAdmin, Admin, LabTechnician, Pathologist |
 
 ## Imaging Worklist
 
@@ -76,6 +79,14 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 |---|---|---|
 | Infection Control | `/InfectionControl` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist |
 | Quality Indicators | `/InfectionControl/Indicators` | SuperAdmin, Admin, Doctor |
+
+## Appointments
+
+| Entry | Address | Roles |
+|---|---|---|
+| All Appointments | `/Appointment` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
+| Calendar | `/Appointment/Calendar` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
+| Schedule New | `/Appointment/Create` | SuperAdmin, Admin, Doctor, Receptionist |
 
 ## OPD
 
@@ -158,12 +169,14 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Entry | Address | Roles |
 |---|---|---|
 | Claims | `/Claims` | SuperAdmin, Admin, Receptionist, Accountant |
+| Files for Insurers | `/Claims/Exchange` | SuperAdmin, Admin, Receptionist, Accountant |
 
 ## Billing
 
 | Entry | Address | Roles |
 |---|---|---|
 | Bills | `/Billing` | SuperAdmin, Admin, Receptionist, Accountant |
+| Online Payments | `/Billing/OnlinePayments` | SuperAdmin, Admin, Accountant |
 | New Bill | `/Billing/Create` | SuperAdmin, Admin, Receptionist, Accountant |
 
 ## Front Office
@@ -181,6 +194,13 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Referrals | `/Referral` | SuperAdmin, Admin, Doctor |
 | Create Referral | `/Referral/Create` | SuperAdmin, Admin, Doctor |
 
+## Patients
+
+| Entry | Address | Roles |
+|---|---|---|
+| Patient List | `/Patient` | All staff |
+| Add Patient | `/Patient/Create` | SuperAdmin, Admin, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Pathologist, Radiologist |
+
 ## Birth / Death
 
 | Entry | Address | Roles |
@@ -194,13 +214,13 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 
 | Entry | Address | Roles |
 |---|---|---|
+| Staff | `/Staff` | SuperAdmin, Admin |
 | Attendance | `/Attendance` | SuperAdmin, Admin, Doctor, Nurse |
 | Leave | `/Leave` | SuperAdmin, Admin, Doctor, Nurse |
 | Leave Types | `/Leave/Types` | SuperAdmin, Admin |
 | Balances | `/Leave/Balances` | SuperAdmin, Admin |
 | Payroll | `/Payroll` | SuperAdmin, Admin, Accountant |
 | Generate Payroll | `/Payroll/Generate` | SuperAdmin, Admin |
-| Staff | `/Staff` | Admin |
 
 ## Certificates
 
@@ -311,8 +331,8 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 
 | Entry | Address | Roles |
 |---|---|---|
-| Sessions | `/LiveConsultation` | All staff |
-| Schedule | `/LiveConsultation/Schedule` | All staff |
+| Sessions | `/LiveConsultation` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
+| Schedule | `/LiveConsultation/Schedule` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 
 ## Bed Management
 
@@ -350,6 +370,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Printers | `/PrintSettings` | SuperAdmin, Admin |
 | Security & Backups | `/SecuritySettings` | SuperAdmin |
 | Privacy | `/Privacy` | SuperAdmin, Admin |
+| Connections | `/Integrations` | SuperAdmin, Admin |
 | Accounts Approval | `/AccountsApproval` | SuperAdmin, Admin |
 | Password Mgmt | `/AccountsApproval/Passwords` | SuperAdmin, Admin |
 | Module Management | `/ModuleManagement` | SuperAdmin |
@@ -379,18 +400,3 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Download Report | `/SystemManagement/DownloadReport` | All staff |
 | User Management | `/SystemManagement/UserManagement` | SuperAdmin, Admin |
 | Theme Management | `/SystemManagement/ThemeManagement` | All staff |
-
-## Appointments
-
-| Entry | Address | Roles |
-|---|---|---|
-| All Appointments | `/Appointment` | Admin, Doctor, Nurse, Receptionist |
-| Calendar | `/Appointment/Calendar` | Admin, Doctor, Nurse, Receptionist |
-| Schedule New | `/Appointment/Create` | Admin, Doctor, Receptionist |
-
-## Patients
-
-| Entry | Address | Roles |
-|---|---|---|
-| Patient List | `/Patient` | Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Pathologist, Radiologist |
-| Add Patient | `/Patient/Create` | Admin, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Pathologist, Radiologist |

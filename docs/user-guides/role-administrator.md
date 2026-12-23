@@ -85,6 +85,26 @@ More: [Administration](module-administration.md)
 
 More: [Administration](module-administration.md)
 
+### Approve a request for an account
+
+1. Open **Setup / Settings > Accounts Approval**. Check that you know the person and that the role fits.
+2. Click **Approve**. The person can sign in and appears in the staff list.
+3. Complete department and salary under **Human Resource > Staff**, and tick the hospitals.
+
+More: [Administration](module-administration.md), [Staff, roster, attendance and leave](module-staff-roster.md)
+
+### Connect other systems
+
+1. Open **Connections** and choose programs (FHIR), image archive or video.
+2. Enter the address and the access data that you got from the other system.
+3. Click **Test the connection** where it is offered. Every access is recorded.
+
+![Programs that may read data with FHIR](../screenshots/connections-fhir.png)
+
+*Programs that may read data with FHIR. Page `/Integrations/Fhir`, signed in as Admin.*
+
+More: [Administration](module-administration.md), [Radiology and imaging](module-radiology.md), [Telemedicine (live consultation)](module-telemedicine.md)
+
 ## Your menu
 
 These pages are open to Admin. Fewer pages appear when a module is switched off.
@@ -92,12 +112,12 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Finance, Notifications, Audit Logs |
-| Patient Charts | Charts, Orders, Results to Review, Clinical Alerts, Alert Rules, Emergency Access Review |
+| Patient Charts | Charts, Orders, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Emergency Access Review |
 | Emergency | Emergency Board, Register Arrival, Visits and Report, Triage Categories |
 | Nursing | Ward Nursing, Medicine Round |
 | Specialist Services | Specialist Services |
 | Bed Flow | Reservations and History |
-| Laboratory Quality | Quality Control and Import |
+| Laboratory Quality | Quality Control and Import, Analysers |
 | Imaging Worklist | Imaging Worklist |
 | Theatre Records | Theatre Records |
 | Infection and Quality | Infection Control, Quality Indicators |
@@ -112,8 +132,8 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Operation Theatre | OT Schedule, Add OT Case, Theatre Availability, Theatres |
 | Staff Roster | Roster, My Shifts |
 | Purchasing | Requests and Orders, Expiry Dates, Stock Transfers |
-| Insurance Claims | Claims |
-| Billing | Bills, New Bill |
+| Insurance Claims | Claims, Files for Insurers |
+| Billing | Bills, Online Payments, New Bill |
 | Front Office | Overview, Visitors, Complaints |
 | Referral | Referrals, Create Referral |
 | Patients | Patient List, Add Patient |
@@ -129,7 +149,7 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Bed Management | Bed Overview, Add Bed |
 | Website CMS | Pages, Notices, Menu, Booking Requests, Notification Settings, Site Settings, View Public Site |
 | Chatbot Admin | Settings, Analytics, Escalations |
-| Setup / Settings | App Config, Hospitals / Branches, Printers, Privacy, Accounts Approval, Password Mgmt |
+| Setup / Settings | App Config, Hospitals / Branches, Printers, Privacy, Connections, Accounts Approval, Password Mgmt |
 | Quality & Compliance | Quality Dashboard, Report Incident, Incidents, Corrective Actions, Controlled Documents, Internal Audits, Training Records, Equipment Register |
 | System Management | Report List, Create Report, Edit Report, Download Report, User Management, Theme Management |
 

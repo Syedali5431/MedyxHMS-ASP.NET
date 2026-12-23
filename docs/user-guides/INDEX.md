@@ -45,7 +45,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | [Reports, messages and files](module-reports.md) | Get figures out of the system and reach colleagues inside it. |
 | [Quality, safety and infection control](module-quality-safety.md) | Learn from what went wrong and show that the hospital follows its rules. |
 | [Specialist services](module-specialist-services.md) | Follow a patient over months with the forms that fit the specialty. |
-| [Telemedicine (live consultation)](module-telemedicine.md) | See a patient by video through the video service your hospital uses. |
+| [Telemedicine (live consultation)](module-telemedicine.md) | See a patient by video without another program. |
 | [Administration](module-administration.md) | Keep the system safe, correct and available. |
 | [Patient portal](module-patient-portal.md) | Patients do simple things themselves and see their own record. |
 | [Help assistant (AI chatbot)](module-assistant.md) | Get help at the moment you need it, on the page you are on. |
@@ -78,6 +78,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I change or print an OPD visit? | [Outpatients (OPD) and referrals](module-outpatients.md) |
 | How do I refer a patient to another doctor or hospital? | [Outpatients (OPD) and referrals](module-outpatients.md) |
 | How do I hold an online consultation (telemedicine)? | [Telemedicine (live consultation)](module-telemedicine.md) |
+| Why does my camera or microphone not work in the video room? | [Telemedicine (live consultation)](module-telemedicine.md) |
 | How do I admit a patient? | [Inpatients, beds and discharge](module-inpatients.md) |
 | How do I discharge a patient? | [Inpatients, beds and discharge](module-inpatients.md) |
 | Where do I find a discharge report? | [Inpatients, beds and discharge](module-inpatients.md) |
@@ -122,6 +123,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I add a lab test to the catalogue? | [Laboratory (pathology)](module-laboratory.md) |
 | How do I record laboratory quality control? | [Laboratory (pathology)](module-laboratory.md) |
 | How do I import results from an analyser? | [Laboratory (pathology)](module-laboratory.md) |
+| Where can I see laboratory results and reports? | [Laboratory (pathology)](module-laboratory.md) |
 | How do I order an X-ray or scan? | [Radiology and imaging](module-radiology.md) |
 | How do I plan an imaging examination and write the report? | [Radiology and imaging](module-radiology.md) |
 | How do I see the images of an examination (PACS)? | [Radiology and imaging](module-radiology.md) |
@@ -138,6 +140,11 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I make an insurance claim? | [Insurance claims (TPA)](module-insurance.md) |
 | How do I follow up an insurance claim? | [Insurance claims (TPA)](module-insurance.md) |
 | Where is the financial report? | [Billing and finance](module-billing.md) |
+| How does a patient pay online at the desk? | [Billing and finance](module-billing.md) |
+| How do I record a refund of an online payment? | [Billing and finance](module-billing.md) |
+| How do I compare online payments with the provider's statement? | [Billing and finance](module-billing.md) |
+| How do I send claims to an insurer as a file? | [Insurance claims (TPA)](module-insurance.md) |
+| How do I read the answer file of an insurer? | [Insurance claims (TPA)](module-insurance.md) |
 | How do I check the stock of supplies? | [Inventory and purchasing](module-inventory-purchasing.md) |
 | How do I add stock or a new item? | [Inventory and purchasing](module-inventory-purchasing.md) |
 | How do I record supplies used on a ward? | [Inventory and purchasing](module-inventory-purchasing.md) |
@@ -194,6 +201,8 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I keep my account safe? | [Patient portal](module-patient-portal.md) |
 | How do I get a copy of my information or ask for a correction? | [Patient portal](module-patient-portal.md) |
 | How do I send a document to the hospital? | [Patient portal](module-patient-portal.md) |
+| Where do I see if my online payment arrived? | [Patient portal](module-patient-portal.md) |
+| How do I join my video visit? | [Patient portal](module-patient-portal.md) |
 | Why is this form not saving? | [Getting started](module-getting-started.md) |
 | Why can't I open a page? | [Getting started](module-getting-started.md) |
 | The page says "Too many requests". What does that mean? | [Getting started](module-getting-started.md) |
@@ -202,6 +211,14 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | I cannot find a record that I know exists. | [Getting started](module-getting-started.md) |
 | Who can help me if the assistant cannot? | [Help assistant (AI chatbot)](module-assistant.md) |
 | What can this assistant do? | [Help assistant (AI chatbot)](module-assistant.md) |
+| Why is there no interaction alert for two medicines? | [Pharmacy](module-pharmacy.md) |
+| How do I import a medicine reference? | [Pharmacy](module-pharmacy.md) |
+| How do I verify an allergy? | [Pharmacy](module-pharmacy.md) |
+| How do I connect a laboratory analyser? | [Laboratory (pathology)](module-laboratory.md) |
+| An analyser result did not arrive. What can I do? | [Laboratory (pathology)](module-laboratory.md) |
+| How do I set up the image archive (PACS)? | [Administration](module-administration.md) |
+| How do I give another program access with FHIR? | [Administration](module-administration.md) |
+| How do I set up video consultations? | [Administration](module-administration.md) |
 
 ## More documents
 

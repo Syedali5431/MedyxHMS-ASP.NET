@@ -49,6 +49,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 ## 6. The main screen
 
 - **Setup / Settings** holds hospitals, printers, accounts and passwords. SuperAdmins also see modules, security, backups and licence.
+- **Connections** holds the interfaces: other programs (FHIR), image archive and video.
 - **Audit Logs** and **User Actions** show who did what.
 
 ## 7. Step by step
@@ -122,6 +123,23 @@ Open **Chatbot Admin**. **Settings** chooses the model and limits and can rebuil
 ### How do I approve a new account?
 
 Open **Setup / Settings > Accounts Approval**. Check who the person is, then approve the request. To reject it you must enter a reason.
+
+### How do I set up the image archive (PACS)?
+
+Open **Connections** and then the image archive. Tick **Connected**, enter the **DICOMweb address**, the **Viewer address** and the sign-in, and click **Save**. **Test the connection** shows whether the archive answers.
+
+### How do I give another program access with FHIR?
+
+1. Open **Connections > FHIR**.
+2. Enter the name of the program, the hospital, how long the access is valid, the purpose and the responsible person.
+3. Tick only the data the program needs and click **Create access**.
+4. Copy the secret at once: it is shown only one time.
+
+**Switch off** ends an access immediately. Every request of a program is recorded.
+
+### How do I set up video consultations?
+
+Open **Connections > Video consultations**. Enter how many minutes before and after the visit the room is open, and the **TURN server** with its secret if people connect from outside the hospital's network. Click **Save**.
 
 ## 8. Important buttons
 
@@ -203,6 +221,27 @@ Open **Setup / Settings > Accounts Approval**. Check who the person is, then app
 | Verification Key | No | text |
 | Public Key File (.json) (Optional for key rotation) | No | file |
 
+**FHIR Access**
+
+| Field | Required | Kind |
+|---|---|---|
+| Name of the program | Yes | text |
+| Valid until | Yes | date |
+| Purpose and responsible person | Yes | text |
+| Hospital | No | choose from a list |
+| Patient | No | tick box |
+| Practitioner | No | tick box |
+| Organization | No | tick box |
+| Encounter | No | tick box |
+| Appointment | No | tick box |
+| Observation | No | tick box |
+| Condition | No | tick box |
+| AllergyIntolerance | No | tick box |
+| MedicationRequest | No | tick box |
+| MedicationAdministration | No | tick box |
+
+The form has 4 more optional or less used fields.
+
 ## 10. Example
 
 1. Someone asks for access to a second hospital.
@@ -265,6 +304,18 @@ All pictures come from the running application with invented patients.
 
 *Pages of the public website. Page `/Cms`, signed in as Admin.*
 
+![Programs that may read data with FHIR](../screenshots/connections-fhir.png)
+
+*Programs that may read data with FHIR. Page `/Integrations/Fhir`, signed in as Admin.*
+
+![Connection to the image archive](../screenshots/connections-pacs.png)
+
+*Connection to the image archive. Page `/Integrations/Pacs`, signed in as Admin.*
+
+![Settings for video consultations](../screenshots/connections-video.png)
+
+*Settings for video consultations. Page `/Integrations/Telemedicine`, signed in as Admin.*
+
 ## 12. Common errors
 
 | Message or problem | What to do |
@@ -280,6 +331,10 @@ All pictures come from the running application with invented patients.
 - Still stuck: click the round **Help** button and ask the assistant (see [Help assistant (AI chatbot)](module-assistant.md)).
 
 ## 14. Frequently asked questions
+
+**What happens when I approve a request for an account?**
+
+The person can sign in with the role asked for and appears in the staff list. Complete department and salary there.
 
 **What works when the licence has expired?**
 

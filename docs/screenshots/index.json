@@ -460,8 +460,8 @@
   "role": "doctor"
  },
  "telemedicine-sessions": {
-  "caption": "Online consultations",
-  "page": "/LiveConsultation",
+  "caption": "Video consultations",
+  "page": "/LiveConsultation?show=all",
   "role": "doctor"
  },
  "telemedicine-schedule": {
@@ -628,5 +628,65 @@
   "caption": "A copy of one's own information and privacy requests",
   "page": "/PatientPortal/Settings/Privacy",
   "role": "patient"
+ },
+ "medicine-reference": {
+  "caption": "Medicine reference: imported lists with source, version and approval",
+  "page": "/MedicineReference",
+  "role": "pharmacist"
+ },
+ "medicine-links": {
+  "caption": "Linking the medicines of the hospital to the reference",
+  "page": "/MedicineReference/Links",
+  "role": "pharmacist"
+ },
+ "laboratory-analysers": {
+  "caption": "Connected analysers",
+  "page": "/LabDevices",
+  "role": "lab"
+ },
+ "laboratory-analyser-messages": {
+  "caption": "Messages of the analysers",
+  "page": "/LabDevices/Messages",
+  "role": "lab"
+ },
+ "billing-pay": {
+  "caption": "Taking a payment",
+  "page": "/Billing/Pay/{id}",
+  "role": "accountant"
+ },
+ "online-payments": {
+  "caption": "Payments of patients in the portal",
+  "page": "/Billing/OnlinePayments",
+  "role": "accountant"
+ },
+ "insurance-claim-files": {
+  "caption": "Claim files for insurers and their answers",
+  "page": "/Claims/Exchange",
+  "role": "accountant"
+ },
+ "telemedicine-session": {
+  "caption": "A video consultation with consent and history",
+  "page": "/LiveConsultation/Details/{id}",
+  "role": "doctor"
+ },
+ "patient-portal-video-visits": {
+  "caption": "Video visits in the patient portal",
+  "page": "/PatientPortal/VideoVisits",
+  "role": "patient"
+ },
+ "connections-fhir": {
+  "caption": "Programs that may read data with FHIR",
+  "page": "/Integrations/Fhir",
+  "role": "admin"
+ },
+ "connections-pacs": {
+  "caption": "Connection to the image archive",
+  "page": "/Integrations/Pacs",
+  "role": "admin"
+ },
+ "connections-video": {
+  "caption": "Settings for video consultations",
+  "page": "/Integrations/Telemedicine",
+  "role": "admin"
  }
 }

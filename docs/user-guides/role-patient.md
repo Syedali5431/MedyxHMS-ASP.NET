@@ -57,6 +57,19 @@ More: [Patient portal](module-patient-portal.md)
 
 More: [Patient portal](module-patient-portal.md)
 
+### See the doctor by video
+
+1. Open **Video Visits** and open your visit.
+2. Read the information, tick that you agree and click **Save my agreement**.
+3. Shortly before the time click **Enter the waiting room** and allow camera and microphone.
+4. Wait until the doctor lets you in.
+
+![Video visits in the patient portal](../screenshots/patient-portal-video-visits.png)
+
+*Video visits in the patient portal. Page `/PatientPortal/VideoVisits`, signed in as patient.*
+
+More: [Telemedicine (live consultation)](module-telemedicine.md), [Patient portal](module-patient-portal.md)
+
 ## Not possible with this role
 
 - You cannot change medical entries. Tell the hospital if something is wrong.

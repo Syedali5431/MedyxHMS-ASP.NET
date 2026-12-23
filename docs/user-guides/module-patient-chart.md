@@ -83,12 +83,10 @@ A doctor or administrator opens the patient's chart, opens **Confidentiality**, 
 | Button | On the page | What it does |
 |---|---|---|
 | **New order** | Chart | Opens the form for a new entry, or saves it when you are already on the form. |
-| **Open to all clinical staff** | Chart | Opens the entry. |
-| **Save** | Chart | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
+| **Add to the list** | Chart | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Add** | Chart | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Add history** | Chart | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Save observations** | Chart | Saves this step with your name and the time. |
-| **Strike out** | Chart | It marks a wrong entry as entered in error. The entry stays visible, crossed out, with your reason. Clinical entries are never deleted. |
 | **Save note** | Chart | Saves this step with your name and the time. |
 | **Save new version** | Clinical Note | Saves this step with your name and the time. |
 
@@ -98,34 +96,28 @@ A doctor or administrator opens the patient's chart, opens **Confidentiality**, 
 
 | Field | Required | Kind |
 |---|---|---|
-| Reason | Yes | text |
+| Why should only the treating team see this chart? | Yes | text |
 | Substance | Yes | text |
 | Problem | Yes | text |
 | Description | Yes | text |
 | Vaccine | Yes | text |
 | Given on | Yes | date |
 | Time taken | Yes | date and time |
-| Reason for striking out | Yes | text |
 | Title | Yes | text |
 | Note | Yes | text |
-| New status | No | choose from a list |
 | Type | No | choose from a list |
 | Reaction | No | text |
+| Responsible clinician | No | text |
 | Severity | No | choose from a list |
+| Code system | No | text |
 
-The form has 27 more optional or less used fields.
+The form has 26 more optional or less used fields.
 
 **Clinical Note**
 
 | Field | Required | Kind |
 |---|---|---|
 | Title | Yes | text |
-
-**Emergency Access Review**
-
-| Field | Required | Kind |
-|---|---|---|
-| Review note | Yes | text |
 
 ## 10. Example
 

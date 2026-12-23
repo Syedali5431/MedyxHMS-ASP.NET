@@ -86,9 +86,9 @@ Use the pages under **Quality & Compliance**: **Controlled Documents** for polic
 | **Cancel** | Report Incident | Leaves the page without saving. |
 | **Filter** | Incidents | Shows only the rows that match your choice. Nothing is changed. |
 | **Save investigation** | Incident details | Saves this step with your name and the time. |
-| **Update** | Incident details | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **Add action** | Incident details | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Close incident** | Incident details | Saves this step with your name and the time. |
+| **Update** | Corrective & Preventive Actions | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **New Document** | Controlled Documents | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Search** | Controlled Documents | Shows only the rows that match your choice. Nothing is changed. |
 | **Plan Audit** | Internal Audits | Opens the form for a new entry, or saves it when you are already on the form. |

@@ -82,17 +82,11 @@ An administrator opens **Emergency > Triage Categories**, changes name, colour, 
 | **Register arrival** | Emergency Department | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Cancel** | Register Emergency Arrival | Leaves the page without saving. |
 | **Back to the board** | Emergency Visit | Goes to the list. |
-| **Save** | Emergency Visit | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
-| **Save observations** | Emergency Visit | Saves this step with your name and the time. |
 | **Strike out** | Emergency Visit | It marks a wrong entry as entered in error. The entry stays visible, crossed out, with your reason. Clinical entries are never deleted. |
-| **New order** | Emergency Visit | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Save note** | Emergency Visit | Saves this step with your name and the time. |
-| **Assign** | Emergency Visit | Saves this step with your name and the time. |
-| **Admit** | Emergency Visit | Saves this step with your name and the time. |
-| **Discharge** | Emergency Visit | Saves this step with your name and the time. |
-| **Transfer** | Emergency Visit | Saves this step with your name and the time. |
 | **Show** | Emergency Visits Report | Shows only the rows that match your choice. Nothing is changed. |
 | **Print** | Emergency Visits Report | Opens a version for the printer. |
+| **Save** | Triage Categories | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **Add** | Triage Categories | Opens the form for a new entry, or saves it when you are already on the form. |
 
 ## 9. Important form fields
@@ -110,22 +104,10 @@ An administrator opens **Emergency > Triage Categories**, changes name, colour, 
 
 | Field | Required | Kind |
 |---|---|---|
-| Category | Yes | choose from a list |
-| Triage findings | Yes | text |
-| Time taken | Yes | date and time |
 | Reason for striking out | Yes | text |
 | Title | Yes | text |
 | Note | Yes | text |
-| Doctor responsible | Yes | choose from a list |
-| Diagnosis | Yes | text |
-| Destination | Yes | text |
-| What is known | Yes | text |
-| Temperature (°C) | No | number |
-| Pulse (/min) | No | number |
-| Respirations (/min) | No | number |
-| Systolic BP | No | number |
-
-The form has 10 more optional or less used fields.
+| Note type | No | choose from a list |
 
 **Triage Categories**
 

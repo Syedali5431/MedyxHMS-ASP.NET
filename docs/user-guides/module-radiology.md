@@ -6,7 +6,7 @@
 
 Examination catalogue, requests, worklist, report, authorisation and the link to the image archive.
 
-> **Not included:** A direct connection to imaging devices. Images stay in the image archive (PACS) of the hospital; MedyxHMS opens them there when an administrator has entered its address.
+> **Not included:** Diagnosis on screen. Images stay in the image archive (PACS) of the hospital. MedyxHMS lists the series and shows a small preview when an administrator has connected the archive.
 
 ## 2. Purpose
 
@@ -56,7 +56,7 @@ Doctors: open **Patient Charts > Orders**, click **New order** and choose Imagin
 
 ### How do I see the images of an examination (PACS)?
 
-Open the examination in the **Imaging Worklist**. If your hospital's image archive (PACS) is connected, enter the DICOM study UID, click **Link images** and open them in the viewer. If no archive is connected the page says so. An administrator sets the address in the configuration of the server.
+Open **Imaging Workflow**, open the examination and click **Open images**. The viewer of your image archive opens in a new tab. If images are not linked yet, enter the DICOM study UID and click **Link images**. If no viewer is set up the page says so: an administrator does this under **Connections**.
 
 ## 8. Important buttons
 
@@ -75,7 +75,6 @@ Open the examination in the **Imaging Worklist**. If your hospital's image archi
 | **Open** | Imaging Worklist | Opens the entry. |
 | **All** | Imaging Worklist | Goes to the list. |
 | **Plan** | Imaging Examination | Opens the form for a new entry, or saves it when you are already on the form. |
-| **Authorise report** | Imaging Examination | It finishes the document in your name and locks it. Later corrections need a new version, a reopening or a reason, depending on the page. |
 
 ## 9. Important form fields
 
@@ -157,7 +156,7 @@ All pictures come from the running application with invented patients.
 
 **Does MedyxHMS store DICOM images?**
 
-No. It links to the hospital's PACS by study UID. Single pictures can be attached to a report.
+No. It asks the hospital's PACS for the study by its UID and opens the viewer of the hospital. Single pictures can be attached to a report.
 
 ## 15. Related modules
 

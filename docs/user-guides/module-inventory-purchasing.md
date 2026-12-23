@@ -116,7 +116,6 @@ Open **Inventory > Vendors** and click **Add Vendor**. Enter name, category and 
 | **New purchase order** | Purchase Requests | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Approve** | Purchase Requests | Records your decision with your name and the time. |
 | **Reject** | Purchase Requests | Stops the entry. A reason is usually required. |
-| **Create order** | Purchase Requests | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Create purchase order** | New Purchase Order | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Print** | Purchase Order | Opens a version for the printer. |
 | **All orders** | Purchase Order | Goes to the list. |
