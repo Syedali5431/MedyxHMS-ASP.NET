@@ -66,6 +66,7 @@ namespace MedyxHMS.Controllers
             if (id != model.Id) return BadRequest();
             if (!ModelState.IsValid) return View(model);
 
+            if (!await _context.TpaProviders.AnyAsync(p => p.Id == model.Id)) return NotFound();
             _context.TpaProviders.Update(model);
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "TPA provider updated.";

@@ -68,6 +68,20 @@ const shut = page => /AccessDenied|FeatureLocked|Account\/Login/.test(page.url()
   await attempt('sign-in does not forward to another website', async () => {
     const r = await doctor.request.get(base + '/SystemManagement/SetTheme?theme=light&returnUrl=https://example.com', { maxRedirects: 0 }); if ((r.headers().location || '').includes('example.com')) throw new Error(r.headers().location);
   });
+  await attempt('a posted record cannot be signed, dated or placed in another hospital by its sender', async () => {
+    const stamp = 'FORGED' + Date.now(), patient = sql('SELECT TOP 1 Id FROM Patients ORDER BY Id').trim(), test = sql('SELECT TOP 1 Id FROM LabTests ORDER BY Id').trim(), other = sql('SELECT MAX(Id) FROM Hospitals').trim();
+    await visit(doctor, '/Lab/OrderTest'); const token = await doctor.locator('main form [name=__RequestVerificationToken]').first().inputValue();
+    await doctor.request.post(base + '/Lab/OrderTest', { form: { __RequestVerificationToken: token, PatientId: patient, LabTestId: test, OrderNumber: stamp, HospitalId: other, SignedOffAt: '2026-01-01', SignedOffBy: 'Dr Forged', SignatureHash: 'x', AccessionNumber: 'x', 'Patient.FirstName': 'Forged' } });
+    const row = sql(`SELECT CONCAT(HospitalId, '|', SignedOffAt, '|', SignedOffBy, '|', SignatureHash, '|', PatientId) FROM LabResults WHERE OrderNumber = '${stamp}'`).trim(); if (!row) throw new Error('the order itself was not saved');
+    const [hospital, at, by, hash, who] = row.split('|'); if (at || by || hash || who !== patient) throw new Error(row); if (hospital === other && sql('SELECT COUNT(*) FROM Hospitals').trim() !== '1') { const own = sql("SELECT TOP 1 a.HospitalId FROM UserHospitalAccesses a JOIN AspNetUsers u ON u.Id = a.UserId WHERE u.Email = 'doctor.uat@hospital.com' ORDER BY a.IsDefault DESC").trim(); if (own && own !== other) throw new Error('placed in hospital ' + other); }
+  });
+  await attempt('insurance of one patient cannot be moved to another by its number', async () => {
+    const [a, b] = sql('SELECT TOP 2 Id FROM Patients ORDER BY Id').trim().split(/\s+/); const id = sql(`INSERT INTO PatientInsurances (PatientId, ProviderName, PolicyNumber, InsurancePlan, HolderName, ContactNumber, Notes, IsActive, CreatedAtUtc) VALUES (${a}, 'Synthetic', 'KEEP', '', '', '', '', 1, GETUTCDATE()); SELECT SCOPE_IDENTITY()`).trim();
+    await visit(admin, '/Patient/InsuranceEdit/' + id); const token = await admin.locator('main form [name=__RequestVerificationToken]').first().inputValue();
+    const send = f => admin.request.post(base + '/Patient/InsuranceEdit', { form: { __RequestVerificationToken: token, Id: id, ProviderName: 'Synthetic', IsActive: 'true', ...f } });
+    if ((await send({ PatientId: b, PolicyNumber: 'STOLEN' })).status() !== 404) throw new Error('accepted'); await send({ PatientId: a, PolicyNumber: 'NEW' });
+    const now = sql(`SELECT CONCAT(PatientId, '|', PolicyNumber) FROM PatientInsurances WHERE Id = ${id}`).trim(); sql('DELETE FROM PatientInsurances WHERE Id = ' + id); if (now !== a + '|NEW') throw new Error(now);
+  });
   await attempt('security headers are set', async () => {
     const h = (await visit(doctor, '/Dashboard')).headers(), missing = ['content-security-policy', 'x-content-type-options', 'x-frame-options', 'referrer-policy'].filter(x => !h[x]); if (missing.length) throw new Error('missing ' + missing);
   });

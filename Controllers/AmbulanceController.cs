@@ -70,6 +70,7 @@ namespace MedyxHMS.Controllers
             if (id != vehicle.Id) return BadRequest();
             if (!ModelState.IsValid) return View(vehicle);
 
+            if (!await _context.AmbulanceVehicles.AnyAsync(v => v.Id == id)) return NotFound(); // of another hospital
             _context.AmbulanceVehicles.Update(vehicle);
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Vehicle updated.";

@@ -141,6 +141,8 @@ function sql(query) {
   return require('child_process').execFileSync('sqlcmd', ['-S', process.env.MEDYX_SQL || '.\\SQLEXPRESS', '-E', '-C', '-I', '-d', database, '-h', '-1', '-W', '-b', '-Q', 'SET NOCOUNT ON; ' + query], { encoding: 'utf8' }).trim();
 }
 
-const open = (browser) => chromium.launch({ channel: process.env.MEDYX_BROWSER || 'chrome', headless: true });
+const open = (browser) => { freeBeds(); return chromium.launch({ channel: process.env.MEDYX_BROWSER || 'chrome', headless: true }); };
+// Every run leaves its synthetic beds on Cleaning. Old ones are made free again, or there is none left some day.
+function freeBeds() { try { sql("UPDATE Beds SET Status = 'Available', PatientId = NULL WHERE Status = 'Cleaning' AND BedNumber LIKE 'Synthetic%' AND ISNULL(LastUpdated, '2000-01-01') < DATEADD(minute, -5, GETDATE())"); } catch { /* no database at hand */ } }
 const message = async page => (await page.locator('.alert:visible').allTextContents()).map(t => t.trim().replace(/\s+/g, ' ')).join(' | ');
 module.exports = { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root, sql, password, ruleInForce };

@@ -79,6 +79,7 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> Edit(int id, InventoryItem model)
         {
             if (id != model.Id) return BadRequest();
+            if (!await _context.InventoryItems.AnyAsync(i => i.Id == id)) return NotFound(); // of another hospital
             var currentVendorId = await _context.InventoryItems.Where(i => i.Id == id).Select(i => i.VendorId).FirstOrDefaultAsync();
             await ApplyVendorAsync(model, currentVendorId);
             if (!ModelState.IsValid)

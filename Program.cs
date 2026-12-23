@@ -31,6 +31,7 @@ builder.Services.AddControllersWithViews(options =>
 })
 .AddMvcOptions(options =>
 {
+    options.ModelMetadataDetailsProviders.Add(new MedyxHMS.Extensions.PostedRecordRules());
     // The project enables nullable annotations (see .csproj) but most DTO properties are
     // declared as non-nullable `string` without an explicit [Required] attribute, relying on
     // [StringLength]/etc. alone to mean "optional". Without this, ASP.NET Core's default

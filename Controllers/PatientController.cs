@@ -612,6 +612,8 @@ namespace MedyxHMS.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
+            if (!await _context.Patients.AnyAsync(p => p.Id == model.PatientId)) return NotFound();
+            model.Id = 0;
             _context.PatientInsurances.Add(model);
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Insurance details added.";
@@ -643,8 +645,13 @@ namespace MedyxHMS.Controllers
                 return View(model);
             }
 
-            _context.PatientInsurances.Update(model);
+            // The record stays with its patient, whatever number was posted.
+            var stored = await _context.PatientInsurances.FirstOrDefaultAsync(i => i.Id == model.Id && i.PatientId == model.PatientId);
+            if (stored == null) return NotFound();
+            (stored.ProviderName, stored.PolicyNumber, stored.InsurancePlan, stored.HolderName, stored.ContactNumber, stored.ValidFrom, stored.ValidTo, stored.Notes, stored.IsActive, stored.UpdatedAtUtc) =
+                (model.ProviderName, model.PolicyNumber, model.InsurancePlan, model.HolderName, model.ContactNumber, model.ValidFrom, model.ValidTo, model.Notes ?? "", model.IsActive, DateTime.UtcNow);
             await _context.SaveChangesAsync();
+            await _auditService.LogActivityAsync(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, "Update", "PatientInsurance", stored.Id.ToString(), null, $"Patient {stored.PatientId}");
             TempData["SuccessMessage"] = "Insurance details updated.";
             return RedirectToAction(nameof(InsuranceList), new { patientId = model.PatientId });
         }
