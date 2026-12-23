@@ -1,0 +1,44 @@
+# FHIR interface: guide for developers
+
+Address: `https://<your server>/fhir`. Format: JSON.
+
+## 1. Get access
+
+An administrator opens **Admin > Setup / Settings > Connections**, enters the name and purpose of your program, ticks the data it needs and gives you the client id and secret on a safe way.
+
+## 2. Get a token
+
+```
+curl -X POST https://<your server>/fhir/token -d grant_type=client_credentials -d client_id=<id> -d client_secret=<secret>
+```
+
+The answer has `access_token`, valid for 15 minutes. Client id and secret may also be sent as HTTP Basic sign-in.
+
+## 3. Read and search
+
+```
+curl -H "Authorization: Bearer <token>" "https://<your server>/fhir/Patient?family=Smith&birthdate=1980-05-01"
+curl -H "Authorization: Bearer <token>" "https://<your server>/fhir/Observation?patient=12&category=laboratory&date=ge2026-01-01"
+curl -H "Authorization: Bearer <token>" "https://<your server>/fhir/Observation/lab-31"
+```
+
+`GET /fhir/metadata` needs no token and lists every resource with its search parameters.
+
+- Clinical resources need `patient` (or `_id`).
+- `date` takes `eq`, `ge`, `gt`, `le`, `lt`, and may appear twice for a period.
+- `_count` is 20 unless given, 100 at most. Follow the `next` link for more.
+- A read returns an `ETag`. Send it as `If-None-Match` to get `304` when nothing changed.
+
+## Errors
+
+Every error is an `OperationOutcome`, except those of `/token`, which follow OAuth 2.0.
+
+| Status | Meaning |
+|---|---|
+| 400 | Unknown parameter, wrong value, or `patient` missing |
+| 401 | No valid token: get a new one |
+| 403 | This client may not read that type |
+| 404 | Does not exist, or is not visible to this client |
+| 405 | The interface is read-only |
+| 406 | Only JSON |
+| 429 | Too many requests: wait for the time in `Retry-After` |

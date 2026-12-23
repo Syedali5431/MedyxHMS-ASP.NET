@@ -32,6 +32,20 @@ namespace MedyxHMS.Data
         public DbSet<ClinicalAlert> ClinicalAlerts { get; set; }
         public DbSet<ResultReview> ResultReviews { get; set; }
 
+        // Governance of medicine safety
+        public DbSet<ClinicalRuleVersion> ClinicalRuleVersions { get; set; }
+        public DbSet<ClinicalRuleTest> ClinicalRuleTests { get; set; }
+        public DbSet<ClinicalRuleEvent> ClinicalRuleEvents { get; set; }
+        public DbSet<MedicineReferenceSet> MedicineReferenceSets { get; set; }
+        public DbSet<MedicineReferenceItem> MedicineReferenceItems { get; set; }
+        public DbSet<MedicineReferenceFact> MedicineReferenceFacts { get; set; }
+        public DbSet<MedicineLink> MedicineLinks { get; set; }
+        public DbSet<PatientAllergyReview> PatientAllergyReviews { get; set; }
+        public DbSet<PatientAllergyEvent> PatientAllergyEvents { get; set; }
+
+        // Connections to other programs
+        public DbSet<FhirClient> FhirClients { get; set; }
+
         // Nursing
         public DbSet<NurseAssignment> NurseAssignments { get; set; }
         public DbSet<CareTask> CareTasks { get; set; }
@@ -72,7 +86,9 @@ namespace MedyxHMS.Data
             typeof(SurgicalTeamMember), typeof(LabQcRun), typeof(ImagingStudy), typeof(TpaClaimEvent), typeof(PurchaseRequest),
             typeof(PurchaseRequestItem), typeof(PurchaseOrder), typeof(PurchaseOrderItem), typeof(StockTransfer), typeof(RosterShift),
             typeof(RosterEntry), typeof(InfectionCase), typeof(SpecialtyCase),
-            typeof(PatientPreference), typeof(PrivacyRequest), typeof(DataBreach)
+            typeof(PatientPreference), typeof(PrivacyRequest), typeof(DataBreach),
+            typeof(ClinicalRuleVersion), typeof(ClinicalRuleTest), typeof(ClinicalRuleEvent), typeof(MedicineReferenceSet), typeof(MedicineReferenceItem),
+            typeof(MedicineReferenceFact), typeof(MedicineLink), typeof(PatientAllergyReview), typeof(PatientAllergyEvent), typeof(FhirClient)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -129,6 +145,17 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<ImagingStudy>().HasIndex(s => s.RadiologyResultId).IsUnique();
             modelBuilder.Entity<EmergencyVisit>().HasIndex(v => v.PatientId).IsUnique()
                 .HasFilter("[DispositionAt] IS NULL").HasDatabaseName("UX_EmergencyVisits_OpenPatient");
+
+            modelBuilder.Entity<ClinicalRuleVersion>().HasIndex(v => new { v.ClinicalRuleId, v.VersionNumber }).IsUnique();
+            modelBuilder.Entity<MedicineReferenceSet>().HasIndex(s => s.Name).IsUnique().HasFilter("[Status] = N'Active'").HasDatabaseName("UX_MedicineReferenceSets_OneActive");
+            modelBuilder.Entity<MedicineReferenceItem>().HasIndex(i => new { i.MedicineReferenceSetId, i.CodeSystem, i.Code }).IsUnique();
+            modelBuilder.Entity<MedicineReferenceFact>().HasIndex(f => new { f.MedicineReferenceSetId, f.SubjectA });
+            modelBuilder.Entity<MedicineReferenceFact>().HasIndex(f => new { f.MedicineReferenceSetId, f.SubjectB });
+            modelBuilder.Entity<MedicineLink>().HasIndex(l => l.MedicineId).IsUnique();
+            modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => r.PatientAllergyId).IsUnique();
+            modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => new { r.PatientId, r.SubstanceKey }).IsUnique().HasFilter("[IsActive] = 1");
+
+            modelBuilder.Entity<FhirClient>().HasIndex(c => c.ClientId).IsUnique();
 
             // Work lists
             modelBuilder.Entity<VitalSign>().HasIndex(v => new { v.PatientId, v.RecordedAt });
@@ -188,7 +215,7 @@ namespace MedyxHMS.Data
                 foreach (var property in entity.GetProperties().Where(p => p.ClrType == typeof(decimal) || p.ClrType == typeof(decimal?)))
                 {
                     property.SetPrecision(18);
-                    property.SetScale(type == typeof(LabQcRun) || type == typeof(ClinicalRule) ? 4 : 2);
+                    property.SetScale(type == typeof(LabQcRun) || type == typeof(ClinicalRule) || type == typeof(ClinicalRuleVersion) || type == typeof(ClinicalRuleTest) ? 4 : 2);
                 }
             }
         }

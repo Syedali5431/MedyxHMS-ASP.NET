@@ -362,8 +362,8 @@ namespace MedyxHMS.Controllers
             foreach (var key in new[] { "MFA_UserId", "MFA_RememberMe", "MFA_ReturnUrl", "MFA_Attempts", "MFA_Role", "MFA_Hospital", "ForcePwd_UserId" }) HttpContext.Session.Remove(key);
             await _signInManager.SignInAsync(user, rememberMe);
             await _auditService.LogActivityAsync(user.Id, auditAction, "User", user.Id);
-            user.LastLoginDate = DateTime.Now;
-            await _userManager.UpdateAsync(user);
+            // Written directly: saving the whole account collided when the same person signed in on two devices at once.
+            await _context.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.LastLoginDate, DateTime.Now));
             // The admin two-step check caches the MFA status: read it fresh for the new session.
             HttpContext.RequestServices.GetRequiredService<ISecurityPolicyService>().ForgetMfaStatus(user.Id);
 

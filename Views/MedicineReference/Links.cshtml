@@ -1,0 +1,24 @@
+@model List<Medicine>
+@{
+    ViewData["Title"] = "Link Medicines";
+    var links = (Dictionary<int, MedicineLink>)ViewBag.Links;
+    var names = (Dictionary<string, string>)ViewBag.Names;
+    var pharmacist = User.IsInRole("Pharmacist");
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><h1 class="h4 mb-0">Link medicines to the reference</h1><a class="btn btn-sm btn-outline-secondary" href="/MedicineReference">Medicine reference</a></div>
+    <p class="text-muted">A pharmacist confirms which entry of the reference each medicine is. A medicine without a link is not checked with the reference, and the prescriber is told so.</p>
+    <form method="get" class="d-flex flex-wrap gap-2 mb-3"><input name="q" value="@ViewBag.Term" class="form-control w-auto" placeholder="Medicine" aria-label="Medicine" /><div class="form-check align-self-center"><input class="form-check-input" type="checkbox" id="lo" name="open" value="true" checked="@((bool)ViewBag.Open)" /><label class="form-check-label" for="lo">Only without link</label></div><button class="btn btn-outline-primary" type="submit">Search</button></form>
+    <datalist id="referenceItems"></datalist>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Medicine of the hospital</th><th>Reference entry</th><th></th></tr></thead><tbody>
+        @foreach (var m in Model)
+        {
+            links.TryGetValue(m.Id, out var link);
+            var name = link == null ? null : names.GetValueOrDefault((link.CodeSystem + "|" + link.Code).ToLowerInvariant());
+            <tr><td><strong>@m.Name</strong><div class="small text-muted">@m.GenericName</div></td>
+                <td>@if (link == null) { <span class="text-muted">No link</span> } else { <text>@(name ?? "This code is not in the reference in use")<div class="small text-muted">@link.CodeSystem @link.Code, confirmed by @link.ConfirmedBy, @ClinicalUi.Day(link.ConfirmedAt)</div></text> }</td>
+                <td>@if (pharmacist) { <div class="d-flex gap-1"><form method="post" asp-action="Link" class="d-flex gap-1"><input type="hidden" name="medicineId" value="@m.Id" /><input name="codeSystem" required maxlength="30" class="form-control form-control-sm" style="width:110px" placeholder="System" aria-label="Code system" value="@link?.CodeSystem" /><input name="code" required maxlength="60" list="referenceItems" data-reference-code class="form-control form-control-sm" style="width:170px" placeholder="Code or name" aria-label="Code" value="@link?.Code" /><button class="btn btn-sm btn-primary" type="submit">Confirm</button></form>@if (link != null) { <form method="post" asp-action="Unlink"><input type="hidden" name="medicineId" value="@m.Id" /><button class="btn btn-sm btn-outline-danger" type="submit">Remove</button></form> }</div> }</td></tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="3" class="text-center text-muted py-4">No medicines found.</td></tr> }
+    </tbody></table></div>
+</div>

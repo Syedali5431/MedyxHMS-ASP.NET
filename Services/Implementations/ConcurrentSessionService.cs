@@ -30,7 +30,11 @@ namespace MedyxHMS.Services.Implementations
                 var now = DateTime.UtcNow;
                 var cutoff = now.Subtract(IdleTimeout);
 
-                await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+                // One sign-in at a time counts and registers. Serializable reads followed by writes made people who signed in
+                // at the same moment deadlock each other; the queue keeps the count just as exact without that.
+                await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
+                await _context.Database.ExecuteSqlRawAsync(
+                    "DECLARE @r int; EXEC @r = sp_getapplock @Resource = N'MedyxHMS.SignIn', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 20000; IF @r < 0 THROW 50001, 'Sign-in is busy.', 1;");
 
                 // Expire stale sessions first so concurrent counting is always based on fresh server-side state.
                 var staleSessions = await _context.UserSessions

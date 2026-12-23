@@ -1,0 +1,5 @@
+@model string
+@* The connection pages, one tab each. *@
+<ul class="nav nav-tabs mb-3">
+    @foreach (var (action, text) in new[] { ("Fhir", "FHIR access") }) { <li class="nav-item"><a class="nav-link @(Model == action ? "active" : "")" href="/Integrations/@action">@text</a></li> }
+</ul>

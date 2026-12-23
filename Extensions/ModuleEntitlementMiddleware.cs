@@ -49,6 +49,7 @@ namespace MedyxHMS.Extensions
             ("/Orders", "ClinicalChart"),
             ("/Results", "ClinicalChart"),
             ("/DecisionSupport", "ClinicalChart"),
+            ("/MedicineReference", "ClinicalChart"),
             ("/Emergency", "Emergency"),
             ("/Nursing", "Nursing"),
             ("/Emar", "Nursing"),

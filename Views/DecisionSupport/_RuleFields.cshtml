@@ -1,0 +1,34 @@
+@model ClinicalRule
+@* The fields of a rule. For a new rule the chosen type decides which are shown; for a new version the type is fixed. *@
+@{
+    var isNew = Model.Id == 0;
+    var tests = (List<LabTest>)ViewBag.LabTests;
+    string Num(decimal? n) => n?.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) ?? "";
+    bool Show(params string[] types) => isNew || types.Contains(Model.RuleType);
+}
+<div class="col-md-5"><label class="form-label" for="rn">Name</label><input id="rn" name="Name" value="@Model.Name" required maxlength="150" class="form-control" /></div>
+<div class="col-md-3"><label class="form-label" for="rs">Severity</label><select id="rs" name="Severity" class="form-select">@foreach (var x in new[] { "Information", "Warning", "Critical" }) { <option selected="@(x == Model.Severity)">@x</option> }</select></div>
+@if (Show(ClinicalRule.Interaction))
+{
+    <div class="col-md-6" data-when-rule="@ClinicalRule.Interaction"><label class="form-label" for="ra">First medicine</label><input id="ra" name="TermA" value="@Model.TermA" required maxlength="200" class="form-control" /></div>
+    <div class="col-md-6" data-when-rule="@ClinicalRule.Interaction"><label class="form-label" for="rb">Second medicine</label><input id="rb" name="TermB" value="@Model.TermB" required maxlength="200" class="form-control" /></div>
+}
+@if (Show(ClinicalRule.DuplicateTherapy))
+{
+    <div class="col-12" data-when-rule="@ClinicalRule.DuplicateTherapy"><label class="form-label" for="rg">Medicines of the group, separated by commas</label><input id="rg" name="TermA" value="@Model.TermA" required maxlength="500" class="form-control" /></div>
+}
+@if (Show(ClinicalRule.VitalLimit))
+{
+    <div class="col-md-6" data-when-rule="@ClinicalRule.VitalLimit"><label class="form-label" for="rv">Vital sign</label><select id="rv" name="TermA" class="form-select">@foreach (var v in ClinicalRule.VitalNames) { <option selected="@(v == Model.TermA)">@v</option> }</select></div>
+}
+@if (Show(ClinicalRule.CriticalResult))
+{
+    <div class="col-md-6" data-when-rule="@ClinicalRule.CriticalResult"><label class="form-label" for="rl">Laboratory test</label><select id="rl" name="LabTestId" required class="form-select"><option value="">Choose…</option>@foreach (var t in tests) { <option value="@t.Id" selected="@(t.Id == Model.LabTestId)">@t.TestName</option> }</select></div>
+}
+@if (Show(ClinicalRule.VitalLimit, ClinicalRule.CriticalResult))
+{
+    <div class="col-md-3" data-when-rule="@(ClinicalRule.VitalLimit)|@(ClinicalRule.CriticalResult)"><label class="form-label" for="rlo">Alert below</label><input id="rlo" type="number" step="any" name="LowLimit" value="@Num(Model.LowLimit)" class="form-control" /></div>
+    <div class="col-md-3" data-when-rule="@(ClinicalRule.VitalLimit)|@(ClinicalRule.CriticalResult)"><label class="form-label" for="rhi">Alert above</label><input id="rhi" type="number" step="any" name="HighLimit" value="@Num(Model.HighLimit)" class="form-control" /></div>
+}
+<div class="col-md-6"><label class="form-label" for="rm">Message shown to the clinician</label><input id="rm" name="Message" value="@Model.Message" required maxlength="1000" class="form-control" /></div>
+<div class="col-md-6"><label class="form-label" for="rr">Clinical source (guideline, formulary or policy, with edition)</label><input id="rr" name="SourceReference" value="@Model.SourceReference" required maxlength="500" class="form-control" /></div>

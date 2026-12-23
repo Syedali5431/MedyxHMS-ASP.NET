@@ -110,6 +110,8 @@ namespace MedyxHMS.Extensions
         // Every page loads the theme stylesheet and the number of notifications, so they are asked for as often as all pages together.
         private static readonly string[] OnEveryPage = { "/SystemManagement/ThemeStylesheet", "/Notifications/UnreadCount" };
         private const int MaxEveryPageRequestsPerMinute = 600;
+        // Programs using FHIR come without a cookie, often from one address. Each has its own limit in FhirController.
+        private const int MaxFhirRequestsPerMinute = 600;
         // Expired counters are purged once this many keys are tracked, so memory cannot grow without limit.
         private const int PurgeThreshold = 10_000;
 
@@ -125,7 +127,8 @@ namespace MedyxHMS.Extensions
             var key = $"{client}:{context.Request.Path}";
             var now = DateTime.UtcNow;
             var limited = false;
-            var limit = OnEveryPage.Contains(context.Request.Path.Value, StringComparer.OrdinalIgnoreCase) ? MaxEveryPageRequestsPerMinute : MaxRequestsPerMinute;
+            var limit = OnEveryPage.Contains(context.Request.Path.Value, StringComparer.OrdinalIgnoreCase) ? MaxEveryPageRequestsPerMinute
+                : context.Request.Path.StartsWithSegments("/fhir", out var rest) && rest != "/token" ? MaxFhirRequestsPerMinute : MaxRequestsPerMinute;
 
             lock (RequestCounts)
             {

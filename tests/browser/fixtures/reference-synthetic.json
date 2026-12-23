@@ -1,0 +1,11 @@
+{
+  "name": "Synthetic reference (test only)", "publisher": "Automated test", "version": "VERSION", "region": "Test", "releasedOn": "2026-01-01",
+  "licence": "Invented for tests. No clinical content.",
+  "items": [
+    { "codeSystem": "SYNTHETIC", "code": "S-1", "name": "Synthetic medicine one", "ingredients": ["syntheticone"], "classes": ["synthetics"] },
+    { "codeSystem": "SYNTHETIC", "code": "S-2", "name": "Synthetic medicine two", "ingredients": ["synthetictwo"] }
+  ],
+  "facts": [
+    { "type": "Interaction", "subjectA": "synthetics", "subjectB": "synthetictwo", "severity": "Critical", "message": "Synthetic interaction, not clinical.", "source": "Automated test" }
+  ]
+}

@@ -14,7 +14,7 @@ namespace MedyxHMS.Services.Clinical
         public bool NeedsOverride => Severity == "Critical" || AlertType == "Duplicate medicine";
     }
 
-    public class DecisionSupportService
+    public partial class DecisionSupportService
     {
         private static readonly Regex NoAllergy = new(@"^(none|nil|no|n/?a|nka|nkda|not known|unknown|no known.*|no allerg.*|-+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private readonly ClinicalStore _store;
@@ -47,12 +47,12 @@ namespace MedyxHMS.Services.Clinical
             rule.TermA.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         // ── Medicine checks ──────────────────────────────────────
-        public async Task<List<CheckFinding>> CheckMedicineAsync(int patientId, string medicine, string? generic, int? ignoreOrderId = null)
+        public async Task<List<CheckFinding>> CheckMedicineAsync(int patientId, string medicine, string? generic, int? ignoreOrderId = null, int? medicineId = null)
         {
             var findings = new List<CheckFinding>();
             bool Is(string? other) => NamesMatch(medicine, other) || NamesMatch(generic, other);
 
-            var rules = await _db.ClinicalRules.AsNoTracking().Where(r => r.IsActive && r.ValidatedAt != null).ToListAsync();
+            var rules = await RuleGovernanceService.InForceAsync(_db, ClinicalRule.Interaction, ClinicalRule.DuplicateTherapy);
             var groups = rules.Where(r => r.RuleType == ClinicalRule.DuplicateTherapy && Members(r).Any(Is)).ToList();
 
             // Allergies: the structured list first, then the free text of the registration form.
@@ -61,7 +61,7 @@ namespace MedyxHMS.Services.Clinical
             var substances = recorded
                 .Select(a => (a.Substance, Detail: $"{a.Severity.ToLowerInvariant()} severity{(a.Reaction == "" ? "" : ", " + a.Reaction)}"))
                 .Concat(LegacyAllergies(legacy).Select(s => (Substance: s, Detail: "registration form")))
-                .DistinctBy(a => a.Substance.ToLowerInvariant());
+                .DistinctBy(a => a.Substance.ToLowerInvariant()).ToList();
             foreach (var (substance, detail) in substances)
             {
                 if (Is(substance))
@@ -90,6 +90,7 @@ namespace MedyxHMS.Services.Clinical
                 foreach (var rule in rules.Where(r => r.RuleType == ClinicalRule.Interaction && ((Is(r.TermA) && Current(r.TermB)) || (Is(r.TermB) && Current(r.TermA)))))
                     findings.Add(new("Interaction", rule.Severity, $"{rule.Message} Current medicine: {order.MedicineName}. Source: {rule.SourceReference}", rule.Id));
             }
+            findings.AddRange(await ReferenceFindingsAsync(patientId, medicineId, medicine, active, substances));
             return findings.DistinctBy(f => f.Message).OrderByDescending(f => f.NeedsOverride).ToList();
         }
 
@@ -100,7 +101,7 @@ namespace MedyxHMS.Services.Clinical
                 .Where(o => o.PatientId == patientId && o.Status == MedicationOrder.Active).ToListAsync();
             foreach (var order in orders)
             {
-                var findings = await CheckMedicineAsync(patientId, order.MedicineName, order.GenericName, order.Id);
+                var findings = await CheckMedicineAsync(patientId, order.MedicineName, order.GenericName, order.Id, order.MedicineId);
                 foreach (var finding in findings.Where(f => f.AlertType == "Allergy"))
                 {
                     var message = ClinicalStore.Cut($"{order.MedicineName}: {finding.Message}", 1500);
@@ -115,7 +116,7 @@ namespace MedyxHMS.Services.Clinical
         /// <returns>The number of alerts raised by the hospital's validated limits.</returns>
         public async Task<int> CheckVitalsAsync(VitalSign v)
         {
-            var rules = await _db.ClinicalRules.AsNoTracking().Where(r => r.RuleType == ClinicalRule.VitalLimit && r.IsActive && r.ValidatedAt != null).ToListAsync();
+            var rules = await RuleGovernanceService.InForceAsync(_db, ClinicalRule.VitalLimit);
             var raised = 0;
             foreach (var rule in rules)
             {
@@ -157,8 +158,7 @@ namespace MedyxHMS.Services.Clinical
                 return (true, "Marked critical by the laboratory.");
             var value = ReadNumber(result.ResultValue);
             if (value == null) return (false, "");
-            var rules = await _db.ClinicalRules.AsNoTracking()
-                .Where(r => r.RuleType == ClinicalRule.CriticalResult && r.LabTestId == result.LabTestId && r.IsActive && r.ValidatedAt != null).ToListAsync();
+            var rules = (await RuleGovernanceService.InForceAsync(_db, ClinicalRule.CriticalResult)).Where(r => r.LabTestId == result.LabTestId).ToList();
             var hit = rules.FirstOrDefault(r => Outside(value.Value, r));
             return hit == null ? (false, "") : (true, ClinicalStore.Cut($"{hit.Name}: {hit.Message} Source: {hit.SourceReference}", 1000));
         }
@@ -195,75 +195,6 @@ namespace MedyxHMS.Services.Clinical
             alert.AnsweredAt = DateTime.Now;
             await _db.SaveChangesAsync();
             await _store.AuditAsync("ACKNOWLEDGE", "ClinicalAlert", id, alert.AnswerNote);
-        }
-
-        // ── Rules ────────────────────────────────────────────────
-        private void RequireRuleEditor()
-        {
-            if (!_store.User.IsManager && !_store.User.IsDoctor) throw new ClinicalException("Only a doctor or an administrator can change rules.");
-        }
-
-        public async Task AddRuleAsync(ClinicalRule input)
-        {
-            RequireRuleEditor();
-            var rule = new ClinicalRule
-            {
-                RuleType = ClinicalStore.OneOf(input.RuleType, "Rule type", ClinicalRule.Types),
-                Severity = ClinicalStore.OneOf(input.Severity, "Severity", "Information", "Warning", "Critical"),
-                Name = ClinicalStore.Required(input.Name, "Name", 150),
-                Message = ClinicalStore.Required(input.Message, "Message", 1000),
-                SourceReference = ClinicalStore.Required(input.SourceReference, "Source reference", 500),
-                CreatedBy = _store.User.Name
-            };
-            switch (rule.RuleType)
-            {
-                case ClinicalRule.Interaction:
-                    rule.TermA = ClinicalStore.Required(input.TermA, "Medicine A", 200);
-                    rule.TermB = ClinicalStore.Required(input.TermB, "Medicine B", 200);
-                    if (rule.TermA.Length < 3 || rule.TermB.Length < 3) throw new ClinicalException("Enter the full names of both medicines.");
-                    break;
-                case ClinicalRule.DuplicateTherapy:
-                    rule.TermA = ClinicalStore.Required(input.TermA, "Medicines of the group", 500);
-                    if (Members(rule).Count(t => t.Length > 2) < 2) throw new ClinicalException("Enter at least two medicines, separated by commas.");
-                    break;
-                case ClinicalRule.VitalLimit:
-                    rule.TermA = ClinicalStore.OneOf(input.TermA, "Vital sign", ClinicalRule.VitalNames);
-                    break;
-                case ClinicalRule.CriticalResult:
-                    rule.LabTestId = input.LabTestId ?? throw new ClinicalException("Choose the laboratory test.");
-                    break;
-            }
-            if (rule.RuleType is ClinicalRule.VitalLimit or ClinicalRule.CriticalResult)
-            {
-                if (input.LowLimit == null && input.HighLimit == null) throw new ClinicalException("Enter a low limit, a high limit or both.");
-                if (input.LowLimit >= input.HighLimit) throw new ClinicalException("The low limit must be below the high limit.");
-                rule.LowLimit = input.LowLimit;
-                rule.HighLimit = input.HighLimit;
-            }
-            // A new rule has no effect until a clinician validates it.
-            _db.ClinicalRules.Add(rule);
-            await _db.SaveChangesAsync();
-            await _store.AuditAsync("CREATE", "ClinicalRule", rule.Id, $"{rule.RuleType}: {rule.Name}. Source: {rule.SourceReference}");
-        }
-
-        public async Task ValidateRuleAsync(int id)
-        {
-            _store.User.RequireDoctor("validate a rule");
-            var rule = await _db.ClinicalRules.FindAsync(id) ?? throw new ClinicalException("The rule was not found.");
-            if (rule.CreatedBy == _store.User.Name) throw new ClinicalException("A different doctor must validate a rule you entered.");
-            rule.ValidatedBy = _store.User.Name;
-            rule.ValidatedAt = DateTime.Now;
-            await _db.SaveChangesAsync();
-            await _store.AuditAsync("VALIDATE", "ClinicalRule", id, rule.Name);
-        }
-
-        public async Task SwitchOffRuleAsync(int id)
-        {
-            RequireRuleEditor();
-            var rule = await _db.ClinicalRules.FindAsync(id) ?? throw new ClinicalException("The rule was not found.");
-            rule.IsActive = false;
-            await _db.SaveChangesAsync();
-            await _store.AuditAsync("SWITCH_OFF", "ClinicalRule", id, rule.Name);
         }
     }
 }

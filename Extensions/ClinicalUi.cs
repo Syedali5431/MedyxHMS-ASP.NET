@@ -11,9 +11,9 @@ namespace MedyxHMS.Extensions
         {
             var css = text switch
             {
-                "Critical" or "Severe" or "STAT" or "Overdue" or "Rejected" or "Missed" or "Refused" or "Hospital acquired" => "bg-danger",
-                "Warning" or "Urgent" or "Moderate" or "Due" or "Awaiting authorisation" or "Awaiting review" or "Awaiting triage" or "Waiting" or "Withheld" or "Pending" or "Submitted" or "Under investigation" or "Under review" => "bg-warning text-dark",
-                "Active" or "Completed" or "Given" or "Done" or "Authorised" or "Acknowledged" or "Approved" or "Settled" or "In control" or "Discharged" or "Goal met" or "Available" => "bg-success",
+                "Critical" or "Severe" or "Refuted" or "STAT" or "Overdue" or "Rejected" or "Missed" or "Refused" or "Hospital acquired" => "bg-danger",
+                "Warning" or "Unverified" or "Imported" or "Urgent" or "Moderate" or "Due" or "Awaiting authorisation" or "Awaiting review" or "Awaiting triage" or "Waiting" or "Withheld" or "Pending" or "Submitted" or "Under investigation" or "Under review" => "bg-warning text-dark",
+                "Active" or "Verified" or "Completed" or "Given" or "Done" or "Authorised" or "Acknowledged" or "Approved" or "Settled" or "In control" or "Discharged" or "Goal met" or "Available" => "bg-success",
                 "In progress" or "In Progress" or "In treatment" or "Observation" or "Admitted" or "Ordered" or "Open" or "Scheduled" or "Reserved" => "bg-primary",
                 _ => "bg-secondary"
             };

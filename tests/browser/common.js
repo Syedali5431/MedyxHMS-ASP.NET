@@ -36,9 +36,15 @@ function code(secret) {
 // A code works only once, so the same account waits for the next one when it signs in again soon.
 const usedFile = role => keyFile(role) + '.used';
 async function freshCode(page, role, secret) {
-  const last = fs.existsSync(usedFile(role)) ? fs.readFileSync(usedFile(role), 'utf8') : '';
-  while (code(secret) === last) await page.waitForTimeout(1000);
-  const now = code(secret); fs.writeFileSync(usedFile(role), now); return now;
+  // Claimed with a file that can be made only once, so suites running side by side never use the same code.
+  for (;;) {
+    const now = code(secret), step = Math.floor(Date.now() / 30000), claim = `${usedFile(role)}-${step}`;
+    try {
+      fs.writeFileSync(claim, '', { flag: 'wx' });
+      for (const f of fs.readdirSync(path.dirname(claim))) { const m = f.match(/\.used-(\d+)$/); if (m && Number(m[1]) < step - 4) fs.rmSync(path.join(path.dirname(claim), f), { force: true }); }
+      return now;
+    } catch (e) { if (e.code !== 'EEXIST') throw e; await page.waitForTimeout(1000); }
+  }
 }
 async function twoSteps(page, role) {
   fs.mkdirSync(path.join(__dirname, 'results'), { recursive: true });
@@ -82,8 +88,7 @@ async function signIn(browser, role, options = {}) {
   }
   await page.waitForLoadState('load');
   if (page.url().includes('/Account/Login')) {
-    const error = await page.locator('#ajaxError:visible').textContent().catch(() => null);
-    if (error) throw new Error(`${role}: ${error.trim()}`);
+    if (!await page.locator('#hospitalStep').isVisible()) throw new Error(`${role}: sign-in stopped: ` + (await page.locator('.alert:visible, .validation-summary-errors:visible, #ajaxError:visible').allTextContents()).join(' ').replace(/\s+/g, ' ').trim() + ` (${page.url()}) ${page.problems.join(' ; ')}`);
     await page.locator('#hospitalStep input[type=radio]').first().check();
     await page.locator('#hospitalStep button:visible').last().click();
     await page.waitForURL(u => !u.pathname.startsWith('/Account/Login'), { timeout: 30000 });
@@ -118,6 +123,15 @@ async function pick(page, scope, text) {
   await box.locator('input[type=text]').fill(text);
   await box.locator('.picker-list button').first().click();
 }
+// A decision-support rule on its way into force: written and tested by one doctor, approved by another. tests: [fields, must alert]
+async function ruleInForce(author, approver, type, fields, tests) {
+  await visit(author, '/DecisionSupport/Rules'); await author.selectOption('#rtp', type);
+  has(await send(author, 'AddRule', fields), 'draft');
+  const url = author.url();
+  for (const [input, alert] of tests) has(await send(author, 'TestRule', { scenario: 'Scenario ' + JSON.stringify(input), ...input, expectAlert: String(alert) }), 'Test passed');
+  await visit(approver, url); has(await send(approver, 'ApproveRule', { ApprovingAuthority: 'Automated test, not clinical' }), 'approved');
+  return url;
+}
 const has = (text, part) => { if (!text.includes(part)) throw new Error(`expected "${part}", got "${text.slice(0, 260)}"`); };
 
 // Looks up or prepares rows in the test copy. Never in the real database.
@@ -129,4 +143,4 @@ function sql(query) {
 
 const open = (browser) => chromium.launch({ channel: process.env.MEDYX_BROWSER || 'chrome', headless: true });
 const message = async page => (await page.locator('.alert:visible').allTextContents()).map(t => t.trim().replace(/\s+/g, ' ')).join(' | ');
-module.exports = { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root, sql, password };
+module.exports = { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root, sql, password, ruleInForce };

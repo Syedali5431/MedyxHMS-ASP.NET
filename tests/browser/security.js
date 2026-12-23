@@ -25,9 +25,11 @@ const shut = page => /AccessDenied|FeatureLocked|Account\/Login/.test(page.url()
 
   // ── A patient sees only their own record ──
   const own = one("SELECT p.Id FROM Patients p JOIN AspNetUsers u ON u.Id=p.UserId WHERE u.Email='patient.uat@hospital.com'");
+  // An appointment that is over cannot be moved, so one ahead is needed.
+  one(`UPDATE Appointments SET AppointmentDate = DATEADD(day, 7, CAST(GETDATE() AS date)) WHERE Id = (SELECT TOP 1 Id FROM Appointments WHERE PatientId = ${own} AND Status = 'Pending' ORDER BY Id DESC)`);
   // Two documents and an appointment or bill each: the own one opens, somebody else's does not.
-  for (const [url, table, where] of [['/PatientPortal/Appointments/Details?id=', 'Appointments'], ['/PatientPortal/Appointments/Reschedule?id=', 'Appointments', "Status NOT IN ('Cancelled','Completed')"], ['/PatientPortal/Bills/Details?id=', 'Bills'], ['/PatientPortal/Bills/Download?id=', 'Bills'], ['/PatientPortal/Documents/Download/', 'PatientDocuments']]) {
-    const pick = other => one(`SELECT TOP 1 Id FROM ${table} WHERE PatientId${other ? '<>' : '='}${own} AND ${where || '1=1'} ORDER BY Id DESC`);
+  for (const [url, table, where] of [['/PatientPortal/Appointments/Details?id=', 'Appointments'], ['/PatientPortal/Appointments/Reschedule?id=', 'Appointments', "Status NOT IN ('Cancelled','Completed') AND AppointmentDate > GETDATE()"], ['/PatientPortal/Bills/Details?id=', 'Bills'], ['/PatientPortal/Bills/Download?id=', 'Bills'], ['/PatientPortal/Documents/Download/', 'PatientDocuments']]) {
+    const pick = other => one(`SELECT TOP 1 Id FROM ${table} WHERE PatientId${other ? '<>' : '='}${own} AND ${other ? '1=1' : where || '1=1'} ORDER BY Id DESC`);
     const get = async id => { const r = await patient.request.get(base + url + id, { maxRedirects: 0 }); return r.status(); };
     const mine = pick(false), theirs = pick(true);
     if (mine && table !== 'PatientDocuments') await attempt(`patient opens the own ${url}{id}`, async () => { const s = await get(mine); if (s !== 200) throw new Error(mine + ': ' + s); });

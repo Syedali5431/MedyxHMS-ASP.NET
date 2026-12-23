@@ -65,6 +65,9 @@ namespace MedyxHMS.Services.Clinical
                     new RosterShift { Name = "Night", StartTime = new TimeSpan(23, 0, 0), EndTime = new TimeSpan(7, 0, 0) });
             }
 
+            await RuleGovernanceService.AddFirstVersionsAsync(db);
+            await ChartService.AddFirstAllergyReviewsAsync(db);
+
             var settings = new (string Key, string Value, string Type, string Category, string Description)[]
             {
                 ("Clinical:CriticalResultEscalationMinutes", "30", "int", "Clinical", "Minutes after which an unanswered critical result is escalated again."),

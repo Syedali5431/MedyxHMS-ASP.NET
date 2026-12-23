@@ -1,0 +1,16 @@
+@model MedicineReferenceSet
+@{ ViewData["Title"] = $"{Model.Name} {Model.Version}"; }
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><h1 class="h4 mb-0">@Model.Name @Model.Version @ClinicalUi.Badge(Model.Status)</h1><a class="btn btn-sm btn-outline-secondary" href="/MedicineReference">All editions</a></div>
+    <p class="text-muted small">@Model.Publisher · @Model.Region · @Model.Licence<br />File fingerprint (SHA-256): <span class="text-break">@Model.FileHash</span>@if (Model.ApprovalNote != "") { <br /><text>Checked at approval: @Model.ApprovalNote</text> }</p>
+    <form method="get" class="d-flex gap-2 mb-3" style="max-width:480px"><input name="q" value="@ViewBag.Term" class="form-control" placeholder="Medicine, ingredient or class" aria-label="Search" /><button class="btn btn-outline-primary" type="submit">Search</button></form>
+    <h2 class="h5">Medicines</h2>
+    <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Code</th><th>Name</th><th>Ingredients</th><th>Classes</th><th>Duplicate group</th></tr></thead><tbody>
+        @foreach (var i in (List<MedicineReferenceItem>)ViewBag.Items) { <tr><td>@i.CodeSystem @i.Code</td><td>@i.Name</td><td>@i.Ingredients.Replace("|", ", ")</td><td>@i.Classes.Replace("|", ", ")</td><td>@i.DuplicateGroup</td></tr> }
+    </tbody></table></div>
+    <h2 class="h5">Statements</h2>
+    <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Type</th><th>About</th><th>Severity</th><th>Message</th><th>Source</th></tr></thead><tbody>
+        @foreach (var f in (List<MedicineReferenceFact>)ViewBag.Facts) { <tr><td>@f.FactType</td><td>@f.SubjectA @(f.SubjectB == "" ? "" : "– " + f.SubjectB)</td><td>@ClinicalUi.Badge(f.Severity)</td><td>@f.Message</td><td class="small">@f.Source</td></tr> }
+    </tbody></table></div>
+    <p class="small text-muted">At most 100 rows are shown. Search to see others.</p>
+</div>
