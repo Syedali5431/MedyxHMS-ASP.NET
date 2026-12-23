@@ -31,7 +31,7 @@ The same page was opened very often within a minute. This protects the system. W
 You are signed out after a time without activity, to protect patient data. Sign in again. You can also be signed out when the same account is used on too many devices, or when an administrator changes your account.
 
 ## I cannot find a record that I know exists.
-> url: / | keywords: record missing, not in list, patient missing, empty list, no data
+> url: / | keywords: record missing, not in list, patient missing, empty list, no data, gone from the list, disappeared
 Check the hospital at the top of the page first: lists show only that hospital. Then clear the filters and search by ID. Records that were deactivated may need another status filter.
 
 ## Who can help me if the assistant cannot?

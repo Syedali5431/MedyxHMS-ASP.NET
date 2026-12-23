@@ -92,7 +92,7 @@
                                             <i class="fas fa-edit"></i>
                                         </a>
                                         <form asp-antiforgery="true" method="post" action="@Url.Action("DeleteTest", "Lab", new { id = test.Id })" style="display:inline;">
-                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">
+                                            <button type="submit" class="btn btn-sm btn-danger" data-confirm="Are you sure?">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </form>

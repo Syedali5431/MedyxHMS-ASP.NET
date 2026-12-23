@@ -15,7 +15,7 @@ async function pressAll(page, url, out) {
   // Buttons and "#" links that do not send a form. A press counts when anything at all follows.
   const mark = () => page.evaluate(() => {
     let n = 0; const list = [];
-    for (const e of document.querySelectorAll('main button, main a[href="#"], main a:not([href]), main [onclick], main input[type=button], .content-wrapper button')) {
+    for (const e of document.querySelectorAll('main button, main a[href="#"], main a:not([href]), main [data-call], main [data-do], main input[type=button], .content-wrapper button')) {
       if (e.dataset.press) continue;
       if (e.matches('.nav-link.active, .active[data-bs-toggle], [class*=fc-], [class*=fc-] *')) continue; // the open tab; the calendar's own buttons
       const sends = e.matches('button') && e.form && (e.type === 'submit');

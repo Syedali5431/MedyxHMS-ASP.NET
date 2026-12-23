@@ -53,7 +53,8 @@ const readPage = () => {
       if (!route || seen.has(key) || skip.test(route)) continue; seen.add(key);
       let response; try { response = await visit(page, href); } catch { continue; }
       if (response.status() !== 200 || !(response.headers()['content-type'] || '').includes('html') || /AccessDenied|FeatureLocked|Login|EmergencyAccess/.test(page.url())) continue;
-      if (routeOf(page.url())?.toLowerCase() !== route.toLowerCase()) continue;
+      // A page that leads on to another one (its first tab): look at that one.
+      if (routeOf(page.url())?.toLowerCase() !== route.toLowerCase()) { queue.push(new URL(page.url()).pathname); continue; }
       queue.push(...(await links('main a[href]')));
       let facts; try { facts = await page.evaluate(readPage); } catch { await page.waitForLoadState(); facts = await page.evaluate(readPage); }
       const old = pages.get(key);

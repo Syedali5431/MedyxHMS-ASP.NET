@@ -96,7 +96,7 @@
                                         <input type="text" name="newName" class="form-control form-control-sm" style="min-width:7rem" placeholder="Clone name" aria-label="Clone name" />
                                         <button type="submit" class="btn btn-sm btn-outline-dark text-nowrap">Clone</button>
                                     </form>
-                                    <form asp-action="DeleteTemplate" method="post" onsubmit="return confirm('Delete this template?');">
+                                    <form asp-action="DeleteTemplate" method="post" data-confirm="Delete this template?">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@template.Id" />
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>

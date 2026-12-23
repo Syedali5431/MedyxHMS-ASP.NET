@@ -107,7 +107,7 @@
             <div class="col-lg-4">
                 <div class="card shadow-sm border-dark">
                     <div class="card-body">
-                        <form asp-action="MarkObsolete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Withdraw this document? It stays in the system for the record.');">
+                        <form asp-action="MarkObsolete" asp-route-id="@Model.Id" method="post" data-confirm="Withdraw this document? It stays in the system for the record.">
                             @Html.AntiForgeryToken()
                             <label class="form-label small fw-semibold">Withdraw document</label>
                             <input name="reason" class="form-control form-control-sm mb-2" placeholder="Reason" />

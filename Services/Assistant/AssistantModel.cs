@@ -16,7 +16,7 @@ namespace MedyxHMS.Services.Assistant
         bool IsLocal { get; }
         string Name { get; }
         /// <summary>The answer of the model, or null when no model can answer now.</summary>
-        Task<string?> CompleteAsync(IReadOnlyList<ChatTurn> turns, string? model, double temperature, int maxTokens, CancellationToken cancellation = default);
+        Task<string?> CompleteAsync(IReadOnlyList<ChatTurn> turns, string? model, double temperature, int maxTokens, CancellationToken cancellation = default, int? seconds = null);
         /// <summary>Installed models, or null when the model server does not answer.</summary>
         Task<IReadOnlyList<string>?> ListAsync(CancellationToken cancellation = default);
     }
@@ -28,7 +28,10 @@ namespace MedyxHMS.Services.Assistant
         private readonly IConfiguration _configuration;
         private readonly ILogger<AssistantModel> _logger;
         // After a failure the model is left alone for a minute, so that nobody waits for a server that is down.
-        private static long _retryAt;
+        private long _retryAt;
+        // One graphics card answers a few questions at a time. Who would wait too long gets the help text at once.
+        private SemaphoreSlim? _places;
+        private SemaphoreSlim Places => LazyInitializer.EnsureInitialized(ref _places, () => new SemaphoreSlim(Math.Clamp(_configuration.GetValue("Assistant:ParallelRequests", 2), 1, 32)));
 
         public AssistantModel(IHttpClientFactory clients, IConfiguration configuration, ILogger<AssistantModel> logger)
         {
@@ -39,7 +42,7 @@ namespace MedyxHMS.Services.Assistant
 
         private bool UsesExternal => _configuration.GetValue("OpenAI:Enabled", false) && !string.IsNullOrWhiteSpace(_configuration["OpenAI:ApiKey"]);
         private bool UsesOllama => !UsesExternal && _configuration.GetValue("Assistant:Enabled", true);
-        private string BaseUrl => (UsesExternal ? _configuration["OpenAI:BaseUrl"] ?? "https://api.openai.com" : _configuration["Assistant:BaseUrl"] ?? "http://localhost:11434").TrimEnd('/');
+        private string BaseUrl => (UsesExternal ? _configuration["OpenAI:BaseUrl"] ?? "https://api.openai.com" : _configuration["Assistant:BaseUrl"] ?? "http://127.0.0.1:11434").TrimEnd('/');
         private TimeSpan Timeout => TimeSpan.FromSeconds(Math.Clamp(_configuration.GetValue("Assistant:TimeoutSeconds", 60), 5, 300));
 
         public bool IsLocal => Uri.TryCreate(BaseUrl, UriKind.Absolute, out var uri) && IsOwnNetwork(uri);
@@ -53,14 +56,20 @@ namespace MedyxHMS.Services.Assistant
             return b[0] == 10 || (b[0] == 172 && b[1] is >= 16 and <= 31) || (b[0] == 192 && b[1] == 168);
         }
 
-        public async Task<string?> CompleteAsync(IReadOnlyList<ChatTurn> turns, string? model, double temperature, int maxTokens, CancellationToken cancellation = default)
+        public async Task<string?> CompleteAsync(IReadOnlyList<ChatTurn> turns, string? model, double temperature, int maxTokens, CancellationToken cancellation = default, int? seconds = null)
         {
             if ((!UsesExternal && !UsesOllama) || Environment.TickCount64 < Interlocked.Read(ref _retryAt)) return null;
+            var places = Places;
+            if (!await places.WaitAsync(TimeSpan.FromSeconds(Math.Clamp(_configuration.GetValue("Assistant:QueueSeconds", 10), 0, 120)), cancellation))
+            {
+                _logger.LogInformation("All places at the assistant's model are taken. The help text is shown instead.");
+                return null;
+            }
             var messages = turns.Select(t => new { role = t.Role, content = t.Content }).ToArray();
             try
             {
                 using var client = _clients.CreateClient();
-                client.Timeout = Timeout;
+                client.Timeout = seconds is { } limit ? TimeSpan.FromSeconds(limit) : Timeout;
                 if (UsesExternal)
                 {
                     client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _configuration["OpenAI:ApiKey"]);
@@ -72,7 +81,7 @@ namespace MedyxHMS.Services.Assistant
                 using var response = await client.PostAsJsonAsync(BaseUrl + "/api/chat", new
                 {
                     model = string.IsNullOrWhiteSpace(model) ? Name : model, messages, stream = false, keep_alive = "15m",
-                    options = new { temperature, num_predict = maxTokens, num_ctx = 4096, seed = 7 }
+                    options = new { temperature, num_predict = maxTokens, num_ctx = Math.Clamp(_configuration.GetValue("Assistant:ContextTokens", 6144), 2048, 131072), seed = 7 }
                 }, cancellation);
                 response.EnsureSuccessStatusCode();
                 using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellation));
@@ -86,6 +95,10 @@ namespace MedyxHMS.Services.Assistant
                 Interlocked.Exchange(ref _retryAt, Environment.TickCount64 + 60_000);
                 _logger.LogWarning("The assistant's model did not answer ({Reason}). The help text is shown instead.", ex.Message);
                 return null;
+            }
+            finally
+            {
+                places.Release();
             }
         }
 

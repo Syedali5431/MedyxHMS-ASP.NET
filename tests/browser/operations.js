@@ -8,6 +8,8 @@ const { patientId } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results',
 
 (async () => {
   const browser = await open();
+  // Earlier runs leave their synthetic beds on Cleaning.
+  sql("UPDATE Beds SET Status = 'Available' WHERE Status = 'Cleaning' AND BedNumber LIKE 'Synthetic%'");
   const people = {}; for (const r of ['doctor', 'doctor2', 'nurse', 'lab', 'pathologist', 'radiologist', 'admin', 'accountant', 'receptionist']) people[r] = await signIn(browser, r);
   const { doctor, doctor2, nurse, lab, pathologist, radiologist, admin, accountant, receptionist } = people;
   const name = await doctor.evaluate(async () => 0) || await (async () => { await visit(doctor, `/ClinicalChart/Chart/${patientId}`); return (await doctor.locator('.patient-banner .fs-5').innerText()).trim(); })();

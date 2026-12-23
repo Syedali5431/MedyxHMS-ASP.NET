@@ -1,5 +1,39 @@
+// What buttons do, without script inside the HTML: the security policy refuses scripts that are not part of the page.
+//   data-confirm="Sure?"            asks first (on a button, link or form)
+//   data-do="print|close|reload|submit|click"   (click: data-target="#id")
+//   data-set="#field" data-value="x"  fills a field before the form is sent
+//   data-busy="Working…"            switches the button of a form off while it is sent
+//   data-call="name" data-args="a|$id|$value"   calls a function of the page; $id reads data-id, $value the value
+//   data-on="change"                for data-do and data-call on lists and fields (otherwise: click)
 (function () {
     'use strict';
+    const stop = e => { e.preventDefault(); e.stopImmediatePropagation(); };
 
-    // Global no-op bootstrap for pages that expect a site script.
+    function run(el, e) {
+        if (el.dataset.set) { const field = document.querySelector(el.dataset.set); if (field) field.value = el.dataset.value; }
+        if (el.dataset.confirm && el.tagName !== 'FORM' && !window.confirm(el.dataset.confirm)) return stop(e);
+        for (const name of (el.dataset.call || '').split(' ').filter(Boolean)) {
+            const action = window[name];
+            // Only functions that the page itself has written, never one of the browser.
+            if (typeof action !== 'function' || /\[native code\]/.test(Function.prototype.toString.call(action))) continue;
+            const args = 'args' in el.dataset ? el.dataset.args.split('|').map(a => a === '$value' ? el.value : a[0] === '$' ? el.dataset[a.slice(1)] : /^-?\d{1,15}$/.test(a) ? Number(a) : a) : [];
+            action.apply(el, args);
+        }
+        switch (el.dataset.do) {
+            case 'print': window.print(); break;
+            case 'close': window.close(); break;
+            case 'reload': window.location.reload(); break;
+            case 'submit': el.form && el.form.submit(); break;
+            case 'click': document.querySelector(el.dataset.target)?.click(); break;
+        }
+    }
+
+    const find = e => e.target.closest && e.target.closest('[data-confirm], [data-do], [data-call], [data-set]');
+    document.addEventListener('click', e => { const el = find(e); if (el && el.tagName !== 'FORM' && !el.dataset.on && !el.disabled) run(el, e); }, true);
+    document.addEventListener('change', e => { const el = find(e); if (el && el.dataset.on === 'change') run(el, e); });
+    document.addEventListener('submit', e => {
+        const form = e.target;
+        if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) return stop(e);
+        if (form.dataset.busy) { const button = form.querySelector('button'); if (button) { button.disabled = true; button.innerText = form.dataset.busy; } }
+    }, true);
 })();

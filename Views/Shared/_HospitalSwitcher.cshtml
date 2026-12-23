@@ -17,7 +17,7 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="returnUrl" value="@returnUrl" />
                 <label for="hospitalSwitch" class="text-muted small mb-0 d-none d-xl-inline" title="Hospital you are working in"><i class="fas fa-hospital"></i></label>
-                <select id="hospitalSwitch" name="hospital" class="form-select form-select-sm" style="max-width:180px" onchange="this.form.submit()" aria-label="Hospital you are working in">
+                <select id="hospitalSwitch" name="hospital" class="form-select form-select-sm" style="max-width:180px" data-do="submit" data-on="change" aria-label="Hospital you are working in">
                     @if (HospitalContext.CanViewAllHospitals)
                     {
                         <option value="all" selected="@(!HospitalContext.ActiveHospitalId.HasValue)">All hospitals</option>

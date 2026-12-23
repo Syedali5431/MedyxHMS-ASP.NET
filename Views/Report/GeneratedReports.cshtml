@@ -59,7 +59,7 @@
                                         <a asp-action="EditReport" asp-route-id="@report.Id" class="btn btn-sm btn-primary">Edit</a>
                                         <form asp-action="DeleteReport" method="post" class="d-inline">
                                             <input type="hidden" name="id" value="@report.Id" />
-                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this report?');">Delete</button>
+                                            <button type="submit" class="btn btn-sm btn-danger" data-confirm="Delete this report?">Delete</button>
                                         </form>
                                     </td>
                                 </tr>

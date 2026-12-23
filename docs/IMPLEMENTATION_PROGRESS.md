@@ -35,10 +35,17 @@ Branch `feature/v2.1-remaining-features`. Updated after each stage.
 
 - **Done:** online payments on the provider's page, confirmed by the server, booked once, with review, refunds on record and statement comparison; claim files and answers per insurer with checks, resubmission and settlement on the bill.
 - **Files:** `Services/Integration/OnlinePaymentService.cs`, `ClaimExchangeService.cs`, `Models/Integration/PaymentOrder.cs`, `ClaimExchange.cs`, `PaymentGatewayService.cs`, `BillingController`, `BillsController`, `ClaimsController`, `TpaController`, views, `Program.cs` (order of the content check).
-- **Database:** 5 new tables (178 in all).
+- **Database:** 5 new tables (179 in all).
 - **Tests:** payments 21, claims 10, unit 290, portal 24, security 72, clinical 55, operations 47, FHIR 24, analysers 22, video 27; all passed.
 - **Remaining:** provider sandboxes and insurer formats need the hospital's accounts and agreements. See `docs/finance/` and `docs/testing/PAYMENT_TEST_REPORT.md`.
 
+## Stage 7: help assistant (24 December 2026)
+
+- **Done:** the local model finds the topic when words are not clear; limits for busy and slow models; "About this page"; help topics for all new pages (173 topics, 296 pages); a bank of 280 everyday questions with a floor in the unit tests.
+- **Files:** `Services/Assistant/*`, `ChatbotService.cs`, `Help/*`, `tests/assistant/*`, `ParaphraseTests.cs`, `AssistantModelTests.cs`, `docs/ai/*`.
+- **Tests:** unit 128, browser 123, without a model 4, languages 8; all passed. Everyday questions answered with the right topic: 46% before, 65% with the model.
+- **Remaining:** about a third of loosely worded questions still need a second try. See `docs/ai/CHATBOT_EVALUATION_REPORT.md`.
+
 ## Next
 
-Stage 7: help assistant.
+Stage 8: security, performance, offline files, accessibility.

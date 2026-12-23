@@ -69,7 +69,7 @@
                             <form asp-action="Delete" method="post" class="d-inline">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@n.Id" />
-                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this notification?')" title="Delete"><i class="fas fa-trash"></i></button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Delete this notification?" title="Delete"><i class="fas fa-trash"></i></button>
                             </form>
                         </div>
                     </div>

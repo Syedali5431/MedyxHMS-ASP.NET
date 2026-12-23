@@ -51,7 +51,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Ward <span class="text-danger">*</span></label>
-                                <select id="wardSelect" class="form-select" onchange="loadAvailableBeds()">
+                                <select id="wardSelect" class="form-select" data-call="loadAvailableBeds" data-on="change">
                                     <option value="">-- Select Ward --</option>
                                     @foreach (var ward in Model.Wards)
                                     {

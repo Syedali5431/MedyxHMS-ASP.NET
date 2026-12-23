@@ -45,7 +45,7 @@
 
                         <div class="mb-3">
                             <label class="form-label">Medicine <span class="text-danger">*</span></label>
-                            <select name="Prescription.MedicineId" class="form-select" required onchange="updateMedicinePrice()">
+                            <select name="Prescription.MedicineId" class="form-select" required data-call="updateMedicinePrice" data-on="change">
                                 <option value="">-- Select Medicine --</option>
                                 @foreach (var medicine in Model.Medicines)
                                 {
@@ -84,14 +84,14 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Quantity <span class="text-danger">*</span></label>
-                                <input type="number" name="Prescription.Quantity" class="form-control" min="1" required onchange="calculateTotal()">
+                                <input type="number" name="Prescription.Quantity" class="form-control" min="1" required data-call="calculateTotal" data-on="change">
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Unit Price <span class="text-danger">*</span></label>
                             <input type="number" name="Prescription.UnitPrice" id="unitPrice" class="form-control" 
-                                   step="0.01" required onchange="calculateTotal()">
+                                   step="0.01" required data-call="calculateTotal" data-on="change">
                         </div>
 
                         <div class="alert alert-info">

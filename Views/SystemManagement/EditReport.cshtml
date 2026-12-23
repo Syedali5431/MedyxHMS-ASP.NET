@@ -27,7 +27,7 @@
     <div class="card shadow-sm mb-3">
         <div class="card-body">
             <label class="form-label fw-semibold">Select Report to Edit</label>
-            <select class="form-select" id="templateSelector" onchange="switchTemplate(this.value)">
+            <select class="form-select" id="templateSelector" data-call="switchTemplate" data-args="$value" data-on="change">
                 @foreach (var item in Model.AvailableReports)
                 {
                     if (item.Id == Model.TemplateId)
@@ -60,7 +60,7 @@
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="preview-tab" data-bs-toggle="tab" data-bs-target="#previewPane" type="button" role="tab" onclick="renderPreview()">
+                <button class="nav-link" id="preview-tab" data-bs-toggle="tab" data-bs-target="#previewPane" type="button" role="tab" data-call="renderPreview">
                     <i class="bi bi-eye"></i> Preview
                 </button>
             </li>
@@ -174,7 +174,7 @@
                         <div class="card shadow-sm">
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <span class="fw-semibold">Field Editor</span>
-                                <button type="button" class="btn btn-sm btn-success" onclick="addField()">
+                                <button type="button" class="btn btn-sm btn-success" data-call="addField">
                                     <i class="bi bi-plus-circle"></i> Add Field
                                 </button>
                             </div>
@@ -205,11 +205,11 @@
                 </div>
 
                 <div class="d-flex gap-2 mt-3">
-                    <button type="submit" class="btn btn-primary" onclick="serializeFields()">
+                    <button type="submit" class="btn btn-primary" data-call="serializeFields">
                         <i class="bi bi-save"></i> Save Changes
                     </button>
                     <a asp-action="ReportManagement" class="btn btn-outline-secondary">Back</a>
-                    <button type="button" class="btn btn-outline-info ms-auto" onclick="renderPreview(); document.getElementById('preview-tab').click();">
+                    <button type="button" class="btn btn-outline-info ms-auto" data-call="renderPreview" data-do="click" data-target="#preview-tab">
                         <i class="bi bi-eye"></i> Preview
                     </button>
                 </div>
@@ -306,9 +306,9 @@
                     <td><input id="so_${f.id}" type="number" class="form-control form-control-sm" value="${f.sortOrder}" min="1" style="width:60px" /></td>
                     <td>
                         <div class="btn-group btn-group-sm">
-                            <button type="button" class="btn btn-outline-secondary py-0 px-1" onclick="collectFieldValues(); moveField(${f.id}, -1)">▲</button>
-                            <button type="button" class="btn btn-outline-secondary py-0 px-1" onclick="collectFieldValues(); moveField(${f.id}, 1)">▼</button>
-                            <button type="button" class="btn btn-outline-danger py-0 px-1" onclick="removeField(${f.id})">✕</button>
+                            <button type="button" class="btn btn-outline-secondary py-0 px-1" data-call="collectFieldValues moveField" data-args="${f.id}|-1">▲</button>
+                            <button type="button" class="btn btn-outline-secondary py-0 px-1" data-call="collectFieldValues moveField" data-args="${f.id}|1">▼</button>
+                            <button type="button" class="btn btn-outline-danger py-0 px-1" data-call="removeField" data-args="${f.id}">✕</button>
                         </div>
                     </td>
                 </tr>`).join('');

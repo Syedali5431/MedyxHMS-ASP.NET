@@ -98,7 +98,7 @@
                                 }
                                 <form asp-action="DeleteNotice" asp-route-id="@n.Id"
                                       method="post" class="d-inline"
-                                      onsubmit="return confirm('Delete this notice?')">
+                                      data-confirm="Delete this notice?">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                                 </form>

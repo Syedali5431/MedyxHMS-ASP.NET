@@ -165,7 +165,7 @@
                                         </a>
                                         <form method="post" action="@Url.Action("Delete", "OPD", new { id = visit.Id })" style="display:inline;">
                                             @Html.AntiForgeryToken()
-                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')" title="Delete">
+                                            <button type="submit" class="btn btn-sm btn-danger" data-confirm="Are you sure?" title="Delete">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </form>

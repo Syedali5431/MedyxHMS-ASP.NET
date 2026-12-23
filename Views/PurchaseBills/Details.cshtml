@@ -113,7 +113,7 @@
                     }
                     @if (Model.Status == "Approved")
                     {
-                        <form asp-action="Receive" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Confirm that the goods have been received? Stock will be updated.');">@Html.AntiForgeryToken()<button type="submit" class="btn btn-sm btn-success"><i class="fas fa-dolly me-1"></i>Goods received – add to stock</button></form>
+                        <form asp-action="Receive" asp-route-id="@Model.Id" method="post" data-confirm="Confirm that the goods have been received? Stock will be updated.">@Html.AntiForgeryToken()<button type="submit" class="btn btn-sm btn-success"><i class="fas fa-dolly me-1"></i>Goods received – add to stock</button></form>
                     }
                     @if (Model.Status == "Received") { <p class="small mb-0 text-success">Goods received by @Model.ReceivedBy on @Model.ReceivedAt?.ToString("dd-MMM-yyyy HH:mm"); stock updated.</p> }
                     @if (Model.Status is "Draft" or "Submitted" or "Rejected")

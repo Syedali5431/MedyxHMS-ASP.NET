@@ -18,7 +18,7 @@ Open **Medical Records** and choose **Pathology**, **Radiology**, **Prescription
 
 ## How do I pay my bill?
 > url: /PatientPortal/Bills | for: Patient | keywords: my bill, pay, invoice, outstanding, payment
-Open **Bills & Payments**. **View Details** shows the items and **Download** saves the invoice. Click **Pay Bill** to pay online if your hospital offers it. Otherwise pay at the billing desk.
+Open **Bills & Payments**. **View Details** shows the items and **Download** saves the invoice. Click **Pay Bill** to pay online if your hospital offers it. You pay on the page of the payment provider; your card details are never entered here. Otherwise pay at the billing desk.
 
 ## How do I change my details or password?
 > url: /PatientPortal/Dashboard/Profile | for: Patient | keywords: my address, my phone, change my password, reset my password, profile, emergency contact, 2fa
@@ -29,7 +29,7 @@ Open your **Profile** to change your details, then click **Save changes**. **Cha
 Open **Settings** and switch **Appointment reminders**, **Test results**, **Bills** and **E-mail** on or off, then click **Save**. An e-mail only tells you that something new is in the portal; it never contains medical details.
 
 ## How do I keep my account safe?
-> url: /PatientPortal/Settings/Security | for: Patient | keywords: security, two-step, lost phone, sign out everywhere, recent sign-ins
+> url: /PatientPortal/Settings/Security | for: Patient | keywords: security, two-step, lost phone, sign out everywhere, recent sign-ins, someone knows my login, stolen login
 Open **Settings > Security Settings**. Switch on two-step sign-in so that a stolen password alone does not open your record. **Recent sign-ins** shows when your account was used. If you lost your phone or used a public computer, click **Sign out other devices** and change your password.
 
 ## How do I get a copy of my information or ask for a correction?
@@ -39,3 +39,16 @@ Open **Settings > Privacy**. **Download** saves your information as a spreadshee
 ## How do I send a document to the hospital?
 > url: /PatientPortal/Documents | for: Patient | keywords: upload document, send file, old report, medical document
 Open **My Documents**, choose a category, enter a title, choose the file (PDF, JPG, PNG or DOCX, at most 10 MB) and click **Upload**.
+
+## Where do I see if my online payment arrived?
+> url: /PatientPortal/Bills/Payments | for: Patient | keywords: payment status, payment not confirmed, paid twice, my online payments, receipt, payment failed, money was taken
+Open **Bills & Payments** and then **My online payments**. **Open** shows the state and the **Receipt (PDF)**. If a payment is not confirmed yet, click **Check again** and do not pay a second time. If it stays open, contact the billing desk.
+
+## How do I join my video visit?
+> url: /PatientPortal/VideoVisits | for: Patient | keywords: video call, online appointment, telemedicine, see doctor online, join, waiting room, camera, virtual visit
+1. Open **Video Visits** and open your visit.
+2. Read the information, tick that you agree and click **Save my agreement**.
+3. Come back shortly before the time and click **Enter the waiting room**. Allow the camera and the microphone.
+4. Wait until the doctor lets you in.
+
+The doctor's summary is on the same page afterwards. In an emergency do not wait for a video visit: call the emergency number.

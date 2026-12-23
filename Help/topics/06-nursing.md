@@ -1,7 +1,7 @@
 # Nursing
 
 ## How do I assign a nurse to a patient?
-> url: /Nursing | keywords: assign nurse, nurse allocation, patient assignment, shift, my patients
+> url: /Nursing | keywords: assign nurse, nurse allocation, patient assignment, shift, my patients, another nurse, give patient to nurse
 1. Open **Nursing > Ward Nursing** and choose the ward.
 2. Open **Assign**, tick the patients and choose the nurse, the date and the shift.
 3. Click **Assign**.
@@ -17,7 +17,7 @@ The nurse then finds these patients in the ward list. To plan who works when, us
 Impossible values are refused. A wrong entry is not deleted: click **Strike out** and give the reason. Doctors can also record vital signs on the patient chart.
 
 ## How do I add and finish nursing tasks?
-> url: /Nursing/Patient | open: /Nursing | keywords: task, to do, overdue, reminder, nursing task
+> url: /Nursing/Patient | open: /Nursing | keywords: task, to do, overdue, reminder, nursing task, reminder, remind
 1. Open the patient under **Nursing > Ward Nursing** and choose the **Tasks** tab.
 2. Enter the task, when it is due and the priority, and click **Add**.
 3. When it is done, mark it as done there. Overdue tasks are marked, and the nurse gets a notification.

@@ -257,7 +257,7 @@
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@Model.Staff.Id" />
                                     <button type="submit" class="btn btn-warning btn-block"
-                                            onclick="return confirm('Are you sure you want to deactivate this staff member? They will not be able to log in.')">
+                                            data-confirm="Are you sure you want to deactivate this staff member? They will not be able to log in.">
                                         <i class="fas fa-user-times"></i> Deactivate Staff
                                     </button>
                                 </form>
@@ -268,7 +268,7 @@
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@Model.Staff.Id" />
                                     <button type="submit" class="btn btn-success btn-block"
-                                            onclick="return confirm('Are you sure you want to activate this staff member? They will be able to log in again.')">
+                                            data-confirm="Are you sure you want to activate this staff member? They will be able to log in again.">
                                         <i class="fas fa-user-check"></i> Activate Staff
                                     </button>
                                 </form>
@@ -288,7 +288,7 @@
                     {
                         <hr>
                         <div class="d-grid gap-2">
-                            <button type="button" class="btn btn-danger btn-block" onclick="confirmDelete()">
+                            <button type="button" class="btn btn-danger btn-block" data-call="confirmDelete">
                                 <i class="fas fa-trash"></i> Delete Staff Member
                             </button>
                         </div>

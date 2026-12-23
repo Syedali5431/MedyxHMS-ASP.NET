@@ -38,7 +38,7 @@
             <form method="get" class="row align-items-end">
                 <div class="col-md-3">
                     <label class="form-label">View Type</label>
-                    <select name="viewType" class="form-control" onchange="this.form.submit()">
+                    <select name="viewType" class="form-control" data-do="submit" data-on="change">
                         <option value="month" selected="@(Model.ViewType == "month")">Month View</option>
                         <option value="week" selected="@(Model.ViewType == "week")">Week View</option>
                         <option value="day" selected="@(Model.ViewType == "day")">Day View</option>
@@ -46,7 +46,7 @@
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Doctor Filter</label>
-                    <select name="doctorFilter" class="form-control" onchange="this.form.submit()">
+                    <select name="doctorFilter" class="form-control" data-do="submit" data-on="change">
                         <option value="">All Doctors</option>
                         @foreach (var doctor in Model.AvailableDoctors)
                         {
@@ -56,7 +56,7 @@
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Status Filter</label>
-                    <select name="statusFilter" class="form-control" onchange="this.form.submit()">
+                    <select name="statusFilter" class="form-control" data-do="submit" data-on="change">
                         <option value="">All Statuses</option>
                         @foreach (var status in Model.StatusOptions)
                         {
@@ -65,7 +65,7 @@
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <button type="button" class="btn btn-primary w-100" onclick="goToToday()">
+                    <button type="button" class="btn btn-primary w-100" data-call="goToToday">
                         <i class="fas fa-calendar-day"></i> Today
                     </button>
                 </div>
@@ -138,8 +138,8 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js" integrity="sha384-5/vsv56401Wf+RP3yE5/aIKW4wutk4nLY3HjueTXN0rA+DmweMtrYaN6RSjdv31b" crossorigin="anonymous"></script>
-    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" integrity="sha384-39yVKLsD9lMelmY+ij49KZgE+Mfk6hjdUPNE8yKHqdMPceLXzhlCJAK81xlD5jDj" crossorigin="anonymous" rel="stylesheet">
+    <script src="~/lib/fullcalendar-5.11.3/main.min.js" asp-append-version="true"></script>
+    <link href="~/lib/fullcalendar-5.11.3/main.min.css" rel="stylesheet" asp-append-version="true">
 
     <script>
         $(document).ready(function() {

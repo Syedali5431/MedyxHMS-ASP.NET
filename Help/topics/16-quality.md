@@ -16,7 +16,7 @@ First make sure the patient is safe and inform the person in charge. The report 
 4. Close the incident when all actions are verified.
 
 ## How do I report an infection?
-> url: /InfectionControl | keywords: infection, isolation, hospital acquired, outbreak, organism, surveillance
+> url: /InfectionControl | keywords: infection, isolation, hospital acquired, outbreak, organism, surveillance, mrsa, infected patient
 1. Open **Infection and Quality > Infection Control** and open **Report an infection**.
 2. Find the patient and enter type, organism, date and where it was acquired. Tick **Isolation needed** if it applies.
 3. Click **Report infection**. Close the case when it is over.

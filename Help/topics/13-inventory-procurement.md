@@ -12,7 +12,7 @@ Open **Inventory > Items** and search for the item. **Low Stock** lists items at
 Goods that come with a purchase bill are added by receiving the bill.
 
 ## How do I record supplies used on a ward?
-> url: /Inventory/Consume | keywords: consumption, used, issue items, charge patient supplies, ward stock
+> url: /Inventory/Consume | keywords: consumption, used, issue items, charge patient supplies, ward stock, took from the store, gloves used
 1. Open **Inventory > Record Consumption**.
 2. Choose the item and enter quantity and department or ward.
 3. To bill it, choose the patient and tick **Charge to the patient's bill**.
@@ -46,7 +46,7 @@ Accounts or an administrator approve or refuse the request.
 Open **Purchasing > Expiry Dates**, enter the number of days and click **Show**. The list shows batches of supplies and medicines.
 
 ## How do I move stock to another hospital?
-> url: /Procurement/Transfers | keywords: stock transfer, branch transfer, move items
+> url: /Procurement/Transfers | keywords: stock transfer, branch transfer, move items, send supplies to another branch
 Open **Purchasing > Stock Transfers**. Choose the item, the hospital, the quantity and the reason and click **Move**. You cannot move more than there is.
 
 ## How do I add a vendor?

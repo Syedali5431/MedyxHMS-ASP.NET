@@ -83,7 +83,7 @@
                                     {
                                         <form method="post" action="@Url.Action("Delete", new { id = prescription.Id })" style="display:inline;">
                                             @Html.AntiForgeryToken()
-                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">
+                                            <button type="submit" class="btn btn-sm btn-danger" data-confirm="Delete?">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </form>

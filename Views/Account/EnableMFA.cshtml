@@ -50,7 +50,7 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+    <script src="~/lib/qrcodejs-1.0.0/qrcode.min.js" asp-append-version="true"></script>
     <script>
         new QRCode(document.getElementById("qrcode"), {
             text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model ?? string.Empty)),

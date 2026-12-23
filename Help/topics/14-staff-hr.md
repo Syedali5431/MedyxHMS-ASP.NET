@@ -24,14 +24,14 @@ Only a SuperAdmin can change, switch off or delete the account of a SuperAdmin. 
 **Export Report** on the same page saves the staff list as an Excel file (without salaries).
 
 ## How do I reset another user's password?
-> url: /AccountsApproval/Passwords | keywords: reset password, reset a user password, set password, user forgot password
+> url: /AccountsApproval/Passwords | keywords: reset password, reset a user password, set password, user forgot password, unlock account, locked user
 1. Open **Setup / Settings > Password Mgmt**.
 2. Search for the person by name, email or employee ID.
 3. Click **Reset Password**, enter the new password twice and click **Update Password**.
 4. Give the password to the person directly, not by email or chat.
 
 ## How do I approve a new account?
-> url: /AccountsApproval | keywords: approve user, account request, pending account, sign up request, reject account
+> url: /AccountsApproval | keywords: approve user, account request, pending account, sign up request, reject account, asked for a login, waiting for a login, pending account
 Open **Setup / Settings > Accounts Approval**. Check who the person is, then approve the request. To reject it you must enter a reason.
 
 ## How do I make a staff roster?

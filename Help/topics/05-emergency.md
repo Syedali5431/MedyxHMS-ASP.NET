@@ -18,7 +18,7 @@ The patient appears on the emergency board as waiting for triage. One patient ca
 The category is always chosen by the nurse or doctor. The system does not calculate it. The board then shows how long the patient may wait and marks patients who wait too long.
 
 ## How do I admit, discharge or transfer an emergency patient?
-> url: /Emergency/Details | open: /Emergency | keywords: emergency discharge, ed admission, leave emergency, disposition, left before treatment
+> url: /Emergency/Details | open: /Emergency | keywords: emergency discharge, ed admission, leave emergency, disposition, left before treatment, close emergency case, finish emergency case
 A doctor does this on the emergency visit:
 1. Open **Emergency > Emergency Board** and click the patient.
 2. Choose **Admit to a ward** (with bed, diagnosis and plan for the ward), **Discharge home** (with diagnosis and instructions) or **Transfer to another facility** (with destination and handover).

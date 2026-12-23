@@ -45,9 +45,9 @@ namespace MedyxHMS.Extensions
                 var isLocalHttp = !context.Request.IsHttps && context.Request.Host.Host == "localhost";
                 response.Headers["Content-Security-Policy"] =
                     "default-src 'self'; " +
-                    "script-src 'self' 'unsafe-inline' cdn.jsdelivr.net cdnjs.cloudflare.com; " +
-                    "style-src 'self' 'unsafe-inline' cdn.jsdelivr.net cdnjs.cloudflare.com fonts.googleapis.com; " +
-                    "font-src 'self' data: fonts.gstatic.com cdn.jsdelivr.net cdnjs.cloudflare.com; " +
+                    $"script-src 'self' 'nonce-{context.ScriptNonce()}'; " +
+                    "style-src 'self' 'unsafe-inline'; " +
+                    "font-src 'self' data:; " +
                     "img-src 'self' data: https:; " +
                     "connect-src 'self'; " +
                     // Map embeds on the public Contact us / Location pages.
@@ -349,6 +349,18 @@ namespace MedyxHMS.Extensions
             app.UseMiddleware<ApiSecurityMiddleware>();
 
             return app;
+        }
+    }
+
+    public static class ScriptNonceExtensions
+    {
+        /// <summary>A random number for the scripts of this answer.</summary>
+        public static string ScriptNonce(this HttpContext context)
+        {
+            if (context.Items["ScriptNonce"] is string nonce) return nonce;
+            nonce = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(18));
+            context.Items["ScriptNonce"] = nonce;
+            return nonce;
         }
     }
 }

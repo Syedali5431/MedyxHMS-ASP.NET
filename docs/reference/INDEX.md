@@ -38,7 +38,7 @@
 
 | Document | Purpose |
 |---|---|
-| [CHATBOT-DESIGN.md](../design/CHATBOT-DESIGN.md) | Help assistant |
+| [CHATBOT_ARCHITECTURE.md](../ai/CHATBOT_ARCHITECTURE.md) | Help assistant |
 | [LICENSING-DESIGN.md](../design/LICENSING-DESIGN.md) | Licence |
 | [MOBILE-API-COMPATIBILITY.md](../design/MOBILE-API-COMPATIBILITY.md) | Mobile start-up interface |
 | [SECURITY-PERFORMANCE-VALIDATION.md](../design/SECURITY-PERFORMANCE-VALIDATION.md) | Checklists |

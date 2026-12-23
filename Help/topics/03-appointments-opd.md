@@ -18,7 +18,7 @@
 Open **Appointments > Calendar** and choose day, week or month. Use **Doctor Filter** and **Status Filter** to narrow it. **All Appointments** shows the same as a list, which you can filter and export.
 
 ## How do I print an appointment slip?
-> url: /Appointment/Details | open: /Appointment | keywords: slip, token, print appointment
+> url: /Appointment/Details | open: /Appointment | keywords: slip, token, print appointment, paper with the appointment time
 Open the appointment with **View Details** and click **Print Slip**.
 
 ## How do I record an outpatient (OPD) visit?
@@ -40,10 +40,21 @@ Open **OPD > OPD Visits** and find the visit. **Edit** changes diagnosis, treatm
 4. Click **Save Referral**.
 
 ## How do I hold an online consultation (telemedicine)?
-> url: /LiveConsultation/Schedule | keywords: video call, telemedicine, online, live consultation, zoom, meeting link, remote
+> url: /LiveConsultation/Schedule | keywords: video call, video consultation, telemedicine, online, live consultation, zoom, meeting link, remote, teleconsultation, plan
 1. Open **Live Consultation > Schedule**.
-2. Choose the doctor, enter the patient, date, time and length.
-3. Paste the **Meeting Link** of your video service and click **Schedule**.
-4. At the time of the visit, open the session with **Details** and join from there.
+2. Choose the patient, the doctor, the date and time and the duration.
+3. Leave the platform on **Built in** to use the video room of MedyxHMS. For another service choose it and enter the **Meeting link**.
+4. Click **Plan consultation**. The patient sees the visit in the portal under **Video Visits** and agrees to it there.
+5. At the time of the visit open the consultation and click **Open the room**. The patient waits until you click **Let the patient in**.
+6. Click **Finish**, write the summary and click **Finish and save**.
 
-MedyxHMS does not make the video call itself. It stores the link of the service your hospital uses.
+The room opens only a short time before the visit. The call is not recorded.
+
+## Why does my camera or microphone not work in the video room?
+> url: /LiveConsultation | keywords: camera, microphone, no sound, no picture, video problem, black screen, cannot hear, connection lost
+1. Allow the camera and the microphone when the browser asks. If you refused before, change it at the lock symbol next to the address.
+2. Close other programs that use the camera.
+3. Check that the address starts with https. Browsers block the camera on other addresses.
+4. Click **Connect again** in the room.
+
+If both people see the room but no picture arrives, the network needs a TURN server. An administrator sets it up under **Connections > Video consultations**.

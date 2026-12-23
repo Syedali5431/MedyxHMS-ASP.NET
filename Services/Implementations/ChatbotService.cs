@@ -131,8 +131,13 @@ namespace MedyxHMS.Services.Implementations
                 .OrderByDescending(m => m.Id).Skip(1).Select(m => m.Content).FirstOrDefaultAsync();
             var plan = await _brain.PlanAsync(search, previous, person, page, (double)await GetDecimalSettingAsync("ChatbotUnresolvedThreshold", 0.45m));
 
-            var answer = plan.Answer;
             var answeredBy = "Help text";
+            if (plan.Choices.Count > 0)
+            {
+                var reply = await _model.CompleteAsync(new[] { new ChatTurn("system", AssistantBrain.ChoicePrompt(plan)), new ChatTurn("user", "Question: " + search) }, await ChosenModelAsync(), 0, 40, seconds: 20);
+                if (AssistantBrain.Chosen(plan, reply) is { } chosen) { plan = chosen; answeredBy = "Help text, found by " + _model.Name; }
+            }
+            var answer = plan.Answer;
             if (plan.Kind == "Unknown" && await _knowledgeService.FindPublicAsync(search) is { } news)
             {
                 answer = news.Answer;
@@ -161,7 +166,7 @@ namespace MedyxHMS.Services.Implementations
             {
                 await AddEventAsync(session.Id, null, "OutputModerationBlocked", "Warning", check.Reason);
                 // The checked help text is safe: it takes the place of what the model wrote.
-                answer = answeredBy == "Help text" ? check.SafeResponse : plan.Answer;
+                answer = answeredBy.StartsWith("Help text") ? check.SafeResponse : plan.Answer;
                 answeredBy = "Help text";
             }
 

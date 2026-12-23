@@ -25,11 +25,11 @@
                 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-success"><i class="fas fa-pen me-1"></i>Complete report</a>
             }
             <a asp-action="Download" asp-route-id="@Model.Id" class="btn btn-sm rpt-btn-pdf"><i class="fas fa-file-pdf me-1"></i>Download PDF</a>
-            <button type="button" class="btn btn-sm btn-outline-dark" onclick="window.print()"><i class="fas fa-print me-1"></i>Print</button>
+            <button type="button" class="btn btn-sm btn-outline-dark" data-do="print"><i class="fas fa-print me-1"></i>Print</button>
             <a asp-controller="IPD" asp-action="Details" asp-route-id="@Model.IPDAdmissionId" class="btn btn-sm btn-outline-secondary"><i class="fas fa-bed me-1"></i>Admission</a>
             @if (Model.IsCompleted && isManager)
             {
-                <form asp-action="Reopen" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Reopen the completed report for corrections?');">
+                <form asp-action="Reopen" asp-route-id="@Model.Id" method="post" class="d-inline" data-confirm="Reopen the completed report for corrections?">
                     @Html.AntiForgeryToken()
                     <button type="submit" class="btn btn-sm btn-outline-warning"><i class="fas fa-undo me-1"></i>Reopen</button>
                 </form>

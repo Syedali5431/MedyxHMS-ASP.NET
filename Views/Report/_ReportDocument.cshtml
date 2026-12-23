@@ -126,7 +126,7 @@
         <div class="rpt-actions">
             <a class="btn btn-sm rpt-btn-pdf" href="@ExportUrl("pdf")" title="Download as PDF"><i class="fas fa-file-pdf me-1"></i>PDF</a>
             <a class="btn btn-sm rpt-btn-excel" href="@ExportUrl("excel")" title="Download as Excel"><i class="fas fa-file-excel me-1"></i>Excel</a>
-            <button type="button" class="btn btn-sm btn-outline-dark" onclick="window.print()" title="Print with the print dialog (Windows default printer)"><i class="fas fa-print me-1"></i>Print</button>
+            <button type="button" class="btn btn-sm btn-outline-dark" data-do="print" title="Print with the print dialog (Windows default printer)"><i class="fas fa-print me-1"></i>Print</button>
             @if (documentPrinters.Count > 0)
             {
                 <form method="post" action="@Url.Action("PrintToPrinter", "Report")" class="d-flex gap-1 align-items-center">

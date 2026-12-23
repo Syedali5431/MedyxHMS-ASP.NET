@@ -12,7 +12,7 @@ After five wrong passwords the account is locked for 5 minutes; after five wrong
 A password that is printed in the program's documents works only on the hospital's own network, and only once: you must choose a new one straight away. New passwords need at least 12 characters and must not contain your name. A sentence of several words is easy to remember and hard to guess.
 
 ## How do I sign out?
-> url: /Dashboard | keywords: logout, log out, sign out, leave
+> url: /Dashboard | keywords: logout, log out, sign out, leave, end session, leave the program
 Click **Logout** at the top right of any page. Always sign out on a shared computer.
 
 ## How do I get a new account?
@@ -34,12 +34,12 @@ Ask an administrator of your hospital to set a new password for you. They do thi
 5. Lost them? In **My Profile**, enter your password at **New recovery codes**. The old codes stop working.
 
 ## How do I change my profile or picture?
-> url: /Account/Profile | keywords: my profile, my picture, my phone, my address, personal details
+> url: /Account/Profile | keywords: my profile, my picture, my phone, my address, personal details, photo of me, upload my photo
 1. Click your picture at the top right to open **My Profile**.
 2. Change your details and click **Save changes**, or choose a file and click **Upload picture**.
 
 ## How do I change the colours of the pages?
-> url: /SystemManagement/ThemeManagement | keywords: theme, dark mode, colour, color, light, appearance
+> url: /SystemManagement/ThemeManagement | keywords: theme, dark mode, colour, color, light, appearance, theme, dark mode
 Open **System Management > Theme Management** and click **Apply This Theme** on the theme you like. The theme applies to your account only. There are light and dark themes.
 
 ## How do I find my way around?

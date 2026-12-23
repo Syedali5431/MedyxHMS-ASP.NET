@@ -2,7 +2,7 @@
 @using MedyxHMS.Services.Implementations
 @{ ViewData["Title"] = "Wristband and Dose Labels"; var p = (Patient)ViewBag.Patient; }
 <div class="container mt-3">
-    <div class="no-print d-flex justify-content-between mb-3"><h1 class="h4">Wristband and dose labels</h1><button class="btn btn-primary" onclick="window.print()">Print</button></div>
+    <div class="no-print d-flex justify-content-between mb-3"><h1 class="h4">Wristband and dose labels</h1><button class="btn btn-primary" data-do="print">Print</button></div>
     <div class="border rounded p-3 mb-3 d-inline-block bg-white text-dark"><strong>@p.FirstName @p.LastName</strong> · @ClinicalUi.Day(p.DateOfBirth) · @p.Gender<br />@Html.Raw(Code128Barcode.Svg(p.PatientId))<br />@p.PatientId</div>
     <div class="row g-3">@foreach (var o in Model) { <div class="col-md-6"><div class="border rounded p-3 bg-white text-dark"><strong>@o.MedicineName</strong> @o.Dose, @o.Route.ToLowerInvariant()<br />@p.FirstName @p.LastName (@p.PatientId)<br />@o.Frequency @o.ScheduleTimes<br />@Html.Raw(Code128Barcode.Svg(o.Barcode))<br /><span class="small">@o.Barcode</span></div></div> }</div>
     @if (!Model.Any()) { <p class="text-muted">No active medicines.</p> }

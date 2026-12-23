@@ -27,7 +27,7 @@ A sample that cannot be used is rejected with a reason, and a new one must be co
 Values outside the limits your hospital has approved raise a critical alert for the doctor.
 
 ## How do I sign off a lab result?
-> url: /Lab/ResultDetails | open: /Lab/Results | keywords: authorise result, release result, signature, pathologist, validate result, locked result
+> url: /Lab/ResultDetails | open: /Lab/Results | keywords: authorise result, release result, signature, pathologist, validate result, locked result, release report, approve result
 A pathologist opens the result under **Pathology > Results**, ticks the confirmation, enters their password and clicks **Sign off result**. The result is then locked. To correct it, the pathologist first revokes the sign-off with a reason.
 
 ## How do I add a lab test to the catalogue?
@@ -43,9 +43,14 @@ Open **Pathology > Lab Tests** and click **New Test**. Enter name, code, categor
 While the last control of a test is rejected, results of that test cannot be imported from an analyser.
 
 ## How do I import results from an analyser?
-> url: /LabQuality | keywords: equipment interface, analyser, analyzer, csv import, machine results, lis
+> url: /LabQuality | keywords: csv import, machine results, lis, result file
+Connected analysers send their results by themselves: see **Laboratory Quality > Analysers**. For other machines:
 1. Export the results from the analyser as a CSV file with the columns accession, value and comment.
 2. Open **Laboratory Quality > Quality Control and Import**, choose the file and click **Import**.
 3. The page lists each line that was imported or not, with the reason.
 
 Imported results still have to be checked and signed off.
+
+## Where can I see laboratory results and reports?
+> url: /Lab/Results | keywords: view laboratory reports, lab report, lab results list, completed tests, test report, find a result
+Open **Pathology > Results**. **Ordered**, **In Progress** and **Completed** show the tests by state. Open a line to see the result and to print its label. Doctors find the results that wait for their review under **Patient Charts > Results to Review**, and all results of one patient in the patient's chart.

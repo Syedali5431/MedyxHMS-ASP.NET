@@ -269,7 +269,7 @@
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@Model.Staff.Id" />
                             <button type="submit" class="btn btn-warning btn-block"
-                                    onclick="return confirm('Are you sure you want to deactivate this staff member instead?')">
+                                    data-confirm="Are you sure you want to deactivate this staff member instead?">
                                 <i class="fas fa-user-times"></i> Deactivate Instead
                             </button>
                         </form>

@@ -62,7 +62,7 @@
                 @if (Model.CanCancel)
                 {
                     <form asp-action="Cancel" asp-route-id="@appt.Id" method="post" class="flex-grow-1"
-                          onsubmit="return confirm('Cancel this appointment?');">
+                          data-confirm="Cancel this appointment?">
                         @Html.AntiForgeryToken()
                         <div class="input-group">
                             <input type="text" name="reason" class="form-control" placeholder="Reason for cancellation (optional)" maxlength="500" />

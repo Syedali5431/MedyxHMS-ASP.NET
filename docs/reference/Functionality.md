@@ -551,7 +551,7 @@
 ---
 
 ## 34. Help assistant (AI chatbot)
-**Files:** `Controllers/ChatbotController.cs`, `Services/Implementations/ChatbotService.cs`, `Services/Assistant/`, `Help/`. Design: [CHATBOT-DESIGN.md](../design/CHATBOT-DESIGN.md)
+**Files:** `Controllers/ChatbotController.cs`, `Services/Implementations/ChatbotService.cs`, `Services/Assistant/`, `Help/`. Design: [CHATBOT_ARCHITECTURE.md](../ai/CHATBOT_ARCHITECTURE.md)
 
 - Answers how-to questions from the help texts and the description of the pages, with the source
 - Knows the page the person is on: explains fields and buttons, and why a form does not save

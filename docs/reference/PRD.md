@@ -207,7 +207,7 @@ Account request → approval → role, hospital and modules. Leave request → a
 
 ## 16. AI chatbot architecture
 
-The assistant explains the program. It cannot read or change patient records and gives no medical advice. Order of work: switches and limits → safety → is this person allowed on that page → help text → optional wording or translation by the local model, which is thrown away if it changes names or numbers → answer with source. Details: [CHATBOT-DESIGN.md](../design/CHATBOT-DESIGN.md).
+The assistant explains the program. It cannot read or change patient records and gives no medical advice. Order of work: switches and limits → safety → is this person allowed on that page → help text → optional wording or translation by the local model, which is thrown away if it changes names or numbers → answer with source. Details: [CHATBOT_ARCHITECTURE.md](../ai/CHATBOT_ARCHITECTURE.md).
 
 ## 17. AI model configuration
 

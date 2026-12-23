@@ -245,6 +245,7 @@
     $('.ma-size')?.addEventListener('click', e => { const large = root.classList.toggle('ma-large'); store.set('large', large ? '1' : null); e.currentTarget.setAttribute('aria-pressed', large); });
     if (store.get('large')) { root.classList.add('ma-large'); $('.ma-size')?.setAttribute('aria-pressed', 'true'); }
     $('.ma-new').addEventListener('click', async () => { if (busy) return; session = ''; store.set('session', null); state = null; if (await load() && !state.consentNeeded) input.focus(); });
+    $('.ma-about')?.addEventListener('click', () => { if (state && !state.consentNeeded) ask('What can I do on this page?'); });
     $('.ma-point')?.addEventListener('click', () => { if (state && !state.consentNeeded) pointAt(); });
     language.addEventListener('change', () => store.set('language', language.value));
     $('.ma-history').addEventListener('click', async () => {

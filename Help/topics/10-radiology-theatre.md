@@ -5,7 +5,7 @@
 Doctors: open **Patient Charts > Orders**, click **New order** and choose Imaging. In the radiology department: open **Radiology > Tests**, click **Order Test**, choose patient and examination and click **Place Order**.
 
 ## How do I plan an imaging examination and write the report?
-> url: /Imaging | keywords: worklist, radiology worklist, radiology report, authorise report, imaging schedule
+> url: /Imaging | keywords: worklist, radiology worklist, radiology report, authorise report, imaging schedule, mri slot, schedule scan
 1. Open **Imaging Worklist** and open the examination.
 2. Enter date, time and room and click **Plan**.
 3. Click **Arrived**, **In progress** and **Images acquired** as the examination goes on.
@@ -13,8 +13,8 @@ Doctors: open **Patient Charts > Orders**, click **New order** and choose Imagin
 5. A radiologist then clicks **Authorise report**.
 
 ## How do I see the images of an examination (PACS)?
-> url: /Imaging | keywords: dicom, pacs, images, viewer, link images, study uid
-Open the examination in the **Imaging Worklist**. If your hospital's image archive (PACS) is connected, enter the DICOM study UID, click **Link images** and open them in the viewer. If no archive is connected the page says so. An administrator sets the address in the configuration of the server.
+> url: /Imaging | keywords: dicom, pacs, images, view images, open images, viewer, link images, study uid, x-ray pictures, ct images, mri images
+Open **Imaging Workflow**, open the examination and click **Open images**. The viewer of your image archive opens in a new tab. If images are not linked yet, enter the DICOM study UID and click **Link images**. If no viewer is set up the page says so: an administrator does this under **Connections**.
 
 ## How do I book an operation?
 > url: /OperationTheatre/Create | keywords: book ot, surgery, operation, theatre booking, surgeon, schedule surgery
