@@ -28,5 +28,9 @@ Numbers as in the [defect register](DEFECT_REGISTER.md). Each was first reproduc
 | V24 | The number was compared with others only when there was one, and not when changing | `AmbulanceController.CheckNumberAsync` for both | Entries without a number: add it on the page |
 | V25 | The links did not ask whether the page is open | They do now | – |
 | V26 | One rule made the boxes wider than the space for them | `mobile-friendly.css` | – |
+| V27 | One lookup compared the account with three numbers: record, patient number and account. All are counters | `GetPatientByUserIdAsync` compares with the account only; all portal pages use it | Accounts without a record see nothing |
+| V28 | The field has no seconds, the admission has | The minute counts | – |
+| V29 | The page asked for administrators, the program also allows pharmacists | Both ask the same now | – |
+| V30 | The roles were loaded only on one of the ways back to the form | They are loaded before the checks, when adding and when changing | – |
 
 No test was removed or made weaker. One test of the page list was extended by 11 addresses that are open on purpose (sign-on, language, app sign-in).

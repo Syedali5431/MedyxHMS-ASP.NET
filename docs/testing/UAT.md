@@ -2,6 +2,8 @@
 
 > **Date:** 2026-06-24 | **Version:** 1.0 | **Status:** Ready for Testing
 
+**For a trial with testers use the printable sheets, one page per role: [TRIAL_CHECKLISTS.pdf](trial/TRIAL_CHECKLISTS.pdf).** They follow one invented patient through version 2.2. The list below is the older, longer plan.
+
 ---
 
 ## Role-by-Role Acceptance Criteria

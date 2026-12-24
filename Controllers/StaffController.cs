@@ -243,6 +243,16 @@ namespace MedyxHMS.Controllers
                 ModelState.AddModelError("Staff.SelectedRoleIds", "Only a SuperAdmin can assign the Admin or SuperAdmin role.");
             }
 
+            // The roles are needed again on every way back to the form, also when a name or e-mail address is taken
+            var roles = await _context.Roles.ToListAsync();
+            viewModel.AvailableRoles = roles.Select(r => new RoleSelectionViewModel
+            {
+                Id = r.Id,
+                Name = r.Name,
+                Description = r.Description,
+                IsSelected = viewModel.Staff.SelectedRoleIds?.Contains(r.Id) == true
+            }).ToList();
+
             if (ModelState.IsValid)
             {
                 try
@@ -302,16 +312,6 @@ namespace MedyxHMS.Controllers
                     ModelState.AddModelError("", $"Error creating staff: {ex.ForUser()}");
                 }
             }
-
-            // Reload roles if validation failed
-            var roles = await _context.Roles.ToListAsync();
-            viewModel.AvailableRoles = roles.Select(r => new RoleSelectionViewModel
-            {
-                Id = r.Id,
-                Name = r.Name,
-                Description = r.Description,
-                IsSelected = viewModel.Staff.SelectedRoleIds?.Contains(r.Id) == true
-            }).ToList();
 
             return View(viewModel);
         }
@@ -413,6 +413,17 @@ namespace MedyxHMS.Controllers
                 ModelState.AddModelError("Staff.SelectedRoleIds", "Only a SuperAdmin can grant or remove the Admin or SuperAdmin role.");
             }
 
+            // The roles are needed again on every way back to the form, also when a name or e-mail address is taken
+            var roles = await _context.Roles.ToListAsync();
+            viewModel.AvailableRoles = roles.Select(r => new RoleSelectionViewModel
+            {
+                Id = r.Id,
+                Name = r.Name,
+                Description = r.Description,
+                IsSelected = viewModel.Staff.SelectedRoleIds?.Contains(r.Id) == true,
+                IsAssigned = viewModel.Staff.SelectedRoleIds?.Contains(r.Id) == true
+            }).ToList();
+
             if (ModelState.IsValid)
             {
                 try
@@ -467,17 +478,6 @@ namespace MedyxHMS.Controllers
                     ModelState.AddModelError("", $"Error updating staff: {ex.ForUser()}");
                 }
             }
-
-            // Reload roles if validation failed
-            var roles = await _context.Roles.ToListAsync();
-            viewModel.AvailableRoles = roles.Select(r => new RoleSelectionViewModel
-            {
-                Id = r.Id,
-                Name = r.Name,
-                Description = r.Description,
-                IsSelected = viewModel.Staff.SelectedRoleIds?.Contains(r.Id) == true,
-                IsAssigned = viewModel.Staff.SelectedRoleIds?.Contains(r.Id) == true
-            }).ToList();
 
             return View(viewModel);
         }

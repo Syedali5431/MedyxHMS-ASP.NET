@@ -1,6 +1,6 @@
 # Final implementation report, version 2.2
 
-**Date:** 24 December 2026 · **Branch:** `feature/v2.2-completion`, from `81dcaca` (version 2.1). Not pushed, not installed.
+**Date:** 24 December 2026 · **Branch:** `feature/v2.2-completion`, from `81dcaca` (version 2.1). Since then merged into `main` (24 December 2026). Four faults found later: V27 to V30 in the [register](testing/DEFECT_REGISTER.md).
 
 > **Not released for use with patients.** All tests ran on test copies with invented patients. Clinical approval, real partners, an independent security test and the acceptance by the hospital are open (sections 19 to 21).
 

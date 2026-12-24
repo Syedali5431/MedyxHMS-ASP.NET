@@ -32,5 +32,11 @@ Severity: **high** = danger for patients, money or privacy; **medium** = wrong o
 | V24 | An ambulance could be saved without a number | Every-button run | 2.1 | Low | Fixed | `inputs.js` |
 | V25 | Three links led nowhere: a confidential patient in the list of the front desk, "Book an appointment" for nurses, notices about deleted appointments | Every-button run | 2.1 | Low | Fixed | `permissions.js` |
 | V26 | Check boxes touched their labels | Looking at the pictures | 2.1 | Low | Fixed | – |
+| V27 | The portal could open the record of another patient, when the number of the account equalled a patient number | Walking the trial checklists | 1.x | High | Fixed | `PortalOwnRecordTests`, `trial.js` |
+| V28 | A patient could not be discharged in the minute of the admission | Walking the trial checklists | 2.1 | Low | Fixed | `trial.js` |
+| V29 | Pharmacists may add and change medicines, but saw no button for it | Walking the trial checklists | 2.1 | Medium | Fixed | `trial.js` |
+| V30 | After a refused user name, e-mail or employee number the staff form showed no roles any more | Walking the trial checklists | 1.x | Medium | Fixed | `trial.js` |
+
+V27 to V30 were found on 25 December 2026, after the release of 2.2.
 
 Open defects known to the developer: **none**. Known limits are not defects and are listed in the [PRD](../reference/PRD.md#30-known-limitations).

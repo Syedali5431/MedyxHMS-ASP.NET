@@ -30,6 +30,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `attack.js` | Tries to break in: every page without an account and as a patient, SQL, scripts in names, guessed codes, copied cookies, forged fields and pictures |
 | `roles.js` | Asks for every page and every saving action of the program as eleven roles and as a visitor, and compares the answer with the roles in the code. Needs `results/inventory.json` (below). Run it alone |
 | `workflows.js` | Registration to payment, double payment, audit trail, a complete operation |
+| `trial.js` | Every step of the trial checklists with one patient, from sign-up to discharge and bill. The sheets are made by `guides/trial.js` |
 | `records.js` | Pages of single records, exports, all 44 reports as PDF, sign-up to first work |
 | `permissions.js` | An account that is switched off, or loses a right, is stopped at once. Run it alone |
 | `sso.js` | Single sign-on with a simulated identity provider |

@@ -37,7 +37,7 @@ namespace MedyxHMS.Controllers.PatientPortal
 
             try
             {
-                var patient = await _patientPortalService.GetPatientByIdAsync(userId);
+                var patient = await _patientPortalService.GetPatientByUserIdAsync(userId);
                 if (patient == null)
                 {
                     return NotFound();
@@ -120,7 +120,7 @@ namespace MedyxHMS.Controllers.PatientPortal
                 return LocalRedirect("/PatientPortal/Account/Login");
             }
 
-            var patient = await _patientPortalService.GetPatientByIdAsync(userId);
+            var patient = await _patientPortalService.GetPatientByUserIdAsync(userId);
             if (patient == null)
             {
                 return NotFound();
@@ -240,7 +240,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             {
                 try
                 {
-                    var patient = await _patientPortalService.GetPatientByIdAsync(userId);
+                    var patient = await _patientPortalService.GetPatientByUserIdAsync(userId);
                     if (patient == null)
                     {
                         return NotFound();
@@ -347,7 +347,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             if (string.IsNullOrEmpty(userId))
                 return LocalRedirect("/PatientPortal/Account/Login");
 
-            var patient = await _patientPortalService.GetPatientByIdAsync(userId);
+            var patient = await _patientPortalService.GetPatientByUserIdAsync(userId);
             if (patient == null)
                 return NotFound();
 

@@ -90,11 +90,19 @@ namespace MedyxHMS.Services.Implementations
             }
         }
 
+        /// <summary>The record that belongs to a signed-in account. Compares with nothing but the account: account numbers and patient numbers
+        /// are both counters, so the account 18 must never open the record of patient 18.</summary>
+        public async Task<Patient?> GetPatientByUserIdAsync(string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId)) return null;
+            return await _context.Patients.Include(p => p.User).FirstOrDefaultAsync(p => p.UserId == userId);
+        }
+
         public async Task<Patient?> GetPatientByIdAsync(string patientId)
         {
             return await _context.Patients
                 .Include(p => p.User)
-                .FirstOrDefaultAsync(p => p.Id.ToString() == patientId || p.PatientId == patientId || p.UserId == patientId);
+                .FirstOrDefaultAsync(p => p.Id.ToString() == patientId || p.PatientId == patientId);
         }
 
         private async Task<string> GetNextNumericUserIdAsync()
@@ -159,16 +167,16 @@ namespace MedyxHMS.Services.Implementations
             }
         }
 
-        public async Task<bool> ChangePatientPasswordAsync(string patientId, string currentPassword, string newPassword)
+        public async Task<bool> ChangePatientPasswordAsync(string userId, string currentPassword, string newPassword)
         {
-            var patient = await GetPatientByIdAsync(patientId);
+            var patient = await GetPatientByUserIdAsync(userId);
             if (patient == null)
                 return false;
 
             var result = await _userManager.ChangePasswordAsync(patient.User, currentPassword, newPassword);
             if (result.Succeeded)
             {
-                await _auditService.LogActivityAsync(patient.UserId, "PASSWORD_CHANGE", "Patient", patientId);
+                await _auditService.LogActivityAsync(patient.UserId, "PASSWORD_CHANGE", "Patient", patient.Id.ToString());
                 return true;
             }
 

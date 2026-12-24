@@ -104,6 +104,7 @@ namespace MedyxHMS.Services.Interfaces
         // Patient Account Management
         Task<Patient> RegisterPatientAsync(Patient patient, string password);
         Task<Patient?> GetPatientByIdAsync(string patientId);
+        Task<Patient?> GetPatientByUserIdAsync(string userId);
         Task<Patient> UpdatePatientProfileAsync(Patient patient);
         Task<bool> ChangePatientPasswordAsync(string patientId, string currentPassword, string newPassword);
         Task<bool> ResetPatientPasswordAsync(string email, string newPassword);
