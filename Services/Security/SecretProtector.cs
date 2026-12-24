@@ -23,7 +23,7 @@ namespace MedyxHMS.Services.Security
 
         /// <summary>True for settings such as "Payment:Stripe:SecretKey"; their value is stored encrypted.</summary>
         public static bool IsSecretSetting(string? key) =>
-            key != null && (key.StartsWith("Payment:") || key.StartsWith("Notification:") || key.StartsWith("Pacs:") || key.StartsWith("Telemedicine:"))
+            key != null && (key.StartsWith("Payment:") || key.StartsWith("Notification:") || key.StartsWith("Pacs:") || key.StartsWith("Telemedicine:") || key.StartsWith("Sso:"))
             && SecretNames.Contains(key[(key.LastIndexOf(':') + 1)..], StringComparer.OrdinalIgnoreCase);
 
         public static bool IsProtected(string? value) => value?.StartsWith(Mark, StringComparison.Ordinal) == true;
@@ -53,7 +53,7 @@ namespace MedyxHMS.Services.Security
         public static async Task<int> EncryptStoredAsync(ApplicationDbContext db)
         {
             var count = 0;
-            foreach (var row in await db.Database.SqlQuery<Stored>($"SELECT [Key] AS Id, [Value] AS Value FROM Settings WHERE ([Key] LIKE 'Payment:%' OR [Key] LIKE 'Notification:%' OR [Key] LIKE 'Pacs:%' OR [Key] LIKE 'Telemedicine:%') AND [Value] <> '' AND [Value] NOT LIKE 'enc:v1:%'").ToListAsync())
+            foreach (var row in await db.Database.SqlQuery<Stored>($"SELECT [Key] AS Id, [Value] AS Value FROM Settings WHERE ([Key] LIKE 'Payment:%' OR [Key] LIKE 'Notification:%' OR [Key] LIKE 'Pacs:%' OR [Key] LIKE 'Telemedicine:%' OR [Key] LIKE 'Sso:%') AND [Value] <> '' AND [Value] NOT LIKE 'enc:v1:%'").ToListAsync())
             {
                 if (!IsSecretSetting(row.Id)) continue;
                 var value = Protect(row.Value);

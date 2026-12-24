@@ -22,6 +22,7 @@ public class SecurityRulesTests
         "AccountController.Login", "AccountController.ValidateCredentials", "AccountController.ConfirmEmail", "AccountController.CheckRoles", "AccountController.SelectRole", "AccountController.AccessDenied", "AccountController.ForgotPassword",
         "AccountController.ResetPassword", "AccountController.Register", "AccountController.VerifyMFA", "AccountController.ForceChangePassword", "AccountController.ForgotPasswordConfirmation",
         "BillingController.GatewayReturn", "BillingController.GatewayCallback", "ChatbotController.Index", "ChatbotController.Ask", "ChatbotController.AskJson", "ChatbotController.State",
+        "AccountController.SsoStart", "AccountController.SsoDone", "AccountController.SsoFailed", "AccountController.SsoConnect", "AccountController.SsoConnectWithPassword", "AccountController.SsoRequest", "AccountController.SsoSignedOut", "AccountController.SsoSignOutThere",
         "SystemManagementController.ThemeStylesheet"
     };
 

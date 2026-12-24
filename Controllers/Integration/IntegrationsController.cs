@@ -3,6 +3,7 @@ using MedyxHMS.Models;
 using MedyxHMS.Services.Clinical;
 using MedyxHMS.Services.Integration;
 using MedyxHMS.Services.Interfaces;
+using MedyxHMS.Services.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -58,6 +59,59 @@ namespace MedyxHMS.Controllers.Integration
             ViewBag.Secret = secret;
             return View("FhirSecret", client);
         }
+
+        // ── Single sign-on ───────────────────────────────────────
+        [HttpGet, Authorize(Roles = "SuperAdmin")]
+        public async Task<IActionResult> SignOn([FromServices] SsoService sso)
+        {
+            ViewBag.Accounts = await (from l in Db.UserLogins.AsNoTracking() where l.LoginProvider == SsoService.LoginProvider
+                                      join u in Db.Users.AsNoTracking() on l.UserId equals u.Id orderby u.UserName
+                                      select new SsoLink(u.Id, u.UserName ?? "", l.ProviderDisplayName ?? "", u.IsActive)).Take(1000).ToListAsync();
+            // The page learns only whether a secret is saved.
+            var s = await sso.SettingsAsync();
+            return View(s with { ClientSecret = s.ClientSecret.Length > 0 ? "saved" : "" });
+        }
+
+        [HttpPost, Authorize(Roles = "SuperAdmin")]
+        public Task<IActionResult> SaveSignOn(bool enabled, string? name, string? authority, string? clientId, string? clientSecret, string? groupClaim, string? roleMap, bool allowRequests,
+            [FromServices] Microsoft.Extensions.Options.IOptionsMonitorCache<Microsoft.AspNetCore.Authentication.OpenIdConnect.OpenIdConnectOptions> cache) => Do(async () =>
+        {
+            authority = ClinicalStore.Cut(authority, 500).TrimEnd('/');
+            clientId = ClinicalStore.Cut(clientId, 300);
+            if (enabled && (authority.Length == 0 || clientId.Length == 0)) throw new ClinicalException("Enter the address of the identity provider and the client ID.");
+            if (authority.Length > 0 && !SsoService.IsSafeAuthority(authority)) throw new ClinicalException("The address of the identity provider must begin with https:// and have no question mark.");
+            if (roleMap?.Length > 4000) throw new ClinicalException("The list of groups is too long.");
+            SsoService.ParseRoleMap(roleMap);
+            var values = new Dictionary<string, string>
+            {
+                ["Sso:Enabled"] = enabled ? "true" : "false", ["Sso:Name"] = ClinicalStore.Cut(name, 60), ["Sso:Authority"] = authority, ["Sso:ClientId"] = clientId,
+                ["Sso:GroupClaim"] = ClinicalStore.Cut(groupClaim, 200) is { Length: > 0 } g ? g : "groups", ["Sso:RoleMap"] = roleMap?.Replace("\r", "").Trim() ?? "", ["Sso:AllowRequests"] = allowRequests ? "true" : "false"
+            };
+            var rows = await Db.Settings.Where(s => s.Category == "Sso").ToListAsync();
+            var before = rows.FirstOrDefault(s => s.Key == "Sso:Authority")?.Value ?? "";
+            if (!string.IsNullOrWhiteSpace(clientSecret)) values["Sso:ClientSecret"] = SecretProtector.Protect(clientSecret.Trim()) ?? "";
+            // A saved secret is never sent to a new address.
+            else if (!string.Equals(before, authority, StringComparison.OrdinalIgnoreCase)) values["Sso:ClientSecret"] = "";
+            foreach (var row in rows) if (values.TryGetValue(row.Key, out var value)) row.Value = value;
+            await Db.SaveChangesAsync();
+            cache.TryRemove(SsoService.Scheme);
+            await _store.AuditAsync("UPDATE", "SingleSignOn", "settings", $"{(enabled ? "on" : "off")}, {before} -> {authority}, client {clientId}, requests {(allowRequests ? "allowed" : "not allowed")}");
+        }, "The settings were saved. They apply from the next sign-in.");
+
+        [HttpPost, Authorize(Roles = "SuperAdmin")]
+        public Task<IActionResult> DisconnectSignOn(string? userId, [FromServices] Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> accounts) => Do(async () =>
+        {
+            var user = await accounts.FindByIdAsync(userId ?? "") ?? throw new ClinicalException("The account was not found.");
+            foreach (var login in (await accounts.GetLoginsAsync(user)).Where(l => l.LoginProvider == SsoService.LoginProvider))
+                await accounts.RemoveLoginAsync(user, login.LoginProvider, login.ProviderKey); // also ends the running sessions of this account
+            await _store.AuditAsync("SSO_DISCONNECTED", "User", user.Id, "by an administrator");
+        }, "The account is no longer connected.");
+
+        [HttpPost, Authorize(Roles = "SuperAdmin")]
+        public Task<IActionResult> TestSignOn([FromServices] SsoService sso) => Do(async () =>
+        {
+            if (!await sso.AnswersAsync(HttpContext.RequestAborted)) throw new ClinicalException("The identity provider did not answer as expected. Check the address, and that this server can reach it.");
+        }, "The identity provider answered. Its addresses and keys were read.");
 
         // ── Image archive ────────────────────────────────────────
         private static readonly string[] PacsKeys = { "Pacs:Enabled", "Pacs:DicomWebUrl", "Pacs:ViewerUrlTemplate", "Pacs:SignIn", "Pacs:Username", "Pacs:Password" };

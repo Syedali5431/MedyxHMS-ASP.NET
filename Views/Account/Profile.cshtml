@@ -2,10 +2,13 @@
 @using MedyxHMS.ViewModels
 @inject Microsoft.AspNetCore.Identity.UserManager<MedyxHMS.Models.ApplicationUser> UserManager
 @inject MedyxHMS.Services.Interfaces.IProfileImageService ProfileImages
+@inject MedyxHMS.Services.Security.SsoService SsoAccounts
 @{
     ViewData["Title"] = "My Profile";
     var imgPath = ProfileImages.GetDisplayPath(Model.ProfileImage);
     var roles = await UserManager.GetRolesAsync(Model);
+    var sso = await SsoAccounts.SettingsAsync();
+    var connected = (await UserManager.GetLoginsAsync(Model)).FirstOrDefault(l => l.LoginProvider == MedyxHMS.Services.Security.SsoService.LoginProvider);
     var initials = string.Concat(new[] { Model.FirstName, Model.LastName }.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => char.ToUpperInvariant(n.Trim()[0])));
 }
 
@@ -128,6 +131,25 @@
                     <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Save changes</button>
                 </div>
             </form>
+
+            @if (sso.IsReady || connected != null)
+            {
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white fw-semibold"><i class="fas fa-building-user me-2 text-primary"></i>Single sign-on</div>
+                    <div class="card-body small">
+                        @if (connected != null)
+                        {
+                            <p>Connected with @connected.ProviderDisplayName.</p>
+                            <form asp-action="SsoDisconnect" method="post"><button type="submit" class="btn btn-outline-danger btn-sm">Disconnect</button></form>
+                        }
+                        else
+                        {
+                            <p>Connect your account to sign in with @sso.ButtonText.</p>
+                            <a class="btn btn-primary btn-sm" href="/Account/SsoStart">Connect</a>
+                        }
+                    </div>
+                </div>
+            }
 
             @* Two-step login *@
             <div class="card shadow-sm">

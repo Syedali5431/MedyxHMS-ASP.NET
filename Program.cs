@@ -5,6 +5,7 @@ using MedyxHMS.Models;
 using MedyxHMS.Services;
 using MedyxHMS.Services.Implementations;
 using MedyxHMS.Services.Interfaces;
+using MedyxHMS.Services.Security;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -73,6 +74,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddPasswordValidator<MedyxHMS.Services.Security.StrongPasswordValidator>()
 .AddSignInManager<MedyxHMS.Services.Security.MedyxSignInManager>();
 builder.Services.AddScoped<MedyxHMS.Services.Security.SignInGuard>();
+builder.Services.AddSso();
 
 // A changed password or a switched-off account ends running sessions within a minute (the default is 30 minutes).
 builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));

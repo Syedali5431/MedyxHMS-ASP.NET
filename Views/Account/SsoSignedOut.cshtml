@@ -1,0 +1,8 @@
+@model MedyxHMS.Services.Security.SsoSettings
+@{ ViewData["Title"] = "Signed out"; }
+<div class="row justify-content-center mt-5"><div class="col-lg-6"><div class="card shadow-sm"><div class="card-body text-center p-4">
+    <h1 class="h4">You are signed out of MedyxHMS</h1>
+    <p>You may still be signed in with @Model.ButtonText. On a shared computer, sign out there too.</p>
+    <a class="btn btn-primary" href="/Account/SsoSignOutThere">Sign out there too</a>
+    <a class="btn btn-outline-secondary" href="/Account/Login">Sign in again</a>
+</div></div></div></div>

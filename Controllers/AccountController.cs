@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 // Purpose: Contains application code for AccountController and its related runtime behavior.
 namespace MedyxHMS.Controllers
 {
-    public class AccountController : Controller
+    public partial class AccountController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
@@ -315,6 +315,7 @@ namespace MedyxHMS.Controllers
             session.SetString("MFA_Hospital", model.SelectedHospital ?? "");
             session.Remove("MFA_UserId");
             session.Remove("ForcePwd_UserId");
+            session.Remove(MedyxHMS.Services.Security.SsoService.SessionMark);
 
             switch (await guard.CheckPasswordAsync(user, model.Password, page.HttpContext.Connection.RemoteIpAddress))
             {
@@ -387,8 +388,10 @@ namespace MedyxHMS.Controllers
 
             await _concurrentSessionService.EndSessionAsync(HttpContext.Session.Id);
             HttpContext.Session.Remove("ActiveRole");
+            var viaProvider = HttpContext.Session.GetString(MedyxHMS.Services.Security.SsoService.SessionMark) != null;
+            HttpContext.Session.Remove(MedyxHMS.Services.Security.SsoService.SessionMark);
             await _signInManager.SignOutAsync();
-            return LocalRedirect("/Account/Login");
+            return LocalRedirect(viaProvider ? "/Account/SsoSignedOut" : "/Account/Login");
         }
 
         [HttpGet]

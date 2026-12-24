@@ -1,0 +1,30 @@
+@model MedyxHMS.Services.Security.SsoSettings
+@{ var accounts = (List<MedyxHMS.Services.Security.SsoLink>)ViewBag.Accounts; ViewData["Title"] = "Single Sign-On"; var home = $"{Context.Request.Scheme}://{Context.Request.Host}"; }
+<div class="container-fluid mt-3">
+    <h1 class="h4">Single sign-on</h1>
+    <partial name="_Tabs" model="@("SignOn")" />
+    <div class="alert alert-info">Staff sign in with the account of your organisation: Microsoft Entra ID, AD FS, Keycloak, Okta or another provider with OpenID Connect. The provider only confirms who the person is. Roles, hospitals and rights are given in MedyxHMS. Sign-in with a password stays possible, so nobody is locked out when the provider is down.</div>
+    <form method="post" asp-action="SaveSignOn" class="card shadow-sm mb-3"><div class="card-body row g-3">
+        <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="on" name="enabled" value="true" checked="@Model.Enabled" /><label class="form-check-label" for="on">Single sign-on is on</label></div></div>
+        <div class="col-md-4"><label class="form-label" for="sn">Name on the button</label><input id="sn" name="name" value="@Model.Name" maxlength="60" class="form-control" placeholder="Example Health" /></div>
+        <div class="col-md-8"><label class="form-label" for="sa">Address of the identity provider (issuer)</label><input id="sa" name="authority" type="url" value="@Model.Authority" maxlength="500" class="form-control" placeholder="https://login.example/tenant/v2.0" /></div>
+        <div class="col-md-4"><label class="form-label" for="sc">Client ID</label><input id="sc" name="clientId" value="@Model.ClientId" maxlength="300" autocomplete="off" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label" for="ss">Client secret</label><input id="ss" name="clientSecret" type="password" maxlength="1000" autocomplete="new-password" class="form-control" placeholder="@(Model.ClientSecret == "" ? "" : "Saved. Leave empty to keep it")" /></div>
+        <div class="col-md-4"><label class="form-label" for="sg">Claim with the groups</label><input id="sg" name="groupClaim" value="@Model.GroupClaim" maxlength="200" class="form-control" /></div>
+        <div class="col-md-8"><label class="form-label" for="sm">Groups and roles</label><textarea id="sm" name="roleMap" rows="4" maxlength="4000" class="form-control" placeholder="Ward doctors = Doctor">@Model.RoleMap</textarea><div class="form-text">One line for each group. It only proposes a role when somebody asks for a new account. An administrator role cannot be given this way.</div></div>
+        <div class="col-md-4"><div class="form-check mt-4"><input class="form-check-input" type="checkbox" id="sq" name="allowRequests" value="true" checked="@Model.AllowRequests" /><label class="form-check-label" for="sq">People without an account may ask for one</label></div></div>
+        <div class="col-12"><button class="btn btn-primary" type="submit">Save</button></div></div></form>
+    <form method="post" asp-action="TestSignOn" class="mb-3"><button class="btn btn-outline-primary" type="submit">Test the connection</button></form>
+    <div class="card shadow-sm mb-3"><div class="card-body"><h2 class="h6">Connected accounts (@accounts.Count)</h2>
+        @if (accounts.Count == 0) { <p class="text-muted mb-0">Nobody has connected an account yet.</p> }
+        else
+        {
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>MedyxHMS account</th><th>Connected with</th><th>State</th><th><span class="visually-hidden">Action</span></th></tr></thead><tbody>
+                @foreach (var a in accounts)
+                {
+                    <tr><td>@a.UserName</td><td>@a.Provider</td><td>@(a.IsActive ? "Active" : "Not active")</td><td class="text-end"><form method="post" asp-action="DisconnectSignOn"><input type="hidden" name="userId" value="@a.UserId" /><button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Disconnect @a.UserName">Disconnect</button></form></td></tr>
+                }
+            </tbody></table></div>
+        }</div></div>
+    <div class="card shadow-sm"><div class="card-body small"><h2 class="h6">Enter these addresses at the provider</h2>Sign-in (redirect URI): <code>@home/signin-sso</code><br />After signing out: <code>@home/signout-sso</code></div></div>
+</div>
