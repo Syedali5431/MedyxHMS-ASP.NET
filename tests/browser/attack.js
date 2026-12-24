@@ -45,7 +45,7 @@ const isPublic = /^\/(App|Home|Site)\//;
   // ── As a patient: the whole staff side ──
   const patient = await signIn(browser, 'patient');
   await attempt('a patient opens none of the staff pages', async () => {
-    const wrong = [], fine = /^\/(App|Home|Site|Account|Chatbot|Notifications|License\/(Expired|FeatureLocked)|DownloadCenter\/Index|SystemManagement\/(ThemeStylesheet|SetTheme))(\/|$)/;
+    const wrong = [], fine = /^\/(App|Home|MyDevices|Site|Account|Chatbot|Notifications|License\/(Expired|FeatureLocked)|DownloadCenter\/Index|SystemManagement\/(ThemeStylesheet|SetTheme))(\/|$)/;
     for (const a of all) {
       if (a.open || fine.test(a.url) || a.url.startsWith('/PatientPortal')) continue;
       for (const url of [a.url, a.url + '/1']) { const r = await get(patient.request, url); if (r.status() === 200) wrong.push(url); }

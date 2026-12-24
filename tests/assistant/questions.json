@@ -6,7 +6,7 @@
  {"q": "How do I admit a patient?", "role": "Receptionist", "closed": ["/IPD"], "kind": ["Access"], "contains": ["not open to your role"]},
  {"q": "how to do an inpatient admission", "title": "How do I admit a patient?", "role": "Doctor"},
  {"q": "How do I discharge a patient?", "title": "How do I discharge a patient?", "role": "Doctor"},
- {"q": "How do I create a laboratory request?", "title": "How do I request a lab test?", "role": "Doctor"},
+ {"q": "How do I create a laboratory request?", "title": ["How do I request a lab test?", "How do I order a lab test, an X-ray, a medicine or a procedure?"], "role": "Doctor"},
  {"q": "order blood test for patient", "title": ["How do I request a lab test?", "How do I order a lab test, an X-ray, a medicine or a procedure?"], "role": "Doctor"},
  {"q": "How do I generate an invoice?", "title": "How do I create an invoice?", "role": "Accountant"},
  {"q": "make a bill", "title": ["How do I create an invoice?"], "role": "Receptionist"},

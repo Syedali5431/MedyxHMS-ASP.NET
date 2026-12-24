@@ -138,7 +138,7 @@ const has = (text, part) => { if (!text.includes(part)) throw new Error(`expecte
 const database = process.env.MEDYX_DB || 'MedyxHMS_Upgrade';
 function sql(query) {
   if (database.toLowerCase() === 'medyxhms') throw new Error('MEDYX_DB must name a test copy.');
-  return require('child_process').execFileSync('sqlcmd', ['-S', process.env.MEDYX_SQL || '.\\SQLEXPRESS', '-E', '-C', '-I', '-d', database, '-h', '-1', '-W', '-b', '-Q', 'SET NOCOUNT ON; ' + query], { encoding: 'utf8' }).trim();
+  return require('child_process').execFileSync('sqlcmd', ['-S', process.env.MEDYX_SQL || '.\\SQLEXPRESS', '-E', '-C', '-I', '-d', database, '-h', '-1', '-w', '65535', '-W', '-b', '-Q', 'SET NOCOUNT ON; ' + query], { encoding: 'utf8' }).trim();
 }
 
 const open = (browser) => { freeBeds(); return chromium.launch({ channel: process.env.MEDYX_BROWSER || 'chrome', headless: true }); };

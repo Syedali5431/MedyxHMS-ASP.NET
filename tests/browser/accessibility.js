@@ -1,7 +1,7 @@
 // Every page with axe-core (WCAG 2.0 to 2.2, A and AA) and on a narrow screen (320 px: no sideways scrolling of the page).
 //   node accessibility.js            all roles      ROLES=admin SHARD=1/3   a part      ONLY=/Billing  some pages
 const fs = require('fs'), path = require('path');
-const { base, open, signIn, finish, check, sql } = require('./common');
+const { base, open, signIn, finish, check, sql, visit } = require('./common');
 const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const pages = JSON.parse(fs.readFileSync(path.join(__dirname, '../../Help/pages.json'), 'utf8')).map(p => p.url);
 const roles = (process.env.ROLES || 'admin,patient,doctor').split(','), [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number), only = process.env.ONLY;
@@ -38,10 +38,16 @@ const routeOf = u => new URL(u, base).pathname.replace(/\/\d+$/, '').replace(/\/
     finally { sql(`UPDATE UserThemePreferences SET ThemeId = '${before}' WHERE ${row}`); }
     roles.length = 0; roles.push('themes' + a); 
   }
-  else for (const role of roles) {
+  else {
+   // LANGUAGE=ar: the same pages in another language. The offer and the choice are put back at the end.
+   const other = process.env.LANGUAGE, enabled = other && sql("SELECT Value FROM Settings WHERE [Key] = 'Languages:Enabled'").trim(), boss = other && await signIn(browser, 'admin');
+   const offer = async codes => { await visit(boss, '/Languages'); for (const c of ['es', 'fr', 'ar']) await boss.locator(`[name=enabled][value=${c}]`).setChecked(codes.includes(c)); await Promise.all([boss.waitForNavigation(), boss.locator('form[action="/Languages/Save"] button').click()]); };
+   const choose = (p, code) => Promise.all([p.waitForNavigation(), p.locator('#languageForm select').selectOption(code)]);
+   if (other) await offer([other]);
+   for (const role of roles) {
     const page = role === 'guest' ? await (await browser.newContext()).newPage() : await signIn(browser, role);
     const wanted = role === 'guest' ? ['/Account/Login', '/Account/ForgotPassword', '/Site', '/Site/Doctors', '/Site/ContactUs', '/Site/BookAppointment', '/Site/Notices'] : pages.filter(u => u.startsWith('/PatientPortal') === (role === 'patient')).filter((u, i) => i % parts === part - 1);
-    await page.emulateMedia({ reducedMotion: 'reduce' }); const links = new Map();
+    await page.emulateMedia({ reducedMotion: 'reduce' }); const links = new Map(); if (other) await choose(page, other);
     for (const url of wanted.filter(u => !only || u.startsWith(only))) {
       let target = url; const parent = '/' + url.split('/').filter(Boolean).slice(0, url.startsWith('/PatientPortal') ? 2 : 1).join('/');
       let r = await page.goto(base + target, { waitUntil: 'load' }).catch(() => null);
@@ -57,7 +63,10 @@ const routeOf = u => new URL(u, base).pathname.replace(/\/\d+$/, '').replace(/\/
       const over = await page.evaluate(() => { const w = document.documentElement.clientWidth, n = document.documentElement.scrollWidth - w; if (n <= 2) return null; const bad = [...document.querySelectorAll('main *, .content-wrapper *, header *, body > *')].filter(e => { const b = e.getBoundingClientRect(); if (b.right <= w + 2 || !b.width) return false; for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(p).overflowX)) return false; return true; }); return n + ' px: ' + bad.slice(0, 2).map(e => e.outerHTML.slice(0, 110)).join(' || '); });
       if (over) wide.push(url + ' ' + over); await page.setViewportSize({ width: 1280, height: 800 });
     }
+    if (other) { await page.goto(base + (role === 'patient' ? '/PatientPortal/Dashboard' : '/Dashboard')); await choose(page, 'en'); }
     await page.context().close();
+   }
+   if (other) { await offer(enabled.split(',')); roles.length = 0; roles.push('language-' + other); }
   }
   await browser.close();
   const list = [...found.values()].map(f => ({ ...f, pages: [...f.pages] })).sort((a, b) => b.pages.length - a.pages.length);

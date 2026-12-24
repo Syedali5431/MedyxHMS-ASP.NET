@@ -34,7 +34,7 @@ const hook = (s, key) => { const body = JSON.stringify({ type: 'checkout.session
   const order = id => sql(`SELECT TOP 1 Status FROM PaymentOrders WHERE BillId = ${id} ORDER BY Id DESC`);
   const start = async (id, page = patient) => { await visit(page, '/PatientPortal/Bills/Pay?id=' + id); await page.getByRole('button', { name: 'Go to secure payment' }).click(); await page.waitForURL(/127\.0\.0\.1:5699\/pay/); return last; };
   const back = (page = patient) => page.waitForURL(/PatientPortal\/Bills\/Payment\//);
-  const saved = sql("SELECT STRING_AGG(CAST([Key] + CHAR(1) + ISNULL([Value], '') AS nvarchar(max)), CHAR(2)) FROM Settings WHERE [Key] IN ('Payment:ActiveGateway','Payment:Currency','Payment:Stripe:SecretKey','Payment:Stripe:WebhookSecret','Payment:PayU:Salt','Payment:PayU:MerchantKey')");
+  const saved = sql("SELECT STRING_AGG(CAST([Key] + CHAR(1) + ISNULL([Value], '') AS nvarchar(700)), CHAR(2)) FROM Settings WHERE [Key] IN ('Payment:ActiveGateway','Payment:Currency','Payment:Stripe:SecretKey','Payment:Stripe:WebhookSecret','Payment:PayU:Salt','Payment:PayU:MerchantKey')");
   const set = (key, value) => sql(`IF EXISTS (SELECT 1 FROM Settings WHERE [Key] = '${key}') UPDATE Settings SET [Value] = '${value}' WHERE [Key] = '${key}' ELSE INSERT INTO Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy) VALUES ('${key}', '${value}', 'string', 'Payment', '', 0, GETDATE(), 'test')`);
   try {
     set('Payment:ActiveGateway', 'none');
