@@ -1,0 +1,39 @@
+@using MedyxHMS.Models
+@using MedyxHMS.Services.Localization
+@model InterfaceLanguage
+@{
+    ViewData["Title"] = "Clinical Words";
+    var approval = (TranslationApproval?)ViewBag.Approval;
+    var words = InterfaceTexts.All.Where(t => t.Clinical).OrderBy(t => t.English).ToList();
+}
+<div class="container-fluid py-3">
+    <h1 class="h4">Clinical words in @Model.EnglishName</h1>
+    <p class="text-muted">Read every line. After the approval of a doctor these words are shown on all pages in this language. When one word changes, a new approval is needed.</p>
+    <div class="card shadow-sm mb-3"><div class="card-body table-responsive">
+        <table class="table table-sm mb-0"><thead><tr><th>English</th><th>@Model.EnglishName</th></tr></thead><tbody>
+            @foreach (var w in words)
+            {
+                <tr><td><span lang="en" translate="no">@w.English</span></td><td lang="@Model.Code" dir="@(Model.RightToLeft ? "rtl" : "ltr")">@w.Translations.GetValueOrDefault(Model.Code)</td></tr>
+            }
+        </tbody></table>
+    </div></div>
+    @if (approval != null)
+    {
+        <p><span class="badge bg-success">Approved</span> @approval.ApprovedByName, @approval.ApprovedAt.ToString("dd-MMM-yyyy HH:mm") @approval.Note</p>
+        <form method="post" action="/Languages/Withdraw">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.Code" /><button type="submit" class="btn btn-outline-danger">Withdraw the approval</button></form>
+    }
+    else if (User.IsInRole("Doctor"))
+    {
+        <form method="post" action="/Languages/Approve" class="card shadow-sm"><div class="card-body">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Code" />
+            <input type="hidden" name="fingerprint" value="@InterfaceTexts.ClinicalFingerprint(Model.Code)" />
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="speaks" name="speaks" value="true" required /><label class="form-check-label" for="speaks">I read this language well and have checked every word above.</label></div>
+            <label class="form-label" for="note">Notes</label>
+            <input class="form-control mb-3" id="note" name="note" maxlength="500" />
+            <button type="submit" class="btn btn-primary">Approve</button>
+        </div></form>
+    }
+    else { <p class="text-muted">A doctor who reads this language can approve the words here.</p> }
+    <a class="btn btn-outline-secondary mt-3" href="/Languages">Back</a>
+</div>

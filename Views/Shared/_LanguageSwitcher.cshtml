@@ -1,0 +1,15 @@
+@using MedyxHMS.Services.Localization
+@inject LanguageService Languages
+@* The list appears only when the hospital offers more than one language. *@
+@{ var offer = await Languages.OfferAsync(); }
+@if (offer.Enabled.Length > 1)
+{
+    <form method="post" action="/Language/Choose" class="d-flex align-items-center mb-0" id="languageForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnUrl" value="@(Context.Request.Method == "GET" ? Context.Request.Path + Context.Request.QueryString : "/")" />
+        <select name="language" class="form-select form-select-sm" style="width:auto" data-do="submit" data-on="change" aria-label="Language">
+            @foreach (var code in offer.Enabled) { <option value="@code" lang="@code" selected="@(code == InterfaceTexts.Current.Code)">@InterfaceTexts.Language(code).Name</option> }
+        </select>
+        <noscript><button type="submit" class="btn btn-sm btn-outline-secondary">Go</button></noscript>
+    </form>
+}

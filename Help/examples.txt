@@ -171,3 +171,7 @@ How do I import a medicine reference?|we bought interaction data|update the drug
 How do I set up the image archive (PACS)?|where our X-ray pictures are stored|address of the image server|viewer for images does not open
 How do I give another program access with FHIR?|other software wants data|research database fetches records|interface for a partner|connect a different system
 How do I set up video consultations?|video calls through the firewall|server for video|patients outside cannot connect to the video
+How do I change the language?|I do not read English well|can this be in Arabic|en español por favor|pages in my mother tongue
+How do I read the portal in another language?|my English is not good|portal in Spanish|en français|show it in Arabic
+How do I offer the pages in other languages?|staff want French menus|switch on Arabic for the hospital|which languages can we have|add Spanish for everybody
+How do I approve the clinical words of a language?|check the medical translation|dose is still in English|sign off the Arabic terms|translated words need a doctor

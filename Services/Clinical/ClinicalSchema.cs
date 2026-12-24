@@ -90,6 +90,8 @@ namespace MedyxHMS.Services.Clinical
                 ("Sso:GroupClaim", "groups", "string", "Sso", "Claim that holds the groups of the person."),
                 ("Sso:RoleMap", "", "string", "Sso", "Which group proposes which role for a new account, one per line: group = role."),
                 ("Sso:AllowRequests", "true", "bool", "Sso", "People without an account may ask for one. An administrator approves it."),
+                ("Languages:Enabled", "en", "string", "Languages", "Languages people can choose for the interface."),
+                ("Languages:Default", "en", "string", "Languages", "Language of the interface for people who have not chosen one."),
                 ("Mobile:Enabled", "false", "bool", "Mobile", "Patients and staff may use the mobile app."),
                 ("Portal:ShowUnsignedResults", "false", "bool", "Portal", "Patients see finished laboratory results without the signature of a pathologist. Only for hospitals that do not sign results here."),
                 ("Backup:Repeat", "Off", "string", "Backup", "Backups on a schedule: Off, Daily or Weekly."),

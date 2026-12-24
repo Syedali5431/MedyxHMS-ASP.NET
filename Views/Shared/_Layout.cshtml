@@ -110,6 +110,7 @@
                         }
                     </ul>
                     <ul class="navbar-nav ms-auto">
+                        <li class="nav-item me-2 d-flex align-items-center"><partial name="_LanguageSwitcher" /></li>
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
                             var currentLayoutUser = await LayoutUserManager.GetUserAsync(User);

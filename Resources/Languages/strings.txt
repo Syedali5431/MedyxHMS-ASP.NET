@@ -1,0 +1,551 @@
+# general
+# English|es|fr|ar   Texts of the interface. Machine translated, not reviewed by a native speaker.
+Dashboard|Panel|Tableau de bord|لوحة المعلومات
+Home|Inicio|Accueil|الرئيسية
+Privacy|Privacidad|Confidentialité|الخصوصية
+Privacy Policy|Política de privacidad|Politique de confidentialité|سياسة الخصوصية
+Terms of Service|Condiciones del servicio|Conditions d'utilisation|شروط الخدمة
+Contact Support|Contactar con soporte|Contacter le support|الاتصال بالدعم
+Skip to the content|Ir al contenido|Aller au contenu|الانتقال إلى المحتوى
+Navigation|Navegación|Navigation|التنقل
+Toggle navigation|Mostrar u ocultar el menú|Afficher ou masquer le menu|إظهار القائمة أو إخفاؤها
+Toggle sidebar|Mostrar u ocultar la barra lateral|Afficher ou masquer la barre latérale|إظهار الشريط الجانبي أو إخفاؤه
+Language|Idioma|Langue|اللغة
+Languages|Idiomas|Langues|اللغات
+Login|Iniciar sesión|Connexion|تسجيل الدخول
+Logout|Cerrar sesión|Déconnexion|تسجيل الخروج
+Sign in|Iniciar sesión|Se connecter|تسجيل الدخول
+Sign In|Iniciar sesión|Se connecter|تسجيل الدخول
+Sign out|Cerrar sesión|Se déconnecter|تسجيل الخروج
+MedyxHMS Login|Acceso a MedyxHMS|Connexion à MedyxHMS|الدخول إلى MedyxHMS
+Login as|Entrar como|Se connecter en tant que|الدخول بصفة
+Continue|Continuar|Continuer|متابعة
+Remember me|Recordarme|Se souvenir de moi|تذكرني
+Register|Registrarse|S'inscrire|التسجيل
+Patient sign up|Registro de pacientes|Inscription des patients|تسجيل المرضى
+Sign up for approval|Solicitar una cuenta|Demander un compte|طلب حساب
+Choose the hospital you want to work in|Elija el hospital en el que quiere trabajar|Choisissez l'hôpital où vous travaillez|اختر المستشفى الذي تريد العمل فيه
+Password|Contraseña|Mot de passe|كلمة المرور
+New password|Contraseña nueva|Nouveau mot de passe|كلمة المرور الجديدة
+Current password|Contraseña actual|Mot de passe actuel|كلمة المرور الحالية
+Confirm password|Confirmar contraseña|Confirmer le mot de passe|تأكيد كلمة المرور
+Confirm new password|Confirmar la contraseña nueva|Confirmer le nouveau mot de passe|تأكيد كلمة المرور الجديدة
+Change Password|Cambiar contraseña|Changer le mot de passe|تغيير كلمة المرور
+Change password|Cambiar contraseña|Changer le mot de passe|تغيير كلمة المرور
+Password Management|Gestión de contraseñas|Gestion des mots de passe|إدارة كلمات المرور
+Password Mgmt|Contraseñas|Mots de passe|كلمات المرور
+My Profile|Mi perfil|Mon profil|ملفي الشخصي
+Profile|Perfil|Profil|الملف الشخصي
+Edit Profile|Editar perfil|Modifier le profil|تعديل الملف الشخصي
+My devices|Mis dispositivos|Mes appareils|أجهزتي
+Settings|Configuración|Paramètres|الإعدادات
+Account Settings|Configuración de la cuenta|Paramètres du compte|إعدادات الحساب
+Security Settings|Configuración de seguridad|Paramètres de sécurité|إعدادات الأمان
+Setup / Settings|Configuración general|Configuration générale|الإعداد والضبط
+Site Settings|Configuración del sitio|Paramètres du site|إعدادات الموقع
+Notification Settings|Configuración de avisos|Paramètres des notifications|إعدادات الإشعارات
+Save|Guardar|Enregistrer|حفظ
+Save Settings|Guardar configuración|Enregistrer les paramètres|حفظ الإعدادات
+Save Changes|Guardar cambios|Enregistrer les modifications|حفظ التغييرات
+Save changes|Guardar cambios|Enregistrer les modifications|حفظ التغييرات
+Save form|Guardar formulario|Enregistrer le formulaire|حفظ النموذج
+Save note|Guardar nota|Enregistrer la note|حفظ الملاحظة
+Save schedule|Guardar programación|Enregistrer la planification|حفظ الجدول
+Cancel|Cancelar|Annuler|إلغاء
+Close|Cerrar|Fermer|إغلاق
+Back|Volver|Retour|رجوع
+Next|Siguiente|Suivant|التالي
+Previous|Anterior|Précédent|السابق
+Back to List|Volver a la lista|Retour à la liste|العودة إلى القائمة
+Back to Patients|Volver a pacientes|Retour aux patients|العودة إلى المرضى
+Back to Appointments|Volver a citas|Retour aux rendez-vous|العودة إلى المواعيد
+Back to Staff List|Volver a la lista de personal|Retour à la liste du personnel|العودة إلى قائمة الموظفين
+Back to Medical Records|Volver a la historia|Retour aux dossiers médicaux|العودة إلى السجلات الطبية
+Edit|Editar|Modifier|تعديل
+Edit Details|Editar datos|Modifier les détails|تعديل التفاصيل
+Update|Actualizar|Mettre à jour|تحديث
+Add|Añadir|Ajouter|إضافة
+Add Item|Añadir artículo|Ajouter un article|إضافة صنف
+Add Field|Añadir campo|Ajouter un champ|إضافة حقل
+Remove|Quitar|Retirer|إزالة
+Delete|Eliminar|Supprimer|حذف
+Create|Crear|Créer|إنشاء
+Search|Buscar|Rechercher|بحث
+Filter|Filtrar|Filtrer|تصفية
+Reset|Restablecer|Réinitialiser|إعادة تعيين
+Clear|Limpiar|Effacer|مسح
+Apply|Aplicar|Appliquer|تطبيق
+Refresh|Actualizar|Actualiser|تحديث الصفحة
+Show|Mostrar|Afficher|عرض
+View|Ver|Voir|عرض
+View All|Ver todo|Tout voir|عرض الكل
+View Details|Ver detalles|Voir les détails|عرض التفاصيل
+Details|Detalles|Détails|التفاصيل
+Open|Abrir|Ouvrir|فتح
+Print|Imprimir|Imprimer|طباعة
+Print Slip|Imprimir comprobante|Imprimer le bulletin|طباعة القسيمة
+Preview|Vista previa|Aperçu|معاينة
+Download|Descargar|Télécharger|تنزيل
+Download PDF|Descargar PDF|Télécharger le PDF|تنزيل PDF
+Download Excel|Descargar Excel|Télécharger Excel|تنزيل Excel
+Export CSV|Exportar CSV|Exporter en CSV|تصدير CSV
+Export PDF|Exportar PDF|Exporter en PDF|تصدير PDF
+Upload|Subir|Téléverser|رفع
+Send|Enviar|Envoyer|إرسال
+Generate|Generar|Générer|إنشاء
+Yes|Sí|Oui|نعم
+No|No|Non|لا
+All|Todos|Tous|الكل
+None|Ninguno|Aucun|لا شيء
+Today|Hoy|Aujourd'hui|اليوم
+From|Desde|De|من
+To|Hasta|À|إلى
+From Date|Fecha inicial|Date de début|من تاريخ
+To Date|Fecha final|Date de fin|إلى تاريخ
+Start Date|Fecha de inicio|Date de début|تاريخ البدء
+End Date|Fecha de fin|Date de fin|تاريخ الانتهاء
+Start|Inicio|Début|البدء
+Date|Fecha|Date|التاريخ
+Date & Time|Fecha y hora|Date et heure|التاريخ والوقت
+Time|Hora|Heure|الوقت
+Status|Estado|Statut|الحالة
+Status Filter|Filtro por estado|Filtre par statut|تصفية حسب الحالة
+Filter By Status|Filtrar por estado|Filtrer par statut|التصفية حسب الحالة
+Update Status|Actualizar estado|Mettre à jour le statut|تحديث الحالة
+Action|Acción|Action|الإجراء
+Actions|Acciones|Actions|الإجراءات
+Quick Actions|Acciones rápidas|Actions rapides|إجراءات سريعة
+Name|Nombre|Nom|الاسم
+First name|Nombre|Prénom|الاسم الأول
+Last name|Apellidos|Nom de famille|اسم العائلة
+Title|Título|Titre|العنوان
+Type|Tipo|Type|النوع
+Category|Categoría|Catégorie|الفئة
+Code|Código|Code|الرمز
+Description|Descripción|Description|الوصف
+Notes|Notas|Remarques|ملاحظات
+Note|Nota|Remarque|ملاحظة
+Remarks|Observaciones|Observations|تعليقات
+Reason|Motivo|Motif|السبب
+Subject|Asunto|Objet|الموضوع
+Purpose|Finalidad|But|الغرض
+Reference|Referencia|Référence|المرجع
+Item|Artículo|Article|الصنف
+Quantity|Cantidad|Quantité|الكمية
+Unit Price|Precio unitario|Prix unitaire|سعر الوحدة
+Unit Cost|Coste unitario|Coût unitaire|تكلفة الوحدة
+Total|Total|Total|الإجمالي
+Amount|Importe|Montant|المبلغ
+Active|Activo|Actif|نشط
+Inactive|Inactivo|Inactif|غير نشط
+Pending|Pendiente|En attente|قيد الانتظار
+Confirmed|Confirmada|Confirmé|مؤكد
+Completed|Completada|Terminé|مكتمل
+Cancelled|Cancelada|Annulé|ملغى
+Rescheduled|Reprogramada|Reporté|أعيدت جدولته
+Upcoming|Próximas|À venir|القادمة
+Overdue|Vencida|En retard|متأخر
+Paid|Pagada|Payé|مدفوع
+Unpaid|Sin pagar|Impayé|غير مدفوع
+Approved|Aprobado|Approuvé|معتمد
+Created|Creado|Créé|تاريخ الإنشاء
+Address|Dirección|Adresse|العنوان
+City|Ciudad|Ville|المدينة
+Phone|Teléfono|Téléphone|الهاتف
+Email|Correo electrónico|E-mail|البريد الإلكتروني
+Contact|Contacto|Contact|جهة الاتصال
+Contact Information|Datos de contacto|Coordonnées|معلومات الاتصال
+Emergency contact|Contacto de emergencia|Contact d'urgence|جهة الاتصال في الطوارئ
+Gender|Sexo|Sexe|الجنس
+Date of birth|Fecha de nacimiento|Date de naissance|تاريخ الميلاد
+Date of Birth|Fecha de nacimiento|Date de naissance|تاريخ الميلاد
+Hospital|Hospital|Hôpital|المستشفى
+Hospitals|Hospitales|Hôpitaux|المستشفيات
+Hospitals / Branches|Hospitales y sedes|Hôpitaux et sites|المستشفيات والفروع
+Department|Departamento|Service|القسم
+Ward|Sala|Service d'hospitalisation|الجناح
+Wards|Salas|Unités|الأجنحة
+Bed|Cama|Lit|السرير
+Beds|Camas|Lits|الأسرّة
+Room Number|Número de habitación|Numéro de chambre|رقم الغرفة
+Patient|Paciente|Patient|المريض
+Patients|Pacientes|Patients|المرضى
+Patient List|Lista de pacientes|Liste des patients|قائمة المرضى
+Patient Name|Nombre del paciente|Nom du patient|اسم المريض
+Find a patient|Buscar un paciente|Rechercher un patient|البحث عن مريض
+Add Patient|Añadir paciente|Ajouter un patient|إضافة مريض
+Add New Patient|Añadir paciente nuevo|Ajouter un nouveau patient|إضافة مريض جديد
+Edit Patient|Editar paciente|Modifier le patient|تعديل بيانات المريض
+Doctor|Médico|Médecin|الطبيب
+Staff|Personal|Personnel|الموظفون
+Staff member|Miembro del personal|Membre du personnel|موظف
+Staff Access|Acceso del personal|Accès du personnel|وصول الموظفين
+User|Usuario|Utilisateur|المستخدم
+User Management|Gestión de usuarios|Gestion des utilisateurs|إدارة المستخدمين
+User Module Access|Acceso a módulos|Accès aux modules|الوصول إلى الوحدات
+User Actions|Acciones de usuarios|Actions des utilisateurs|إجراءات المستخدمين
+Role|Rol|Rôle|الدور
+Roles|Roles|Rôles|الأدوار
+Accounts Approval|Aprobación de cuentas|Approbation des comptes|اعتماد الحسابات
+Appointments|Citas|Rendez-vous|المواعيد
+All Appointments|Todas las citas|Tous les rendez-vous|جميع المواعيد
+My Appointments|Mis citas|Mes rendez-vous|مواعيدي
+Upcoming Appointments|Próximas citas|Prochains rendez-vous|المواعيد القادمة
+View All Appointments|Ver todas las citas|Voir tous les rendez-vous|عرض جميع المواعيد
+Appointment Requests|Solicitudes de cita|Demandes de rendez-vous|طلبات المواعيد
+Booking Requests|Solicitudes de reserva|Demandes de réservation|طلبات الحجز
+New Appointment|Cita nueva|Nouveau rendez-vous|موعد جديد
+Book Appointment|Reservar cita|Prendre rendez-vous|حجز موعد
+Book New Appointment|Reservar una cita nueva|Prendre un nouveau rendez-vous|حجز موعد جديد
+Book Your First Appointment|Reserve su primera cita|Prenez votre premier rendez-vous|احجز موعدك الأول
+Schedule Appointment|Programar cita|Planifier un rendez-vous|جدولة موعد
+Schedule New|Programar cita|Planifier|جدولة موعد جديد
+Edit Appointment|Editar cita|Modifier le rendez-vous|تعديل الموعد
+Cancel Appointment|Cancelar cita|Annuler le rendez-vous|إلغاء الموعد
+Reschedule Appointment|Cambiar la cita|Reporter le rendez-vous|إعادة جدولة الموعد
+Reschedule|Cambiar fecha|Reporter|إعادة الجدولة
+Appointment Details|Detalles de la cita|Détails du rendez-vous|تفاصيل الموعد
+Appointment Date|Fecha de la cita|Date du rendez-vous|تاريخ الموعد
+Appointment Time|Hora de la cita|Heure du rendez-vous|وقت الموعد
+Appointment Type|Tipo de cita|Type de rendez-vous|نوع الموعد
+No Appointments Found|No hay citas|Aucun rendez-vous|لا توجد مواعيد
+No upcoming appointments.|No hay próximas citas.|Aucun rendez-vous à venir.|لا توجد مواعيد قادمة.
+Book one now!|¡Reserve una ahora!|Prenez-en un maintenant !|احجز الآن!
+Calendar|Calendario|Calendrier|التقويم
+Calendar View|Vista de calendario|Vue calendrier|عرض التقويم
+List View|Vista de lista|Vue liste|عرض القائمة
+Previous week|Semana anterior|Semaine précédente|الأسبوع السابق
+Next week|Semana siguiente|Semaine suivante|الأسبوع التالي
+Schedule|Programación|Planning|الجدول
+Roster|Turnos|Planning du personnel|جدول المناوبات
+My Shifts|Mis turnos|Mes gardes|مناوباتي
+Attendance|Asistencia|Présences|الحضور
+Leave|Permisos|Congés|الإجازات
+Leave Types|Tipos de permiso|Types de congé|أنواع الإجازات
+Payroll|Nóminas|Paie|الرواتب
+Generate Payroll|Generar nóminas|Générer la paie|إعداد الرواتب
+Human Resource|Recursos humanos|Ressources humaines|الموارد البشرية
+Billing|Facturación|Facturation|الفواتير
+Bills|Facturas|Factures|الفواتير
+Bill|Factura|Facture|الفاتورة
+Bill Details|Detalles de la factura|Détails de la facture|تفاصيل الفاتورة
+New Bill|Factura nueva|Nouvelle facture|فاتورة جديدة
+Create Bill|Crear factura|Créer une facture|إنشاء فاتورة
+Pay Bill|Pagar factura|Payer la facture|دفع الفاتورة
+Pay Bills|Pagar facturas|Payer les factures|دفع الفواتير
+Pay Now|Pagar ahora|Payer maintenant|ادفع الآن
+Pending Bills|Facturas pendientes|Factures en attente|الفواتير المعلقة
+Recent Bills|Facturas recientes|Factures récentes|الفواتير الأخيرة
+View All Bills|Ver todas las facturas|Voir toutes les factures|عرض جميع الفواتير
+No bills found.|No hay facturas.|Aucune facture.|لا توجد فواتير.
+Outstanding Balance|Saldo pendiente|Solde dû|الرصيد المستحق
+Payment|Pago|Paiement|الدفع
+Payment Status|Estado del pago|Statut du paiement|حالة الدفع
+Online Payments|Pagos en línea|Paiements en ligne|المدفوعات الإلكترونية
+Due date|Fecha de vencimiento|Date d'échéance|تاريخ الاستحقاق
+Balances|Saldos|Soldes|الأرصدة
+Transactions|Movimientos|Transactions|المعاملات
+Finance|Finanzas|Finances|المالية
+Claims|Reclamaciones al seguro|Demandes de remboursement|المطالبات
+New Claim|Reclamación nueva|Nouvelle demande|مطالبة جديدة
+Files for Insurers|Archivos para aseguradoras|Fichiers pour les assureurs|ملفات شركات التأمين
+TPA Management|Gestión de aseguradoras|Gestion des assureurs|إدارة شركات التأمين
+Providers|Proveedores|Prestataires|المزوّدون
+Add Provider|Añadir proveedor|Ajouter un prestataire|إضافة مزوّد
+Inventory|Inventario|Inventaire|المخزون
+Items|Artículos|Articles|الأصناف
+Low Stock|Existencias bajas|Stock faible|مخزون منخفض
+Stock Transfers|Traslados de existencias|Transferts de stock|تحويلات المخزون
+Expiry Dates|Fechas de caducidad|Dates de péremption|تواريخ الانتهاء
+Expiry Date|Fecha de caducidad|Date de péremption|تاريخ الانتهاء
+Record Consumption|Registrar consumo|Enregistrer la consommation|تسجيل الاستهلاك
+Consumption Report|Informe de consumo|Rapport de consommation|تقرير الاستهلاك
+Procurement|Compras|Achats|المشتريات
+Requests and Orders|Solicitudes y pedidos|Demandes et commandes|الطلبات وأوامر الشراء
+Purchase Bills|Facturas de compra|Factures d'achat|فواتير الشراء
+Vendors|Proveedores|Fournisseurs|الموردون
+Vendor|Proveedor|Fournisseur|المورّد
+Front Office|Recepción|Accueil|الاستقبال
+Visitors|Visitas|Visiteurs|الزوار
+Complaints|Reclamaciones|Réclamations|الشكاوى
+Dispatch Log|Registro de envíos|Registre des envois|سجل الإرسال
+Ambulance|Ambulancia|Ambulance|الإسعاف
+New Dispatch|Envío nuevo|Nouvelle intervention|إرسال جديد
+Vehicles|Vehículos|Véhicules|المركبات
+Certificates|Certificados|Certificats|الشهادات
+Generate Certificate|Generar certificado|Générer un certificat|إصدار شهادة
+Messaging|Mensajes|Messagerie|الرسائل
+Inbox|Bandeja de entrada|Boîte de réception|صندوق الوارد
+Sent|Enviados|Envoyés|المرسلة
+Compose|Redactar|Rédiger|كتابة رسالة
+Broadcast|Difusión|Diffusion|رسالة عامة
+Notifications|Avisos|Notifications|الإشعارات
+Notices|Anuncios|Annonces|الإعلانات
+Delivery Logs|Registro de envíos|Journal des envois|سجل التسليم
+Download Center|Centro de descargas|Centre de téléchargement|مركز التنزيل
+Files|Archivos|Fichiers|الملفات
+Reports|Informes|Rapports|التقارير
+Reports & Audit|Informes y auditoría|Rapports et audit|التقارير والتدقيق
+Report List|Lista de informes|Liste des rapports|قائمة التقارير
+Reports Workspace|Área de informes|Espace des rapports|مساحة التقارير
+Create Report|Crear informe|Créer un rapport|إنشاء تقرير
+Edit Report|Editar informe|Modifier le rapport|تعديل التقرير
+Download Report|Descargar informe|Télécharger le rapport|تنزيل التقرير
+Report Details|Detalles del informe|Détails du rapport|تفاصيل التقرير
+Report Type|Tipo de informe|Type de rapport|نوع التقرير
+Generate Report|Generar informe|Générer un rapport|إعداد تقرير
+Audit Logs|Registro de auditoría|Journal d'audit|سجلات التدقيق
+Analytics|Estadísticas|Statistiques|التحليلات
+Overview|Resumen|Vue d'ensemble|نظرة عامة
+Public Site Settings|Configuración del sitio público|Paramètres du site public|إعدادات الموقع العام
+View Public Site|Ver el sitio público|Voir le site public|عرض الموقع العام
+Website CMS|Sitio web|Site web|إدارة الموقع
+Pages|Páginas|Pages|الصفحات
+Menu|Menú|Menu|القائمة
+Chatbot Admin|Administración del asistente|Gestion de l'assistant|إدارة المساعد
+Escalations|Consultas derivadas|Demandes transmises|الطلبات المحالة
+License|Licencia|Licence|الترخيص
+System Management|Administración del sistema|Gestion du système|إدارة النظام
+Module Management|Gestión de módulos|Gestion des modules|إدارة الوحدات
+Theme Management|Gestión de temas|Gestion des thèmes|إدارة المظهر
+Security & Backups|Seguridad y copias|Sécurité et sauvegardes|الأمان والنسخ الاحتياطي
+Printers|Impresoras|Imprimantes|الطابعات
+Connections|Conexiones|Connexions|الاتصالات
+App Config|Configuración de la aplicación|Configuration de l'application|إعداد التطبيق
+Quality & Compliance|Calidad y cumplimiento|Qualité et conformité|الجودة والامتثال
+Quality|Calidad|Qualité|الجودة
+Quality Dashboard|Panel de calidad|Tableau de bord qualité|لوحة الجودة
+Internal Audits|Auditorías internas|Audits internes|التدقيق الداخلي
+Controlled Documents|Documentos controlados|Documents contrôlés|الوثائق المضبوطة
+Corrective Actions|Acciones correctivas|Actions correctives|الإجراءات التصحيحية
+Training Records|Registros de formación|Registres de formation|سجلات التدريب
+Equipment Register|Registro de equipos|Registre des équipements|سجل المعدات
+Medical Records|Historia clínica|Dossier médical|السجلات الطبية
+View Medical Records|Ver la historia clínica|Voir le dossier médical|عرض السجلات الطبية
+My Documents|Mis documentos|Mes documents|مستنداتي
+Discharge Reports|Informes de alta|Comptes rendus de sortie|تقارير الخروج
+Video Visits|Consultas por vídeo|Consultations vidéo|الزيارات المرئية
+Test Results|Resultados de pruebas|Résultats d'examens|نتائج الفحوصات
+Last login:|Último acceso:|Dernière connexion :|آخر دخول:
+Clinical|Área clínica|Clinique|القسم السريري
+Administration|Administración|Administration|الإدارة
+Operations|Operaciones|Opérations|العمليات
+Mobile app|Aplicación móvil|Application mobile|تطبيق الهاتف
+Single sign-on|Inicio de sesión único|Authentification unique|تسجيل الدخول الموحد
+The {0} field is required.|El campo {0} es obligatorio.|Le champ {0} est obligatoire.|الحقل {0} مطلوب.
+The field {0} must be a string with a maximum length of {1}.|El campo {0} admite como máximo {1} caracteres.|Le champ {0} accepte au plus {1} caractères.|يجب ألا يزيد الحقل {0} على {1} حرفًا.
+The field {0} must be between {1} and {2}.|El campo {0} debe estar entre {1} y {2}.|Le champ {0} doit être compris entre {1} et {2}.|يجب أن يكون الحقل {0} بين {1} و{2}.
+The {0} field is not a valid e-mail address.|El campo {0} no es un correo electrónico válido.|Le champ {0} n'est pas une adresse e-mail valide.|الحقل {0} ليس بريدًا إلكترونيًا صحيحًا.
+The {0} field is not a valid phone number.|El campo {0} no es un teléfono válido.|Le champ {0} n'est pas un numéro de téléphone valide.|الحقل {0} ليس رقم هاتف صحيحًا.
+{0} is required|{0}: campo obligatorio|{0} : champ obligatoire|{0}: حقل مطلوب
+{0} cannot exceed {1} characters|{0}: máximo {1} caracteres|{0} : {1} caractères au maximum|{0}: الحد الأقصى {1} حرفًا
+Invalid email address|Correo electrónico no válido|Adresse e-mail non valide|بريد إلكتروني غير صالح
+Invalid phone number|Número de teléfono no válido|Numéro de téléphone non valide|رقم هاتف غير صالح
+Passwords do not match|Las contraseñas no coinciden|Les mots de passe ne correspondent pas|كلمتا المرور غير متطابقتين
+Password must be at least 12 characters long|La contraseña debe tener al menos 12 caracteres|Le mot de passe doit comporter au moins 12 caractères|يجب ألا تقل كلمة المرور عن 12 حرفًا
+Password must contain at least one uppercase letter, one lowercase letter, and one number|La contraseña debe tener al menos una mayúscula, una minúscula y un número|Le mot de passe doit contenir au moins une majuscule, une minuscule et un chiffre|يجب أن تحتوي كلمة المرور على حرف كبير وحرف صغير ورقم على الأقل
+Phone number|Número de teléfono|Numéro de téléphone|رقم الهاتف
+Phone Number|Número de teléfono|Numéro de téléphone|رقم الهاتف
+First Name|Nombre|Prénom|الاسم الأول
+Last Name|Apellidos|Nom de famille|اسم العائلة
+Email Address|Correo electrónico|Adresse e-mail|البريد الإلكتروني
+E-mail|Correo electrónico|E-mail|البريد الإلكتروني
+User Name|Nombre de usuario|Nom d'utilisateur|اسم المستخدم
+User name|Nombre de usuario|Nom d'utilisateur|اسم المستخدم
+Patient ID|Número de paciente|Numéro de patient|رقم المريض
+Appointment date|Fecha de la cita|Date du rendez-vous|تاريخ الموعد
+Payment method|Forma de pago|Mode de paiement|طريقة الدفع
+Payment Method|Forma de pago|Mode de paiement|طريقة الدفع
+Medyx Patient Portal|Portal del paciente Medyx|Portail patient Medyx|بوابة المرضى Medyx
+My Account|Mi cuenta|Mon compte|حسابي
+Help|Ayuda|Aide|مساعدة
+New|Nuevo|Nouveau|جديد
+Other|Otro|Autre|آخر
+Male|Hombre|Homme|ذكر
+Female|Mujer|Femme|أنثى
+Select Gender|Elija el sexo|Choisir le sexe|اختر الجنس
+Select…|Elija…|Choisir…|اختر…
+Personal details|Datos personales|Données personnelles|البيانات الشخصية
+Profile picture (JPG or PNG, at most 2 MB)|Foto de perfil (JPG o PNG, máximo 2 MB)|Photo de profil (JPG ou PNG, 2 Mo au maximum)|صورة الملف الشخصي (JPG أو PNG بحد أقصى 2 ميغابايت)
+Upload picture|Subir foto|Téléverser une photo|رفع صورة
+Marital status|Estado civil|Situation familiale|الحالة الاجتماعية
+Single|Soltero|Célibataire|أعزب
+Married|Casado|Marié|متزوج
+Divorced|Divorciado|Divorcé|مطلق
+Widowed|Viudo|Veuf|أرمل
+Occupation|Profesión|Profession|المهنة
+Guardian name|Nombre del tutor|Nom du tuteur|اسم ولي الأمر
+Guardian phone|Teléfono del tutor|Téléphone du tuteur|هاتف ولي الأمر
+Emergency phone|Teléfono de emergencia|Téléphone d'urgence|هاتف الطوارئ
+Emergency Contact|Contacto de emergencia|Contact d'urgence|جهة الاتصال في الطوارئ
+Emergency Contact Name|Nombre del contacto de emergencia|Nom du contact d'urgence|اسم جهة الاتصال في الطوارئ
+Emergency Contact Phone|Teléfono del contacto de emergencia|Téléphone du contact d'urgence|هاتف جهة الاتصال في الطوارئ
+Relationship|Parentesco|Lien de parenté|صلة القرابة
+Reason for Cancellation (Optional)|Motivo de la cancelación (opcional)|Motif de l'annulation (facultatif)|سبب الإلغاء (اختياري)
+Reason for cancelling|Motivo de la cancelación|Motif de l'annulation|سبب الإلغاء
+New Date & Time|Nueva fecha y hora|Nouvelle date et heure|التاريخ والوقت الجديدان
+Book an Appointment|Reservar una cita|Prendre un rendez-vous|حجز موعد
+Select a doctor and choose your preferred date and time|Elija un médico y la fecha y hora que prefiera|Choisissez un médecin, une date et une heure|اختر الطبيب والتاريخ والوقت المناسبين لك
+Which hospital would you like to visit?|¿Qué hospital quiere visitar?|Quel hôpital souhaitez-vous visiter ?|ما المستشفى الذي تود زيارته؟
+-- Choose a hospital --|-- Elija un hospital --|-- Choisissez un hôpital --|-- اختر المستشفى --
+Step 1: Select a Doctor|Paso 1: elija un médico|Étape 1 : choisissez un médecin|الخطوة 1: اختر الطبيب
+Step 2: Select Date & Time|Paso 2: elija fecha y hora|Étape 2 : choisissez la date et l'heure|الخطوة 2: اختر التاريخ والوقت
+Step 3: Appointment Details|Paso 3: detalles de la cita|Étape 3 : détails du rendez-vous|الخطوة 3: تفاصيل الموعد
+Preferred Date|Fecha preferida|Date souhaitée|التاريخ المفضل
+Preferred Time|Hora preferida|Heure souhaitée|الوقت المفضل
+Select a time slot|Elija una hora|Choisissez un créneau|اختر وقتًا
+Additional Notes (Optional)|Notas adicionales (opcional)|Remarques (facultatif)|ملاحظات إضافية (اختياري)
+I agree to the appointment terms and conditions|Acepto las condiciones de la cita|J'accepte les conditions du rendez-vous|أوافق على شروط الموعد
+Important Information|Información importante|Informations importantes|معلومات مهمة
+Before Your Appointment|Antes de su cita|Avant votre rendez-vous|قبل موعدك
+Cancellation Policy|Condiciones de cancelación|Conditions d'annulation|سياسة الإلغاء
+View your medical history and test results|Consulte su historia clínica y sus resultados|Consultez votre dossier médical et vos résultats|اطلع على تاريخك الطبي ونتائج فحوصاتك
+Download PDF Report|Descargar informe PDF|Télécharger le rapport PDF|تنزيل التقرير بصيغة PDF
+Reports and documents your hospital shared with you, and documents you uploaded for your care team.|Informes y documentos que su hospital ha compartido con usted y documentos que usted ha subido.|Rapports et documents partagés par votre hôpital, et documents que vous avez envoyés.|التقارير والمستندات التي شاركها المستشفى معك والمستندات التي رفعتها.
+Previous medical report|Informe médico anterior|Rapport médical antérieur|تقرير طبي سابق
+Lab report|Informe de laboratorio|Rapport de laboratoire|تقرير المختبر
+Imaging / radiology report|Informe de imagen / radiología|Rapport d'imagerie / radiologie|تقرير الأشعة والتصوير
+Insurance / claim|Seguro / reclamación|Assurance / remboursement|التأمين / المطالبة
+ID / registration|Identificación / registro|Identité / inscription|الهوية / التسجيل
+Date on the document|Fecha del documento|Date du document|تاريخ المستند
+Document|Documento|Document|المستند
+Added|Añadido|Ajouté|تاريخ الإضافة
+Bills & Payments|Facturas y pagos|Factures et paiements|الفواتير والمدفوعات
+My online payments|Mis pagos en línea|Mes paiements en ligne|مدفوعاتي الإلكترونية
+Manage your billing information and payments|Consulte sus facturas y pagos|Gérez vos factures et paiements|إدارة فواتيرك ومدفوعاتك
+Export Excel|Exportar Excel|Exporter en Excel|تصدير Excel
+All Bills|Todas las facturas|Toutes les factures|جميع الفواتير
+Total Amount|Importe total|Montant total|المبلغ الإجمالي
+Paid Amount|Importe pagado|Montant payé|المبلغ المدفوع
+Due Date|Fecha de vencimiento|Date d'échéance|تاريخ الاستحقاق
+Billing Summary|Resumen de facturación|Résumé de facturation|ملخص الفواتير
+Pay Outstanding Balance|Pagar el saldo pendiente|Payer le solde dû|دفع الرصيد المستحق
+Quick Info|Información rápida|Infos rapides|معلومات سريعة
+Page not found|Página no encontrada|Page introuvable|الصفحة غير موجودة
+The page you are looking for does not exist or has been moved.|La página que busca no existe o se ha movido.|La page demandée n'existe pas ou a été déplacée.|الصفحة التي تبحث عنها غير موجودة أو نُقلت.
+Go to home page|Ir a la página de inicio|Aller à l'accueil|الانتقال إلى الصفحة الرئيسية
+The summary of each hospital stay: diagnosis, treatment, medicines and follow-up. Bring it to your follow-up visit.|El resumen de cada ingreso: diagnóstico, tratamiento, medicamentos y seguimiento. Llévelo a su próxima visita.|Le résumé de chaque séjour : diagnostic, traitement, médicaments et suivi. Apportez-le à votre prochaine visite.|ملخص كل إقامة في المستشفى: التشخيص والعلاج والأدوية والمتابعة. أحضره معك في زيارة المتابعة.
+Report|Informe|Rapport|التقرير
+Admitted|Ingreso|Admission|تاريخ الدخول
+Discharged|Alta|Sortie|تاريخ الخروج
+Scheduled|Programada|Planifié|مجدول
+Talk to your doctor by video. Open a visit to prepare for it.|Hable con su médico por vídeo. Abra una visita para prepararla.|Parlez à votre médecin par vidéo. Ouvrez une visite pour la préparer.|تحدث مع طبيبك عبر الفيديو. افتح الزيارة للتحضير لها.
+Summary|Resumen|Résumé|الملخص
+Contact administrator to change email.|Contacte con el administrador para cambiar el correo.|Contactez l'administrateur pour changer l'e-mail.|اتصل بالمسؤول لتغيير البريد الإلكتروني.
+Tell me about|Avisarme de|M'informer de|أبلغني عن
+Notices appear under the bell in this portal.|Los avisos aparecen en la campana de este portal.|Les avis apparaissent sous la cloche de ce portail.|تظهر الإشعارات تحت الجرس في هذه البوابة.
+Remind me the day before an appointment|Recordarme la cita el día anterior|Me rappeler un rendez-vous la veille|ذكّرني قبل الموعد بيوم
+Test results, documents and notes|Resultados, documentos y notas|Résultats, documents et notes|النتائج والمستندات والملاحظات
+Invoices and payments|Facturas y pagos|Factures et paiements|الفواتير والمدفوعات
+Also tell me by e-mail that there is something new (without medical details)|Avisarme también por correo cuando haya novedades (sin datos médicos)|M'avertir aussi par e-mail en cas de nouveauté (sans détails médicaux)|أبلغني أيضًا بالبريد الإلكتروني عند وجود جديد (دون تفاصيل طبية)
+Mark all as read|Marcar todo como leído|Tout marquer comme lu|تحديد الكل كمقروء
+Phones and tablets that are signed in with your account in the MedyxHMS app. Sign out a device you have lost or no longer use. A new password signs out all of them.|Teléfonos y tabletas con sesión iniciada con su cuenta. Cierre la sesión de un dispositivo perdido o que ya no use. Una contraseña nueva cierra todas las sesiones.|Téléphones et tablettes connectés avec votre compte. Déconnectez un appareil perdu ou que vous n'utilisez plus. Un nouveau mot de passe les déconnecte tous.|الهواتف والأجهزة اللوحية المسجلة بحسابك. سجّل الخروج من جهاز فقدته أو لم تعد تستخدمه. كلمة مرور جديدة تسجل خروج جميع الأجهزة.
+Device|Dispositivo|Appareil|الجهاز
+Signed in|Sesión iniciada|Connecté|تاريخ الدخول إلى الحساب
+Last used|Último uso|Dernière utilisation|آخر استخدام
+No device is signed in.|No hay dispositivos con sesión iniciada.|Aucun appareil n'est connecté.|لا يوجد جهاز مسجل الدخول.
+The hospital has not switched on the mobile app.|El hospital no ha activado la aplicación móvil.|L'hôpital n'a pas activé l'application mobile.|لم يفعّل المستشفى تطبيق الهاتف.
+Your profile has been updated.|Su perfil se ha actualizado.|Votre profil a été mis à jour.|تم تحديث ملفك الشخصي.
+Saved.|Guardado.|Enregistré.|تم الحفظ.
+The device was signed out.|Se cerró la sesión del dispositivo.|L'appareil a été déconnecté.|تم تسجيل خروج الجهاز.
+Please correct the errors in the form.|Corrija los errores del formulario.|Corrigez les erreurs du formulaire.|يرجى تصحيح الأخطاء في النموذج.
+You have been logged out successfully|Ha cerrado la sesión|Vous êtes déconnecté|تم تسجيل خروجك بنجاح
+Total Patients|Total de pacientes|Total des patients|إجمالي المرضى
+Today's Appointments|Citas de hoy|Rendez-vous du jour|مواعيد اليوم
+Monthly Revenue|Ingresos del mes|Recettes du mois|إيرادات الشهر
+Recent Appointments|Citas recientes|Rendez-vous récents|المواعيد الأخيرة
+Welcome to Medyx Hospital Management System|Bienvenido al sistema de gestión hospitalaria Medyx|Bienvenue dans le système de gestion hospitalière Medyx|مرحبًا بك في نظام Medyx لإدارة المستشفيات
+Create Patient|Crear paciente|Créer le patient|إنشاء مريض
+Create a new patient record|Crear una ficha de paciente|Créer un nouveau dossier patient|إنشاء سجل مريض جديد
+Patient Information|Datos del paciente|Informations du patient|معلومات المريض
+Basic Information|Datos básicos|Informations de base|المعلومات الأساسية
+Address Information|Dirección|Adresse|معلومات العنوان
+State|Provincia|Région|المحافظة
+Country|País|Pays|البلد
+Select Country|Elija el país|Choisir le pays|اختر البلد
+Postal Code|Código postal|Code postal|الرمز البريدي
+Information|Información|Informations|معلومات
+Important Notes|Notas importantes|Remarques importantes|ملاحظات مهمة
+Required Fields|Campos obligatorios|Champs obligatoires|الحقول المطلوبة
+Staff Management|Gestión del personal|Gestion du personnel|إدارة الموظفين
+All Departments|Todos los departamentos|Tous les services|جميع الأقسام
+All Roles|Todos los roles|Tous les rôles|جميع الأدوار
+All Status|Todos los estados|Tous les statuts|جميع الحالات
+Last Login|Último acceso|Dernière connexion|آخر دخول
+Designation|Cargo|Fonction|المسمى الوظيفي
+Date of Joining|Fecha de incorporación|Date d'embauche|تاريخ الالتحاق
+Salary|Salario|Salaire|الراتب
+Confirm Password|Confirmar contraseña|Confirmer le mot de passe|تأكيد كلمة المرور
+Inventory Management|Gestión de inventario|Gestion de l'inventaire|إدارة المخزون
+All Categories|Todas las categorías|Toutes les catégories|جميع الفئات
+Supplier|Proveedor|Fournisseur|المورّد
+Stock|Existencias|Stock|المخزون المتاح
+Unit|Unidad|Unité|الوحدة
+Received|Recibidos|Reçus|المستلمة
+Clear Filters|Quitar filtros|Effacer les filtres|مسح عوامل التصفية
+Offered|Se ofrece|Proposée|متاحة
+Standard|Predeterminado|Par défaut|الافتراضية
+# clinical
+# Words that guide treatment. They stay in English until a doctor of the hospital has approved the translation (Settings > Languages).
+Dose|Dosis|Dose|الجرعة
+Route|Vía|Voie d'administration|طريقة الإعطاء
+Frequency|Frecuencia|Fréquence|عدد المرات
+Medicine|Medicamento|Médicament|الدواء
+Medicines|Medicamentos|Médicaments|الأدوية
+Prescription|Receta|Ordonnance|الوصفة الطبية
+Prescriptions|Recetas|Ordonnances|الوصفات الطبية
+Medicine Round|Ronda de medicación|Tour des médicaments|جولة الأدوية
+Medicine Reference|Referencia de medicamentos|Référentiel des médicaments|مرجع الأدوية
+Instructions|Instrucciones|Instructions|التعليمات
+Special Instructions|Instrucciones especiales|Instructions particulières|تعليمات خاصة
+Allergies|Alergias|Allergies|الحساسية
+Diagnosis|Diagnóstico|Diagnostic|التشخيص
+Symptoms|Síntomas|Symptômes|الأعراض
+Treatment|Tratamiento|Traitement|العلاج
+Findings|Hallazgos|Constatations|النتائج السريرية
+Severity|Gravedad|Gravité|الشدة
+Priority|Prioridad|Priorité|الأولوية
+Normal Range|Rango normal|Valeurs normales|المعدل الطبيعي
+Blood Group|Grupo sanguíneo|Groupe sanguin|فصيلة الدم
+Blood Bank|Banco de sangre|Banque du sang|بنك الدم
+Issue Blood|Entregar sangre|Délivrer du sang|صرف الدم
+Observations|Constantes|Constantes|العلامات الحيوية
+Temperature (°C)|Temperatura (°C)|Température (°C)|درجة الحرارة (°م)
+Pulse (/min)|Pulso (/min)|Pouls (/min)|النبض (/دقيقة)
+Systolic BP|Tensión sistólica|Pression systolique|الضغط الانقباضي
+Diastolic BP|Tensión diastólica|Pression diastolique|الضغط الانبساطي
+Oxygen saturation (%)|Saturación de oxígeno (%)|Saturation en oxygène (%)|تشبع الأكسجين (%)
+Clinical Alerts|Alertas clínicas|Alertes cliniques|التنبيهات السريرية
+Alert Rules|Reglas de alerta|Règles d'alerte|قواعد التنبيه
+Orders|Órdenes médicas|Prescriptions médicales|الأوامر الطبية
+Results|Resultados|Résultats|النتائج
+Results to Review|Resultados por revisar|Résultats à revoir|نتائج بانتظار المراجعة
+Emergency|Urgencias|Urgences|الطوارئ
+Emergency Board|Panel de urgencias|Tableau des urgences|لوحة الطوارئ
+Triage Scale|Escala de triaje|Échelle de triage|مقياس الفرز
+Nursing|Enfermería|Soins infirmiers|التمريض
+Ward Nursing|Enfermería de sala|Soins en unité|تمريض الجناح
+Pharmacy|Farmacia|Pharmacie|الصيدلية
+Lab|Laboratorio|Laboratoire|المختبر
+Lab Tests|Pruebas de laboratorio|Analyses de laboratoire|فحوصات المختبر
+Radiology|Radiología|Radiologie|الأشعة
+Operation Theatre|Quirófano|Bloc opératoire|غرفة العمليات
+Procedure|Procedimiento|Intervention|الإجراء الطبي
+Surgeon|Cirujano|Chirurgien|الجراح
+Infection Control|Control de infecciones|Prévention des infections|مكافحة العدوى
+Admissions|Ingresos|Admissions|حالات الدخول
+New Admission|Ingreso nuevo|Nouvelle admission|دخول جديد
+Discharge Patient|Dar de alta|Faire sortir le patient|إخراج المريض
+Referrals|Derivaciones|Orientations|الإحالات
+Blood group|Grupo sanguíneo|Groupe sanguin|فصيلة الدم
+Select Blood Group|Elija el grupo sanguíneo|Choisir le groupe sanguin|اختر فصيلة الدم
+What are your symptoms?|¿Qué síntomas tiene?|Quels sont vos symptômes ?|ما الأعراض التي تشعر بها؟
+This helps the doctor prepare for your appointment|Ayuda al médico a preparar su cita|Cela aide le médecin à préparer votre rendez-vous|يساعد ذلك الطبيب على التحضير لموعدك
+Appointment Priority|Prioridad de la cita|Priorité du rendez-vous|أولوية الموعد
+Normal|Normal|Normale|عادي
+Urgent|Urgente|Urgente|عاجل
+Medical Information|Información médica|Informations médicales|المعلومات الطبية
+Medical History|Antecedentes médicos|Antécédents médicaux|التاريخ الطبي
+Pathology|Laboratorio y patología|Pathologie|علم الأمراض
+Patient Charts|Historias clínicas|Dossiers des patients|ملفات المرضى
+Charts|Historias|Dossiers|الملفات

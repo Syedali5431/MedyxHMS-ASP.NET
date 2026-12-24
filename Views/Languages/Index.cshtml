@@ -1,0 +1,47 @@
+@using MedyxHMS.Models
+@using MedyxHMS.Services.Localization
+@model Dictionary<string, TranslationApproval>
+@{
+    ViewData["Title"] = "Languages";
+    var offer = (LanguageService.Offer)ViewBag.Offer;
+    var manager = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+    var general = InterfaceTexts.All.Count(t => !t.Clinical);
+    var clinical = InterfaceTexts.All.Count(t => t.Clinical);
+}
+<div class="container-fluid py-3">
+    <h1 class="h4">Languages</h1>
+    <div class="alert alert-warning">
+        The translations were made by a computer and have not been checked by a translator. Let somebody who speaks the language read the pages before you offer it.
+        Words that guide treatment (@clinical of @(general + clinical)) are shown in English until a doctor has approved them. Texts without a translation also stay in English.
+    </div>
+    <form method="post" action="/Languages/Save">
+        @Html.AntiForgeryToken()
+        <div class="card shadow-sm"><div class="card-body table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Language</th><th>Offered</th><th>Standard</th><th>Clinical words</th></tr></thead>
+                <tbody>
+                @foreach (var l in InterfaceTexts.Languages)
+                {
+                    var approval = Model.GetValueOrDefault(l.Code);
+                    <tr>
+                        <td><span lang="@l.Code">@l.Name</span> <span class="text-muted small">@l.EnglishName</span></td>
+                        <td><input type="checkbox" class="form-check-input" name="enabled" value="@l.Code" aria-label="Offer @l.EnglishName" checked="@offer.Enabled.Contains(l.Code)" disabled="@(l.Code == "en" || !manager)" /></td>
+                        <td><input type="radio" class="form-check-input" name="standard" value="@l.Code" aria-label="@l.EnglishName is the standard" checked="@(offer.Default == l.Code)" disabled="@(!manager)" /></td>
+                        <td>
+                            @if (l.Code == "en") { <span class="text-muted">Original</span> }
+                            else
+                            {
+                                if (approval != null) { <span class="badge bg-success">Approved</span> <span class="small">@approval.ApprovedByName, @approval.ApprovedAt.ToString("dd-MMM-yyyy")</span> }
+                                else { <span class="badge bg-secondary">Not approved, shown in English</span> }
+                                <a class="btn btn-sm btn-outline-primary ms-2" href="/Languages/Words/@l.Code" aria-label="Read the clinical words in @l.EnglishName">Read the words</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div></div>
+        @if (manager) { <button type="submit" class="btn btn-primary mt-3">Save</button> }
+        else { <p class="text-muted mt-3">An administrator chooses which languages are offered.</p> }
+    </form>
+</div>

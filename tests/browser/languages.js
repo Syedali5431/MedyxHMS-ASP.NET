@@ -1,0 +1,33 @@
+// The interface in other languages: offer, choice, right to left, validation messages, approval of clinical words.
+const { base, open, signIn, attempt, finish, visit, has, sql } = require('./common');
+(async () => {
+  const browser = await open(); const [admin, doctor, nurse, patient] = await Promise.all(['admin', 'doctor', 'nurse', 'patient'].map(r => signIn(browser, r)));
+  const before = sql('SELECT ISNULL(MAX(Id), 0) FROM TranslationApprovals');
+  const enabled = sql("SELECT Value FROM Settings WHERE [Key] = 'Languages:Enabled'"), standard = sql("SELECT Value FROM Settings WHERE [Key] = 'Languages:Default'");
+  const text = p => p.locator('body').innerText();
+  const not = (t, w) => { if (t.includes(w)) throw new Error('found: ' + w); };
+  const choose = (p, code) => Promise.all([p.waitForNavigation(), p.locator('#languageForm select').selectOption(code)]);
+  const offer = async codes => { await visit(admin, '/Languages'); for (const c of ['es', 'fr', 'ar']) await admin.locator(`[name=enabled][value=${c}]`).setChecked(codes.includes(c)); await Promise.all([admin.waitForNavigation(), admin.locator('form[action="/Languages/Save"] button').click()]); };
+  try {
+    await attempt('with one language there is no list', async () => { await offer([]); await visit(nurse, '/Dashboard'); if (await nurse.locator('#languageForm').count()) throw new Error('list shown'); });
+    await attempt('a nurse cannot open the settings', async () => { await visit(nurse, '/Languages'); has(nurse.url(), 'AccessDenied'); });
+    await attempt('an administrator offers three languages', async () => { await offer(['es', 'fr', 'ar']); has(sql("SELECT Value FROM Settings WHERE [Key] = 'Languages:Enabled'"), 'en,es,fr,ar'); });
+    await attempt('a nurse reads Spanish; clinical words stay English', async () => { await visit(nurse, '/Dashboard'); await choose(nurse, 'es'); const t = await text(nurse); has(t, 'Cerrar sesión'); has(await nurse.title(), 'Panel'); if (await nurse.locator('html').getAttribute('lang') !== 'es') throw new Error('lang'); const menu = await nurse.locator('#staff-sidebar').textContent(); has(menu, 'Pacientes'); has(menu, 'Nursing'); not(menu, 'Enfermería'); });
+    await attempt('another person still reads English', async () => { await visit(doctor, '/Dashboard'); has(await text(doctor), 'Logout'); });
+    await attempt('the choice follows the person to another browser', async () => { const again = await signIn(browser, 'nurse'); await visit(again, '/Dashboard'); has(await text(again), 'Cerrar sesión'); await again.context().close(); });
+    await attempt('validation messages are translated, the data is not', async () => { await visit(admin, '/Patient/Create'); await choose(admin, 'fr'); const f = admin.locator('form[action*="Patient/Create"]'); await f.evaluate(x => { x.noValidate = true; x.querySelectorAll('[required]').forEach(e => e.removeAttribute('required')); }); await Promise.all([admin.waitForNavigation(), f.locator('button[type=submit]').first().click()]); has(await text(admin), 'champ obligatoire'); });
+    await attempt('the PDF of a report works in French', async () => { const r = await admin.request.get(base + '/Patient/Export?format=pdf'); if (!r.ok() || (await r.body()).length < 1000) throw new Error(r.status()); await visit(admin, '/Languages'); await choose(admin, 'en'); });
+    await attempt('a patient reads Arabic from right to left', async () => { await visit(patient, '/PatientPortal/Dashboard'); await choose(patient, 'ar'); const h = patient.locator('html'); if (await h.getAttribute('dir') !== 'rtl') throw new Error('dir'); has(await text(patient), 'المواعيد'); const wide = await patient.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.styleSheets.length, getComputedStyle(document.body).direction]); if (wide[0] > wide[1] + 1 || wide[3] !== 'rtl') throw new Error(wide.join()); });
+    await attempt('forms send English values in Arabic too', async () => { const bad = []; for (const u of ['/PatientPortal/Appointments', '/PatientPortal/Bills', '/PatientPortal/MedicalRecords']) { await visit(patient, u); bad.push(...await patient.evaluate(() => [...document.querySelectorAll('option')].filter(o => !o.closest('#languageForm') && /[\u0600-\u06ff]/.test(o.value)).map(o => o.outerHTML))); } if (bad.length) throw new Error(bad[0]); });
+    await attempt('an administrator cannot approve clinical words', async () => { await visit(admin, '/Languages/Words/es'); if (await admin.locator('form[action="/Languages/Approve"]').count()) throw new Error('form shown'); });
+    await attempt('a doctor approves them and the nurse sees them', async () => { await visit(doctor, '/Languages/Words/es'); has(await text(doctor), 'Alergias'); await doctor.locator('#speaks').check(); await Promise.all([doctor.waitForNavigation(), doctor.locator('form[action="/Languages/Approve"] button').click()]); has(await text(doctor), 'Approved'); await visit(nurse, '/Dashboard'); has(await nurse.locator('#staff-sidebar').textContent(), 'Enfermería'); });
+    await attempt('the approval can be withdrawn', async () => { await visit(admin, '/Languages/Words/es'); await Promise.all([admin.waitForNavigation(), admin.locator('form[action="/Languages/Withdraw"] button').click()]); await visit(nurse, '/Dashboard'); not(await nurse.locator('#staff-sidebar').textContent(), 'Enfermería'); });
+    await attempt('a language that is not offered and a foreign address are refused', async () => { await visit(nurse, '/Dashboard'); await nurse.locator('#languageForm').evaluate(f => { f.returnUrl.value = 'https://example.com/'; const o = f.language.options[0]; o.value = 'de'; o.selected = true; f.submit(); }); await nurse.waitForLoadState(); await nurse.waitForTimeout(500); if (!nurse.url().startsWith(base)) throw new Error(nurse.url()); });
+    await attempt('the choice works before the sign-in', async () => { const c = await browser.newContext(), p = await c.newPage(); await p.goto(base + '/Account/Login'); await choose(p, 'fr'); has(await text(p), 'Se connecter'); await c.close(); });
+    await attempt('changes are in the audit trail', async () => { if (+sql(`SELECT COUNT(DISTINCT Action) FROM AuditLogs WHERE Action IN ('Languages', 'ApproveTranslation', 'WithdrawTranslation')`) !== 3) throw new Error('missing'); });
+  } finally {
+    await offer(enabled.split(','));
+    sql(`DELETE FROM TranslationApprovals WHERE Id > ${before}; DELETE u FROM UserLanguages u WHERE u.ChangedAt > DATEADD(minute, -30, GETDATE()); UPDATE Settings SET Value = '${standard}' WHERE [Key] = 'Languages:Default'`);
+  }
+  await browser.close(); finish('languages');
+})();

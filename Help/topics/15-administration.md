@@ -80,3 +80,19 @@ Open **Website CMS**. **Pages** edits pages, **Notices** edits news, **Menu** th
 ## How do I see what people ask the assistant?
 > url: /ChatbotAdmin/Analytics | keywords: chatbot admin, assistant settings, chatbot analytics, unanswered questions, ai model, escalations
 Open **Chatbot Admin**. **Settings** chooses the model and limits and can rebuild the help index. **Analytics** shows numbers and the questions that had no answer. **Escalations** lists requests for a person to help.
+
+## How do I offer the pages in other languages?
+> url: /Languages | keywords: language, languages, translation, translate, Spanish, French, Arabic, offer, standard language
+1. Open **Setup / Settings** > **Languages**.
+2. Tick the languages people may choose, and select the standard language.
+3. Press **Save**. A language list appears at the top of every page.
+
+The translations were made by a computer. Let somebody who speaks the language read the pages before you offer it. The clinical words stay in English until a doctor has approved them.
+
+## How do I approve the clinical words of a language?
+> url: /Languages | keywords: approve translation, clinical words, medical terms, translation check, doctor
+1. As a doctor, open **Patient Charts** > **Languages** and press **Read the words** next to the language.
+2. Compare every line with the English word.
+3. Tick the confirmation, add a note if needed and press **Approve**.
+
+From then on the words are shown on all pages in this language. When one word changes in a new version, all clinical words return to English until they are approved again. A doctor or an administrator can press **Withdraw the approval** at any time.

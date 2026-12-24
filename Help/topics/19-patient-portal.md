@@ -44,6 +44,13 @@ Open **My Documents**, choose a category, enter a title, choose the file (PDF, J
 > url: /PatientPortal/Bills/Payments | for: Patient | keywords: payment status, payment not confirmed, paid twice, my online payments, receipt, payment failed, money was taken
 Open **Bills & Payments** and then **My online payments**. **Open** shows the state and the **Receipt (PDF)**. If a payment is not confirmed yet, click **Check again** and do not pay a second time. If it stays open, contact the billing desk.
 
+## How do I read the portal in another language?
+> url: /PatientPortal/Settings | for: Patient | keywords: language, Spanish, French, Arabic, translate, idioma, langue, English
+1. Open the language list at the top of the page.
+2. Choose your language. The portal keeps it for your next visit.
+
+You see the list only when the hospital offers more than one language. Some medical words may stay in English, and what your doctor has written is not translated. Ask the hospital for an interpreter when something is not clear.
+
 ## How do I use the app on my phone?
 > url: /MyDevices | for: Patient | keywords: mobile app, phone, smartphone, android, app, lost phone, my devices
 1. Ask your hospital for the MedyxHMS app and whether it is switched on.

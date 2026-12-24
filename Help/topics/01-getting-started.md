@@ -64,6 +64,13 @@ Ask an administrator of your hospital to set a new password for you. They do thi
 > url: /SystemManagement/ThemeManagement | keywords: theme, dark mode, colour, color, light, appearance, theme, dark mode
 Open **System Management > Theme Management** and click **Apply This Theme** on the theme you like. The theme applies to your account only. There are light and dark themes.
 
+## How do I change the language?
+> url: /Account/Profile | keywords: language, Spanish, French, Arabic, translate, translation, idioma, langue, English
+1. Open the language list in the top bar, next to the bell.
+2. Choose your language. The page opens again in this language, and the choice is kept for your account.
+
+You see the list only when your hospital offers more than one language. Texts that have no translation stay in English. Words that guide treatment, such as names of doses and allergies, stay in English until a doctor of the hospital has approved the translation. What people have typed, such as notes and names, is never translated.
+
 ## How do I find my way around?
 > url: /Dashboard | keywords: menu, sidebar, navigation, where is, find a page, module
 The menu on the left lists every page your role can open, grouped by area: Clinical, Administrative, Patients, HR, Other and Admin. Click a heading to open its pages. The button at the top of the menu makes it smaller or larger. A page that is not in your menu is not open to your role.
