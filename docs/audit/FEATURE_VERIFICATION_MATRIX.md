@@ -6,8 +6,8 @@
 
 | State | 2.1 | 2.2 |
 |---|---:|---:|
-| VERIFIED COMPLETE | 42 | 49 |
-| IMPLEMENTED BUT BROKEN | 4 | 0 |
+| VERIFIED COMPLETE | 42 | 50 |
+| IMPLEMENTED BUT BROKEN | 5 | 0 |
 | IMPLEMENTED, NOT FULLY TESTED | 4 | 5 |
 | PARTIALLY IMPLEMENTED | 2 | 1 |
 | BLOCKED BY EXTERNAL DEPENDENCY | 5 | 6 |
@@ -83,3 +83,4 @@
 | MD65 | Triage scale with versions and approval by a second doctor | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | No official scale is supplied |
 | MD66 | Results reach patients only after signature | NOT IMPLEMENTED | VERIFIED COMPLETE | Setting for hospitals that do not sign results |
 | MD67 | Interface in Spanish, French and Arabic | NOT IMPLEMENTED | PARTIALLY IMPLEMENTED | Portal and main pages; translations not reviewed, clinical words closed until a doctor approves them |
+| MD68 | Own leave, attendance and salary only; sensitive reports by role | IMPLEMENTED BUT BROKEN: records of all staff open to doctors, nurses and general staff | VERIFIED COMPLETE |  |

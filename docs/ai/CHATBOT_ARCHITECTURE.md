@@ -1,5 +1,7 @@
 # Help assistant (AI chatbot): technical design
 
+> Version 2.2 (search, model, frozen questions, measurement): [CHATBOT_IMPROVEMENT_REPORT.md](CHATBOT_IMPROVEMENT_REPORT.md).
+
 > Replaces the OpenAI design of June 2026. The assistant runs on the hospital's own server. No question leaves it.
 
 ## What it does

@@ -39,5 +39,13 @@ const ADDS = /\/(Create|Add|New|Form|Book|Register|Generate|Request|Order|Record
     await page.evaluate(() => { const b = [...document.querySelectorAll('main form button[type=submit]')].pop(); b.click(); b.click(); b.click(); }).catch(() => {}); await page.waitForTimeout(4000);
     const n = sql(`SELECT COUNT(*) FROM Patients WHERE LastName = '${last}'`).trim(); if (n !== '1') throw new Error(n + ' patients');
   });
+  await attempt('an ambulance needs a number of its own, when added and when changed', async () => {
+    const page = await signIn(browser, 'admin'), no = 'SYN-' + String(Date.now()).slice(-6), all = () => sql("SELECT CONCAT(COUNT(*), '|', COUNT(DISTINCT VehicleNumber), '|', SUM(CASE WHEN VehicleNumber = '' THEN 1 ELSE 0 END)) FROM AmbulanceVehicles").trim();
+    const save = async (url, number) => { await visit(page, url); const form = await page.locator('main form[method=post]').first().evaluate(f => Object.fromEntries(new FormData(f))); return (await page.request.post(base + url, { form: { ...form, VehicleNumber: number }, maxRedirects: 0 })).status(); };
+    if (await save('/Ambulance/Create', no) !== 302 || await save('/Ambulance/Create', no + 'B') !== 302) throw new Error('a good number was refused');
+    const before = all(), id = sql(`SELECT Id FROM AmbulanceVehicles WHERE VehicleNumber = '${no}B'`).trim();
+    for (const [url, number] of [['/Ambulance/Create', ''], ['/Ambulance/Create', no], ['/Ambulance/Edit/' + id, no], ['/Ambulance/Edit/' + id, '']]) if (await save(url, number) !== 200) throw new Error(url + ' accepted "' + number + '"');
+    if (all() !== before) throw new Error(before + ' -> ' + all());
+  });
   await browser.close(); finish('inputs');
 })();

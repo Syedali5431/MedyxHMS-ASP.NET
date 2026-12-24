@@ -20,5 +20,15 @@ Severity: **high** = danger for patients, money or privacy; **medium** = wrong o
 | V12 | Error page when the identity provider cannot be reached | Test | new part | Medium | Fixed before release | `sso.js` |
 | V13 | App gave no reason when a session had ended | Phone test | new part | Low | Fixed before release | `android.js` |
 | V14 | Every form with a "maximum length" field answered with an error page after the languages were added | `records.js` in the final round | new part | High | Fixed before release | `LanguageTests` (every field of every form), `records.js` |
+| V15 | Doctors, nurses and general staff could read the leave requests with reasons, balances and attendance of everybody; general staff also all salaries | Writing the staff work flow test | 2.1 | High | Fixed | `staff.js` |
+| V16 | Doctors, nurses and general staff could write the attendance of others and check in for another day | `staff.js` | 2.1 | Medium | Fixed | `staff.js` |
+| V17 | Until an administrator had chosen the roles, the front desk and others could open reports with salaries, sign-ins, diagnoses and results | `staff.js` | 2.1 | High | Fixed | `staff.js` |
+| V18 | The same days of leave could be asked for twice, and two approvals at the same moment took the days twice | Reading the code | 2.1 | Medium | Fixed | `LeaveRulesTests`, `staff.js` |
+| V19 | Leave without dates was saved for today | `staff.js` | 2.1 | Medium | Fixed | `staff.js` |
+| V20 | Too long texts or too large numbers led to an error page on five forms (beds, ambulances, theatre blocks, purchase bills, vital signs) | `inputs.js` | 2.1 | Medium | Fixed for all forms | `RefusedInputTests`, `inputs.js` |
+| V21 | A double click could send older forms twice (patient, appointment, bill) | Reading the code | 2.1 | Medium | Fixed for all forms | `inputs.js` |
+| V22 | The error page showed instructions for developers | Reading the code | 2.1 | Low | Fixed | – |
+| V23 | Assistant: "patient fell out of bed" led to the steps for vital signs instead of the incident report | `assistant-offline.js` with the model | new part | Medium | Fixed before release | `ParaphraseTests` |
+| V24 | An ambulance could be saved without a number | Every-button run | 2.1 | Low | Fixed | `inputs.js` |
 
-{{defects-more}}Open defects known to the developer: **none**. Known limits are not defects and are listed in the [PRD](../reference/PRD.md#30-known-limitations).
+Open defects known to the developer: **none**. Known limits are not defects and are listed in the [PRD](../reference/PRD.md#30-known-limitations).

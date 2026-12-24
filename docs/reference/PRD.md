@@ -193,6 +193,7 @@ State: **I** implemented, **P** partly (see section 29), **E** implemented, but 
 | MD65 | Triage scale with versions, source, approval by a second doctor and way back | I; content C |
 | MD66 | Patients see laboratory and imaging results only after signature | I |
 | MD67 | Interface in Spanish, French and Arabic; clinical words only after approval by a doctor | P: main pages; translations not reviewed (C) |
+| MD68 | Staff see their own leave, attendance and salary only; reports with salaries, sign-ins, diagnoses or results only for the roles that need them | I |
 
 ## 12. Nonfunctional requirements
 
@@ -319,7 +320,7 @@ Labels on fields, link to the content, use by keyboard, readable colours in all 
 
 ## 28. Implemented features
 
-Everything marked **I** in section 11, with guides and pictures in [user-guides](../user-guides/INDEX.md). New in 2.2: MD62 to MD67; the assistant (MD58) was improved and faults in billing and payroll repaired: [FINAL_IMPLEMENTATION_REPORT_V2_2.md](../FINAL_IMPLEMENTATION_REPORT_V2_2.md). New in 2.1: MD50 to MD61: [report](../FINAL_IMPLEMENTATION_REPORT_V2_1.md).
+Everything marked **I** in section 11, with guides and pictures in [user-guides](../user-guides/INDEX.md). New in 2.2: MD62 to MD68; the assistant (MD58) was improved and faults in billing and payroll repaired: [FINAL_IMPLEMENTATION_REPORT_V2_2.md](../FINAL_IMPLEMENTATION_REPORT_V2_2.md). New in 2.1: MD50 to MD61: [report](../FINAL_IMPLEMENTATION_REPORT_V2_1.md).
 
 ## 29. Partially implemented
 
@@ -347,7 +348,7 @@ Everything marked **I** in section 11, with guides and pictures in [user-guides]
 10. Existing patient text fields for allergies are shown, but should be entered again as structured allergies.
 11. Not tested: Firefox, Safari, real phones, barcode scanners, receipt printers, screen readers.
 12. The figures of the reports and of payroll were not all compared with a calculation by hand.
-13. The assistant found the right topic for 95.5% of a frozen set of 178 questions with the local model, and for 72.5% without it. Harder sets gave less ([evaluation](../ai/CHATBOT_IMPROVEMENT_REPORT.md)).
+13. The assistant found the right topic for 95.5% of a frozen set of 178 questions with the local model, and for 71.9% without it. Harder sets gave less ([evaluation](../ai/CHATBOT_IMPROVEMENT_REPORT.md)).
 14. The translations were made by a computer and nobody has reviewed them. Only English is on after the installation.
 
 ## 31. Future roadmap

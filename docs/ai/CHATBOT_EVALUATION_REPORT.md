@@ -1,5 +1,7 @@
 # Help assistant: evaluation
 
+> Version 2.2 (search, model, frozen questions, measurement): [CHATBOT_IMPROVEMENT_REPORT.md](CHATBOT_IMPROVEMENT_REPORT.md).
+
 24 December 2026, test copy, one computer with an NVIDIA RTX 2060 (6 GB).
 
 ## Question

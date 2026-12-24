@@ -17,7 +17,7 @@ Branch `feature/v2.2-completion`, 24 December 2026. Not pushed and not installed
 | 11 Security, load, accessibility | Done | – | [Security](security/SECURITY_TEST_REPORT.md), [load](performance/LOAD_TEST_REPORT.md), [accessibility](accessibility/ACCESSIBILITY_VERIFICATION.md) | Independent test; screen readers |
 | 12 Every page and role | Done | – | [Regression](testing/REGRESSION_TEST_REPORT.md), [pages](testing/PAGE_TEST_MATRIX.md), [roles](testing/ROLE_PERMISSION_TESTS.md) | – |
 | 13 Pictures | Done | [Screenshots](screenshots) of the running program | – | – |
-| 14 Guides, PRD | Done | MD62 to MD67 | Links checked | – |
+| 14 Guides, PRD | Done | MD62 to MD68 | Links checked | – |
 | 15 Final check | Done | [Report](FINAL_IMPLEMENTATION_REPORT_V2_2.md) | – | – |
 
 **Database:** 4 new tables (`MobileSessions`, `TriageScaleVersions`, `UserLanguages`, `TranslationApprovals`) and new settings; no existing table changed.

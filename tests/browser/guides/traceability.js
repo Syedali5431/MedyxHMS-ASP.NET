@@ -24,7 +24,7 @@ const rows = [
   ['MD18', 'Reports, own templates, schedule', 'Report SystemManagement', 'ReportEngine ReportService ScheduledReportRunner', 'ReportTemplates ReportDesigns ReportSchedules GeneratedReports', 'reports records figures ScheduledReportTests', 'reports', N, 'All 44 reports are made as PDF; the totals of the money reports were compared with the database, the others not'],
   ['MD19', 'Patient portal', 'Appointments Bills MedicalRecords Documents DischargeReports Settings', 'PatientPortalService', 'PatientPreferences', 'portal PatientPortalRouteContractTests', 'patient-portal', V],
   ['MD20', 'Start-up data for mobile apps', 'App', '', '', 'MedyxHMS.MobileApi.Tests', null, V, 'Replaced by MD62'],
-  ['MD21', 'Help assistant', 'Chatbot ChatbotAdmin', 'ChatbotService AssistantBrain HelpIndex', 'ChatSessions ChatMessages ChatFeedback', 'assistant assistant-offline MedyxHMS.Chatbot.Security.Tests', 'assistant', V, '95.5% of a frozen set of questions with the local model, 72.5% without'],
+  ['MD21', 'Help assistant', 'Chatbot ChatbotAdmin', 'ChatbotService AssistantBrain HelpIndex', 'ChatSessions ChatMessages ChatFeedback', 'assistant assistant-offline MedyxHMS.Chatbot.Security.Tests', 'assistant', V, '95.5% of a frozen set of questions with the local model, 71.9% without'],
   ['MD22', 'Website and its content', 'Site Cms PublicSiteAdmin', '', 'CmsPages CmsNotices CmsMenuItems', 'attack records', 'administration', V],
   ['MD23', 'Signed licence', 'License', 'LicenseService LicenseFileService', 'LicenseRecords LicenseAuditLogs', 'licence-expired LicenseTrustTests', 'administration', V],
   ['MD24', 'Messages, mail and SMS', 'Messaging Notifications', 'SystemNotificationService', 'InternalMessages SystemNotifications NotificationDeliveryLogs', 'DeliveryLogTests everything', 'reports', B, 'Works inside the program; mail and SMS need the accounts of the hospital'],
@@ -71,6 +71,7 @@ const rows = [
   ['MD65', 'Triage scale with versions and approval by a second doctor', 'Emergency', 'TriageScaleService', 'TriageScaleVersions', 'triage-scale TriageScaleTests', 'emergency', C, 'No official scale is supplied'],
   ['MD66', 'Results reach patients only after signature', 'MedicalRecords', 'ReleasedResults', '', 'mobile-api ReleasedResultsTests', 'patient-portal', V, 'Setting for hospitals that do not sign results'],
   ['MD67', 'Interface in Spanish, French and Arabic', 'Languages Language', 'LanguageService InterfaceTexts', 'UserLanguages TranslationApprovals', 'languages LanguageTests', 'administration', P, 'Portal and main pages; translations not reviewed, clinical words closed until a doctor approves them'],
+  ['MD68', 'Own leave, attendance and salary only; sensitive reports by role', 'Leave Attendance Payroll Report', 'LeaveService AttendanceService ReportCatalogVisibilityService', 'LeaveRequests LeaveBalances StaffAttendances PayrollRecords', 'staff LeaveRulesTests', 'staff-roster', V],
 ];
 const all = dir => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? (/^(bin|obj|node_modules|results)$/.test(e.name) ? [] : all(dir + '/' + e.name)) : [dir + '/' + e.name]);
 const code = [...all('Controllers'), ...all('Services'), ...all('Extensions')].filter(f => f.endsWith('.cs')).map(f => [f, fs.readFileSync(path.join(root, f), 'utf8')]), tests = all('tests').filter(f => /\.(cs|js|csproj)$/.test(f));
@@ -95,7 +96,7 @@ ${rows.map(line).join('\n')}
 `);
 // The same list with the words of the audit, and what the audit found in version 2.1.
 const K = 'IMPLEMENTED BUT BROKEN', word = { [V]: 'VERIFIED COMPLETE', [N]: 'IMPLEMENTED, NOT FULLY TESTED' };
-const before = { MD5: [K, 'Bill of a stay left out charges added by hand'], MD6: [K, 'Part-paid bill of a stay shown as unpaid'], MD15: [K, 'Negative salary and second payment possible'], MD18: [N, 'Figures not compared'], MD19: [K, 'Unsigned results visible to patients'], MD20: [P, 'Start-up data only'], MD33: [C, 'Scale changeable by one person'], MD53: [N, 'Checked with the data model only'], MD62: [X, ''], MD63: [X, ''], MD64: [P, 'By hand only'], MD65: [X, ''], MD66: [X, ''], MD67: [X, ''] };
+const before = { MD5: [K, 'Bill of a stay left out charges added by hand'], MD6: [K, 'Part-paid bill of a stay shown as unpaid'], MD15: [K, 'Negative salary and second payment possible'], MD18: [N, 'Figures not compared'], MD19: [K, 'Unsigned results visible to patients'], MD20: [P, 'Start-up data only'], MD33: [C, 'Scale changeable by one person'], MD53: [N, 'Checked with the data model only'], MD62: [X, ''], MD63: [X, ''], MD64: [P, 'By hand only'], MD65: [X, ''], MD66: [X, ''], MD67: [X, ''], MD68: [K, 'Records of all staff open to doctors, nurses and general staff'] };
 const say = s => word[s] || s, tally = {}; for (const r of rows) { const b = say((before[r[0]] || [r[7]])[0]); tally[b] = tally[b] || [0, 0]; tally[b][0]++; const a = say(r[7]); tally[a] = tally[a] || [0, 0]; tally[a][1]++; }
 fs.writeFileSync(path.join(root, 'docs/audit/FEATURE_VERIFICATION_MATRIX.md'), `# State of every requirement
 

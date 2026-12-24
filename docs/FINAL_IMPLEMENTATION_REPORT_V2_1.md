@@ -1,5 +1,7 @@
 # Final implementation report, version 2.1
 
+> Later work: [FINAL_IMPLEMENTATION_REPORT_V2_2.md](FINAL_IMPLEMENTATION_REPORT_V2_2.md).
+
 **Date:** 24 December 2026 · **Branch:** `feature/v2.1-remaining-features`, from `main` at `2a6d90d`
 
 > **Not released for use with patients.** The tests passed on a test copy with invented patients. Clinical approval, real partners, an outside security test and the decision of the hospital are still needed (sections 14 to 17).

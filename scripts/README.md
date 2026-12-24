@@ -3,7 +3,7 @@
 This folder contains the database scripts and the test / automation scripts for MedyxHMS.
 
 The database scripts match the current application: the tables of the version before December 2026 (117; at its first start the application adds the 39 tables of the
-clinical modules, the 3 privacy tables `PatientPreferences`, `PrivacyRequests` and `DataBreaches`, and the 20 tables of version 2.1, 179 in all), 132 foreign keys, the report
+clinical modules, the 3 privacy tables `PatientPreferences`, `PrivacyRequests` and `DataBreaches`, the 20 tables of version 2.1 and the 4 of version 2.2, 183 in all), 132 foreign keys, the report
 procedures and the reporting indexes (October 2026: discharge reports `DischargeSummaries` and the My Profile
 columns of `AspNetUsers` – gender, date of birth, address, city, emergency contact, about). All of them are **safe to run more than once** and print a
 `Note:` line (instead of stopping) for anything an existing database prevents.

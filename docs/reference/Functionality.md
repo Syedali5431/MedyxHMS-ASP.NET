@@ -324,7 +324,8 @@
 **Files:** `Controllers/LeaveController.cs`, `Services/Implementations/LeaveService.cs`
 
 ### Leave Requests
-- Submit leave request with date range, type, reason
+- Submit leave request with date range, type, reason; the same days cannot be asked for twice
+- Staff see their own requests, balances and attendance only; administrators see all
 - Approve / Reject by Admin/SuperAdmin
 - Leave balances by year
 
@@ -338,6 +339,7 @@
 **Files:** `Controllers/PayrollController.cs`, `Services/Implementations/PayrollService.cs`
 
 - Payroll generation with month/year selection
+- Administrators and accountants see all salaries, others only their own
 - Automatic calculation based on salary + attendance
 - Mark payroll as paid
 - Payroll listing with year filter
@@ -907,3 +909,15 @@
 - Every saving action of a signed-in person leaves an audit entry: page, kind and number of the record
 - A form changes only the fields it shows
 - Lists come in pages from the database; forms find a patient by name, number or phone
+
+## Added in version 2.2
+
+| Function | Where |
+|---|---|
+| Sign-on with the hospital's identity provider (OpenID Connect) | Connections, [guide](../security/SSO_CONFIGURATION_GUIDE.md) |
+| Android app for patients and staff, own devices page | `mobile/`, `Controllers/Api`, My Devices, [guide](../mobile/MOBILE_USER_GUIDE.md) |
+| Planned, checked backups | Security & Backups, [operation](../operations/BACKUP_AND_RECOVERY.md) |
+| Triage scale with draft, second approval and versions | Emergency, Triage Scale |
+| Results reach patients after signature only | Patient portal, app |
+| Spanish, French and Arabic (from right to left) with approval of clinical words | Languages, [state](../localization/TRANSLATION_STATUS.md) |
+| Clear message with a way back when the database refuses an entry | Every form |

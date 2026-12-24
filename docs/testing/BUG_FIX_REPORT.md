@@ -17,5 +17,14 @@ Numbers as in the [defect register](DEFECT_REGISTER.md). Each was first reproduc
 | V12 | The library asks the provider only when the person is sent there | The program asks first | – |
 | V13 | Missing | Text on the sign-in page | – |
 | V14 | An empty text counted as "set" and clashed with the rule's own message | Only a real text is set; "maximum length" has a translated message now | – |
+| V15, V16 | The pages checked the role, not whose records they are | People without the task see and change their own records only (`StaffRights.ManagesStaff`); accountants keep the salaries | – |
+| V17 | A report without chosen roles was open to all but clinicians | `ReportCatalogVisibilityService.SensitiveReports`: closed until an administrator chooses roles. **Hospitals that relied on this must choose the roles under Report Management** | Chosen roles stay in force |
+| V18 | No comparison with earlier requests, no lock | Overlap is refused; one change at a time per person; a decision is final | Existing requests unchanged |
+| V19 | The page ignored that the date could not be read | Refused with a message | – |
+| V20 | Only some pages caught what the database refuses | `RefusedInput`: a message and a way back to the form, for every form | – |
+| V21 | The guard worked on clinical pages only | Moved to the script of every page | – |
+| V22 | Text of the project template | A plain text with the number of the error | – |
+| V23 | The model could overrule a phrase that the topic itself lists | Such a phrase of three words or more decides, the model is not asked | – |
+| V24 | The number was compared with others only when there was one, and not when changing | `AmbulanceController.CheckNumberAsync` for both | Entries without a number: add it on the page |
 
-{{fixes-more}}No test was removed or made weaker. One test of the page list was extended by 11 addresses that are open on purpose (sign-on, language, app sign-in).
+No test was removed or made weaker. One test of the page list was extended by 11 addresses that are open on purpose (sign-on, language, app sign-in).

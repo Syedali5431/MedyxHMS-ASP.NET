@@ -123,6 +123,16 @@ public class ParaphraseTests
         Assert.NotEmpty(lines);
     }
 
+    /// <summary>A phrase the topic lists itself decides; the model is not asked and cannot choose something else.</summary>
+    [Theory]
+    [InlineData("patient fell out of bed where do i write that down", "How do I report an incident?")]
+    public async Task APhraseOfTheTopic_Decides(string question, string title)
+    {
+        var plan = await new AssistantBrain(new HelpIndex(Path.Combine(Root(), "Help"))).PlanAsync(question, null, Person("Nurse"), null);
+        Assert.Equal(title, plan.Sections.First().Title);
+        Assert.Empty(plan.Choices);
+    }
+
     /// <summary>With the model of this computer. Runs only when MEDYX_LIVE_MODEL names it, for example qwen2.5:7b.</summary>
     [Fact]
     public async Task EverydayWording_WithTheModel()

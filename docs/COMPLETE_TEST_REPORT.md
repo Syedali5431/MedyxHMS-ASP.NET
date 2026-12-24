@@ -1,5 +1,27 @@
 # MedyxHMS test report
 
+# Version 2.2, 24 December 2026
+
+Branch `feature/v2.2-completion`. Test copies with invented patients; the live system was not tested.
+
+**{{total-unit}} rule tests and {{total-browser}} browser checks passed, 0 failed.** After the last change of the program each suite that touches it was run again.
+
+| Check | Result | Report |
+|---|---|---|
+| All suites with numbers | 0 failed | [Regression](testing/REGRESSION_TEST_REPORT.md) |
+| Every page, button and form per role | {{everything}} | [Pages](testing/PAGE_TEST_MATRIX.md), [modules](testing/MODULE_TEST_MATRIX.md) |
+| Empty, too long, wrong and negative values | {{inputs}} | `inputs.js` |
+| Rights | No difference | [Roles](testing/ROLE_PERMISSION_TESTS.md), [security](security/SECURITY_TEST_REPORT.md) |
+| Clinical safety | Passed; approval open | [Report](testing/CLINICAL_SAFETY_TEST_REPORT.md) |
+| Sign-on, app, assistant | Passed | [Sign-on](testing/SSO_TEST_REPORT.md), [app](testing/MOBILE_TEST_REPORT.md), [assistant](testing/CHATBOT_TEST_REPORT.md) |
+| Payments, insurance | Passed with simulated partners | [Payments](finance/PAYMENT_VERIFICATION_REPORT.md), [insurance](finance/INSURANCE_VERIFICATION_REPORT.md) |
+| Restore | Passed | [Report](testing/RESTORE_TEST_REPORT.md) |
+| Load, accessibility | No error, no violation found | [Load](performance/LOAD_TEST_REPORT.md), [accessibility](accessibility/ACCESSIBILITY_VERIFICATION.md) |
+
+Faults found: 24, all repaired ([register](testing/DEFECT_REGISTER.md)).
+
+**Not tested:** real devices and partners, iOS and real phones, Firefox, Safari, screen readers, printers and scanners, many people over a real network, every report figure by hand. The acceptance tests by users ([UAT](testing/UAT.md), [SAT](testing/SAT.md)) were not carried out.
+
 # Version 2.1, 24 December 2026
 
 Branch `feature/v2.1-remaining-features`. Test copy of the database with invented patients; the live system was not tested.

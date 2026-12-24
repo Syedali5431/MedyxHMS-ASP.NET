@@ -24,7 +24,7 @@ One ASP.NET Core 8 application with one SQL Server database. There are no EF Cor
 | Triage scale could be changed by one person without a trace | MD33 | 3 | Versions and second doctor (MD65) |
 | Patients saw results nobody had signed | MD19 | 3 | Release after signature (MD66) |
 | FHIR checked only with the data model | MD53 | 4 | Checked with the R4 definitions |
-| A third of loosely worded questions not answered at once | MD58 | 8 | 72.5% without, 95.5% with the model on the frozen set |
+| A third of loosely worded questions not answered at once | MD58 | 8 | 71.9% without, 95.5% with the model on the frozen set |
 | Interface in English only | new MD67 | 9 | Portal and main pages in three languages, not reviewed |
 | Report figures not compared with the data | MD15, MD18 | 2, 12 | Money reports, bills and salaries compared; four faults found |
 | Made-up figures in an old report service | MD18 | 2 | Removed. No page used them |

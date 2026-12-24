@@ -62,7 +62,7 @@ After the new version is installed, a published password is refused from the int
 | Limit administrator rights | Roles and modules; SuperAdmin accounts protected |
 | Update applications | Program packages are current and checked at every build. **Hospital:** SQL Server, .NET, browsers |
 | Update operating systems | **Hospital** |
-| Regular backups | Made by the program. **Hospital:** a copy elsewhere, a restore test, the keys folder |
+| Regular backups | Made by the program at the times you set, checked and kept as long as you set. **Hospital:** switch the plan on, a copy elsewhere, a restore test, the keys folder |
 | Application control, Office macros, hardening of user applications | **Hospital** (computers and server) |
 
 The maturity level of the hospital cannot be stated: it depends on the server and computers, which were not checked.

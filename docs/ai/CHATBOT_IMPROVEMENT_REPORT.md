@@ -6,7 +6,7 @@
 
 | Target | Reached? |
 |---|---|
-| At least 95% right topic on questions kept aside | **95.5%** with the local model (170 of 178). **72.5%** without the model |
+| At least 95% right topic on questions kept aside | **95.5%** with the local model (170 of 178). **71.9%** without the model |
 | No information a person may not see | Yes, in all tests |
 | All links lead to a page | Yes |
 
@@ -14,9 +14,9 @@
 
 | Questions | Way | Right at once | Right one in a list | Says it does not know | Wrong |
 |---|---|---:|---:|---:|---:|
-| Kept aside, 178 | words only | 129 (72.5%) | 33 | 12 | 4 |
+| Kept aside, 178 | words only | 128 (71.9%) | 33 | 12 | 5 |
 | Kept aside, 178 | with model | **170 (95.5%)** | 4 | 2 | 2 |
-| Written by a model, 346 | words only | 246 (71%) | 68 | 17 | 15 |
+| Written by a model, 346 | words only | 246 (71%) | 69 | 16 | 15 |
 | Written by a model, every second (173) | with model | 144 (83%) | 25 | 2 | 2 |
 | Old set of version 2.1, 280 | words only | 199 (71%); before 153 (55%) | | | |
 
@@ -31,6 +31,7 @@ The 12 questions outside the subject were all refused.
 | Follow-up questions repeated the answer before | The new question counts twice |
 | Repair of typing errors changed short, correct words | Short words are left alone |
 | A doubtful match was shown as an answer | A list to choose from |
+| A phrase listed by the topic itself ("fell out of bed") could be overruled by the model | Such a phrase decides (added after the measurement; measured again: with the model unchanged, by words 128 instead of 129) |
 | Topics were missing | 12 new ones, among them app, single sign-on, backups, languages |
 
 The model still only **chooses** a topic. The answer is the text written by people. Nothing leaves the hospital.

@@ -157,3 +157,16 @@ If clone/check-out fails with `Filename too long` on Windows, apply the followin
 	- `git restore --source=HEAD :/`
 4. Prevent recurrence by ensuring build artifacts are ignored:
 	- `.gitignore` must include `bin/`, `obj/`, `temp_build_output/`, and `TestResults/`.
+
+## Upgrade to version 2.2
+
+The same steps. This version adds the tables `MobileSessions`, `TriageScaleVersions`, `UserLanguages` and `TranslationApprovals`; 183 tables afterwards. It changes no existing table content. Sign-on with an identity provider, the app, other languages and planned backups are off until they are switched on.
+
+Tell the staff before the upgrade:
+
+1. **Patients no longer see laboratory results without a signature.** Results that were only "Completed" disappear from the portal until somebody signs them. The setting `Portal:ShowUnsignedResults` brings the old behaviour back; use it only as a decision of the clinical lead.
+2. **Salaries, sign-ins, diagnoses and results in reports are closed** for roles that do not need them, unless roles were chosen under **System Management > Report Management**. Check the list there.
+3. **Doctors, nurses and general staff see only their own leave, attendance and salary.** Administrators keep all, accountants keep the salaries.
+4. The triage scale is changed by a draft and the approval of a second doctor. The scale in use stays in force.
+
+Then set up planned backups and test a restore: [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md).

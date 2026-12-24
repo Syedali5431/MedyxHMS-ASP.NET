@@ -175,11 +175,11 @@ module.exports = [
 
   { id: 'staff-roster', title: 'Staff, roster, attendance and leave', pages: ['/Staff', '/Staff/Create', '/Staff/Edit', '/Staff/Details', '/Roster', '/Roster/Mine', '/Attendance', '/Leave', '/Leave/CreateRequest', '/Leave/Types', '/Leave/Balances'],
     overview: 'Staff accounts, roles, shifts, attendance and leave.', purpose: 'The right people work at the right time with the right rights.',
-    permissions: ['Planning shifts, approving leave and changing staff: Admin or SuperAdmin.'],
+    permissions: ['Planning shifts, approving leave and changing staff: Admin or SuperAdmin.', 'Everybody else sees the own leave, balances and attendance only.'],
     look: ['**Staff** lists all employees with role and status.', '**Roster** shows a week by department.', '**My Shifts** shows your own.', '**Leave** lists requests with their status.'],
     topics: [['14', /staff member|roster|shifts|attendance|leave/]], shots: ['hr-staff-list', 'hr-staff-form', 'staff-dashboard', 'staff-bulk-changes', 'staff-roster', 'attendance', 'leave-requests'],
     example: ['A new nurse starts. The administrator clicks **Add Staff Member**, ticks Nurse and hands over the first password in person.', 'The administrator plans the nurse for the day shift for two weeks. A day on approved leave is left out and reported.', 'The nurse checks in every morning under **Attendance**.'],
-    errors: [['already on the … shift', 'The person already works at that time.'], ['on approved leave', 'Choose somebody else.'], ['Only a SuperAdmin can assign the Admin or SuperAdmin role', 'Ask a SuperAdmin.']],
+    errors: [['already on the … shift', 'The person already works at that time.'], ['on approved leave', 'Choose somebody else.'], ['There is already a request for some of these days', 'Change the dates, or ask the administrator to reject the earlier request.'], ['Only a SuperAdmin can assign the Admin or SuperAdmin role', 'Ask a SuperAdmin.']],
     faq: [['What happens to the records of someone who leaves?', 'Deactivate the account: their sessions end within a minute and all entries stay with the name. Delete removes only an account that was never used.'], ['Who takes over the appointments of a doctor who leaves?', 'Choose the doctor on the delete page. The program refuses if that doctor is already booked at one of those times.'], ['Can I change many people at once?', 'Yes: Staff > Dashboard > Bulk Actions.']], related: ['payroll', 'administration', 'nursing'] },
 
   { id: 'payroll', title: 'Payroll', pages: ['/Payroll', '/Payroll/Generate'],

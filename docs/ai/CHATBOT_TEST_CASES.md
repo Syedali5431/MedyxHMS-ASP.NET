@@ -1,5 +1,7 @@
 # Help assistant: test cases
 
+> Version 2.2 (search, model, frozen questions, measurement): [CHATBOT_IMPROVEMENT_REPORT.md](CHATBOT_IMPROVEMENT_REPORT.md).
+
 | Subject | Where | What is checked |
 |---|---|---|
 | Accuracy | `tests/assistant/questions.json` (102 questions with role and expected topic) | Unit tests, and again in the browser with real accounts |
