@@ -1,7 +1,7 @@
 # Recent Changes & Maintenance Updates
 
-**Last Updated:** 2026-06-24  
-**Status:** All 5 UI/UX phases complete; sidebar role auth hardened; search/filter UI added to 4 modules.
+**Last Updated:** 2026-12-25  
+**Status:** Version 2.2. The changes since July 2026 are in [IMPLEMENTATION_PROGRESS.md](../IMPLEMENTATION_PROGRESS.md); this page keeps the older ones.
 
 ---
 

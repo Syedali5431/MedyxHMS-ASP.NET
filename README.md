@@ -10,7 +10,7 @@ Version 2.2 · ASP.NET Core 8 MVC · SQL Server · Bootstrap 5
 
 You need the .NET 8 SDK and SQL Server (Express is enough).
 
-1. Create the database: `sqlcmd -S .\SQLEXPRESS -E -C -b -i scripts\New-Database.sql`
+1. Create the database: `sqlcmd -S .\SQLEXPRESS -E -C -b -i scripts\New-Database.sql`. Under another name, for tests: `scripts\Create-Database.ps1 -Database MedyxHMS_Test -DemoData`
 2. Check the connection in `appsettings.json`.
 3. `dotnet run --project MedyxHMS.csproj --urls http://localhost:5000`
 4. Sign in as described in [scripts/README.md](scripts/README.md). A licence file is needed for everybody except the SuperAdmin.

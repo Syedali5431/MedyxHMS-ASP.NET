@@ -1,6 +1,6 @@
 # Final implementation report, version 2.2
 
-**Date:** 24 December 2026 · **Branch:** `feature/v2.2-completion`, from `81dcaca` (version 2.1). Since then merged into `main` (24 December 2026). Four faults found later: V27 to V30 in the [register](testing/DEFECT_REGISTER.md).
+**Date:** 24 December 2026 · **Branch:** `feature/v2.2-completion`, from `81dcaca` (version 2.1). Since then merged into `main` (24 December 2026). The numbers below are those of that day. Later: seven more faults, V27 to V33, all repaired ([register](testing/DEFECT_REGISTER.md)); complete new test run on 25 December 2026 with 553 rule tests and 955 browser checks ([test report](COMPLETE_TEST_REPORT.md)); the scripts now create the complete database.
 
 > **Not released for use with patients.** All tests ran on test copies with invented patients. Clinical approval, real partners, an independent security test and the acceptance by the hospital are open (sections 19 to 21).
 
@@ -130,7 +130,7 @@ MD1 to MD63 kept, MD64 to MD68 added; [PRD](reference/PRD.md), [traceability](re
 
 ## 18. Remaining limitations
 
-[PRD, section 30](reference/PRD.md#30-known-limitations). The most important: nothing was tried with a real partner or device; one application server; backups stay on the chosen disk unless the hospital copies them; not every report figure was calculated by hand.
+[PRD, section 30](reference/PRD.md#30-known-limitations). The most important: nothing was tried with a real partner or device; one application server; backups stay on the chosen disk unless the hospital copies them; the main figures of the reports were compared by script, not by accounting.
 
 ## 19. External dependencies
 

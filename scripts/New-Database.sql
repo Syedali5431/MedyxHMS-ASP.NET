@@ -1,6 +1,7 @@
 ﻿/*
     MedyxHMS – new database with baseline data
-    Generated 2026-10-12 from the running system (117 tables, 183 indexes, 147 foreign keys, 4 views/procedures).
+    Generated 2026-10-12 from the running system. Updated 2026-12-25 with Update-DatabaseScripts.ps1 to version 2.2:
+    183 tables, 230 foreign keys, 4 views/procedures. The program has nothing left to create.
     Updated 2026-10-17: Medicines.HospitalId – pharmacy stock per hospital.
 
     What it does
@@ -5236,6 +5237,1593 @@ GO
    6. Views and procedures (report procedures: StoredProcedures_Reports.sql)
    ============================================================ */
 GO
+
+/* === Tables the program also creates itself. Made by Update-DatabaseScripts.ps1 === */
+IF OBJECT_ID(N'[dbo].[BedEvents]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[BedEvents] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [BedId] int NOT NULL,
+        [PatientId] int NULL,
+        [EventType] nvarchar(30) NOT NULL,
+        [Details] nvarchar(500) NOT NULL,
+        [UserName] nvarchar(256) NOT NULL,
+        [OccurredAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_BedEvents] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table BedEvents';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[BedReservations]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[BedReservations] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [BedId] int NOT NULL,
+        [PatientId] int NOT NULL,
+        [ReservedUntil] datetime2 NOT NULL,
+        [Reason] nvarchar(300) NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedDate] datetime2 NOT NULL,
+        CONSTRAINT [PK_BedReservations] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table BedReservations';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[CareTasks]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[CareTasks] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [EncounterType] nvarchar(20) NOT NULL,
+        [EncounterId] int NULL,
+        [Title] nvarchar(300) NOT NULL,
+        [DueAt] datetime2 NOT NULL,
+        [Priority] nvarchar(20) NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedDate] datetime2 NOT NULL,
+        [CompletedBy] nvarchar(256) NOT NULL,
+        [CompletedAt] datetime2 NULL,
+        [Outcome] nvarchar(1000) NOT NULL,
+        CONSTRAINT [PK_CareTasks] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table CareTasks';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ClaimBatches]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ClaimBatches] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [TpaProviderId] int NOT NULL,
+        [BatchNumber] nvarchar(40) NOT NULL,
+        [Format] nvarchar(10) NOT NULL,
+        [Content] nvarchar(max) NOT NULL,
+        [TotalAmount] decimal(18, 2) NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [SentAt] datetime2 NULL,
+        [AnsweredAt] datetime2 NULL,
+        [InsurerReference] nvarchar(150) NOT NULL,
+        [Note] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_ClaimBatches] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ClaimBatches';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ClaimBatchLines]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ClaimBatchLines] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [ClaimBatchId] int NOT NULL,
+        [TpaClaimId] int NOT NULL,
+        [Correction] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_ClaimBatchLines] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ClaimBatchLines';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ClaimProfiles]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ClaimProfiles] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [TpaProviderId] int NOT NULL,
+        [Format] nvarchar(10) NOT NULL,
+        [Separator] nvarchar(1) NOT NULL,
+        [DateFormat] nvarchar(30) NOT NULL,
+        [Layout] nvarchar(4000) NOT NULL,
+        [ResponseLayout] nvarchar(1000) NOT NULL,
+        [StatusWords] nvarchar(1000) NOT NULL,
+        [ChangedBy] nvarchar(256) NOT NULL,
+        [ChangedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_ClaimProfiles] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ClaimProfiles';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ClaimResponses]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ClaimResponses] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [TpaProviderId] int NOT NULL,
+        [FileName] nvarchar(200) NOT NULL,
+        [ContentHash] nvarchar(64) NOT NULL,
+        [Lines] int NOT NULL,
+        [Applied] int NOT NULL,
+        [Problems] nvarchar(max) NOT NULL,
+        [ImportedBy] nvarchar(256) NOT NULL,
+        [ImportedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_ClaimResponses] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ClaimResponses';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ClinicalAlerts]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ClinicalAlerts] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [AlertType] nvarchar(40) NOT NULL,
+        [Severity] nvarchar(20) NOT NULL,
+        [Message] nvarchar(1500) NOT NULL,
+        [ClinicalRuleId] int NULL,
+        [SourceType] nvarchar(40) NOT NULL,
+        [SourceId] int NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [RaisedAt] datetime2 NOT NULL,
+        [AnsweredBy] nvarchar(256) NOT NULL,
+        [AnsweredAt] datetime2 NULL,
+        [AnswerNote] nvarchar(1000) NOT NULL,
+        CONSTRAINT [PK_ClinicalAlerts] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ClinicalAlerts';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ClinicalFormEntries]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ClinicalFormEntries] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [FormKey] nvarchar(60) NOT NULL,
+        [PatientId] int NOT NULL,
+        [EncounterType] nvarchar(20) NOT NULL,
+        [EncounterId] int NULL,
+        [OTScheduleId] int NULL,
+        [DataJson] nvarchar(max) NOT NULL,
+        [RootEntryId] int NULL,
+        [Version] int NOT NULL,
+        [IsCurrent] bit NOT NULL,
+        [AmendReason] nvarchar(300) NOT NULL,
+        [AuthorUserId] nvarchar(450) NOT NULL,
+        [AuthorName] nvarchar(256) NOT NULL,
+        [WrittenAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_ClinicalFormEntries] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ClinicalFormEntries';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ClinicalNotes]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ClinicalNotes] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [EncounterType] nvarchar(20) NOT NULL,
+        [EncounterId] int NULL,
+        [NoteType] nvarchar(40) NOT NULL,
+        [Title] nvarchar(200) NOT NULL,
+        [Body] nvarchar(max) NOT NULL,
+        [RootNoteId] int NULL,
+        [Version] int NOT NULL,
+        [IsCurrent] bit NOT NULL,
+        [AmendReason] nvarchar(300) NOT NULL,
+        [AuthorUserId] nvarchar(450) NOT NULL,
+        [AuthorName] nvarchar(256) NOT NULL,
+        [AuthorRole] nvarchar(60) NOT NULL,
+        [WrittenAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_ClinicalNotes] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ClinicalNotes';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ClinicalOrderEvents]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ClinicalOrderEvents] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [ClinicalOrderId] int NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [Details] nvarchar(1000) NOT NULL,
+        [UserName] nvarchar(256) NOT NULL,
+        [OccurredAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_ClinicalOrderEvents] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ClinicalOrderEvents';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ClinicalOrders]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ClinicalOrders] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [OrderNumber] nvarchar(30) NOT NULL,
+        [PatientId] int NOT NULL,
+        [EncounterType] nvarchar(20) NOT NULL,
+        [EncounterId] int NULL,
+        [OrderType] nvarchar(20) NOT NULL,
+        [Description] nvarchar(300) NOT NULL,
+        [Priority] nvarchar(20) NOT NULL,
+        [ClinicalReason] nvarchar(1000) NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [LabTestId] int NULL,
+        [RadiologyTestId] int NULL,
+        [LabResultId] int NULL,
+        [RadiologyResultId] int NULL,
+        [MedicationOrderId] int NULL,
+        [OrderedByUserId] nvarchar(450) NOT NULL,
+        [OrderedBy] nvarchar(256) NOT NULL,
+        [OrderedAt] datetime2 NOT NULL,
+        [AuthorisedBy] nvarchar(256) NOT NULL,
+        [AuthorisedAt] datetime2 NULL,
+        [CompletedAt] datetime2 NULL,
+        [CancelReason] nvarchar(500) NOT NULL,
+        [Outcome] nvarchar(4000) NOT NULL,
+        CONSTRAINT [PK_ClinicalOrders] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ClinicalOrders';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ClinicalRuleEvents]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ClinicalRuleEvents] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [ClinicalRuleId] int NOT NULL,
+        [VersionNumber] int NOT NULL,
+        [Action] nvarchar(30) NOT NULL,
+        [Details] nvarchar(1000) NOT NULL,
+        [UserName] nvarchar(256) NOT NULL,
+        [OccurredAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_ClinicalRuleEvents] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ClinicalRuleEvents';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ClinicalRules]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ClinicalRules] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [RuleType] nvarchar(40) NOT NULL,
+        [Name] nvarchar(150) NOT NULL,
+        [TermA] nvarchar(500) NOT NULL,
+        [TermB] nvarchar(200) NOT NULL,
+        [LabTestId] int NULL,
+        [LowLimit] decimal(18, 4) NULL,
+        [HighLimit] decimal(18, 4) NULL,
+        [Severity] nvarchar(20) NOT NULL,
+        [Message] nvarchar(1000) NOT NULL,
+        [SourceReference] nvarchar(500) NOT NULL,
+        [IsActive] bit NOT NULL,
+        [ValidatedBy] nvarchar(256) NOT NULL,
+        [ValidatedAt] datetime2 NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedDate] datetime2 NOT NULL,
+        CONSTRAINT [PK_ClinicalRules] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ClinicalRules';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ClinicalRuleTests]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ClinicalRuleTests] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [ClinicalRuleVersionId] int NOT NULL,
+        [Scenario] nvarchar(200) NOT NULL,
+        [OrderedMedicine] nvarchar(200) NOT NULL,
+        [CurrentMedicine] nvarchar(200) NOT NULL,
+        [MeasuredValue] decimal(18, 4) NULL,
+        [ExpectAlert] bit NOT NULL,
+        [Passed] bit NOT NULL,
+        [RunBy] nvarchar(256) NOT NULL,
+        [RunAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_ClinicalRuleTests] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ClinicalRuleTests';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ClinicalRuleVersions]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ClinicalRuleVersions] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [ClinicalRuleId] int NOT NULL,
+        [VersionNumber] int NOT NULL,
+        [Name] nvarchar(150) NOT NULL,
+        [TermA] nvarchar(500) NOT NULL,
+        [TermB] nvarchar(200) NOT NULL,
+        [LabTestId] int NULL,
+        [LowLimit] decimal(18, 4) NULL,
+        [HighLimit] decimal(18, 4) NULL,
+        [Severity] nvarchar(20) NOT NULL,
+        [Message] nvarchar(1000) NOT NULL,
+        [SourceReference] nvarchar(500) NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [ChangeReason] nvarchar(500) NOT NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [ApprovingAuthority] nvarchar(300) NOT NULL,
+        [DecidedBy] nvarchar(256) NOT NULL,
+        [DecidedAt] datetime2 NULL,
+        [DecisionNote] nvarchar(1000) NOT NULL,
+        [EffectiveFrom] datetime2 NULL,
+        [ReviewOn] datetime2 NULL,
+        CONSTRAINT [PK_ClinicalRuleVersions] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ClinicalRuleVersions';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[DataBreaches]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[DataBreaches] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [Title] nvarchar(200) NOT NULL,
+        [FoundAt] datetime2 NOT NULL,
+        [Description] nvarchar(4000) NOT NULL,
+        [DataInvolved] nvarchar(1000) NOT NULL,
+        [PeopleConcerned] int NOT NULL,
+        [Containment] nvarchar(4000) NOT NULL,
+        [Harm] nvarchar(30) NOT NULL,
+        [Reasons] nvarchar(4000) NOT NULL,
+        [RegulatorToldAt] datetime2 NULL,
+        [PeopleToldAt] datetime2 NULL,
+        [Prevention] nvarchar(4000) NOT NULL,
+        [RecordedBy] nvarchar(150) NOT NULL,
+        [ClosedAt] datetime2 NULL,
+        CONSTRAINT [PK_DataBreaches] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table DataBreaches';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[EmergencyAccessGrants]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[EmergencyAccessGrants] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [UserId] nvarchar(450) NOT NULL,
+        [UserName] nvarchar(256) NOT NULL,
+        [Reason] nvarchar(500) NOT NULL,
+        [GrantedAt] datetime2 NOT NULL,
+        [ExpiresAt] datetime2 NOT NULL,
+        [ReviewedBy] nvarchar(256) NOT NULL,
+        [ReviewedAt] datetime2 NULL,
+        [ReviewNotes] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_EmergencyAccessGrants] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table EmergencyAccessGrants';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[EmergencyVisits]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[EmergencyVisits] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [VisitNumber] nvarchar(30) NOT NULL,
+        [PatientId] int NOT NULL,
+        [ArrivedAt] datetime2 NOT NULL,
+        [ArrivalMode] nvarchar(30) NOT NULL,
+        [PresentingComplaint] nvarchar(500) NOT NULL,
+        [AccompaniedBy] nvarchar(150) NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [TriageCategoryId] int NULL,
+        [TriagedAt] datetime2 NULL,
+        [TriagedBy] nvarchar(256) NOT NULL,
+        [TriageNotes] nvarchar(2000) NOT NULL,
+        [DoctorId] int NULL,
+        [SeenAt] datetime2 NULL,
+        [BedId] int NULL,
+        [EscalatedAt] datetime2 NULL,
+        [EscalationLevel] int NOT NULL,
+        [DispositionAt] datetime2 NULL,
+        [DispositionBy] nvarchar(256) NOT NULL,
+        [DispositionNotes] nvarchar(4000) NOT NULL,
+        [Diagnosis] nvarchar(1000) NOT NULL,
+        [TransferredTo] nvarchar(200) NOT NULL,
+        [IPDAdmissionId] int NULL,
+        [BillId] int NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedDate] datetime2 NOT NULL,
+        CONSTRAINT [PK_EmergencyVisits] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table EmergencyVisits';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[FhirClients]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[FhirClients] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [Name] nvarchar(150) NOT NULL,
+        [ClientId] nvarchar(40) NOT NULL,
+        [SecretHash] nvarchar(64) NOT NULL,
+        [HospitalId] int NOT NULL,
+        [Resources] nvarchar(500) NOT NULL,
+        [Purpose] nvarchar(500) NOT NULL,
+        [IsActive] bit NOT NULL,
+        [ExpiresAt] datetime2 NOT NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [LastUsedAt] datetime2 NULL,
+        [DisabledBy] nvarchar(256) NOT NULL,
+        [DisabledAt] datetime2 NULL,
+        CONSTRAINT [PK_FhirClients] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table FhirClients';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[FluidRecords]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[FluidRecords] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [IPDAdmissionId] int NOT NULL,
+        [RecordedAt] datetime2 NOT NULL,
+        [Direction] nvarchar(10) NOT NULL,
+        [FluidType] nvarchar(50) NOT NULL,
+        [VolumeMl] int NOT NULL,
+        [Notes] nvarchar(300) NOT NULL,
+        [RecordedBy] nvarchar(256) NOT NULL,
+        [IsStruckOut] bit NOT NULL,
+        CONSTRAINT [PK_FluidRecords] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table FluidRecords';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ImagingStudies]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ImagingStudies] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [RadiologyResultId] int NOT NULL,
+        [WorkflowStatus] nvarchar(30) NOT NULL,
+        [ScheduledAt] datetime2 NULL,
+        [Room] nvarchar(60) NOT NULL,
+        [StudyInstanceUid] nvarchar(64) NOT NULL,
+        [AuthorisedBy] nvarchar(256) NOT NULL,
+        [AuthorisedAt] datetime2 NULL,
+        [UpdatedAt] datetime2 NOT NULL,
+        [UpdatedBy] nvarchar(256) NOT NULL,
+        CONSTRAINT [PK_ImagingStudies] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ImagingStudies';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[Immunizations]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[Immunizations] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [Vaccine] nvarchar(150) NOT NULL,
+        [DoseNumber] nvarchar(30) NOT NULL,
+        [GivenOn] datetime2 NOT NULL,
+        [BatchNumber] nvarchar(60) NOT NULL,
+        [Site] nvarchar(60) NOT NULL,
+        [NextDueOn] datetime2 NULL,
+        [IsEnteredInError] bit NOT NULL,
+        [RecordedBy] nvarchar(256) NOT NULL,
+        [RecordedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_Immunizations] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table Immunizations';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[InfectionCases]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[InfectionCases] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [InfectionType] nvarchar(50) NOT NULL,
+        [Organism] nvarchar(200) NOT NULL,
+        [DetectedOn] datetime2 NOT NULL,
+        [Origin] nvarchar(30) NOT NULL,
+        [IsolationRequired] bit NOT NULL,
+        [Notes] nvarchar(2000) NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [ClosedOn] datetime2 NULL,
+        [ReportedBy] nvarchar(256) NOT NULL,
+        [CreatedDate] datetime2 NOT NULL,
+        CONSTRAINT [PK_InfectionCases] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table InfectionCases';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[LabDeviceMessages]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[LabDeviceMessages] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [LabDeviceId] int NOT NULL,
+        [HospitalId] int NULL,
+        [ReceivedAt] datetime2 NOT NULL,
+        [Source] nvarchar(20) NOT NULL,
+        [ControlId] nvarchar(100) NOT NULL,
+        [ContentHash] nvarchar(64) NOT NULL,
+        [Content] nvarchar(max) NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [Problem] nvarchar(500) NOT NULL,
+        [Attempts] int NOT NULL,
+        [NextAttemptAt] datetime2 NULL,
+        [Repeats] int NOT NULL,
+        [LastRepeatAt] datetime2 NULL,
+        [HandledBy] nvarchar(256) NOT NULL,
+        [HandledAt] datetime2 NULL,
+        CONSTRAINT [PK_LabDeviceMessages] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table LabDeviceMessages';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[LabDeviceResults]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[LabDeviceResults] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [LabDeviceMessageId] int NOT NULL,
+        [Position] int NOT NULL,
+        [SampleId] nvarchar(60) NOT NULL,
+        [DeviceCode] nvarchar(60) NOT NULL,
+        [Value] nvarchar(500) NOT NULL,
+        [Unit] nvarchar(40) NOT NULL,
+        [Flag] nvarchar(20) NOT NULL,
+        [MeasuredAt] datetime2 NULL,
+        [PatientNumbers] nvarchar(200) NOT NULL,
+        [DeviceStatus] nvarchar(10) NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [Reason] nvarchar(300) NOT NULL,
+        [LabResultId] int NULL,
+        CONSTRAINT [PK_LabDeviceResults] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table LabDeviceResults';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[LabDevices]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[LabDevices] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [Manufacturer] nvarchar(100) NOT NULL,
+        [SerialNumber] nvarchar(100) NOT NULL,
+        [Format] nvarchar(20) NOT NULL,
+        [Connection] nvarchar(20) NOT NULL,
+        [SampleField] nvarchar(10) NOT NULL,
+        [Address] nvarchar(45) NOT NULL,
+        [Port] int NULL,
+        [IsActive] bit NOT NULL,
+        [LastMessageAt] datetime2 NULL,
+        [LastProblemAt] datetime2 NULL,
+        [LastProblem] nvarchar(300) NOT NULL,
+        CONSTRAINT [PK_LabDevices] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table LabDevices';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[LabDeviceTests]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[LabDeviceTests] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [LabDeviceId] int NOT NULL,
+        [DeviceCode] nvarchar(60) NOT NULL,
+        [LabTestId] int NOT NULL,
+        [Unit] nvarchar(40) NOT NULL,
+        [ConfirmedBy] nvarchar(256) NOT NULL,
+        [ConfirmedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_LabDeviceTests] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table LabDeviceTests';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[LabQcRuns]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[LabQcRuns] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [LabTestId] int NOT NULL,
+        [ControlLevel] nvarchar(40) NOT NULL,
+        [LotNumber] nvarchar(60) NOT NULL,
+        [TargetMean] decimal(18, 4) NOT NULL,
+        [StandardDeviation] decimal(18, 4) NOT NULL,
+        [MeasuredValue] decimal(18, 4) NOT NULL,
+        [RunAt] datetime2 NOT NULL,
+        [Analyser] nvarchar(100) NOT NULL,
+        [Outcome] nvarchar(20) NOT NULL,
+        [CorrectiveAction] nvarchar(1000) NOT NULL,
+        [PerformedBy] nvarchar(256) NOT NULL,
+        CONSTRAINT [PK_LabQcRuns] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table LabQcRuns';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[MedicationAdministrations]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[MedicationAdministrations] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [MedicationOrderId] int NOT NULL,
+        [ScheduledAt] datetime2 NULL,
+        [Outcome] nvarchar(20) NOT NULL,
+        [AdministeredAt] datetime2 NOT NULL,
+        [DoseGiven] nvarchar(100) NOT NULL,
+        [Reason] nvarchar(500) NOT NULL,
+        [VerificationMethod] nvarchar(20) NOT NULL,
+        [NurseUserId] nvarchar(450) NOT NULL,
+        [NurseName] nvarchar(256) NOT NULL,
+        [WitnessName] nvarchar(256) NOT NULL,
+        [RecordedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_MedicationAdministrations] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table MedicationAdministrations';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[MedicationOrders]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[MedicationOrders] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [EncounterType] nvarchar(20) NOT NULL,
+        [EncounterId] int NULL,
+        [MedicineId] int NULL,
+        [MedicineName] nvarchar(250) NOT NULL,
+        [GenericName] nvarchar(250) NOT NULL,
+        [Dose] nvarchar(100) NOT NULL,
+        [Route] nvarchar(30) NOT NULL,
+        [Frequency] nvarchar(60) NOT NULL,
+        [ScheduleTimes] nvarchar(200) NOT NULL,
+        [IsPrn] bit NOT NULL,
+        [StartAt] datetime2 NOT NULL,
+        [EndAt] datetime2 NULL,
+        [Instructions] nvarchar(1000) NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [PrescriberUserId] nvarchar(450) NOT NULL,
+        [PrescriberName] nvarchar(256) NOT NULL,
+        [OrderedAt] datetime2 NOT NULL,
+        [PharmacistName] nvarchar(256) NOT NULL,
+        [PharmacistVerifiedAt] datetime2 NULL,
+        [StoppedBy] nvarchar(256) NOT NULL,
+        [StoppedAt] datetime2 NULL,
+        [StopReason] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_MedicationOrders] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table MedicationOrders';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[MedicineLinks]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[MedicineLinks] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [MedicineId] int NOT NULL,
+        [CodeSystem] nvarchar(30) NOT NULL,
+        [Code] nvarchar(60) NOT NULL,
+        [ConfirmedBy] nvarchar(256) NOT NULL,
+        [ConfirmedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_MedicineLinks] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table MedicineLinks';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[MedicineReferenceFacts]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[MedicineReferenceFacts] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [MedicineReferenceSetId] int NOT NULL,
+        [FactType] nvarchar(30) NOT NULL,
+        [SubjectA] nvarchar(200) NOT NULL,
+        [SubjectB] nvarchar(200) NOT NULL,
+        [Severity] nvarchar(20) NOT NULL,
+        [Message] nvarchar(1000) NOT NULL,
+        [Source] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_MedicineReferenceFacts] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table MedicineReferenceFacts';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[MedicineReferenceItems]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[MedicineReferenceItems] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [MedicineReferenceSetId] int NOT NULL,
+        [CodeSystem] nvarchar(30) NOT NULL,
+        [Code] nvarchar(60) NOT NULL,
+        [Name] nvarchar(300) NOT NULL,
+        [Ingredients] nvarchar(1000) NOT NULL,
+        [Classes] nvarchar(1000) NOT NULL,
+        [DuplicateGroup] nvarchar(200) NOT NULL,
+        CONSTRAINT [PK_MedicineReferenceItems] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table MedicineReferenceItems';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[MedicineReferenceSets]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[MedicineReferenceSets] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [Name] nvarchar(150) NOT NULL,
+        [Publisher] nvarchar(200) NOT NULL,
+        [Version] nvarchar(60) NOT NULL,
+        [ReleasedOn] datetime2 NULL,
+        [Region] nvarchar(100) NOT NULL,
+        [Licence] nvarchar(500) NOT NULL,
+        [FileHash] nvarchar(64) NOT NULL,
+        [ItemCount] int NOT NULL,
+        [FactCount] int NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [ImportedBy] nvarchar(256) NOT NULL,
+        [ImportedAt] datetime2 NOT NULL,
+        [ApprovedBy] nvarchar(256) NOT NULL,
+        [ApprovedAt] datetime2 NULL,
+        [ApprovingAuthority] nvarchar(300) NOT NULL,
+        [ApprovalNote] nvarchar(1000) NOT NULL,
+        [ReviewOn] datetime2 NULL,
+        [ActivatedBy] nvarchar(256) NOT NULL,
+        [ActivatedAt] datetime2 NULL,
+        [RetiredBy] nvarchar(256) NOT NULL,
+        [RetiredAt] datetime2 NULL,
+        CONSTRAINT [PK_MedicineReferenceSets] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table MedicineReferenceSets';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[MobileSessions]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[MobileSessions] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [UserId] nvarchar(450) NOT NULL,
+        [DeviceName] nvarchar(100) NOT NULL,
+        [Platform] nvarchar(20) NOT NULL,
+        [RefreshHash] nvarchar(64) NOT NULL,
+        [PreviousHash] nvarchar(64) NOT NULL,
+        [SecurityStamp] nvarchar(100) NOT NULL,
+        [HospitalId] int NULL,
+        [IpAddress] nvarchar(64) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [LastUsedAt] datetime2 NOT NULL,
+        [ExpiresAt] datetime2 NOT NULL,
+        [EndedAt] datetime2 NULL,
+        [EndReason] nvarchar(100) NOT NULL,
+        CONSTRAINT [PK_MobileSessions] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table MobileSessions';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[NurseAssignments]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[NurseAssignments] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [IPDAdmissionId] int NOT NULL,
+        [NurseUserId] nvarchar(450) NOT NULL,
+        [NurseName] nvarchar(256) NOT NULL,
+        [ShiftDate] datetime2 NOT NULL,
+        [ShiftName] nvarchar(50) NOT NULL,
+        [AssignedBy] nvarchar(256) NOT NULL,
+        [AssignedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_NurseAssignments] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table NurseAssignments';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[NursingCarePlans]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[NursingCarePlans] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [IPDAdmissionId] int NOT NULL,
+        [Problem] nvarchar(300) NOT NULL,
+        [Goal] nvarchar(500) NOT NULL,
+        [Interventions] nvarchar(2000) NOT NULL,
+        [ReviewDate] datetime2 NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [Evaluation] nvarchar(2000) NOT NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedDate] datetime2 NOT NULL,
+        [UpdatedBy] nvarchar(256) NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        CONSTRAINT [PK_NursingCarePlans] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table NursingCarePlans';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PatientAllergies]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PatientAllergies] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [Substance] nvarchar(200) NOT NULL,
+        [AllergyType] nvarchar(30) NOT NULL,
+        [Reaction] nvarchar(300) NOT NULL,
+        [Severity] nvarchar(20) NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [StatusReason] nvarchar(500) NOT NULL,
+        [RecordedBy] nvarchar(256) NOT NULL,
+        [RecordedAt] datetime2 NOT NULL,
+        [UpdatedBy] nvarchar(256) NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        CONSTRAINT [PK_PatientAllergies] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PatientAllergies';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PatientAllergyEvents]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PatientAllergyEvents] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientAllergyId] int NOT NULL,
+        [Action] nvarchar(30) NOT NULL,
+        [Details] nvarchar(1000) NOT NULL,
+        [UserName] nvarchar(256) NOT NULL,
+        [OccurredAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_PatientAllergyEvents] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PatientAllergyEvents';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PatientAllergyReviews]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PatientAllergyReviews] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientAllergyId] int NOT NULL,
+        [PatientId] int NOT NULL,
+        [SubstanceKey] nvarchar(210) NOT NULL,
+        [IsActive] bit NOT NULL,
+        [VerificationStatus] nvarchar(20) NOT NULL,
+        [Basis] nvarchar(500) NOT NULL,
+        [ResponsibleClinician] nvarchar(256) NOT NULL,
+        [VerifiedBy] nvarchar(256) NOT NULL,
+        [VerifiedAt] datetime2 NULL,
+        CONSTRAINT [PK_PatientAllergyReviews] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PatientAllergyReviews';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PatientConsents]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PatientConsents] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [ConsentType] nvarchar(60) NOT NULL,
+        [Decision] nvarchar(20) NOT NULL,
+        [GivenBy] nvarchar(150) NOT NULL,
+        [Details] nvarchar(1000) NOT NULL,
+        [ValidUntil] datetime2 NULL,
+        [RecordedBy] nvarchar(256) NOT NULL,
+        [RecordedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_PatientConsents] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PatientConsents';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PatientHistoryEntries]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PatientHistoryEntries] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [Category] nvarchar(20) NOT NULL,
+        [Description] nvarchar(1000) NOT NULL,
+        [WhenText] nvarchar(60) NOT NULL,
+        [IsEnteredInError] bit NOT NULL,
+        [RecordedBy] nvarchar(256) NOT NULL,
+        [RecordedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_PatientHistoryEntries] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PatientHistoryEntries';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PatientPreferences]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PatientPreferences] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [UserId] nvarchar(450) NOT NULL,
+        [EmailNotifications] bit NOT NULL,
+        [AppointmentReminders] bit NOT NULL,
+        [BillNotifications] bit NOT NULL,
+        [TestResultNotifications] bit NOT NULL,
+        [UpdatedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_PatientPreferences] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PatientPreferences';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PatientProblems]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PatientProblems] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [Description] nvarchar(300) NOT NULL,
+        [Code] nvarchar(30) NOT NULL,
+        [CodeSystem] nvarchar(30) NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [OnsetDate] datetime2 NULL,
+        [ResolvedDate] datetime2 NULL,
+        [Notes] nvarchar(1000) NOT NULL,
+        [RecordedBy] nvarchar(256) NOT NULL,
+        [RecordedAt] datetime2 NOT NULL,
+        [UpdatedBy] nvarchar(256) NOT NULL,
+        [UpdatedAt] datetime2 NULL,
+        CONSTRAINT [PK_PatientProblems] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PatientProblems';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PatientRestrictions]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PatientRestrictions] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [Reason] nvarchar(500) NOT NULL,
+        [IsActive] bit NOT NULL,
+        [SetBy] nvarchar(256) NOT NULL,
+        [SetAt] datetime2 NOT NULL,
+        [RemovedBy] nvarchar(256) NOT NULL,
+        [RemovedAt] datetime2 NULL,
+        CONSTRAINT [PK_PatientRestrictions] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PatientRestrictions';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PaymentOrders]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PaymentOrders] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [BillId] int NOT NULL,
+        [Reference] nvarchar(60) NOT NULL,
+        [Gateway] nvarchar(30) NOT NULL,
+        [Amount] decimal(18, 2) NOT NULL,
+        [Currency] nvarchar(3) NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [Channel] nvarchar(20) NOT NULL,
+        [ProviderId] nvarchar(200) NOT NULL,
+        [ContinueUrl] nvarchar(2000) NOT NULL,
+        [TransactionId] nvarchar(200) NOT NULL,
+        [ReceivedAmount] decimal(18, 2) NOT NULL,
+        [RefundedAmount] decimal(18, 2) NOT NULL,
+        [Message] nvarchar(500) NOT NULL,
+        [StartedBy] nvarchar(256) NOT NULL,
+        [StartedAt] datetime2 NOT NULL,
+        [FinishedAt] datetime2 NULL,
+        [NextCheckAt] datetime2 NULL,
+        [Checks] int NOT NULL,
+        [ReviewedBy] nvarchar(256) NOT NULL,
+        CONSTRAINT [PK_PaymentOrders] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PaymentOrders';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PrivacyRequests]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PrivacyRequests] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [Kind] nvarchar(60) NOT NULL,
+        [Details] nvarchar(3000) NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [ReceivedAt] datetime2 NOT NULL,
+        [DueAt] datetime2 NOT NULL,
+        [Answer] nvarchar(3000) NOT NULL,
+        [AnsweredBy] nvarchar(150) NOT NULL,
+        [AnsweredAt] datetime2 NULL,
+        CONSTRAINT [PK_PrivacyRequests] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PrivacyRequests';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PurchaseOrderItems]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PurchaseOrderItems] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PurchaseOrderId] int NOT NULL,
+        [InventoryItemId] int NULL,
+        [Description] nvarchar(200) NOT NULL,
+        [Quantity] decimal(18, 2) NOT NULL,
+        [UnitCost] decimal(18, 2) NOT NULL,
+        CONSTRAINT [PK_PurchaseOrderItems] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PurchaseOrderItems';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PurchaseOrders]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PurchaseOrders] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [OrderNumber] nvarchar(30) NOT NULL,
+        [VendorId] int NOT NULL,
+        [PurchaseRequestId] int NULL,
+        [ExpectedDate] datetime2 NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [TotalAmount] decimal(18, 2) NOT NULL,
+        [Notes] nvarchar(1000) NOT NULL,
+        [PurchaseBillId] int NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_PurchaseOrders] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PurchaseOrders';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PurchaseRequestItems]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PurchaseRequestItems] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PurchaseRequestId] int NOT NULL,
+        [InventoryItemId] int NULL,
+        [Description] nvarchar(200) NOT NULL,
+        [Quantity] decimal(18, 2) NOT NULL,
+        CONSTRAINT [PK_PurchaseRequestItems] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PurchaseRequestItems';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PurchaseRequests]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PurchaseRequests] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [RequestNumber] nvarchar(30) NOT NULL,
+        [Department] nvarchar(100) NOT NULL,
+        [NeededBy] datetime2 NOT NULL,
+        [Reason] nvarchar(1000) NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [RequestedByUserId] nvarchar(450) NOT NULL,
+        [RequestedBy] nvarchar(256) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [DecidedBy] nvarchar(256) NOT NULL,
+        [DecidedAt] datetime2 NULL,
+        [DecisionNote] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_PurchaseRequests] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PurchaseRequests';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ResultReviews]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ResultReviews] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [LabResultId] int NULL,
+        [RadiologyResultId] int NULL,
+        [ContentHash] nvarchar(64) NOT NULL,
+        [IsCritical] bit NOT NULL,
+        [CriticalReason] nvarchar(1000) NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [NotifiedAt] datetime2 NULL,
+        [EscalatedAt] datetime2 NULL,
+        [EscalationLevel] int NOT NULL,
+        [AcknowledgedBy] nvarchar(256) NOT NULL,
+        [AcknowledgedAt] datetime2 NULL,
+        [ActionTaken] nvarchar(1000) NOT NULL,
+        CONSTRAINT [PK_ResultReviews] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ResultReviews';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[RosterEntries]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[RosterEntries] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [StaffId] nvarchar(450) NOT NULL,
+        [StaffName] nvarchar(256) NOT NULL,
+        [ShiftDate] datetime2 NOT NULL,
+        [RosterShiftId] int NOT NULL,
+        [Department] nvarchar(100) NOT NULL,
+        [Notes] nvarchar(300) NOT NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_RosterEntries] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table RosterEntries';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[RosterShifts]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[RosterShifts] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [Name] nvarchar(50) NOT NULL,
+        [StartTime] time NOT NULL,
+        [EndTime] time NOT NULL,
+        [IsActive] bit NOT NULL,
+        CONSTRAINT [PK_RosterShifts] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table RosterShifts';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[ShiftHandovers]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[ShiftHandovers] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [IPDAdmissionId] int NOT NULL,
+        [PatientId] int NOT NULL,
+        [HandoverType] nvarchar(20) NOT NULL,
+        [Situation] nvarchar(2000) NOT NULL,
+        [Background] nvarchar(2000) NOT NULL,
+        [Assessment] nvarchar(2000) NOT NULL,
+        [Recommendation] nvarchar(2000) NOT NULL,
+        [FromUserId] nvarchar(450) NOT NULL,
+        [FromName] nvarchar(256) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [AcceptedBy] nvarchar(256) NOT NULL,
+        [AcceptedAt] datetime2 NULL,
+        CONSTRAINT [PK_ShiftHandovers] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table ShiftHandovers';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[SpecialtyCases]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[SpecialtyCases] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [CaseNumber] nvarchar(30) NOT NULL,
+        [Specialty] nvarchar(40) NOT NULL,
+        [PatientId] int NOT NULL,
+        [Reason] nvarchar(300) NOT NULL,
+        [DoctorId] int NULL,
+        [OpenedOn] datetime2 NOT NULL,
+        [NextReviewOn] datetime2 NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [ClosedOn] datetime2 NULL,
+        [CloseSummary] nvarchar(1000) NOT NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedDate] datetime2 NOT NULL,
+        CONSTRAINT [PK_SpecialtyCases] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table SpecialtyCases';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[StockTransfers]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[StockTransfers] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [TransferNumber] nvarchar(30) NOT NULL,
+        [FromHospitalId] int NOT NULL,
+        [ToHospitalId] int NOT NULL,
+        [FromItemId] int NOT NULL,
+        [ToItemId] int NOT NULL,
+        [ItemName] nvarchar(200) NOT NULL,
+        [Quantity] decimal(18, 2) NOT NULL,
+        [Reason] nvarchar(500) NOT NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_StockTransfers] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table StockTransfers';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[SurgicalTeamMembers]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[SurgicalTeamMembers] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [OTScheduleId] int NOT NULL,
+        [TeamRole] nvarchar(40) NOT NULL,
+        [Name] nvarchar(200) NOT NULL,
+        CONSTRAINT [PK_SurgicalTeamMembers] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table SurgicalTeamMembers';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[TpaClaimEvents]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[TpaClaimEvents] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [TpaClaimId] int NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [Amount] decimal(18, 2) NULL,
+        [Details] nvarchar(1000) NOT NULL,
+        [UserName] nvarchar(256) NOT NULL,
+        [OccurredAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_TpaClaimEvents] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table TpaClaimEvents';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[TranslationApprovals]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[TranslationApprovals] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [Language] nvarchar(10) NOT NULL,
+        [Fingerprint] nvarchar(64) NOT NULL,
+        [ApprovedById] nvarchar(450) NOT NULL,
+        [ApprovedByName] nvarchar(256) NOT NULL,
+        [ApprovedAt] datetime2 NOT NULL,
+        [Note] nvarchar(500) NOT NULL,
+        [WithdrawnAt] datetime2 NULL,
+        [WithdrawnByName] nvarchar(256) NULL,
+        CONSTRAINT [PK_TranslationApprovals] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table TranslationApprovals';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[TriageCategories]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[TriageCategories] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [Level] int NOT NULL,
+        [Name] nvarchar(60) NOT NULL,
+        [Colour] nvarchar(7) NOT NULL,
+        [TargetMinutes] int NOT NULL,
+        [Description] nvarchar(500) NOT NULL,
+        [IsActive] bit NOT NULL,
+        CONSTRAINT [PK_TriageCategories] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table TriageCategories';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[TriageScaleVersions]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[TriageScaleVersions] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [VersionNumber] int NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [Levels] nvarchar(max) NOT NULL,
+        [SourceReference] nvarchar(500) NOT NULL,
+        [ChangeReason] nvarchar(500) NOT NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [ApprovingAuthority] nvarchar(300) NOT NULL,
+        [DecidedBy] nvarchar(256) NOT NULL,
+        [DecidedAt] datetime2 NULL,
+        [DecisionNote] nvarchar(1000) NOT NULL,
+        [ReviewOn] datetime2 NULL,
+        CONSTRAINT [PK_TriageScaleVersions] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table TriageScaleVersions';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[UserLanguages]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[UserLanguages] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [UserId] nvarchar(450) NOT NULL,
+        [Language] nvarchar(10) NOT NULL,
+        [ChangedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_UserLanguages] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table UserLanguages';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[VideoVisits]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[VideoVisits] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [LiveConsultationSessionId] int NOT NULL,
+        [ConsentAt] datetime2 NULL,
+        [ConsentText] nvarchar(2000) NOT NULL,
+        [PatientArrivedAt] datetime2 NULL,
+        [AdmittedAt] datetime2 NULL,
+        [EndedAt] datetime2 NULL,
+        [EndedBy] nvarchar(256) NOT NULL,
+        [ConnectionProblems] int NOT NULL,
+        [PatientSummary] nvarchar(2000) NOT NULL,
+        [SummaryReleasedAt] datetime2 NULL,
+        [SummaryReleasedBy] nvarchar(256) NOT NULL,
+        [FollowUpOn] datetime2 NULL,
+        [StatusReason] nvarchar(300) NOT NULL,
+        CONSTRAINT [PK_VideoVisits] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table VideoVisits';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[VitalSigns]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[VitalSigns] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [EncounterType] nvarchar(20) NOT NULL,
+        [EncounterId] int NULL,
+        [RecordedAt] datetime2 NOT NULL,
+        [Temperature] decimal(18, 2) NULL,
+        [Pulse] int NULL,
+        [RespiratoryRate] int NULL,
+        [SystolicBp] int NULL,
+        [DiastolicBp] int NULL,
+        [OxygenSaturation] int NULL,
+        [OnOxygen] bit NOT NULL,
+        [Consciousness] nvarchar(20) NOT NULL,
+        [PainScore] int NULL,
+        [BloodGlucose] decimal(18, 2) NULL,
+        [WeightKg] decimal(18, 2) NULL,
+        [HeightCm] decimal(18, 2) NULL,
+        [Notes] nvarchar(500) NOT NULL,
+        [RecordedBy] nvarchar(256) NOT NULL,
+        [IsStruckOut] bit NOT NULL,
+        [StrikeOutReason] nvarchar(300) NOT NULL,
+        CONSTRAINT [PK_VitalSigns] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table VitalSigns';
+END;
+GO
+
+EXEC #EnsureIndex N'Appointments', N'IX_Appointments_AppointmentDate_AppointmentTime', N'AppointmentDate,AppointmentTime', N'CREATE INDEX [IX_Appointments_AppointmentDate_AppointmentTime] ON [dbo].[Appointments] ([AppointmentDate] DESC, [AppointmentTime]);', 0;
+EXEC #EnsureIndex N'Appointments', N'IX_Appointments_CreatedDate', N'CreatedDate', N'CREATE INDEX [IX_Appointments_CreatedDate] ON [dbo].[Appointments] ([CreatedDate]);', 0;
+EXEC #EnsureIndex N'AuditLogs', N'IX_AuditLogs_UserId_Timestamp', N'UserId,Timestamp', N'CREATE INDEX [IX_AuditLogs_UserId_Timestamp] ON [dbo].[AuditLogs] ([UserId], [Timestamp]);', 0;
+EXEC #EnsureIndex N'BedEvents', N'IX_BedEvents_BedId', N'BedId', N'CREATE INDEX [IX_BedEvents_BedId] ON [dbo].[BedEvents] ([BedId]);', 0;
+EXEC #EnsureIndex N'BedReservations', N'IX_BedReservations_BedId', N'BedId', N'CREATE INDEX [IX_BedReservations_BedId] ON [dbo].[BedReservations] ([BedId]);', 0;
+EXEC #EnsureIndex N'BedReservations', N'IX_BedReservations_PatientId', N'PatientId', N'CREATE INDEX [IX_BedReservations_PatientId] ON [dbo].[BedReservations] ([PatientId]);', 0;
+EXEC #EnsureIndex N'Bills', N'IX_Bills_CreatedDate', N'CreatedDate', N'CREATE INDEX [IX_Bills_CreatedDate] ON [dbo].[Bills] ([CreatedDate]);', 0;
+EXEC #EnsureIndex N'CareTasks', N'IX_CareTasks_HospitalId', N'HospitalId', N'CREATE INDEX [IX_CareTasks_HospitalId] ON [dbo].[CareTasks] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'CareTasks', N'IX_CareTasks_PatientId', N'PatientId', N'CREATE INDEX [IX_CareTasks_PatientId] ON [dbo].[CareTasks] ([PatientId]);', 0;
+EXEC #EnsureIndex N'CareTasks', N'IX_CareTasks_Status_DueAt', N'Status,DueAt', N'CREATE INDEX [IX_CareTasks_Status_DueAt] ON [dbo].[CareTasks] ([Status], [DueAt]);', 0;
+EXEC #EnsureIndex N'ClaimBatches', N'IX_ClaimBatches_BatchNumber', N'BatchNumber', N'CREATE INDEX [IX_ClaimBatches_BatchNumber] ON [dbo].[ClaimBatches] ([BatchNumber]);', 0;
+EXEC #EnsureIndex N'ClaimBatches', N'IX_ClaimBatches_HospitalId', N'HospitalId', N'CREATE INDEX [IX_ClaimBatches_HospitalId] ON [dbo].[ClaimBatches] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'ClaimBatches', N'IX_ClaimBatches_TpaProviderId', N'TpaProviderId', N'CREATE INDEX [IX_ClaimBatches_TpaProviderId] ON [dbo].[ClaimBatches] ([TpaProviderId]);', 0;
+EXEC #EnsureIndex N'ClaimBatchLines', N'IX_ClaimBatchLines_ClaimBatchId', N'ClaimBatchId', N'CREATE INDEX [IX_ClaimBatchLines_ClaimBatchId] ON [dbo].[ClaimBatchLines] ([ClaimBatchId]);', 0;
+EXEC #EnsureIndex N'ClaimBatchLines', N'IX_ClaimBatchLines_TpaClaimId', N'TpaClaimId', N'CREATE INDEX [IX_ClaimBatchLines_TpaClaimId] ON [dbo].[ClaimBatchLines] ([TpaClaimId]);', 0;
+EXEC #EnsureIndex N'ClaimProfiles', N'IX_ClaimProfiles_TpaProviderId', N'TpaProviderId', N'CREATE UNIQUE INDEX [IX_ClaimProfiles_TpaProviderId] ON [dbo].[ClaimProfiles] ([TpaProviderId]);', 1;
+EXEC #EnsureIndex N'ClaimResponses', N'IX_ClaimResponses_HospitalId', N'HospitalId', N'CREATE INDEX [IX_ClaimResponses_HospitalId] ON [dbo].[ClaimResponses] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'ClaimResponses', N'IX_ClaimResponses_TpaProviderId_HospitalId_ContentHash', N'TpaProviderId,HospitalId,ContentHash', N'CREATE UNIQUE INDEX [IX_ClaimResponses_TpaProviderId_HospitalId_ContentHash] ON [dbo].[ClaimResponses] ([TpaProviderId], [HospitalId], [ContentHash]) WHERE ([HospitalId] IS NOT NULL);', 1, N'([HospitalId] IS NOT NULL)';
+EXEC #EnsureIndex N'ClinicalAlerts', N'IX_ClinicalAlerts_HospitalId', N'HospitalId', N'CREATE INDEX [IX_ClinicalAlerts_HospitalId] ON [dbo].[ClinicalAlerts] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'ClinicalAlerts', N'IX_ClinicalAlerts_PatientId', N'PatientId', N'CREATE INDEX [IX_ClinicalAlerts_PatientId] ON [dbo].[ClinicalAlerts] ([PatientId]);', 0;
+EXEC #EnsureIndex N'ClinicalAlerts', N'IX_ClinicalAlerts_Status_PatientId', N'Status,PatientId', N'CREATE INDEX [IX_ClinicalAlerts_Status_PatientId] ON [dbo].[ClinicalAlerts] ([Status], [PatientId]);', 0;
+EXEC #EnsureIndex N'ClinicalFormEntries', N'IX_ClinicalFormEntries_PatientId_FormKey_IsCurrent', N'PatientId,FormKey,IsCurrent', N'CREATE INDEX [IX_ClinicalFormEntries_PatientId_FormKey_IsCurrent] ON [dbo].[ClinicalFormEntries] ([PatientId], [FormKey], [IsCurrent]);', 0;
+EXEC #EnsureIndex N'ClinicalNotes', N'IX_ClinicalNotes_PatientId_IsCurrent_WrittenAt', N'PatientId,IsCurrent,WrittenAt', N'CREATE INDEX [IX_ClinicalNotes_PatientId_IsCurrent_WrittenAt] ON [dbo].[ClinicalNotes] ([PatientId], [IsCurrent], [WrittenAt]);', 0;
+EXEC #EnsureIndex N'ClinicalOrderEvents', N'IX_ClinicalOrderEvents_ClinicalOrderId', N'ClinicalOrderId', N'CREATE INDEX [IX_ClinicalOrderEvents_ClinicalOrderId] ON [dbo].[ClinicalOrderEvents] ([ClinicalOrderId]);', 0;
+EXEC #EnsureIndex N'ClinicalOrders', N'IX_ClinicalOrders_HospitalId', N'HospitalId', N'CREATE INDEX [IX_ClinicalOrders_HospitalId] ON [dbo].[ClinicalOrders] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'ClinicalOrders', N'IX_ClinicalOrders_LabResultId', N'LabResultId', N'CREATE INDEX [IX_ClinicalOrders_LabResultId] ON [dbo].[ClinicalOrders] ([LabResultId]);', 0;
+EXEC #EnsureIndex N'ClinicalOrders', N'IX_ClinicalOrders_LabTestId', N'LabTestId', N'CREATE INDEX [IX_ClinicalOrders_LabTestId] ON [dbo].[ClinicalOrders] ([LabTestId]);', 0;
+EXEC #EnsureIndex N'ClinicalOrders', N'IX_ClinicalOrders_MedicationOrderId', N'MedicationOrderId', N'CREATE INDEX [IX_ClinicalOrders_MedicationOrderId] ON [dbo].[ClinicalOrders] ([MedicationOrderId]);', 0;
+EXEC #EnsureIndex N'ClinicalOrders', N'IX_ClinicalOrders_OrderNumber', N'OrderNumber', N'CREATE UNIQUE INDEX [IX_ClinicalOrders_OrderNumber] ON [dbo].[ClinicalOrders] ([OrderNumber]);', 1;
+EXEC #EnsureIndex N'ClinicalOrders', N'IX_ClinicalOrders_PatientId', N'PatientId', N'CREATE INDEX [IX_ClinicalOrders_PatientId] ON [dbo].[ClinicalOrders] ([PatientId]);', 0;
+EXEC #EnsureIndex N'ClinicalOrders', N'IX_ClinicalOrders_RadiologyResultId', N'RadiologyResultId', N'CREATE INDEX [IX_ClinicalOrders_RadiologyResultId] ON [dbo].[ClinicalOrders] ([RadiologyResultId]);', 0;
+EXEC #EnsureIndex N'ClinicalOrders', N'IX_ClinicalOrders_RadiologyTestId', N'RadiologyTestId', N'CREATE INDEX [IX_ClinicalOrders_RadiologyTestId] ON [dbo].[ClinicalOrders] ([RadiologyTestId]);', 0;
+EXEC #EnsureIndex N'ClinicalOrders', N'IX_ClinicalOrders_Status_OrderedAt', N'Status,OrderedAt', N'CREATE INDEX [IX_ClinicalOrders_Status_OrderedAt] ON [dbo].[ClinicalOrders] ([Status], [OrderedAt]);', 0;
+EXEC #EnsureIndex N'ClinicalRuleEvents', N'IX_ClinicalRuleEvents_ClinicalRuleId', N'ClinicalRuleId', N'CREATE INDEX [IX_ClinicalRuleEvents_ClinicalRuleId] ON [dbo].[ClinicalRuleEvents] ([ClinicalRuleId]);', 0;
+EXEC #EnsureIndex N'ClinicalRules', N'IX_ClinicalRules_LabTestId', N'LabTestId', N'CREATE INDEX [IX_ClinicalRules_LabTestId] ON [dbo].[ClinicalRules] ([LabTestId]);', 0;
+EXEC #EnsureIndex N'ClinicalRuleTests', N'IX_ClinicalRuleTests_ClinicalRuleVersionId', N'ClinicalRuleVersionId', N'CREATE INDEX [IX_ClinicalRuleTests_ClinicalRuleVersionId] ON [dbo].[ClinicalRuleTests] ([ClinicalRuleVersionId]);', 0;
+EXEC #EnsureIndex N'ClinicalRuleVersions', N'IX_ClinicalRuleVersions_ClinicalRuleId_VersionNumber', N'ClinicalRuleId,VersionNumber', N'CREATE UNIQUE INDEX [IX_ClinicalRuleVersions_ClinicalRuleId_VersionNumber] ON [dbo].[ClinicalRuleVersions] ([ClinicalRuleId], [VersionNumber]);', 1;
+EXEC #EnsureIndex N'EmergencyAccessGrants', N'IX_EmergencyAccessGrants_PatientId', N'PatientId', N'CREATE INDEX [IX_EmergencyAccessGrants_PatientId] ON [dbo].[EmergencyAccessGrants] ([PatientId]);', 0;
+EXEC #EnsureIndex N'EmergencyAccessGrants', N'IX_EmergencyAccessGrants_UserId_PatientId_ExpiresAt', N'UserId,PatientId,ExpiresAt', N'CREATE INDEX [IX_EmergencyAccessGrants_UserId_PatientId_ExpiresAt] ON [dbo].[EmergencyAccessGrants] ([UserId], [PatientId], [ExpiresAt]);', 0;
+EXEC #EnsureIndex N'EmergencyVisits', N'IX_EmergencyVisits_BedId', N'BedId', N'CREATE INDEX [IX_EmergencyVisits_BedId] ON [dbo].[EmergencyVisits] ([BedId]);', 0;
+EXEC #EnsureIndex N'EmergencyVisits', N'IX_EmergencyVisits_DoctorId', N'DoctorId', N'CREATE INDEX [IX_EmergencyVisits_DoctorId] ON [dbo].[EmergencyVisits] ([DoctorId]);', 0;
+EXEC #EnsureIndex N'EmergencyVisits', N'IX_EmergencyVisits_HospitalId', N'HospitalId', N'CREATE INDEX [IX_EmergencyVisits_HospitalId] ON [dbo].[EmergencyVisits] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'EmergencyVisits', N'IX_EmergencyVisits_TriageCategoryId', N'TriageCategoryId', N'CREATE INDEX [IX_EmergencyVisits_TriageCategoryId] ON [dbo].[EmergencyVisits] ([TriageCategoryId]);', 0;
+EXEC #EnsureIndex N'EmergencyVisits', N'IX_EmergencyVisits_VisitNumber', N'VisitNumber', N'CREATE UNIQUE INDEX [IX_EmergencyVisits_VisitNumber] ON [dbo].[EmergencyVisits] ([VisitNumber]);', 1;
+EXEC #EnsureIndex N'EmergencyVisits', N'UX_EmergencyVisits_OpenPatient', N'PatientId', N'CREATE UNIQUE INDEX [UX_EmergencyVisits_OpenPatient] ON [dbo].[EmergencyVisits] ([PatientId]) WHERE ([DispositionAt] IS NULL);', 1, N'([DispositionAt] IS NULL)';
+EXEC #EnsureIndex N'FhirClients', N'IX_FhirClients_ClientId', N'ClientId', N'CREATE UNIQUE INDEX [IX_FhirClients_ClientId] ON [dbo].[FhirClients] ([ClientId]);', 1;
+EXEC #EnsureIndex N'FhirClients', N'IX_FhirClients_HospitalId', N'HospitalId', N'CREATE INDEX [IX_FhirClients_HospitalId] ON [dbo].[FhirClients] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'FluidRecords', N'IX_FluidRecords_IPDAdmissionId', N'IPDAdmissionId', N'CREATE INDEX [IX_FluidRecords_IPDAdmissionId] ON [dbo].[FluidRecords] ([IPDAdmissionId]);', 0;
+EXEC #EnsureIndex N'FluidRecords', N'IX_FluidRecords_PatientId', N'PatientId', N'CREATE INDEX [IX_FluidRecords_PatientId] ON [dbo].[FluidRecords] ([PatientId]);', 0;
+EXEC #EnsureIndex N'ImagingStudies', N'IX_ImagingStudies_HospitalId', N'HospitalId', N'CREATE INDEX [IX_ImagingStudies_HospitalId] ON [dbo].[ImagingStudies] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'ImagingStudies', N'IX_ImagingStudies_RadiologyResultId', N'RadiologyResultId', N'CREATE UNIQUE INDEX [IX_ImagingStudies_RadiologyResultId] ON [dbo].[ImagingStudies] ([RadiologyResultId]);', 1;
+EXEC #EnsureIndex N'Immunizations', N'IX_Immunizations_PatientId', N'PatientId', N'CREATE INDEX [IX_Immunizations_PatientId] ON [dbo].[Immunizations] ([PatientId]);', 0;
+EXEC #EnsureIndex N'InfectionCases', N'IX_InfectionCases_HospitalId', N'HospitalId', N'CREATE INDEX [IX_InfectionCases_HospitalId] ON [dbo].[InfectionCases] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'InfectionCases', N'IX_InfectionCases_PatientId', N'PatientId', N'CREATE INDEX [IX_InfectionCases_PatientId] ON [dbo].[InfectionCases] ([PatientId]);', 0;
+EXEC #EnsureIndex N'LabDeviceMessages', N'IX_LabDeviceMessages_HospitalId', N'HospitalId', N'CREATE INDEX [IX_LabDeviceMessages_HospitalId] ON [dbo].[LabDeviceMessages] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'LabDeviceMessages', N'IX_LabDeviceMessages_LabDeviceId_ContentHash', N'LabDeviceId,ContentHash', N'CREATE UNIQUE INDEX [IX_LabDeviceMessages_LabDeviceId_ContentHash] ON [dbo].[LabDeviceMessages] ([LabDeviceId], [ContentHash]);', 1;
+EXEC #EnsureIndex N'LabDeviceMessages', N'IX_LabDeviceMessages_Status_NextAttemptAt', N'Status,NextAttemptAt', N'CREATE INDEX [IX_LabDeviceMessages_Status_NextAttemptAt] ON [dbo].[LabDeviceMessages] ([Status], [NextAttemptAt]);', 0;
+EXEC #EnsureIndex N'LabDeviceResults', N'IX_LabDeviceResults_LabDeviceMessageId', N'LabDeviceMessageId', N'CREATE INDEX [IX_LabDeviceResults_LabDeviceMessageId] ON [dbo].[LabDeviceResults] ([LabDeviceMessageId]);', 0;
+EXEC #EnsureIndex N'LabDeviceResults', N'IX_LabDeviceResults_LabResultId', N'LabResultId', N'CREATE INDEX [IX_LabDeviceResults_LabResultId] ON [dbo].[LabDeviceResults] ([LabResultId]);', 0;
+EXEC #EnsureIndex N'LabDevices', N'IX_LabDevices_HospitalId', N'HospitalId', N'CREATE INDEX [IX_LabDevices_HospitalId] ON [dbo].[LabDevices] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'LabDeviceTests', N'IX_LabDeviceTests_LabDeviceId_DeviceCode', N'LabDeviceId,DeviceCode', N'CREATE UNIQUE INDEX [IX_LabDeviceTests_LabDeviceId_DeviceCode] ON [dbo].[LabDeviceTests] ([LabDeviceId], [DeviceCode]);', 1;
+EXEC #EnsureIndex N'LabDeviceTests', N'IX_LabDeviceTests_LabTestId', N'LabTestId', N'CREATE INDEX [IX_LabDeviceTests_LabTestId] ON [dbo].[LabDeviceTests] ([LabTestId]);', 0;
+EXEC #EnsureIndex N'LabQcRuns', N'IX_LabQcRuns_HospitalId', N'HospitalId', N'CREATE INDEX [IX_LabQcRuns_HospitalId] ON [dbo].[LabQcRuns] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'LabQcRuns', N'IX_LabQcRuns_LabTestId', N'LabTestId', N'CREATE INDEX [IX_LabQcRuns_LabTestId] ON [dbo].[LabQcRuns] ([LabTestId]);', 0;
+EXEC #EnsureIndex N'LabResults', N'IX_LabResults_CreatedDate', N'CreatedDate', N'CREATE INDEX [IX_LabResults_CreatedDate] ON [dbo].[LabResults] ([CreatedDate]);', 0;
+EXEC #EnsureIndex N'MedicationAdministrations', N'IX_MedicationAdministrations_MedicationOrderId_ScheduledAt', N'MedicationOrderId,ScheduledAt', N'CREATE UNIQUE INDEX [IX_MedicationAdministrations_MedicationOrderId_ScheduledAt] ON [dbo].[MedicationAdministrations] ([MedicationOrderId], [ScheduledAt]) WHERE ([ScheduledAt] IS NOT NULL);', 1, N'([ScheduledAt] IS NOT NULL)';
+EXEC #EnsureIndex N'MedicationOrders', N'IX_MedicationOrders_HospitalId', N'HospitalId', N'CREATE INDEX [IX_MedicationOrders_HospitalId] ON [dbo].[MedicationOrders] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'MedicationOrders', N'IX_MedicationOrders_MedicineId', N'MedicineId', N'CREATE INDEX [IX_MedicationOrders_MedicineId] ON [dbo].[MedicationOrders] ([MedicineId]);', 0;
+EXEC #EnsureIndex N'MedicationOrders', N'IX_MedicationOrders_PatientId', N'PatientId', N'CREATE INDEX [IX_MedicationOrders_PatientId] ON [dbo].[MedicationOrders] ([PatientId]);', 0;
+EXEC #EnsureIndex N'MedicationOrders', N'IX_MedicationOrders_Status_PatientId', N'Status,PatientId', N'CREATE INDEX [IX_MedicationOrders_Status_PatientId] ON [dbo].[MedicationOrders] ([Status], [PatientId]);', 0;
+EXEC #EnsureIndex N'MedicineLinks', N'IX_MedicineLinks_MedicineId', N'MedicineId', N'CREATE UNIQUE INDEX [IX_MedicineLinks_MedicineId] ON [dbo].[MedicineLinks] ([MedicineId]);', 1;
+EXEC #EnsureIndex N'MedicineReferenceFacts', N'IX_MedicineReferenceFacts_MedicineReferenceSetId_SubjectA', N'MedicineReferenceSetId,SubjectA', N'CREATE INDEX [IX_MedicineReferenceFacts_MedicineReferenceSetId_SubjectA] ON [dbo].[MedicineReferenceFacts] ([MedicineReferenceSetId], [SubjectA]);', 0;
+EXEC #EnsureIndex N'MedicineReferenceFacts', N'IX_MedicineReferenceFacts_MedicineReferenceSetId_SubjectB', N'MedicineReferenceSetId,SubjectB', N'CREATE INDEX [IX_MedicineReferenceFacts_MedicineReferenceSetId_SubjectB] ON [dbo].[MedicineReferenceFacts] ([MedicineReferenceSetId], [SubjectB]);', 0;
+EXEC #EnsureIndex N'MedicineReferenceItems', N'IX_MedicineReferenceItems_MedicineReferenceSetId_CodeSystem_Code', N'MedicineReferenceSetId,CodeSystem,Code', N'CREATE UNIQUE INDEX [IX_MedicineReferenceItems_MedicineReferenceSetId_CodeSystem_Code] ON [dbo].[MedicineReferenceItems] ([MedicineReferenceSetId], [CodeSystem], [Code]);', 1;
+EXEC #EnsureIndex N'MedicineReferenceSets', N'UX_MedicineReferenceSets_OneActive', N'Name', N'CREATE UNIQUE INDEX [UX_MedicineReferenceSets_OneActive] ON [dbo].[MedicineReferenceSets] ([Name]) WHERE ([Status]=N''Active'');', 1, N'([Status]=N''Active'')';
+EXEC #EnsureIndex N'MobileSessions', N'IX_MobileSessions_PreviousHash', N'PreviousHash', N'CREATE INDEX [IX_MobileSessions_PreviousHash] ON [dbo].[MobileSessions] ([PreviousHash]);', 0;
+EXEC #EnsureIndex N'MobileSessions', N'IX_MobileSessions_RefreshHash', N'RefreshHash', N'CREATE UNIQUE INDEX [IX_MobileSessions_RefreshHash] ON [dbo].[MobileSessions] ([RefreshHash]);', 1;
+EXEC #EnsureIndex N'MobileSessions', N'IX_MobileSessions_UserId', N'UserId', N'CREATE INDEX [IX_MobileSessions_UserId] ON [dbo].[MobileSessions] ([UserId]);', 0;
+EXEC #EnsureIndex N'NurseAssignments', N'IX_NurseAssignments_IPDAdmissionId_ShiftDate_ShiftName', N'IPDAdmissionId,ShiftDate,ShiftName', N'CREATE UNIQUE INDEX [IX_NurseAssignments_IPDAdmissionId_ShiftDate_ShiftName] ON [dbo].[NurseAssignments] ([IPDAdmissionId], [ShiftDate], [ShiftName]);', 1;
+EXEC #EnsureIndex N'NursingCarePlans', N'IX_NursingCarePlans_IPDAdmissionId', N'IPDAdmissionId', N'CREATE INDEX [IX_NursingCarePlans_IPDAdmissionId] ON [dbo].[NursingCarePlans] ([IPDAdmissionId]);', 0;
+EXEC #EnsureIndex N'NursingCarePlans', N'IX_NursingCarePlans_PatientId', N'PatientId', N'CREATE INDEX [IX_NursingCarePlans_PatientId] ON [dbo].[NursingCarePlans] ([PatientId]);', 0;
+EXEC #EnsureIndex N'PatientAllergies', N'IX_PatientAllergies_PatientId', N'PatientId', N'CREATE INDEX [IX_PatientAllergies_PatientId] ON [dbo].[PatientAllergies] ([PatientId]);', 0;
+EXEC #EnsureIndex N'PatientAllergyEvents', N'IX_PatientAllergyEvents_PatientAllergyId', N'PatientAllergyId', N'CREATE INDEX [IX_PatientAllergyEvents_PatientAllergyId] ON [dbo].[PatientAllergyEvents] ([PatientAllergyId]);', 0;
+EXEC #EnsureIndex N'PatientAllergyReviews', N'IX_PatientAllergyReviews_PatientAllergyId', N'PatientAllergyId', N'CREATE UNIQUE INDEX [IX_PatientAllergyReviews_PatientAllergyId] ON [dbo].[PatientAllergyReviews] ([PatientAllergyId]);', 1;
+EXEC #EnsureIndex N'PatientAllergyReviews', N'IX_PatientAllergyReviews_PatientId_SubstanceKey', N'PatientId,SubstanceKey', N'CREATE UNIQUE INDEX [IX_PatientAllergyReviews_PatientId_SubstanceKey] ON [dbo].[PatientAllergyReviews] ([PatientId], [SubstanceKey]) WHERE ([IsActive]=(1));', 1, N'([IsActive]=(1))';
+EXEC #EnsureIndex N'PatientConsents', N'IX_PatientConsents_PatientId', N'PatientId', N'CREATE INDEX [IX_PatientConsents_PatientId] ON [dbo].[PatientConsents] ([PatientId]);', 0;
+EXEC #EnsureIndex N'PatientHistoryEntries', N'IX_PatientHistoryEntries_PatientId', N'PatientId', N'CREATE INDEX [IX_PatientHistoryEntries_PatientId] ON [dbo].[PatientHistoryEntries] ([PatientId]);', 0;
+EXEC #EnsureIndex N'PatientPreferences', N'IX_PatientPreferences_UserId', N'UserId', N'CREATE UNIQUE INDEX [IX_PatientPreferences_UserId] ON [dbo].[PatientPreferences] ([UserId]);', 1;
+EXEC #EnsureIndex N'PatientProblems', N'IX_PatientProblems_PatientId', N'PatientId', N'CREATE INDEX [IX_PatientProblems_PatientId] ON [dbo].[PatientProblems] ([PatientId]);', 0;
+EXEC #EnsureIndex N'PatientRestrictions', N'IX_PatientRestrictions_PatientId', N'PatientId', N'CREATE INDEX [IX_PatientRestrictions_PatientId] ON [dbo].[PatientRestrictions] ([PatientId]);', 0;
+EXEC #EnsureIndex N'Patients', N'IX_Patients_CreatedDate', N'CreatedDate', N'CREATE INDEX [IX_Patients_CreatedDate] ON [dbo].[Patients] ([CreatedDate]);', 0;
+EXEC #EnsureIndex N'PaymentOrders', N'IX_PaymentOrders_BillId', N'BillId', N'CREATE INDEX [IX_PaymentOrders_BillId] ON [dbo].[PaymentOrders] ([BillId]);', 0;
+EXEC #EnsureIndex N'PaymentOrders', N'IX_PaymentOrders_Gateway_TransactionId', N'Gateway,TransactionId', N'CREATE UNIQUE INDEX [IX_PaymentOrders_Gateway_TransactionId] ON [dbo].[PaymentOrders] ([Gateway], [TransactionId]) WHERE ([TransactionId]<>'''');', 1, N'([TransactionId]<>'''')';
+EXEC #EnsureIndex N'PaymentOrders', N'IX_PaymentOrders_HospitalId', N'HospitalId', N'CREATE INDEX [IX_PaymentOrders_HospitalId] ON [dbo].[PaymentOrders] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'PaymentOrders', N'IX_PaymentOrders_Reference', N'Reference', N'CREATE UNIQUE INDEX [IX_PaymentOrders_Reference] ON [dbo].[PaymentOrders] ([Reference]);', 1;
+EXEC #EnsureIndex N'PaymentOrders', N'IX_PaymentOrders_Status_NextCheckAt', N'Status,NextCheckAt', N'CREATE INDEX [IX_PaymentOrders_Status_NextCheckAt] ON [dbo].[PaymentOrders] ([Status], [NextCheckAt]);', 0;
+EXEC #EnsureIndex N'Prescriptions', N'IX_Prescriptions_CreatedDate', N'CreatedDate', N'CREATE INDEX [IX_Prescriptions_CreatedDate] ON [dbo].[Prescriptions] ([CreatedDate]);', 0;
+EXEC #EnsureIndex N'PrivacyRequests', N'IX_PrivacyRequests_PatientId', N'PatientId', N'CREATE INDEX [IX_PrivacyRequests_PatientId] ON [dbo].[PrivacyRequests] ([PatientId]);', 0;
+EXEC #EnsureIndex N'PrivacyRequests', N'IX_PrivacyRequests_Status_DueAt', N'Status,DueAt', N'CREATE INDEX [IX_PrivacyRequests_Status_DueAt] ON [dbo].[PrivacyRequests] ([Status], [DueAt]);', 0;
+EXEC #EnsureIndex N'PurchaseOrderItems', N'IX_PurchaseOrderItems_InventoryItemId', N'InventoryItemId', N'CREATE INDEX [IX_PurchaseOrderItems_InventoryItemId] ON [dbo].[PurchaseOrderItems] ([InventoryItemId]);', 0;
+EXEC #EnsureIndex N'PurchaseOrderItems', N'IX_PurchaseOrderItems_PurchaseOrderId', N'PurchaseOrderId', N'CREATE INDEX [IX_PurchaseOrderItems_PurchaseOrderId] ON [dbo].[PurchaseOrderItems] ([PurchaseOrderId]);', 0;
+EXEC #EnsureIndex N'PurchaseOrders', N'IX_PurchaseOrders_HospitalId', N'HospitalId', N'CREATE INDEX [IX_PurchaseOrders_HospitalId] ON [dbo].[PurchaseOrders] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'PurchaseOrders', N'IX_PurchaseOrders_OrderNumber', N'OrderNumber', N'CREATE UNIQUE INDEX [IX_PurchaseOrders_OrderNumber] ON [dbo].[PurchaseOrders] ([OrderNumber]);', 1;
+EXEC #EnsureIndex N'PurchaseOrders', N'IX_PurchaseOrders_PurchaseBillId', N'PurchaseBillId', N'CREATE INDEX [IX_PurchaseOrders_PurchaseBillId] ON [dbo].[PurchaseOrders] ([PurchaseBillId]);', 0;
+EXEC #EnsureIndex N'PurchaseOrders', N'IX_PurchaseOrders_PurchaseRequestId', N'PurchaseRequestId', N'CREATE INDEX [IX_PurchaseOrders_PurchaseRequestId] ON [dbo].[PurchaseOrders] ([PurchaseRequestId]);', 0;
+EXEC #EnsureIndex N'PurchaseOrders', N'IX_PurchaseOrders_VendorId', N'VendorId', N'CREATE INDEX [IX_PurchaseOrders_VendorId] ON [dbo].[PurchaseOrders] ([VendorId]);', 0;
+EXEC #EnsureIndex N'PurchaseRequestItems', N'IX_PurchaseRequestItems_InventoryItemId', N'InventoryItemId', N'CREATE INDEX [IX_PurchaseRequestItems_InventoryItemId] ON [dbo].[PurchaseRequestItems] ([InventoryItemId]);', 0;
+EXEC #EnsureIndex N'PurchaseRequestItems', N'IX_PurchaseRequestItems_PurchaseRequestId', N'PurchaseRequestId', N'CREATE INDEX [IX_PurchaseRequestItems_PurchaseRequestId] ON [dbo].[PurchaseRequestItems] ([PurchaseRequestId]);', 0;
+EXEC #EnsureIndex N'PurchaseRequests', N'IX_PurchaseRequests_HospitalId', N'HospitalId', N'CREATE INDEX [IX_PurchaseRequests_HospitalId] ON [dbo].[PurchaseRequests] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'PurchaseRequests', N'IX_PurchaseRequests_RequestNumber', N'RequestNumber', N'CREATE UNIQUE INDEX [IX_PurchaseRequests_RequestNumber] ON [dbo].[PurchaseRequests] ([RequestNumber]);', 1;
+EXEC #EnsureIndex N'RadiologyResults', N'IX_RadiologyResults_CreatedDate', N'CreatedDate', N'CREATE INDEX [IX_RadiologyResults_CreatedDate] ON [dbo].[RadiologyResults] ([CreatedDate]);', 0;
+EXEC #EnsureIndex N'ResultReviews', N'IX_ResultReviews_HospitalId', N'HospitalId', N'CREATE INDEX [IX_ResultReviews_HospitalId] ON [dbo].[ResultReviews] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'ResultReviews', N'IX_ResultReviews_LabResultId', N'LabResultId', N'CREATE UNIQUE INDEX [IX_ResultReviews_LabResultId] ON [dbo].[ResultReviews] ([LabResultId]) WHERE ([LabResultId] IS NOT NULL);', 1, N'([LabResultId] IS NOT NULL)';
+EXEC #EnsureIndex N'ResultReviews', N'IX_ResultReviews_PatientId', N'PatientId', N'CREATE INDEX [IX_ResultReviews_PatientId] ON [dbo].[ResultReviews] ([PatientId]);', 0;
+EXEC #EnsureIndex N'ResultReviews', N'IX_ResultReviews_RadiologyResultId', N'RadiologyResultId', N'CREATE UNIQUE INDEX [IX_ResultReviews_RadiologyResultId] ON [dbo].[ResultReviews] ([RadiologyResultId]) WHERE ([RadiologyResultId] IS NOT NULL);', 1, N'([RadiologyResultId] IS NOT NULL)';
+EXEC #EnsureIndex N'ResultReviews', N'IX_ResultReviews_Status_IsCritical', N'Status,IsCritical', N'CREATE INDEX [IX_ResultReviews_Status_IsCritical] ON [dbo].[ResultReviews] ([Status], [IsCritical]);', 0;
+EXEC #EnsureIndex N'RosterEntries', N'IX_RosterEntries_HospitalId', N'HospitalId', N'CREATE INDEX [IX_RosterEntries_HospitalId] ON [dbo].[RosterEntries] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'RosterEntries', N'IX_RosterEntries_RosterShiftId', N'RosterShiftId', N'CREATE INDEX [IX_RosterEntries_RosterShiftId] ON [dbo].[RosterEntries] ([RosterShiftId]);', 0;
+EXEC #EnsureIndex N'RosterEntries', N'IX_RosterEntries_StaffId_ShiftDate_RosterShiftId', N'StaffId,ShiftDate,RosterShiftId', N'CREATE UNIQUE INDEX [IX_RosterEntries_StaffId_ShiftDate_RosterShiftId] ON [dbo].[RosterEntries] ([StaffId], [ShiftDate], [RosterShiftId]);', 1;
+EXEC #EnsureIndex N'ShiftHandovers', N'IX_ShiftHandovers_IPDAdmissionId', N'IPDAdmissionId', N'CREATE INDEX [IX_ShiftHandovers_IPDAdmissionId] ON [dbo].[ShiftHandovers] ([IPDAdmissionId]);', 0;
+EXEC #EnsureIndex N'ShiftHandovers', N'IX_ShiftHandovers_PatientId', N'PatientId', N'CREATE INDEX [IX_ShiftHandovers_PatientId] ON [dbo].[ShiftHandovers] ([PatientId]);', 0;
+EXEC #EnsureIndex N'SpecialtyCases', N'IX_SpecialtyCases_CaseNumber', N'CaseNumber', N'CREATE UNIQUE INDEX [IX_SpecialtyCases_CaseNumber] ON [dbo].[SpecialtyCases] ([CaseNumber]);', 1;
+EXEC #EnsureIndex N'SpecialtyCases', N'IX_SpecialtyCases_DoctorId', N'DoctorId', N'CREATE INDEX [IX_SpecialtyCases_DoctorId] ON [dbo].[SpecialtyCases] ([DoctorId]);', 0;
+EXEC #EnsureIndex N'SpecialtyCases', N'IX_SpecialtyCases_HospitalId', N'HospitalId', N'CREATE INDEX [IX_SpecialtyCases_HospitalId] ON [dbo].[SpecialtyCases] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'SpecialtyCases', N'IX_SpecialtyCases_PatientId', N'PatientId', N'CREATE INDEX [IX_SpecialtyCases_PatientId] ON [dbo].[SpecialtyCases] ([PatientId]);', 0;
+EXEC #EnsureIndex N'StockTransfers', N'IX_StockTransfers_TransferNumber', N'TransferNumber', N'CREATE UNIQUE INDEX [IX_StockTransfers_TransferNumber] ON [dbo].[StockTransfers] ([TransferNumber]);', 1;
+EXEC #EnsureIndex N'SurgicalTeamMembers', N'IX_SurgicalTeamMembers_OTScheduleId', N'OTScheduleId', N'CREATE INDEX [IX_SurgicalTeamMembers_OTScheduleId] ON [dbo].[SurgicalTeamMembers] ([OTScheduleId]);', 0;
+EXEC #EnsureIndex N'TpaClaimEvents', N'IX_TpaClaimEvents_TpaClaimId', N'TpaClaimId', N'CREATE INDEX [IX_TpaClaimEvents_TpaClaimId] ON [dbo].[TpaClaimEvents] ([TpaClaimId]);', 0;
+EXEC #EnsureIndex N'TriageScaleVersions', N'IX_TriageScaleVersions_VersionNumber', N'VersionNumber', N'CREATE UNIQUE INDEX [IX_TriageScaleVersions_VersionNumber] ON [dbo].[TriageScaleVersions] ([VersionNumber]);', 1;
+EXEC #EnsureIndex N'UserLanguages', N'IX_UserLanguages_UserId', N'UserId', N'CREATE UNIQUE INDEX [IX_UserLanguages_UserId] ON [dbo].[UserLanguages] ([UserId]);', 1;
+EXEC #EnsureIndex N'VideoVisits', N'IX_VideoVisits_LiveConsultationSessionId', N'LiveConsultationSessionId', N'CREATE UNIQUE INDEX [IX_VideoVisits_LiveConsultationSessionId] ON [dbo].[VideoVisits] ([LiveConsultationSessionId]);', 1;
+EXEC #EnsureIndex N'VitalSigns', N'IX_VitalSigns_PatientId_RecordedAt', N'PatientId,RecordedAt', N'CREATE INDEX [IX_VitalSigns_PatientId_RecordedAt] ON [dbo].[VitalSigns] ([PatientId], [RecordedAt]);', 0;
+GO
+EXEC #EnsureForeignKey N'BedEvents', N'FK_BedEvents_Beds_BedId', N'BedId', N'Beds', N'Id', N'FOREIGN KEY ([BedId]) REFERENCES [dbo].[Beds] ([Id])';
+EXEC #EnsureForeignKey N'BedReservations', N'FK_BedReservations_Beds_BedId', N'BedId', N'Beds', N'Id', N'FOREIGN KEY ([BedId]) REFERENCES [dbo].[Beds] ([Id])';
+EXEC #EnsureForeignKey N'BedReservations', N'FK_BedReservations_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'CareTasks', N'FK_CareTasks_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'ClaimBatches', N'FK_ClaimBatches_TpaProviders_TpaProviderId', N'TpaProviderId', N'TpaProviders', N'Id', N'FOREIGN KEY ([TpaProviderId]) REFERENCES [dbo].[TpaProviders] ([Id])';
+EXEC #EnsureForeignKey N'ClaimBatchLines', N'FK_ClaimBatchLines_ClaimBatches_ClaimBatchId', N'ClaimBatchId', N'ClaimBatches', N'Id', N'FOREIGN KEY ([ClaimBatchId]) REFERENCES [dbo].[ClaimBatches] ([Id])';
+EXEC #EnsureForeignKey N'ClaimBatchLines', N'FK_ClaimBatchLines_TpaClaims_TpaClaimId', N'TpaClaimId', N'TpaClaims', N'Id', N'FOREIGN KEY ([TpaClaimId]) REFERENCES [dbo].[TpaClaims] ([Id])';
+EXEC #EnsureForeignKey N'ClaimProfiles', N'FK_ClaimProfiles_TpaProviders_TpaProviderId', N'TpaProviderId', N'TpaProviders', N'Id', N'FOREIGN KEY ([TpaProviderId]) REFERENCES [dbo].[TpaProviders] ([Id])';
+EXEC #EnsureForeignKey N'ClaimResponses', N'FK_ClaimResponses_TpaProviders_TpaProviderId', N'TpaProviderId', N'TpaProviders', N'Id', N'FOREIGN KEY ([TpaProviderId]) REFERENCES [dbo].[TpaProviders] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalAlerts', N'FK_ClinicalAlerts_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalFormEntries', N'FK_ClinicalFormEntries_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalNotes', N'FK_ClinicalNotes_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalOrderEvents', N'FK_ClinicalOrderEvents_ClinicalOrders_ClinicalOrderId', N'ClinicalOrderId', N'ClinicalOrders', N'Id', N'FOREIGN KEY ([ClinicalOrderId]) REFERENCES [dbo].[ClinicalOrders] ([Id]) ON DELETE CASCADE';
+EXEC #EnsureForeignKey N'ClinicalOrders', N'FK_ClinicalOrders_Hospitals_HospitalId', N'HospitalId', N'Hospitals', N'Id', N'FOREIGN KEY ([HospitalId]) REFERENCES [dbo].[Hospitals] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalOrders', N'FK_ClinicalOrders_LabResults_LabResultId', N'LabResultId', N'LabResults', N'Id', N'FOREIGN KEY ([LabResultId]) REFERENCES [dbo].[LabResults] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalOrders', N'FK_ClinicalOrders_LabTests_LabTestId', N'LabTestId', N'LabTests', N'Id', N'FOREIGN KEY ([LabTestId]) REFERENCES [dbo].[LabTests] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalOrders', N'FK_ClinicalOrders_MedicationOrders_MedicationOrderId', N'MedicationOrderId', N'MedicationOrders', N'Id', N'FOREIGN KEY ([MedicationOrderId]) REFERENCES [dbo].[MedicationOrders] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalOrders', N'FK_ClinicalOrders_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalOrders', N'FK_ClinicalOrders_RadiologyResults_RadiologyResultId', N'RadiologyResultId', N'RadiologyResults', N'Id', N'FOREIGN KEY ([RadiologyResultId]) REFERENCES [dbo].[RadiologyResults] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalOrders', N'FK_ClinicalOrders_RadiologyTests_RadiologyTestId', N'RadiologyTestId', N'RadiologyTests', N'Id', N'FOREIGN KEY ([RadiologyTestId]) REFERENCES [dbo].[RadiologyTests] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalRuleEvents', N'FK_ClinicalRuleEvents_ClinicalRules_ClinicalRuleId', N'ClinicalRuleId', N'ClinicalRules', N'Id', N'FOREIGN KEY ([ClinicalRuleId]) REFERENCES [dbo].[ClinicalRules] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalRules', N'FK_ClinicalRules_LabTests_LabTestId', N'LabTestId', N'LabTests', N'Id', N'FOREIGN KEY ([LabTestId]) REFERENCES [dbo].[LabTests] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalRuleTests', N'FK_ClinicalRuleTests_ClinicalRuleVersions_ClinicalRuleVersionId', N'ClinicalRuleVersionId', N'ClinicalRuleVersions', N'Id', N'FOREIGN KEY ([ClinicalRuleVersionId]) REFERENCES [dbo].[ClinicalRuleVersions] ([Id])';
+EXEC #EnsureForeignKey N'ClinicalRuleVersions', N'FK_ClinicalRuleVersions_ClinicalRules_ClinicalRuleId', N'ClinicalRuleId', N'ClinicalRules', N'Id', N'FOREIGN KEY ([ClinicalRuleId]) REFERENCES [dbo].[ClinicalRules] ([Id])';
+EXEC #EnsureForeignKey N'EmergencyAccessGrants', N'FK_EmergencyAccessGrants_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'EmergencyVisits', N'FK_EmergencyVisits_Beds_BedId', N'BedId', N'Beds', N'Id', N'FOREIGN KEY ([BedId]) REFERENCES [dbo].[Beds] ([Id])';
+EXEC #EnsureForeignKey N'EmergencyVisits', N'FK_EmergencyVisits_Doctors_DoctorId', N'DoctorId', N'Doctors', N'Id', N'FOREIGN KEY ([DoctorId]) REFERENCES [dbo].[Doctors] ([Id])';
+EXEC #EnsureForeignKey N'EmergencyVisits', N'FK_EmergencyVisits_Hospitals_HospitalId', N'HospitalId', N'Hospitals', N'Id', N'FOREIGN KEY ([HospitalId]) REFERENCES [dbo].[Hospitals] ([Id])';
+EXEC #EnsureForeignKey N'EmergencyVisits', N'FK_EmergencyVisits_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'EmergencyVisits', N'FK_EmergencyVisits_TriageCategories_TriageCategoryId', N'TriageCategoryId', N'TriageCategories', N'Id', N'FOREIGN KEY ([TriageCategoryId]) REFERENCES [dbo].[TriageCategories] ([Id])';
+EXEC #EnsureForeignKey N'FhirClients', N'FK_FhirClients_Hospitals_HospitalId', N'HospitalId', N'Hospitals', N'Id', N'FOREIGN KEY ([HospitalId]) REFERENCES [dbo].[Hospitals] ([Id])';
+EXEC #EnsureForeignKey N'FluidRecords', N'FK_FluidRecords_IPDAdmissions_IPDAdmissionId', N'IPDAdmissionId', N'IPDAdmissions', N'Id', N'FOREIGN KEY ([IPDAdmissionId]) REFERENCES [dbo].[IPDAdmissions] ([Id])';
+EXEC #EnsureForeignKey N'FluidRecords', N'FK_FluidRecords_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'ImagingStudies', N'FK_ImagingStudies_RadiologyResults_RadiologyResultId', N'RadiologyResultId', N'RadiologyResults', N'Id', N'FOREIGN KEY ([RadiologyResultId]) REFERENCES [dbo].[RadiologyResults] ([Id])';
+EXEC #EnsureForeignKey N'Immunizations', N'FK_Immunizations_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'InfectionCases', N'FK_InfectionCases_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'LabDeviceMessages', N'FK_LabDeviceMessages_LabDevices_LabDeviceId', N'LabDeviceId', N'LabDevices', N'Id', N'FOREIGN KEY ([LabDeviceId]) REFERENCES [dbo].[LabDevices] ([Id])';
+EXEC #EnsureForeignKey N'LabDeviceResults', N'FK_LabDeviceResults_LabDeviceMessages_LabDeviceMessageId', N'LabDeviceMessageId', N'LabDeviceMessages', N'Id', N'FOREIGN KEY ([LabDeviceMessageId]) REFERENCES [dbo].[LabDeviceMessages] ([Id])';
+EXEC #EnsureForeignKey N'LabDeviceResults', N'FK_LabDeviceResults_LabResults_LabResultId', N'LabResultId', N'LabResults', N'Id', N'FOREIGN KEY ([LabResultId]) REFERENCES [dbo].[LabResults] ([Id])';
+EXEC #EnsureForeignKey N'LabDevices', N'FK_LabDevices_Hospitals_HospitalId', N'HospitalId', N'Hospitals', N'Id', N'FOREIGN KEY ([HospitalId]) REFERENCES [dbo].[Hospitals] ([Id])';
+EXEC #EnsureForeignKey N'LabDeviceTests', N'FK_LabDeviceTests_LabDevices_LabDeviceId', N'LabDeviceId', N'LabDevices', N'Id', N'FOREIGN KEY ([LabDeviceId]) REFERENCES [dbo].[LabDevices] ([Id])';
+EXEC #EnsureForeignKey N'LabDeviceTests', N'FK_LabDeviceTests_LabTests_LabTestId', N'LabTestId', N'LabTests', N'Id', N'FOREIGN KEY ([LabTestId]) REFERENCES [dbo].[LabTests] ([Id])';
+EXEC #EnsureForeignKey N'LabQcRuns', N'FK_LabQcRuns_LabTests_LabTestId', N'LabTestId', N'LabTests', N'Id', N'FOREIGN KEY ([LabTestId]) REFERENCES [dbo].[LabTests] ([Id])';
+EXEC #EnsureForeignKey N'MedicationAdministrations', N'FK_MedicationAdministrations_MedicationOrders_MedicationOrderId', N'MedicationOrderId', N'MedicationOrders', N'Id', N'FOREIGN KEY ([MedicationOrderId]) REFERENCES [dbo].[MedicationOrders] ([Id])';
+EXEC #EnsureForeignKey N'MedicationOrders', N'FK_MedicationOrders_Hospitals_HospitalId', N'HospitalId', N'Hospitals', N'Id', N'FOREIGN KEY ([HospitalId]) REFERENCES [dbo].[Hospitals] ([Id])';
+EXEC #EnsureForeignKey N'MedicationOrders', N'FK_MedicationOrders_Medicines_MedicineId', N'MedicineId', N'Medicines', N'Id', N'FOREIGN KEY ([MedicineId]) REFERENCES [dbo].[Medicines] ([Id])';
+EXEC #EnsureForeignKey N'MedicationOrders', N'FK_MedicationOrders_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'MedicineLinks', N'FK_MedicineLinks_Medicines_MedicineId', N'MedicineId', N'Medicines', N'Id', N'FOREIGN KEY ([MedicineId]) REFERENCES [dbo].[Medicines] ([Id])';
+EXEC #EnsureForeignKey N'MedicineReferenceFacts', N'FK_MedicineReferenceFacts_MedicineReferenceSets_MedicineReferenceSetId', N'MedicineReferenceSetId', N'MedicineReferenceSets', N'Id', N'FOREIGN KEY ([MedicineReferenceSetId]) REFERENCES [dbo].[MedicineReferenceSets] ([Id])';
+EXEC #EnsureForeignKey N'MedicineReferenceItems', N'FK_MedicineReferenceItems_MedicineReferenceSets_MedicineReferenceSetId', N'MedicineReferenceSetId', N'MedicineReferenceSets', N'Id', N'FOREIGN KEY ([MedicineReferenceSetId]) REFERENCES [dbo].[MedicineReferenceSets] ([Id])';
+EXEC #EnsureForeignKey N'NurseAssignments', N'FK_NurseAssignments_IPDAdmissions_IPDAdmissionId', N'IPDAdmissionId', N'IPDAdmissions', N'Id', N'FOREIGN KEY ([IPDAdmissionId]) REFERENCES [dbo].[IPDAdmissions] ([Id])';
+EXEC #EnsureForeignKey N'NursingCarePlans', N'FK_NursingCarePlans_IPDAdmissions_IPDAdmissionId', N'IPDAdmissionId', N'IPDAdmissions', N'Id', N'FOREIGN KEY ([IPDAdmissionId]) REFERENCES [dbo].[IPDAdmissions] ([Id])';
+EXEC #EnsureForeignKey N'NursingCarePlans', N'FK_NursingCarePlans_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'PatientAllergies', N'FK_PatientAllergies_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'PatientAllergyEvents', N'FK_PatientAllergyEvents_PatientAllergies_PatientAllergyId', N'PatientAllergyId', N'PatientAllergies', N'Id', N'FOREIGN KEY ([PatientAllergyId]) REFERENCES [dbo].[PatientAllergies] ([Id])';
+EXEC #EnsureForeignKey N'PatientAllergyReviews', N'FK_PatientAllergyReviews_PatientAllergies_PatientAllergyId', N'PatientAllergyId', N'PatientAllergies', N'Id', N'FOREIGN KEY ([PatientAllergyId]) REFERENCES [dbo].[PatientAllergies] ([Id])';
+EXEC #EnsureForeignKey N'PatientConsents', N'FK_PatientConsents_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'PatientHistoryEntries', N'FK_PatientHistoryEntries_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'PatientProblems', N'FK_PatientProblems_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'PatientRestrictions', N'FK_PatientRestrictions_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'PaymentOrders', N'FK_PaymentOrders_Bills_BillId', N'BillId', N'Bills', N'Id', N'FOREIGN KEY ([BillId]) REFERENCES [dbo].[Bills] ([Id])';
+EXEC #EnsureForeignKey N'PrivacyRequests', N'FK_PrivacyRequests_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'PurchaseOrderItems', N'FK_PurchaseOrderItems_InventoryItems_InventoryItemId', N'InventoryItemId', N'InventoryItems', N'Id', N'FOREIGN KEY ([InventoryItemId]) REFERENCES [dbo].[InventoryItems] ([Id])';
+EXEC #EnsureForeignKey N'PurchaseOrderItems', N'FK_PurchaseOrderItems_PurchaseOrders_PurchaseOrderId', N'PurchaseOrderId', N'PurchaseOrders', N'Id', N'FOREIGN KEY ([PurchaseOrderId]) REFERENCES [dbo].[PurchaseOrders] ([Id]) ON DELETE CASCADE';
+EXEC #EnsureForeignKey N'PurchaseOrders', N'FK_PurchaseOrders_Hospitals_HospitalId', N'HospitalId', N'Hospitals', N'Id', N'FOREIGN KEY ([HospitalId]) REFERENCES [dbo].[Hospitals] ([Id])';
+EXEC #EnsureForeignKey N'PurchaseOrders', N'FK_PurchaseOrders_PurchaseBills_PurchaseBillId', N'PurchaseBillId', N'PurchaseBills', N'Id', N'FOREIGN KEY ([PurchaseBillId]) REFERENCES [dbo].[PurchaseBills] ([Id])';
+EXEC #EnsureForeignKey N'PurchaseOrders', N'FK_PurchaseOrders_PurchaseRequests_PurchaseRequestId', N'PurchaseRequestId', N'PurchaseRequests', N'Id', N'FOREIGN KEY ([PurchaseRequestId]) REFERENCES [dbo].[PurchaseRequests] ([Id])';
+EXEC #EnsureForeignKey N'PurchaseOrders', N'FK_PurchaseOrders_Vendors_VendorId', N'VendorId', N'Vendors', N'Id', N'FOREIGN KEY ([VendorId]) REFERENCES [dbo].[Vendors] ([Id])';
+EXEC #EnsureForeignKey N'PurchaseRequestItems', N'FK_PurchaseRequestItems_InventoryItems_InventoryItemId', N'InventoryItemId', N'InventoryItems', N'Id', N'FOREIGN KEY ([InventoryItemId]) REFERENCES [dbo].[InventoryItems] ([Id])';
+EXEC #EnsureForeignKey N'PurchaseRequestItems', N'FK_PurchaseRequestItems_PurchaseRequests_PurchaseRequestId', N'PurchaseRequestId', N'PurchaseRequests', N'Id', N'FOREIGN KEY ([PurchaseRequestId]) REFERENCES [dbo].[PurchaseRequests] ([Id]) ON DELETE CASCADE';
+EXEC #EnsureForeignKey N'PurchaseRequests', N'FK_PurchaseRequests_Hospitals_HospitalId', N'HospitalId', N'Hospitals', N'Id', N'FOREIGN KEY ([HospitalId]) REFERENCES [dbo].[Hospitals] ([Id])';
+EXEC #EnsureForeignKey N'ResultReviews', N'FK_ResultReviews_LabResults_LabResultId', N'LabResultId', N'LabResults', N'Id', N'FOREIGN KEY ([LabResultId]) REFERENCES [dbo].[LabResults] ([Id])';
+EXEC #EnsureForeignKey N'ResultReviews', N'FK_ResultReviews_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'ResultReviews', N'FK_ResultReviews_RadiologyResults_RadiologyResultId', N'RadiologyResultId', N'RadiologyResults', N'Id', N'FOREIGN KEY ([RadiologyResultId]) REFERENCES [dbo].[RadiologyResults] ([Id])';
+EXEC #EnsureForeignKey N'RosterEntries', N'FK_RosterEntries_RosterShifts_RosterShiftId', N'RosterShiftId', N'RosterShifts', N'Id', N'FOREIGN KEY ([RosterShiftId]) REFERENCES [dbo].[RosterShifts] ([Id])';
+EXEC #EnsureForeignKey N'ShiftHandovers', N'FK_ShiftHandovers_IPDAdmissions_IPDAdmissionId', N'IPDAdmissionId', N'IPDAdmissions', N'Id', N'FOREIGN KEY ([IPDAdmissionId]) REFERENCES [dbo].[IPDAdmissions] ([Id])';
+EXEC #EnsureForeignKey N'ShiftHandovers', N'FK_ShiftHandovers_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'SpecialtyCases', N'FK_SpecialtyCases_Doctors_DoctorId', N'DoctorId', N'Doctors', N'Id', N'FOREIGN KEY ([DoctorId]) REFERENCES [dbo].[Doctors] ([Id])';
+EXEC #EnsureForeignKey N'SpecialtyCases', N'FK_SpecialtyCases_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'SurgicalTeamMembers', N'FK_SurgicalTeamMembers_OTSchedules_OTScheduleId', N'OTScheduleId', N'OTSchedules', N'Id', N'FOREIGN KEY ([OTScheduleId]) REFERENCES [dbo].[OTSchedules] ([Id]) ON DELETE CASCADE';
+EXEC #EnsureForeignKey N'TpaClaimEvents', N'FK_TpaClaimEvents_TpaClaims_TpaClaimId', N'TpaClaimId', N'TpaClaims', N'Id', N'FOREIGN KEY ([TpaClaimId]) REFERENCES [dbo].[TpaClaims] ([Id]) ON DELETE CASCADE';
+EXEC #EnsureForeignKey N'VideoVisits', N'FK_VideoVisits_LiveConsultationSessions_LiveConsultationSessionId', N'LiveConsultationSessionId', N'LiveConsultationSessions', N'Id', N'FOREIGN KEY ([LiveConsultationSessionId]) REFERENCES [dbo].[LiveConsultationSessions] ([Id])';
+EXEC #EnsureForeignKey N'VitalSigns', N'FK_VitalSigns_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+GO
+/* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]
 AS

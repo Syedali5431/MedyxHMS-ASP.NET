@@ -3,6 +3,8 @@ const fs = require('fs'), path = require('path');
 const crypto = require('crypto');
 const { chromium } = require('playwright');
 const root = path.join(__dirname, '..', '..');
+// MEDYX_RESULTS gives a second run at the same time a folder of its own.
+const resultsDir = process.env.MEDYX_RESULTS || path.join(__dirname, 'results');
 const base = process.env.MEDYX_URL || 'http://localhost:5600';
 if (!/^http:\/\/(localhost|127\.0\.0\.1):/.test(base) || /:5000\b/.test(base)) throw new Error('These tests create records. Point MEDYX_URL at a local test copy.');
 
@@ -18,14 +20,14 @@ function check(name, ok, detail = '') {
 async function attempt(name, work) { try { const d = await work(); check(name, d !== false, d === false ? 'condition not met' : ''); } catch (e) { check(name, false, e.message.split('\n').slice(0, 3).join(' | ')); } }
 function finish(suite) {
   const failed = results.filter(r => !r.ok).length;
-  fs.mkdirSync(path.join(__dirname, 'results'), { recursive: true });
-  fs.writeFileSync(path.join(__dirname, 'results', suite + '.json'), JSON.stringify({ suite, finished: new Date().toISOString(), passed: results.length - failed, failed, results }, null, 1));
+  fs.mkdirSync(resultsDir, { recursive: true });
+  fs.writeFileSync(path.join(resultsDir, suite + '.json'), JSON.stringify({ suite, finished: new Date().toISOString(), passed: results.length - failed, failed, results }, null, 1));
   console.log(`\n${suite}: ${results.length - failed} passed, ${failed} failed`);
   process.exitCode = failed ? 1 : 0;
 }
 
 // Administrators must use two-step sign-in. The test admin enrols like a person would; the key stays in results/ (not in git).
-const keyFile = role => path.join(__dirname, 'results', 'mfa-' + role.replace(/\W/g, '_') + '.txt');
+const keyFile = role => path.join(resultsDir, 'mfa-' + role.replace(/\W/g, '_') + '.txt');
 function code(secret) {
   const bits = [...secret.replace(/=|\s/g, '').toUpperCase()].map(c => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
   const key = Buffer.from(bits.match(/.{8}/g).map(b => parseInt(b, 2)));
@@ -47,7 +49,7 @@ async function freshCode(page, role, secret) {
   }
 }
 async function twoSteps(page, role) {
-  fs.mkdirSync(path.join(__dirname, 'results'), { recursive: true });
+  fs.mkdirSync(resultsDir, { recursive: true });
   if (page.url().includes('VerifyMFA')) {
     if (!fs.existsSync(keyFile(role))) throw new Error(role + ': two-step sign-in was set up by another test copy; its key is not here');
     await page.fill('[name=Code]', await freshCode(page, role, fs.readFileSync(keyFile(role), 'utf8')));
@@ -57,7 +59,8 @@ async function twoSteps(page, role) {
     await page.fill('[name=code]', await freshCode(page, role, secret));
   } else return;
   await Promise.all([page.waitForNavigation(), page.locator('form:has([name=Code]), form:has([name=code])').locator('button[type=submit]').first().click()]);
-  if (/MFA/.test(page.url()) && !/Codes/.test(page.url())) throw new Error(role + ': the two-step code was not accepted');
+  // After the first set-up the recovery codes are shown under an address that also has MFA in it.
+  if (/MFA/.test(page.url()) && await page.locator('form [name=Code], form [name=code]').count()) throw new Error(role + ': the two-step code was not accepted');
 }
 // Opens a page; waits when the application says there are too many requests.
 async function visit(page, url) {
@@ -75,7 +78,7 @@ async function signIn(browser, role, options = {}) {
   page.on('pageerror', e => page.problems.push('script error: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') page.problems.push('console: ' + m.text()); });
   page.on('response', r => { if (r.status() >= 500 && r.url().startsWith(base)) page.problems.push(`HTTP ${r.status()} ${r.url()}`); });
-  await page.goto(base + '/Account/Login');
+  await visit(page, '/Account/Login');
   await page.fill('#emailInput', role.includes('@') ? role : role + '.uat@hospital.com');
   await page.fill('#passwordInput', password);
   await page.click('#checkRolesBtn');
@@ -145,4 +148,4 @@ const open = (browser) => { freeBeds(); return chromium.launch({ channel: proces
 // Every run leaves its synthetic beds on Cleaning. Old ones are made free again, or there is none left some day.
 function freeBeds() { try { sql("UPDATE Beds SET Status = 'Available', PatientId = NULL WHERE Status = 'Cleaning' AND BedNumber LIKE 'Synthetic%' AND ISNULL(LastUpdated, '2000-01-01') < DATEADD(minute, -5, GETDATE())"); } catch { /* no database at hand */ } }
 const message = async page => (await page.locator('.alert:visible').allTextContents()).map(t => t.trim().replace(/\s+/g, ' ')).join(' | ');
-module.exports = { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root, sql, password, ruleInForce };
+module.exports = { resultsDir, base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root, sql, password, ruleInForce };

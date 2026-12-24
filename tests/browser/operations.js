@@ -1,10 +1,11 @@
 // Operations and specialist modules: laboratory to result review, imaging, theatre, beds, roster, purchasing, claims,
 // infection control and specialist cases. Needs the patient created by clinical.js.
+const { resultsDir } = require('./common');
 const fs = require('fs'), path = require('path');
 const { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, sql, ruleInForce } = require('./common');
 const stamp = Date.now().toString().slice(-6);
 const day = n => local(new Date(Date.now() + n * 864e5)).slice(0, 10);
-const { patientId } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results', 'journey.json')));
+const { patientId } = JSON.parse(fs.readFileSync(path.join(resultsDir, 'journey.json')));
 
 (async () => {
   const browser = await open();
@@ -150,7 +151,7 @@ const { patientId } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results',
 
   // ── The way home: the last step of the journey of clinical.js ──
   await attempt('doctor discharges the patient; the report names the allergy and the bed is free again', async () => {
-    const { admission } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results', 'journey.json'))), bed = sql(`SELECT BedId FROM IPDAdmissions WHERE Id=${admission}`);
+    const { admission } = JSON.parse(fs.readFileSync(path.join(resultsDir, 'journey.json'))), bed = sql(`SELECT BedId FROM IPDAdmissions WHERE Id=${admission}`);
     const allergy = sql(`SELECT TOP 1 Substance FROM PatientAllergies WHERE PatientId=${patientId}`);
     await visit(doctor, '/Discharge/Patient?admissionId=' + admission);
     await doctor.selectOption('[name=ConditionAtDischarge]', { index: 1 });

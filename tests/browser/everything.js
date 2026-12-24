@@ -2,6 +2,7 @@
 // send a form, and then sends every form with plausible values. Reports pages that fail, buttons that do nothing and
 // forms that end in a server error. Changes many records: only for a test copy (see common.js).
 //   ROLES=admin,doctor node everything.js      PAGES=400 limits the pages per role
+const { resultsDir } = require('./common');
 const fs = require('fs'), path = require('path');
 const { base, open, signIn, check, finish, visit } = require('./common');
 const roles = (process.env.ROLES || 'doctor,nurse,receptionist,accountant,pharmacist,lab,pathologist,radiologist,patient,admin,superadmin').split(',');
@@ -116,7 +117,7 @@ const sendForm = (page, index) => page.evaluate(async index => {
     }
     out.dead = [...new Set(out.dead)]; out.bad = [...new Set(out.bad)]; delete out.pressed;
     check(`${role}: ${out.pages} pages, ${out.presses} buttons pressed, ${out.forms} forms sent: all work`, !out.bad.length && !out.dead.length, `${out.bad.length} faults, ${out.dead.length} without effect`);
-    fs.mkdirSync(path.join(__dirname, 'results'), { recursive: true }); fs.writeFileSync(path.join(__dirname, 'results', `pressed-${role}.json`), JSON.stringify(out, null, 1));
+    fs.mkdirSync(resultsDir, { recursive: true }); fs.writeFileSync(path.join(resultsDir, `pressed-${role}.json`), JSON.stringify(out, null, 1));
     await page.context().close();
   }
   await browser.close(); finish('everything' + (process.env.ROLES ? '-' + roles.join('_') : ''));

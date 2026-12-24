@@ -1,4 +1,5 @@
 // One patient's journey through the clinical modules, with the real pages and different people signed in.
+const { resultsDir } = require('./common');
 const { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, sql, ruleInForce } = require('./common');
 const stamp = Date.now().toString().slice(-6);
 (async () => {
@@ -137,6 +138,6 @@ const stamp = Date.now().toString().slice(-6);
     await attempt(name, async () => { const r = await visit(page, base + path); return /AccessDenied/.test(page.url()) || r.status() === 403; });
 
   for (const [n, p] of Object.entries(everyone)) check(`no script or server errors for ${n}`, !p.problems.length, [...new Set(p.problems)].join('; '));
-  require('fs').writeFileSync(require('path').join(__dirname, 'results', 'journey.json'), JSON.stringify({ patientId, visitId, admission }), { flag: 'w' });
+  require('fs').writeFileSync(require('path').join(resultsDir, 'journey.json'), JSON.stringify({ patientId, visitId, admission }), { flag: 'w' });
   await browser.close(); finish('clinical');
 })().catch(e => { console.error(e); process.exit(2); });

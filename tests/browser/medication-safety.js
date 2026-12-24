@@ -1,9 +1,10 @@
 // Medicine safety: reference data, links, allergy verification, and people acting at the same moment. Runs after clinical.js.
 // The reference is invented and is taken out of use at the end.
+const { resultsDir } = require('./common');
 const fs = require('fs'), path = require('path');
 const { base, open, signIn, check, attempt, finish, message, visit, send, has, local, sql } = require('./common');
 const stamp = Date.now().toString().slice(-6);
-const { patientId } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results', 'journey.json')));
+const { patientId } = JSON.parse(fs.readFileSync(path.join(resultsDir, 'journey.json')));
 const reference = version => ({ name: 'reference.json', mimeType: 'application/json', buffer: Buffer.from(fs.readFileSync(path.join(__dirname, 'fixtures', 'reference-synthetic.json'), 'utf8').replace('VERSION', version)) });
 (async () => {
   const browser = await open();

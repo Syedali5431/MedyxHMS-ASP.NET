@@ -6,7 +6,8 @@
 
 | Part | Made by |
 |---|---|
-| Older tables and starting data | `scripts/New-Database.sql` (or `New-Database-Empty.sql`) |
+| The whole database for a new installation: 183 tables and starting data | `scripts/New-Database.sql` (or `New-Database-Empty.sql`); under another name: `scripts/Create-Database.ps1` |
+| Keeping these scripts equal to the program | `scripts/Update-DatabaseScripts.ps1`; `-Compare` lists differences |
 | Tables of the clinical and integration modules | `Services/Clinical/ClinicalSchema.cs` at the start of the program |
 | Nine indexes for long lists | `Services/Implementations/ListIndexes.cs` at the start of the program |
 

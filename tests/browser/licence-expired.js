@@ -1,9 +1,10 @@
 // What stays open when the licence has expired. Start it only against a test copy whose licence was set to expired, e.g.
 //   UPDATE LicenseRecords SET ExpiresAtUtc = DATEADD(day, -1, GETUTCDATE()) WHERE IsActive = 1
 // and set the date back afterwards.
+const { resultsDir } = require('./common');
 const fs = require('fs'), path = require('path');
 const { open, signIn, check, attempt, finish, visit } = require('./common');
-const journey = path.join(__dirname, 'results', 'journey.json');
+const journey = path.join(resultsDir, 'journey.json');
 const patientId = fs.existsSync(journey) ? JSON.parse(fs.readFileSync(journey)).patientId : null;
 
 const care = {

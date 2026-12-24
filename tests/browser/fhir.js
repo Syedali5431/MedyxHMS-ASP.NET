@@ -1,7 +1,8 @@
 // The FHIR interface over HTTP: giving access, sign-in of programs, rights, hospital boundary, limits, audit. Runs after clinical.js.
+const { resultsDir } = require('./common');
 const fs = require('fs'), path = require('path');
 const { base, open, signIn, attempt, check, finish, visit, send, has, sql, message } = require('./common');
-const { patientId } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results', 'journey.json')));
+const { patientId } = JSON.parse(fs.readFileSync(path.join(resultsDir, 'journey.json')));
 const stamp = Date.now().toString().slice(-6);
 const expect = (got, wanted, what = '') => { if (got !== wanted) throw new Error(`${what} expected ${wanted}, got ${got}`); };
 const token = (id, secret, extra = {}) => fetch(base + '/fhir/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'client_credentials', client_id: id, client_secret: secret, ...extra }) });

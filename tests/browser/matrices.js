@@ -1,7 +1,8 @@
 // Writes docs/testing/*_MATRIX.md, ROLE_PERMISSION_TESTS.md and REGRESSION_TEST_REPORT.md from the result files. Nothing is typed by hand
 // but the notes in docs/testing/regression-notes.md. Run after the suites.
+const resultsDir = process.env.MEDYX_RESULTS || require('path').join(__dirname, 'results');
 const fs = require('fs'), path = require('path');
-const dir = path.join(__dirname, 'results'), out = path.join(__dirname, '../../docs/testing'), read = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+const dir = resultsDir, out = path.join(__dirname, '../../docs/testing'), read = f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
 const inventory = read('inventory.json'), matrix = read('roles-matrix.json'), ROLES = ['superadmin', 'admin', 'doctor', 'nurse', 'receptionist', 'accountant', 'pharmacist', 'lab', 'pathologist', 'radiologist', 'patient', 'guest'];
 const SHORT = { superadmin: 'SA', admin: 'AD', doctor: 'DR', nurse: 'NU', receptionist: 'RC', accountant: 'AC', pharmacist: 'PH', lab: 'LA', pathologist: 'PA', radiologist: 'RA', patient: 'PT', guest: 'G' };
 const crawl = {}, sent = {}; for (const r of ROLES) { const f = `pressed-${r}.json`; if (!fs.existsSync(path.join(dir, f))) continue; const d = read(f); for (const v of d.visited || []) if (v.status === 200) (crawl[v.key.split('?')[0].toLowerCase()] ??= new Set()).add(r); for (const s of d.sent || []) (sent[s.key.split(' ').pop().split('?')[0].toLowerCase()] ??= new Set()).add(r); }

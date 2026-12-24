@@ -36,7 +36,10 @@ Severity: **high** = danger for patients, money or privacy; **medium** = wrong o
 | V28 | A patient could not be discharged in the minute of the admission | Walking the trial checklists | 2.1 | Low | Fixed | `trial.js` |
 | V29 | Pharmacists may add and change medicines, but saw no button for it | Walking the trial checklists | 2.1 | Medium | Fixed | `trial.js` |
 | V30 | After a refused user name, e-mail or employee number the staff form showed no roles any more | Walking the trial checklists | 1.x | Medium | Fixed | `trial.js` |
+| V31 | Occupancy report: in the 30-day average a bed counted twice on a day when one patient left it and the next one took it, so the figure could exceed 100%; closed beds counted too | Comparing the report figures with the database | 2.0 | Medium | Fixed | `ReportFiguresTests`, `figures-reports.js` |
+| V32 | Patient portal: the page of a bill with a long number scrolled sideways on a narrow phone | `accessibility.js` with the new database | 2.1 | Low | Fixed | `accessibility.js` |
+| V33 | Financial report: "Outstanding" left out unpaid pharmacy bills, although "Billed" contains them | Comparing the report figures with the database | 2.0 | Medium | Fixed | `ReportFiguresTests`, `figures-reports.js` |
 
-V27 to V30 were found on 25 December 2026, after the release of 2.2.
+V27 to V33 were found on 25 December 2026, after the release of 2.2.
 
 Open defects known to the developer: **none**. Known limits are not defects and are listed in the [PRD](../reference/PRD.md#30-known-limitations).

@@ -24,6 +24,8 @@ Processor: share of the whole computer.
 
 Single pages with the large database: 32 to 299 ms (median of ten). Signing in until the first page: 0.5 s.
 
+Repeated on 25 December 2026 with the computer otherwise idle: 79, 75 and 77 pages a second with 25, 50 and 100 people, median 0.21, 0.48 and 0.91 s, no error. With another copy of the program and the language model in memory, the slowest pages at 100 people took twice as long (95%: 7.6 s instead of 3.8 s).
+
 ## What it means
 
 - **Nothing failed, up to 100 at once.** About 80 pages a second is the most this computer delivers; with more people the pages get slower, not wrong.
