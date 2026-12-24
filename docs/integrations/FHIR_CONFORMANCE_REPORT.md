@@ -1,0 +1,51 @@
+# FHIR conformance report
+
+24 December 2026. Interface: [FHIR_API_GUIDE.md](FHIR_API_GUIDE.md).
+
+## Statement
+
+| Question | Answer |
+|---|---|
+| Are the resources valid FHIR **R4** (4.0.1)? | Yes, for the resources tested: 0 errors |
+| Do they conform to **AU Core**? | **Not claimed.** Not validated against AU Core |
+| Was a partner system connected? | No |
+| Is there a certificate? | No |
+
+## How it was checked
+
+| Tool | What it checks | Result |
+|---|---|---|
+| Firely .NET SDK, strict parser | Names, types, required parts, codes | All 14 types |
+| Firely validator with the published R4 definitions (`Hl7.Fhir.Specification.Data.R4`), including the profiles for vital signs | Cardinality, rules (invariants), references, value sets | 31 resources of 14 types: **0 errors, 1 note** (the list of MIME types cannot be looked up without a terminology server) |
+| Counter-check | A vital sign damaged on purpose is found | Passed |
+| `fhir.js` over HTTP | Access, search, paging, limits, audit | {{fhir}} |
+
+The checks run with the unit tests (`FhirTests`), so a later change that breaks a resource is noticed.
+
+**Not used:** the Java validator of HL7 with the AU Core package. It is a separate download and gives the final answer about AU Core.
+
+## Fault found and fixed
+
+A dose without a number was sent as a quantity without a value. It is now sent as text.
+
+## What is missing for AU Core
+
+| Item | State |
+|---|---|
+| IHI, Medicare and DVA numbers as identifiers | Not in the program as separate, checked fields |
+| Provider numbers (HPI-I, HPI-O) | Missing |
+| SNOMED CT-AU, AMT and LOINC codes | Codes of the hospital only; needs mapping and licences |
+| Indigenous status, sex and gender by the Australian definition | Missing |
+| SMART App Launch | Missing; access is by client key |
+
+## Acceptance with a partner
+
+1. Agreement, purpose and privacy assessment.
+2. Partner names profiles, resource types and searches it needs.
+3. Validate a sample of each type with the Java validator and the partner's profiles.
+4. Create a client with only the types it needs; the hospital of the client is fixed.
+5. Test with invented patients in the partner's test system: patient, search with several pages, updated record, removed right, wrong key.
+6. A clinician compares ten records on both sides.
+7. Agree who watches errors and how the key is changed.
+
+State: **blocked**, no partner available.

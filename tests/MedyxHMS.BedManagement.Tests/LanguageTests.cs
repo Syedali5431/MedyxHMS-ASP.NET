@@ -1,4 +1,5 @@
 using MedyxHMS.Services.Localization;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace MedyxHMS.BedManagement.Tests;
@@ -82,5 +83,25 @@ public class LanguageTests
         var watch = System.Diagnostics.Stopwatch.StartNew();
         Assert.Contains("Pendiente", PageTranslator.Translate(page, "es"));
         Assert.True(watch.Elapsed.TotalSeconds < 3, watch.Elapsed.ToString());
+    }
+
+    // MaxLength lost its message once, and every form with such a field answered with an error page.
+    [Fact]
+    public void Every_rule_of_every_field_has_a_message()
+    {
+        var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+        services.AddLogging();
+        services.AddMvcCore(o => o.ModelMetadataDetailsProviders.Add(new TranslatableMessages())).AddDataAnnotations();
+        using var provider = services.BuildServiceProvider();
+        var models = provider.GetRequiredService<Microsoft.AspNetCore.Mvc.ModelBinding.IModelMetadataProvider>();
+        var count = 0;
+        foreach (var type in typeof(TranslatableMessages).Assembly.GetExportedTypes().Where(t => t.IsClass && !t.IsGenericTypeDefinition && t.Namespace?.StartsWith("MedyxHMS") == true))
+            foreach (var property in models.GetMetadataForProperties(type))
+                foreach (var rule in property.ValidatorMetadata.OfType<System.ComponentModel.DataAnnotations.ValidationAttribute>())
+                {
+                    Assert.False(string.IsNullOrWhiteSpace(rule.FormatErrorMessage("Name")), $"{type.Name}.{property.PropertyName}: {rule.GetType().Name}");
+                    count++;
+                }
+        Assert.True(count > 400, count.ToString());
     }
 }

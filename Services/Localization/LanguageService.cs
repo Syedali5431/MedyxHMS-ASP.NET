@@ -158,15 +158,17 @@ namespace MedyxHMS.Services.Localization
             foreach (var rule in context.ValidationMetadata.ValidatorMetadata.OfType<ValidationAttribute>())
             {
                 if (rule.ErrorMessage != null || rule.ErrorMessageResourceName != null) continue;
-                rule.ErrorMessage = rule switch
+                var text = rule switch
                 {
                     RequiredAttribute => "The {0} field is required.",
-                    StringLengthAttribute { MinimumLength: 0 } => "The field {0} must be a string with a maximum length of {1}.",
+                    StringLengthAttribute { MinimumLength: 0 } or MaxLengthAttribute => "The field {0} must be a string with a maximum length of {1}.",
                     RangeAttribute { MinimumIsExclusive: false, MaximumIsExclusive: false } => "The field {0} must be between {1} and {2}.",
                     EmailAddressAttribute => "The {0} field is not a valid e-mail address.",
                     PhoneAttribute => "The {0} field is not a valid phone number.",
                     _ => null
                 };
+                // Even an empty text would count as "set" and break the message of the rule.
+                if (text != null) rule.ErrorMessage = text;
             }
         }
     }
