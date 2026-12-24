@@ -44,6 +44,13 @@ Open **My Documents**, choose a category, enter a title, choose the file (PDF, J
 > url: /PatientPortal/Bills/Payments | for: Patient | keywords: payment status, payment not confirmed, paid twice, my online payments, receipt, payment failed, money was taken
 Open **Bills & Payments** and then **My online payments**. **Open** shows the state and the **Receipt (PDF)**. If a payment is not confirmed yet, click **Check again** and do not pay a second time. If it stays open, contact the billing desk.
 
+## How do I use the app on my phone?
+> url: /MyDevices | for: Patient | keywords: mobile app, phone, smartphone, android, app, lost phone, my devices
+1. Ask your hospital for the MedyxHMS app and whether it is switched on.
+2. Open the app, enter the address of the hospital and sign in as on this website.
+
+You see your appointments, released results, prescriptions, bills and notices, and you can ask for an appointment. Under **My devices** you see all signed-in phones. If you lose a phone, sign it out there. A new password signs out all of them.
+
 ## How do I join my video visit?
 > url: /PatientPortal/VideoVisits | for: Patient | keywords: video call, online appointment, telemedicine, see doctor online, join, waiting room, camera, virtual visit
 1. Open **Video Visits** and open your visit.

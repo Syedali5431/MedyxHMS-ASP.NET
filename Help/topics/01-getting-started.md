@@ -11,6 +11,28 @@ After five wrong passwords the account is locked for 5 minutes; after five wrong
 
 A password that is printed in the program's documents works only on the hospital's own network, and only once: you must choose a new one straight away. New passwords need at least 12 characters and must not contain your name. A sentence of several words is easy to remember and hard to guess.
 
+## How do I sign in with the account of my organisation?
+> url: /Account/Login | keywords: single sign-on, sso, microsoft account, work account, organisation account, entra, connect my account
+1. On the **Login** page click the button with the name of your organisation below the password form.
+2. Sign in there. You come back to MedyxHMS signed in.
+3. The first time, connect the two accounts: enter your MedyxHMS password once, or ask for a new account if you have none. An administrator must approve it.
+
+You can also connect or disconnect the account in **My Profile**. The button is shown only when the hospital has switched single sign-on on. The password of MedyxHMS keeps working.
+
+## How do I use MedyxHMS on my phone?
+> url: /MyDevices | keywords: mobile app, phone, smartphone, android, app on my phone
+1. Ask your hospital for the MedyxHMS app and whether it is switched on.
+2. Open the app, enter the address of the hospital, your user name and your password, and the code of your authenticator app if you use one.
+
+Staff see their appointments, tasks, patients, shifts and messages. The rights are the same as on the website. The phone keeps no patient data. After 15 minutes in the background the password is needed again.
+
+## I lost my phone. How do I sign it out?
+> url: /MyDevices | keywords: my devices, lost phone, stolen phone, sign out device, signed-in devices
+1. Click your name at the top, open **My Profile** and then **My devices**.
+2. Click **Sign out** in the line of the phone. It works at once.
+
+A new password signs out all phones and tablets.
+
 ## How do I sign out?
 > url: /Dashboard | keywords: logout, log out, sign out, leave, end session, leave the program
 Click **Logout** at the top right of any page. Always sign out on a shared computer.

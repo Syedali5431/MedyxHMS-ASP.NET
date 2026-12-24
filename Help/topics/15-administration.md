@@ -28,6 +28,28 @@ Open **Setup / Settings > Hospitals / Branches** and click **Add Hospital**. Ent
 > url: /SecuritySettings | keywords: backup, restore, database backup, disaster recovery, security settings, retention
 A SuperAdmin opens **Setup / Settings > Security & Backups**. The page shows the backups and the settings for them. Test regularly that a backup can be restored, and keep a copy outside the server. Also back up the folder `App_Data\keys` of the program, kept apart from the database copies: without it the stored two-step keys and the passwords of mail, SMS and payment services cannot be read.
 
+## How do I make backups automatically?
+> url: /SecuritySettings/Backups | keywords: scheduled backup, automatic backup, nightly backup, backup plan, backup failed, retention
+1. A SuperAdmin opens **Setup / Settings > Security & Backups** and then the page of the backups.
+2. Under **Schedule** choose daily or weekly, the time and how many days a backup is kept. Enter a folder if the uploaded files must be saved too. Click **Save schedule**.
+
+The newest three scheduled backups always stay, and backups made by hand are never deleted. When a backup fails or is missing, every SuperAdmin gets a notice. The folder `App_Data/keys` is not included: copy it separately.
+
+## How do I set up single sign-on?
+> url: /Integrations/SignOn | keywords: single sign-on, sso, openid connect, entra id, azure ad, adfs, keycloak, okta, identity provider, client secret
+1. Register MedyxHMS at the identity provider of your organisation. The two addresses it needs are at the bottom of the page.
+2. A SuperAdmin opens **Setup / Settings > Connections > Single sign-on**, enters the address of the provider, the client ID and the client secret, and clicks **Save** and **Test the connection**.
+3. Tick **Single sign-on is on** and save again.
+
+Each person connects the own account once. Roles and rights are given in MedyxHMS: a group of the provider only proposes a role for a new account, never an administrator role.
+
+## How do I switch on the mobile app?
+> url: /Integrations/Mobile | keywords: enable mobile app, allow phones, mobile settings, signed-in devices, sign out a user's phone
+1. An administrator opens **Setup / Settings > Connections > Mobile app**, ticks **The mobile app may be used** and saves.
+2. Phones must reach the address of MedyxHMS over https.
+
+The same page lists all signed-in devices. **Sign out** ends the session of a device at once, for example when somebody has lost a phone.
+
 ## How do I make two-step sign-in compulsory for all staff?
 > url: /SecuritySettings | keywords: two-step for everybody, mfa all staff, require mfa, compulsory two-step, authenticator for all users, force mfa
 A SuperAdmin opens **Setup / Settings > Security & Backups**, ticks **Require two-step login for all staff** and saves. Each person sets it up at the next sign-in. Test accounts are excused only inside the hospital's own network.
