@@ -25,12 +25,36 @@ namespace MedyxHMS.Services.Implementations
 
         public async Task<ConcurrentLoginDecision> TryRegisterLoginAsync(string userId, string activeRole, string sessionId, string? ipAddress, string? userAgent)
         {
+            // Other requests write the time of the last activity in the same rows. When the database ends one of two
+            // transactions that wait for each other, nothing was saved, and the sign-in is simply tried again.
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    return await RegisterLoginAsync(userId, activeRole, sessionId, ipAddress, userAgent);
+                }
+                catch (Exception ex) when (attempt < 4 && IsDeadlock(ex))
+                {
+                    foreach (var entry in _context.ChangeTracker.Entries<UserSession>().ToList()) entry.State = EntityState.Detached;
+                    await Task.Delay(attempt * Random.Shared.Next(30, 90));
+                }
+            }
+        }
+
+        private static bool IsDeadlock(Exception ex) => (ex as SqlException ?? ex.InnerException as SqlException)?.Number == 1205;
+
+        private async Task<ConcurrentLoginDecision> RegisterLoginAsync(string userId, string activeRole, string sessionId, string? ipAddress, string? userAgent)
+        {
             try
             {
                 var now = DateTime.UtcNow;
                 var cutoff = now.Subtract(IdleTimeout);
 
-                await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+                // One sign-in at a time counts and registers. Serializable reads followed by writes made people who signed in
+                // at the same moment deadlock each other; the queue keeps the count just as exact without that.
+                await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
+                await _context.Database.ExecuteSqlRawAsync(
+                    "DECLARE @r int; EXEC @r = sp_getapplock @Resource = N'MedyxHMS.SignIn', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 20000; IF @r < 0 THROW 50001, 'Sign-in is busy.', 1;");
 
                 // Expire stale sessions first so concurrent counting is always based on fresh server-side state.
                 var staleSessions = await _context.UserSessions

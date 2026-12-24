@@ -61,18 +61,13 @@ Open **Patient Charts > Orders**. **To authorise** lists orders that wait for a 
 | Button | On the page | What it does |
 |---|---|---|
 | **Open chart** | Medicine Round | Opens the entry. |
-| **Checked** | Medicine Round | Records your decision with your name and the time. |
 | **Labels** | Medication Chart | Opens a version for the printer. |
 | **Order medicine** | Medication Chart | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Print** | Wristband and Dose Labels | Opens a version for the printer. |
 
 ## 9. Important form fields
 
-**Medication Chart**
-
-| Field | Required | Kind |
-|---|---|---|
-| Reason for stopping | Yes | text |
+The pages of this module only have search and filter fields. None of them is required.
 
 ## 10. Example
 

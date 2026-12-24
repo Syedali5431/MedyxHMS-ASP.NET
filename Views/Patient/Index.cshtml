@@ -109,7 +109,7 @@
                 </div>
                 <div class="col-md-6">
                     <form method="get" class="d-flex">
-                        <input type="text" name="searchTerm" value="@Model.SearchTerm"
+                        <input aria-label="Search by name, email, phone, or patient ID" type="text" name="searchTerm" value="@Model.SearchTerm"
                                class="form-control" placeholder="Search by name, email, phone, or patient ID..."
                                autocomplete="off">
                         <button type="submit" class="btn btn-outline-primary ml-2">
@@ -212,6 +212,12 @@
                                         @patient.CreatedDate.ToString("MMM dd, yyyy")
                                     </td>
                                     <td>
+                                        @if (((HashSet<int>)ViewBag.Closed).Contains(patient.Id))
+                                        {
+                                            <span class="badge bg-secondary" title="Only the treating staff can open it"><i class="fas fa-lock" aria-hidden="true"></i> Confidential</span>
+                                        }
+                                        else
+                                        {
                                         <div class="btn-group" role="group">
                                             @if (await Nav.CanAccessAsync("/Patient/Details"))
                                             {
@@ -235,24 +241,21 @@
                                                 </a>
                                             }
                                         </div>
+                                        }
                                     </td>
                                 </tr>
                             }
                         </tbody>
                     </table>
                 </div>
+                <partial name="_Pager" model="(MedyxHMS.Extensions.PageInfo)ViewBag.Pager" />
             }
         </div>
     </div>
 </div>
 
-@section Styles {
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/datatables.net-bs5@1.13.11/css/dataTables.bootstrap5.min.css" integrity="sha384-0gIEQgzci/UNbFAKcuem1owTyJxmDMzkIka2STHeD8hUj1X9Ej3SxWafQclv7NCM" crossorigin="anonymous" />
-}
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/datatables.net@1.13.11/js/jquery.dataTables.min.js" integrity="sha384-xbKh5PcHqYD2znaTJ+mPamIq8ERw8yRfp72NI8CGRg51FffJAXidmePtdkmCjEh9" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs5@1.13.11/js/dataTables.bootstrap5.min.js" integrity="sha384-PgPBH0hy6DTJwu7pTf6bkRqPlf/+pjUBExpr/eIfzszlGYFlF9Wi9VTAJODPhgCO" crossorigin="anonymous"></script>
     <script>
         // Patient Charts
         new Chart(document.getElementById('patientStatusChart'), {
@@ -273,14 +276,5 @@
             options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
         });
 
-        // DataTable
-        $(document).ready(function() {
-            if ($.fn && $.fn.DataTable) {
-                $('#dataTable').DataTable({
-                    "pageLength": 25,
-                    "order": [[ 6, "desc" ]]
-                });
-            }
-        });
     </script>
 }

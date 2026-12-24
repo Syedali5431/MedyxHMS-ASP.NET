@@ -45,7 +45,7 @@ const isPublic = /^\/(App|Home|Site)\//;
   // ── As a patient: the whole staff side ──
   const patient = await signIn(browser, 'patient');
   await attempt('a patient opens none of the staff pages', async () => {
-    const wrong = [], fine = /^\/(App|Home|Site|Account|Chatbot|Notifications|License\/(Expired|FeatureLocked)|DownloadCenter\/Index|SystemManagement\/(ThemeStylesheet|SetTheme))(\/|$)/;
+    const wrong = [], fine = /^\/(App|Home|MyDevices|Site|Account|Chatbot|Notifications|License\/(Expired|FeatureLocked)|DownloadCenter\/Index|SystemManagement\/(ThemeStylesheet|SetTheme))(\/|$)/;
     for (const a of all) {
       if (a.open || fine.test(a.url) || a.url.startsWith('/PatientPortal')) continue;
       for (const url of [a.url, a.url + '/1']) { const r = await get(patient.request, url); if (r.status() === 200) wrong.push(url); }
@@ -73,7 +73,7 @@ const isPublic = /^\/(App|Home|Site)\//;
     try {
       for (const url of ['/Appointment?pageSize=500', '/Appointment/Calendar', `/Appointment/Details/${appointment}`, `/Patient/Details/${id}`, '/Patient', '/Dashboard', '/OPD', '/IPD', '/BedManagement', '/Billing', '/Emergency', '/Nursing']) {
         await visit(admin, url); await admin.waitForTimeout(400);
-        if (url.startsWith('/Appointment?')) for (const b of await admin.locator('[onclick*=confirmDelete]').all()) await b.evaluate(e => e.click());
+        if (url.startsWith('/Appointment?')) for (const b of await admin.locator('[data-call=confirmDelete]').all()) await b.evaluate(e => e.click());
         if (url.endsWith('Calendar')) await admin.evaluate(id => window.showAppointmentDetails?.(id), appointment);
         await admin.waitForTimeout(700);
         if (await admin.evaluate(() => window.hit)) throw new Error('the script ran on ' + url);
@@ -144,7 +144,14 @@ const isPublic = /^\/(App|Home|Site)\//;
   await attempt('the program does not tell its name, and scripts from elsewhere are checked', async () => {
     const r = await get(stranger.request, '/Account/Login'), h = r.headers(); if (h.server || h['x-powered-by']) throw new Error('server header');
     if (/unsafe-eval/.test(h['content-security-policy']) || !/object-src 'none'/.test(h['content-security-policy'])) throw new Error(h['content-security-policy']);
-    const bare = [...(await r.text()).matchAll(/<(?:script|link)[^>]+https:\/\/cdn[^>]+>/g)].map(m => m[0]).filter(t => !/integrity=/.test(t)); if (bare.length) throw new Error(bare[0]);
+    if (/script-src[^;]*unsafe-inline/.test(h['content-security-policy'])) throw new Error('inline scripts are allowed');
+    const outside = (await r.text()).match(/<(?:script|link)[^>]+(?:src|href)="https?:[^>]+>/); if (outside) throw new Error(outside[0]);
+  });
+  await attempt('a script or handler that gets into a page does not run', async () => {
+    const page = await stranger.newPage(); await page.goto(base + '/Account/Login');
+    await page.evaluate(() => { const s = document.createElement('script'); s.textContent = 'window.hacked = 1'; document.body.append(s); const d = document.createElement('div'); d.innerHTML = '<img src="/nothing.png" onerror="window.hacked = 2"><button id="x1" onclick="window.hacked = 3">x</button><button id="x2" data-call="eval" data-args="window.hacked = 4">x</button>'; document.body.append(d); document.getElementById('x1').click(); document.getElementById('x2').click(); });
+    await page.waitForTimeout(600); const hacked = await page.evaluate(() => window.hacked); await page.close(); if (hacked) throw new Error('ran: ' + hacked);
+    const numbers = new Set(); for (let i = 0; i < 3; i++) numbers.add((await get(stranger.request, '/Account/Login')).headers()['content-security-policy'].match(/nonce-([^']+)/)[1]); if (numbers.size !== 3) throw new Error('the number is repeated');
   });
 
   // ── The portal ──

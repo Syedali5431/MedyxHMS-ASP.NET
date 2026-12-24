@@ -11,6 +11,7 @@
             <h1 class="page-title">
                 <i class="fas fa-file-invoice-dollar text-primary"></i> Bills & Payments
             </h1>
+<p><a href="/PatientPortal/Bills/Payments">My online payments</a></p>
             <p class="text-muted">Manage your billing information and payments</p>
         </div>
         <div class="col-md-4 text-md-end">
@@ -32,8 +33,8 @@
     <div class="card-body">
         <form method="get" class="row align-items-end">
             <div class="col-md-4">
-                <label class="form-label">Filter By Status</label>
-                <select name="filter" class="form-select">
+                <label class="form-label" for="billsindex-filter-1">Filter By Status</label>
+                <select id="billsindex-filter-1" name="filter" class="form-select">
                     <option value="all" selected="@(Model.Filter == "all")">All Bills</option>
                     <option value="pending" selected="@(Model.Filter == "pending")">Pending</option>
                     <option value="paid" selected="@(Model.Filter == "paid")">Paid</option>
@@ -133,7 +134,7 @@
             @if (Model.TotalPages > 1)
             {
                 <nav aria-label="Page navigation" class="mt-4">
-                    <ul class="pagination justify-content-center">
+                    <ul class="pagination justify-content-center flex-wrap">
                         @if (Model.HasPreviousPage)
                         {
                             <li class="page-item">

@@ -125,14 +125,14 @@
                                         }
                                     </td>
                                     <td>
-                                        <a href="@Url.Action("ResultDetails", "Radiology", new { id = result.Id })" class="btn btn-sm btn-info">
+                                        <a aria-label="View" title="View" href="@Url.Action("ResultDetails", "Radiology", new { id = result.Id })" class="btn btn-sm btn-info">
                                             <i class="fas fa-eye"></i>
                                         </a>
-                                        <a href="@Url.Action("EditResult", "Radiology", new { id = result.Id })" class="btn btn-sm btn-warning">
+                                        <a aria-label="Edit" title="Edit" href="@Url.Action("EditResult", "Radiology", new { id = result.Id })" class="btn btn-sm btn-warning">
                                             <i class="fas fa-edit"></i>
                                         </a>
                                         <form asp-antiforgery="true" method="post" action="@Url.Action("DeleteResult", "Radiology", new { id = result.Id })" style="display:inline;">
-                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">
+                                            <button aria-label="Delete" title="Delete" type="submit" class="btn btn-sm btn-danger" data-confirm="Are you sure?">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </form>
@@ -143,19 +143,7 @@
                     </table>
                 </div>
 
-                @if ((int)ViewBag.TotalPages > 1)
-                {
-                    <nav aria-label="Page navigation">
-                        <ul class="pagination justify-content-center">
-                            @for (int i = 1; i <= (int)ViewBag.TotalPages; i++)
-                            {
-                                <li class="page-item @(i == (int)ViewBag.CurrentPage ? "active" : "")">
-                                    <a class="page-link" href="@Url.Action("Results", "Radiology", new { page = i, status = ViewBag.CurrentStatus })">@i</a>
-                                </li>
-                            }
-                        </ul>
-                    </nav>
-                }
+                <partial name="_Pager" model="new MedyxHMS.Extensions.PageInfo((int)ViewBag.CurrentPage, (int)ViewBag.PageSize, (int)ViewBag.TotalRecords)" />
             }
             else
             {

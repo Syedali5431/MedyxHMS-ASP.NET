@@ -47,7 +47,7 @@ namespace MedyxHMS.Controllers
                 terms = consentNeeded ? await _consent.GetConsentTermsAsync(_consent.CurrentVersion) : null,
                 external = !_model.IsLocal,
                 canEscalate = settings.EnableEscalation,
-                defaultLanguage = settings.EnableMultilingual ? settings.DefaultLanguage : "en",
+                defaultLanguage = settings.EnableMultilingual ? (MedyxHMS.Services.Localization.InterfaceTexts.Current.Code is var reader && reader != "en" ? reader : settings.DefaultLanguage) : "en",
                 languages = codes.Distinct().Select(c => new { code = c, name = LanguageName(c) }),
                 suggestions = consentNeeded ? Array.Empty<string>() : await _chatbot.SuggestAsync(User, path)
             });

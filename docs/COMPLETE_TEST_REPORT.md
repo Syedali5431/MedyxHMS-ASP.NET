@@ -1,5 +1,57 @@
 # MedyxHMS test report
 
+# Version 2.2, 24 December 2026
+
+Branch `feature/v2.2-completion`. Test copies with invented patients; the live system was not tested.
+
+**549 rule tests and 853 browser checks passed, 0 failed.** After the last change of the program each suite that touches it was run again.
+
+| Check | Result | Report |
+|---|---|---|
+| All suites with numbers | 0 failed | [Regression](testing/REGRESSION_TEST_REPORT.md) |
+| Every page, button and form per role | 11 roles, 3,083 page visits, 343 buttons pressed, 637 forms sent: no fault in the last run. At most 500 pages per role; the administrator and SuperAdmin reached this limit | [Pages](testing/PAGE_TEST_MATRIX.md), [modules](testing/MODULE_TEST_MATRIX.md) |
+| Empty, too long, wrong and negative values | 69 forms as every staff role: no error page, no double record | `inputs.js` |
+| Rights | No difference | [Roles](testing/ROLE_PERMISSION_TESTS.md), [security](security/SECURITY_TEST_REPORT.md) |
+| Clinical safety | Passed; approval open | [Report](testing/CLINICAL_SAFETY_TEST_REPORT.md) |
+| Sign-on, app, assistant | Passed | [Sign-on](testing/SSO_TEST_REPORT.md), [app](testing/MOBILE_TEST_REPORT.md), [assistant](testing/CHATBOT_TEST_REPORT.md) |
+| Payments, insurance | Passed with simulated partners | [Payments](finance/PAYMENT_VERIFICATION_REPORT.md), [insurance](finance/INSURANCE_VERIFICATION_REPORT.md) |
+| Restore | Passed | [Report](testing/RESTORE_TEST_REPORT.md) |
+| Load, accessibility | No error, no violation found | [Load](performance/LOAD_TEST_REPORT.md), [accessibility](accessibility/ACCESSIBILITY_VERIFICATION.md) |
+
+Faults found: 26, all repaired ([register](testing/DEFECT_REGISTER.md)).
+
+**Not tested:** real devices and partners, iOS and real phones, Firefox, Safari, screen readers, printers and scanners, many people over a real network, every report figure by hand. The acceptance tests by users ([UAT](testing/UAT.md), [SAT](testing/SAT.md)) were not carried out.
+
+# Version 2.1, 24 December 2026
+
+Branch `feature/v2.1-remaining-features`. Test copy of the database with invented patients; the live system was not tested.
+
+**431 rule tests and 706 browser checks passed, 0 failed**, after the last change of the program each suite that touches it was run again.
+
+| Check | Result |
+|---|---|
+| Rule tests (xUnit) | 431 passed |
+| Browser suites | 706 checks passed |
+| Every page as eleven roles, buttons pressed, forms sent | 3,363 page visits, 397 buttons, 728 forms, no fault left |
+| Every page and saving action against the rights of twelve kinds of visitor | No difference |
+| WCAG 2.2 A and AA with axe-core, 22 colour themes | No fault left |
+| Speed with 40,000 patients, 219 pages | None above one second; the first opening after a start took up to 1.4 s |
+| Database scripts and a new installation | 179 tables, 37 modules, no error |
+| Clean build of program and licence tool | 0 errors, 0 warnings |
+
+| Report | Content |
+|---|---|
+| [REGRESSION_TEST_REPORT.md](testing/REGRESSION_TEST_REPORT.md) | All suites with numbers, faults found and fixed, what was not tested |
+| [PAGE_TEST_MATRIX.md](testing/PAGE_TEST_MATRIX.md) | Every page and who opened it |
+| [MODULE_TEST_MATRIX.md](testing/MODULE_TEST_MATRIX.md) | Every module |
+| [ROLE_PERMISSION_TESTS.md](testing/ROLE_PERMISSION_TESTS.md) | Every role against every page and saving action |
+| [Medicine safety](testing/MEDICATION_SAFETY_TESTS.md), [FHIR](testing/FHIR_TEST_REPORT.md), [analysers and archive](testing/DIAGNOSTIC_INTEGRATION_TESTS.md), [video](testing/TELEMEDICINE_TEST_REPORT.md), [payments and claims](testing/PAYMENT_TEST_REPORT.md) | Tests of the new parts |
+| [Assistant](ai/CHATBOT_EVALUATION_REPORT.md), [security](security/SECURITY_AUDIT_REPORT.md), [performance](performance/PERFORMANCE_TEST_REPORT.md), [accessibility](accessibility/ACCESSIBILITY_REPORT.md) | Checks across the program |
+
+**Not tested:** real devices and partners, printers and scanners, Firefox, Safari, real phones, screen readers, all report figures by hand, many people over a real network. The acceptance tests by users ([UAT](testing/UAT.md), [SAT](testing/SAT.md)) were not carried out.
+
+# Version 2.0, 20 and 21 December 2026
+
 **Date:** 2026-12-20 · **Branch:** `feature/clinical-modules-and-local-ai`
 
 **247 rule tests and 392 browser checks passed, 0 failed, 0 skipped** on the final code of 2026-12-20.

@@ -240,7 +240,7 @@ namespace MedyxHMS.Services.Implementations
                     });
                     row.RelativeItem(2).AlignRight().Column(right =>
                     {
-                        right.Item().AlignRight().Text(doc.Title).FontSize(13).Bold().FontColor(Primary);
+                        right.Item().AlignRight().Text(MedyxHMS.Services.Localization.InterfaceTexts.ForFile(doc.Title)).FontSize(13).Bold().FontColor(Primary);
                         if (!string.IsNullOrWhiteSpace(doc.PeriodText)) right.Item().AlignRight().Text(doc.PeriodText).FontSize(9).SemiBold();
                         right.Item().AlignRight().Text(t =>
                         {
@@ -279,7 +279,7 @@ namespace MedyxHMS.Services.Implementations
                                 .BorderLeft(3).BorderColor(ToneColor(m.Tone))
                                 .PaddingVertical(5).PaddingHorizontal(7).Column(c =>
                                 {
-                                    c.Item().Text(m.Label.ToUpperInvariant()).FontSize(6.5f).SemiBold().FontColor(Muted).LetterSpacing(0.04f);
+                                    c.Item().Text(MedyxHMS.Services.Localization.InterfaceTexts.ForFile(m.Label).ToUpperInvariant()).FontSize(6.5f).SemiBold().FontColor(Muted).LetterSpacing(0.04f);
                                     c.Item().Text(doc.Format(m.Value, m.Kind)).FontSize(valueSize).Bold().FontColor(Primary);
                                 });
                         }
@@ -313,7 +313,7 @@ namespace MedyxHMS.Services.Implementations
             var total = chart.Values.Sum();
             container.Border(0.6f).BorderColor(RuleColor).Padding(8).Column(col =>
             {
-                col.Item().PaddingBottom(4).Text(chart.Title).FontSize(9.5f).Bold().FontColor(Primary);
+                col.Item().PaddingBottom(4).Text(MedyxHMS.Services.Localization.InterfaceTexts.ForFile(chart.Title)).FontSize(9.5f).Bold().FontColor(Primary);
                 var palette = new[] { "#2E75B6", "#1F9D74", "#E0A526", "#C0504D", "#7E57C2", "#26A69A", "#8D6E63", "#5C6BC0" };
                 for (var i = 0; i < chart.Labels.Count && i < chart.Values.Count && i < 15; i++)
                 {
@@ -344,7 +344,7 @@ namespace MedyxHMS.Services.Implementations
                 {
                     col.Item().PaddingBottom(3).Row(r =>
                     {
-                        r.RelativeItem().Text(section.Title).FontSize(10).Bold().FontColor(Primary);
+                        r.RelativeItem().Text(MedyxHMS.Services.Localization.InterfaceTexts.ForFile(section.Title)).FontSize(10).Bold().FontColor(Primary);
                         if (!section.Compact) r.AutoItem().AlignBottom().Text($"{section.Rows.Count} record(s)").FontSize(7).FontColor(Muted);
                     });
                 }
@@ -369,7 +369,7 @@ namespace MedyxHMS.Services.Implementations
                         foreach (var column in section.Columns)
                         {
                             var cell = header.Cell().Background(Primary).PaddingVertical(4).PaddingHorizontal(4);
-                            (column.IsNumeric ? cell.AlignRight() : cell).Text(column.Header).FontSize(7.5f).Bold().FontColor(HeaderText);
+                            (column.IsNumeric ? cell.AlignRight() : cell).Text(MedyxHMS.Services.Localization.InterfaceTexts.ForFile(column.Header)).FontSize(7.5f).Bold().FontColor(HeaderText);
                         }
                     });
 
@@ -466,7 +466,7 @@ namespace MedyxHMS.Services.Implementations
                 ws.AddPicture(logoStream).WithPlacement(ClosedXML.Excel.Drawings.XLPicturePlacement.FreeFloating).MoveTo(ws.Cell(1, 1), 4, 3).WithSize(64, 50);
             }
             r++;
-            TitleRow(doc.Title, 13, true, Primary);
+            TitleRow(MedyxHMS.Services.Localization.InterfaceTexts.ForFile(doc.Title), 13, true, Primary);
             var period = string.Join("   |   ", new[]
             {
                 doc.PeriodText,
@@ -486,7 +486,7 @@ namespace MedyxHMS.Services.Implementations
                     {
                         var m = doc.Metrics[i + k];
                         var labelCell = ws.Cell(r, 2 + k * 3);
-                        labelCell.Value = m.Label;
+                        labelCell.Value = MedyxHMS.Services.Localization.InterfaceTexts.ForFile(m.Label);
                         labelCell.Style.Font.FontColor = XLColor.FromHtml(Muted);
                         var valueCell = ws.Cell(r, 3 + k * 3);
                         SetCell(valueCell, m.Value, m.Kind, moneyFormat);
@@ -507,7 +507,7 @@ namespace MedyxHMS.Services.Implementations
                 if (!string.IsNullOrWhiteSpace(section.Title))
                 {
                     var t = ws.Cell(r, 1);
-                    t.Value = section.Title;
+                    t.Value = MedyxHMS.Services.Localization.InterfaceTexts.ForFile(section.Title);
                     t.Style.Font.Bold = true;
                     t.Style.Font.FontSize = 11;
                     t.Style.Font.FontColor = XLColor.FromHtml(Primary);
@@ -518,7 +518,7 @@ namespace MedyxHMS.Services.Implementations
                 ws.Cell(r, 1).Value = "#";
                 for (var c = 0; c < section.Columns.Count; c++)
                 {
-                    ws.Cell(r, c + 2).Value = section.Columns[c].Header;
+                    ws.Cell(r, c + 2).Value = MedyxHMS.Services.Localization.InterfaceTexts.ForFile(section.Columns[c].Header);
                     if (!section.Columns[c].IsNumeric) ws.Cell(r, c + 2).Style.Alignment.Indent = 1;
                 }
                 var header = ws.Range(r, 1, r, section.Columns.Count + 1);

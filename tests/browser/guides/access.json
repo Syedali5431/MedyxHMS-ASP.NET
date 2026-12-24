@@ -25,8 +25,16 @@
    "url": "/DecisionSupport/Rules"
   },
   {
+   "menu": "Patient Charts > Medicine Reference",
+   "url": "/MedicineReference"
+  },
+  {
    "menu": "Patient Charts > Emergency Access Review",
    "url": "/ClinicalChart/AccessReview"
+  },
+  {
+   "menu": "Patient Charts > Languages",
+   "url": "/Languages"
   },
   {
    "menu": "Emergency > Emergency Board",
@@ -41,7 +49,7 @@
    "url": "/Emergency/Report"
   },
   {
-   "menu": "Emergency > Triage Categories",
+   "menu": "Emergency > Triage Scale",
    "url": "/Emergency/Categories"
   },
   {
@@ -65,6 +73,10 @@
    "url": "/LabQuality"
   },
   {
+   "menu": "Laboratory Quality > Analysers",
+   "url": "/LabDevices"
+  },
+  {
    "menu": "Imaging Worklist > Imaging Worklist",
    "url": "/Imaging"
   },
@@ -79,6 +91,18 @@
   {
    "menu": "Infection and Quality > Quality Indicators",
    "url": "/InfectionControl/Indicators"
+  },
+  {
+   "menu": "Appointments > All Appointments",
+   "url": "/Appointment"
+  },
+  {
+   "menu": "Appointments > Calendar",
+   "url": "/Appointment/Calendar"
+  },
+  {
+   "menu": "Appointments > Schedule New",
+   "url": "/Appointment/Create"
   },
   {
    "menu": "OPD > OPD Visits",
@@ -189,8 +213,16 @@
    "url": "/Claims"
   },
   {
+   "menu": "Insurance Claims > Files for Insurers",
+   "url": "/Claims/Exchange"
+  },
+  {
    "menu": "Billing > Bills",
    "url": "/Billing"
+  },
+  {
+   "menu": "Billing > Online Payments",
+   "url": "/Billing/OnlinePayments"
   },
   {
    "menu": "Billing > New Bill",
@@ -217,6 +249,14 @@
    "url": "/Referral/Create"
   },
   {
+   "menu": "Patients > Patient List",
+   "url": "/Patient"
+  },
+  {
+   "menu": "Patients > Add Patient",
+   "url": "/Patient/Create"
+  },
+  {
    "menu": "Birth / Death > Birth Records",
    "url": "/BirthDeath"
   },
@@ -231,6 +271,10 @@
   {
    "menu": "Birth / Death > New Death",
    "url": "/BirthDeath/CreateDeath"
+  },
+  {
+   "menu": "Human Resource > Staff",
+   "url": "/Staff"
   },
   {
    "menu": "Human Resource > Attendance",
@@ -625,6 +669,10 @@
    "url": "/Audit"
   },
   {
+   "menu": "User Actions",
+   "url": "/Audit/UserActions"
+  },
+  {
    "menu": "Setup / Settings > App Config",
    "url": "/PublicSiteAdmin/Settings"
   },
@@ -643,6 +691,14 @@
   {
    "menu": "Setup / Settings > Privacy",
    "url": "/Privacy"
+  },
+  {
+   "menu": "Setup / Settings > Connections",
+   "url": "/Integrations"
+  },
+  {
+   "menu": "Setup / Settings > Languages",
+   "url": "/Languages"
   },
   {
    "menu": "Setup / Settings > Accounts Approval",
@@ -747,8 +803,16 @@
    "url": "/DecisionSupport/Rules"
   },
   {
+   "menu": "Patient Charts > Medicine Reference",
+   "url": "/MedicineReference"
+  },
+  {
    "menu": "Patient Charts > Emergency Access Review",
    "url": "/ClinicalChart/AccessReview"
+  },
+  {
+   "menu": "Patient Charts > Languages",
+   "url": "/Languages"
   },
   {
    "menu": "Emergency > Emergency Board",
@@ -763,7 +827,7 @@
    "url": "/Emergency/Report"
   },
   {
-   "menu": "Emergency > Triage Categories",
+   "menu": "Emergency > Triage Scale",
    "url": "/Emergency/Categories"
   },
   {
@@ -785,6 +849,10 @@
   {
    "menu": "Laboratory Quality > Quality Control and Import",
    "url": "/LabQuality"
+  },
+  {
+   "menu": "Laboratory Quality > Analysers",
+   "url": "/LabDevices"
   },
   {
    "menu": "Imaging Worklist > Imaging Worklist",
@@ -923,8 +991,16 @@
    "url": "/Claims"
   },
   {
+   "menu": "Insurance Claims > Files for Insurers",
+   "url": "/Claims/Exchange"
+  },
+  {
    "menu": "Billing > Bills",
    "url": "/Billing"
+  },
+  {
+   "menu": "Billing > Online Payments",
+   "url": "/Billing/OnlinePayments"
   },
   {
    "menu": "Billing > New Bill",
@@ -1387,6 +1463,14 @@
    "url": "/Privacy"
   },
   {
+   "menu": "Setup / Settings > Connections",
+   "url": "/Integrations"
+  },
+  {
+   "menu": "Setup / Settings > Languages",
+   "url": "/Languages"
+  },
+  {
    "menu": "Setup / Settings > Accounts Approval",
    "url": "/AccountsApproval"
   },
@@ -1477,6 +1561,14 @@
    "url": "/DecisionSupport/Rules"
   },
   {
+   "menu": "Patient Charts > Medicine Reference",
+   "url": "/MedicineReference"
+  },
+  {
+   "menu": "Patient Charts > Languages",
+   "url": "/Languages"
+  },
+  {
    "menu": "Emergency > Emergency Board",
    "url": "/Emergency"
   },
@@ -1487,6 +1579,10 @@
   {
    "menu": "Emergency > Visits and Report",
    "url": "/Emergency/Report"
+  },
+  {
+   "menu": "Emergency > Triage Scale",
+   "url": "/Emergency/Categories"
   },
   {
    "menu": "Nursing > Ward Nursing",
@@ -2145,6 +2241,10 @@
    "url": "/Claims"
   },
   {
+   "menu": "Insurance Claims > Files for Insurers",
+   "url": "/Claims/Exchange"
+  },
+  {
    "menu": "Billing > Bills",
    "url": "/Billing"
   },
@@ -2347,8 +2447,16 @@
    "url": "/Claims"
   },
   {
+   "menu": "Insurance Claims > Files for Insurers",
+   "url": "/Claims/Exchange"
+  },
+  {
    "menu": "Billing > Bills",
    "url": "/Billing"
+  },
+  {
+   "menu": "Billing > Online Payments",
+   "url": "/Billing/OnlinePayments"
   },
   {
    "menu": "Billing > New Bill",
@@ -2471,18 +2579,6 @@
    "url": "/Report?reportKey=R5"
   },
   {
-   "menu": "Reports > R8 - OPD Discharged Patient Report",
-   "url": "/Report?reportKey=R8"
-  },
-  {
-   "menu": "Reports > R9 - IPD Discharged Patient Report",
-   "url": "/Report?reportKey=R9"
-  },
-  {
-   "menu": "Reports > R14 - Operation Theatre (OT) Report",
-   "url": "/Report?reportKey=R14"
-  },
-  {
    "menu": "Reports > R18 - Live Consultation Report",
    "url": "/Report?reportKey=R18"
   },
@@ -2497,14 +2593,6 @@
   {
    "menu": "Reports > R40 - Referral Report",
    "url": "/Report?reportKey=R40"
-  },
-  {
-   "menu": "Reports > R12 - Pathology Patient Report",
-   "url": "/Report?reportKey=R12"
-  },
-  {
-   "menu": "Reports > R13 - Radiology Patient Report",
-   "url": "/Report?reportKey=R13"
   },
   {
    "menu": "Reports > R10 - Pharmacy Balance Report",
@@ -2567,18 +2655,6 @@
    "url": "/Report?reportKey=R25"
   },
   {
-   "menu": "Reports > R31 - User Log Report",
-   "url": "/Report?reportKey=R31"
-  },
-  {
-   "menu": "Reports > R32 - Patient Login Credential Report",
-   "url": "/Report?reportKey=R32"
-  },
-  {
-   "menu": "Reports > R33 - Email / SMS Log Report",
-   "url": "/Report?reportKey=R33"
-  },
-  {
    "menu": "Reports > R37 - Audit Trail Report",
    "url": "/Report?reportKey=R37"
   },
@@ -2633,14 +2709,6 @@
   {
    "menu": "Download Center > Files",
    "url": "/DownloadCenter"
-  },
-  {
-   "menu": "Live Consultation > Sessions",
-   "url": "/LiveConsultation"
-  },
-  {
-   "menu": "Live Consultation > Schedule",
-   "url": "/LiveConsultation/Schedule"
   },
   {
    "menu": "Bed Management > Bed Overview",
@@ -2703,6 +2771,10 @@
   {
    "menu": "Patient Charts > Alert Rules",
    "url": "/DecisionSupport/Rules"
+  },
+  {
+   "menu": "Patient Charts > Medicine Reference",
+   "url": "/MedicineReference"
   },
   {
    "menu": "Nursing > Medicine Round",
@@ -2833,14 +2905,6 @@
    "url": "/DownloadCenter"
   },
   {
-   "menu": "Live Consultation > Sessions",
-   "url": "/LiveConsultation"
-  },
-  {
-   "menu": "Live Consultation > Schedule",
-   "url": "/LiveConsultation/Schedule"
-  },
-  {
    "menu": "Bed Management > Bed Overview",
    "url": "/BedManagement"
   },
@@ -2901,6 +2965,10 @@
   {
    "menu": "Laboratory Quality > Quality Control and Import",
    "url": "/LabQuality"
+  },
+  {
+   "menu": "Laboratory Quality > Analysers",
+   "url": "/LabDevices"
   },
   {
    "menu": "Infection and Quality > Infection Control",
@@ -3027,14 +3095,6 @@
    "url": "/DownloadCenter"
   },
   {
-   "menu": "Live Consultation > Sessions",
-   "url": "/LiveConsultation"
-  },
-  {
-   "menu": "Live Consultation > Schedule",
-   "url": "/LiveConsultation/Schedule"
-  },
-  {
    "menu": "Bed Management > Bed Overview",
    "url": "/BedManagement"
   },
@@ -3095,6 +3155,10 @@
   {
    "menu": "Laboratory Quality > Quality Control and Import",
    "url": "/LabQuality"
+  },
+  {
+   "menu": "Laboratory Quality > Analysers",
+   "url": "/LabDevices"
   },
   {
    "menu": "Infection and Quality > Infection Control",
@@ -3207,14 +3271,6 @@
   {
    "menu": "Download Center > Files",
    "url": "/DownloadCenter"
-  },
-  {
-   "menu": "Live Consultation > Sessions",
-   "url": "/LiveConsultation"
-  },
-  {
-   "menu": "Live Consultation > Schedule",
-   "url": "/LiveConsultation/Schedule"
   },
   {
    "menu": "Quality & Compliance > Report Incident",
@@ -3389,14 +3445,6 @@
   {
    "menu": "Download Center > Files",
    "url": "/DownloadCenter"
-  },
-  {
-   "menu": "Live Consultation > Sessions",
-   "url": "/LiveConsultation"
-  },
-  {
-   "menu": "Live Consultation > Schedule",
-   "url": "/LiveConsultation/Schedule"
   },
   {
    "menu": "Bed Management > Bed Overview",

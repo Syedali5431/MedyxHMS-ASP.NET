@@ -105,7 +105,7 @@
                 <div class="card-body small">
                     <p class="mb-1">Entries: <strong>@Model.AuditLogCount</strong>@(Model.OldestAuditLog.HasValue ? $" (oldest {Model.OldestAuditLog.Value:dd-MMM-yyyy})" : string.Empty)</p>
                     <p class="mb-2">Last retention run: @(string.IsNullOrEmpty(Model.LastAuditPurge) ? "not run yet" : Model.LastAuditPurge)</p>
-                    <form asp-action="PurgeAuditLogs" method="post" onsubmit="return confirm('Delete audit logs older than the retention period now?');">
+                    <form asp-action="PurgeAuditLogs" method="post" data-confirm="Delete audit logs older than the retention period now?">
                         @Html.AntiForgeryToken()
                         <button type="submit" class="btn btn-outline-danger btn-sm" @(Model.Policy.AuditLogRetentionDays <= 0 ? "disabled" : "")>Apply retention now</button>
                     </form>

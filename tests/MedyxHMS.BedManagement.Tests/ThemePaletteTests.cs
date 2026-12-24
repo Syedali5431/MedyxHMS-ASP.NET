@@ -52,6 +52,16 @@ public class ThemePaletteTests
         Assert.DoesNotContain(".table-light", ThemePalette.BuildAdditions(File.ReadAllText(Path.Combine(root, "wwwroot", "css", "themes", "sunflower.css")), darkRules));
     }
 
+    // Bootstrap 5 ignores the attributes of version 4: a Close or Cancel button with them does nothing.
+    [Fact]
+    public void Pages_UseNoAttributesOfBootstrap4()
+    {
+        var old = new System.Text.RegularExpressions.Regex("\\sdata-(dismiss|toggle|parent)=");
+        var pages = new[] { "Views", "Areas" }.Select(d => Path.Combine(RepositoryRoot(), d)).Where(Directory.Exists)
+            .SelectMany(d => Directory.GetFiles(d, "*.cshtml", SearchOption.AllDirectories));
+        Assert.Empty(pages.Where(p => old.IsMatch(File.ReadAllText(p))).Select(Path.GetFileName));
+    }
+
     private static string RepositoryRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

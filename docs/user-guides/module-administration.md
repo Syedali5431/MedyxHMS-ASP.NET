@@ -29,6 +29,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 | Security & Backups | Setup / Settings > Security & Backups | SuperAdmin |
 | Privacy | Setup / Settings > Privacy | SuperAdmin, Admin |
 | License Management | Setup / Settings > License | SuperAdmin |
+| Languages | Patient Charts > Languages | SuperAdmin, Admin, Doctor |
 
 ## 4. Required permissions
 
@@ -49,6 +50,8 @@ These roles have the pages in their menu. Your hospital can give one person seve
 ## 6. The main screen
 
 - **Setup / Settings** holds hospitals, printers, accounts and passwords. SuperAdmins also see modules, security, backups and licence.
+- **Connections** holds the interfaces: other programs (FHIR), image archive, video, single sign-on and the mobile app.
+- **Languages** offers the interface in Spanish, French and Arabic.
 - **Audit Logs** and **User Actions** show who did what.
 
 ## 7. Step by step
@@ -81,6 +84,28 @@ Open **Setup / Settings > Hospitals / Branches** and click **Add Hospital**. Ent
 
 A SuperAdmin opens **Setup / Settings > Security & Backups**. The page shows the backups and the settings for them. Test regularly that a backup can be restored, and keep a copy outside the server. Also back up the folder `App_Data\keys` of the program, kept apart from the database copies: without it the stored two-step keys and the passwords of mail, SMS and payment services cannot be read.
 
+### How do I make backups automatically?
+
+1. A SuperAdmin opens **Setup / Settings > Security & Backups** and then the page of the backups.
+2. Under **Schedule** choose daily or weekly, the time and how many days a backup is kept. Enter a folder if the uploaded files must be saved too. Click **Save schedule**.
+
+The newest three scheduled backups always stay, and backups made by hand are never deleted. When a backup fails or is missing, every SuperAdmin gets a notice. The folder `App_Data/keys` is not included: copy it separately.
+
+### How do I set up single sign-on?
+
+1. Register MedyxHMS at the identity provider of your organisation. The two addresses it needs are at the bottom of the page.
+2. A SuperAdmin opens **Setup / Settings > Connections > Single sign-on**, enters the address of the provider, the client ID and the client secret, and clicks **Save** and **Test the connection**.
+3. Tick **Single sign-on is on** and save again.
+
+Each person connects the own account once. Roles and rights are given in MedyxHMS: a group of the provider only proposes a role for a new account, never an administrator role.
+
+### How do I switch on the mobile app?
+
+1. An administrator opens **Setup / Settings > Connections > Mobile app**, ticks **The mobile app may be used** and saves.
+2. Phones must reach the address of MedyxHMS over https.
+
+The same page lists all signed-in devices. **Sign out** ends the session of a device at once, for example when somebody has lost a phone.
+
 ### How do I make two-step sign-in compulsory for all staff?
 
 A SuperAdmin opens **Setup / Settings > Security & Backups**, ticks **Require two-step login for all staff** and saves. Each person sets it up at the next sign-in. Test accounts are excused only inside the hospital's own network.
@@ -112,6 +137,22 @@ Open **Website CMS**. **Pages** edits pages, **Notices** edits news, **Menu** th
 
 Open **Chatbot Admin**. **Settings** chooses the model and limits and can rebuild the help index. **Analytics** shows numbers and the questions that had no answer. **Escalations** lists requests for a person to help.
 
+### How do I offer the pages in other languages?
+
+1. Open **Setup / Settings** > **Languages**.
+2. Tick the languages people may choose, and select the standard language.
+3. Press **Save**. A language list appears at the top of every page.
+
+The translations were made by a computer. Let somebody who speaks the language read the pages before you offer it. The clinical words stay in English until a doctor has approved them.
+
+### How do I approve the clinical words of a language?
+
+1. As a doctor, open **Patient Charts** > **Languages** and press **Read the words** next to the language.
+2. Compare every line with the English word.
+3. Tick the confirmation, add a note if needed and press **Approve**.
+
+From then on the words are shown on all pages in this language. When one word changes in a new version, all clinical words return to English until they are approved again. A doctor or an administrator can press **Withdraw the approval** at any time.
+
 ### How do I reset another user's password?
 
 1. Open **Setup / Settings > Password Mgmt**.
@@ -122,6 +163,23 @@ Open **Chatbot Admin**. **Settings** chooses the model and limits and can rebuil
 ### How do I approve a new account?
 
 Open **Setup / Settings > Accounts Approval**. Check who the person is, then approve the request. To reject it you must enter a reason.
+
+### How do I set up the image archive (PACS)?
+
+Open **Connections** and then the image archive. Tick **Connected**, enter the **DICOMweb address**, the **Viewer address** and the sign-in, and click **Save**. **Test the connection** shows whether the archive answers.
+
+### How do I give another program access with FHIR?
+
+1. Open **Connections > FHIR**.
+2. Enter the name of the program, the hospital, how long the access is valid, the purpose and the responsible person.
+3. Tick only the data the program needs and click **Create access**.
+4. Copy the secret at once: it is shown only one time.
+
+**Switch off** ends an access immediately. Every request of a program is recorded.
+
+### How do I set up video consultations?
+
+Open **Connections > Video consultations**. Enter how many minutes before and after the visit the room is open, and the **TURN server** with its secret if people connect from outside the hospital's network. Click **Save**.
 
 ## 8. Important buttons
 
@@ -142,10 +200,10 @@ Open **Setup / Settings > Accounts Approval**. Check who the person is, then app
 | **CSV** | Audit Logs | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
 | **Apply** | Audit Logs | Shows only the rows that match your choice. Nothing is changed. |
 | **Reset** | Audit Logs | Removes the filters and shows everything again. |
+| **View** | Audit Logs | Opens the entry. |
 | **Export CSV** | CMS Pages | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
 | **Export PDF** | CMS Pages | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
 | **Clear** | CMS Pages | Removes the filters and shows everything again. |
-| **View** | CMS Pages | Opens the entry. |
 | **Delete** | CMS Pages | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
 | **Back** | Record a data breach | Leaves the page without saving. |
 | **Save Verification Key** | License Management | Saves this step with your name and the time. |
@@ -203,6 +261,27 @@ Open **Setup / Settings > Accounts Approval**. Check who the person is, then app
 | Verification Key | No | text |
 | Public Key File (.json) (Optional for key rotation) | No | file |
 
+**FHIR Access**
+
+| Field | Required | Kind |
+|---|---|---|
+| Name of the program | Yes | text |
+| Valid until | Yes | date |
+| Purpose and responsible person | Yes | text |
+| Hospital | No | choose from a list |
+| Patient | No | tick box |
+| Practitioner | No | tick box |
+| Organization | No | tick box |
+| Encounter | No | tick box |
+| Appointment | No | tick box |
+| Observation | No | tick box |
+| Condition | No | tick box |
+| AllergyIntolerance | No | tick box |
+| MedicationRequest | No | tick box |
+| MedicationAdministration | No | tick box |
+
+The form has 4 more optional or less used fields.
+
 ## 10. Example
 
 1. Someone asks for access to a second hospital.
@@ -237,6 +316,30 @@ All pictures come from the running application with invented patients.
 
 *Security settings, with two-step sign-in for all staff. Page `/SecuritySettings`, signed in as SuperAdmin.*
 
+![Backups](../screenshots/database-backups.png)
+
+*Backups. Page `/SecuritySettings/Backups`, signed in as SuperAdmin.*
+
+![Settings for single sign-on](../screenshots/connections-single-sign-on.png)
+
+*Settings for single sign-on. Page `/Integrations/SignOn`, signed in as SuperAdmin.*
+
+![The sign-in page with the button of the organisation](../screenshots/sign-in-single-sign-on.png)
+
+*The sign-in page with the button of the organisation. Page `/Account/Login`, signed in as visitor.*
+
+![Settings for the mobile app and signed-in devices](../screenshots/connections-mobile.png)
+
+*Settings for the mobile app and signed-in devices. Page `/Integrations/Mobile`, signed in as Admin.*
+
+![Which languages the hospital offers](../screenshots/languages.png)
+
+*Which languages the hospital offers. Page `/Languages`, signed in as Admin.*
+
+![The words of a language and their approval](../screenshots/language-words.png)
+
+*The words of a language and their approval. Page `/Languages/Words/es`, signed in as Doctor.*
+
 ![Privacy requests of patients and the data-breach register](../screenshots/privacy-requests.png)
 
 *Privacy requests of patients and the data-breach register. Page `/Privacy`, signed in as Admin.*
@@ -265,6 +368,18 @@ All pictures come from the running application with invented patients.
 
 *Pages of the public website. Page `/Cms`, signed in as Admin.*
 
+![Programs that may read data with FHIR](../screenshots/connections-fhir.png)
+
+*Programs that may read data with FHIR. Page `/Integrations/Fhir`, signed in as Admin.*
+
+![Connection to the image archive](../screenshots/connections-pacs.png)
+
+*Connection to the image archive. Page `/Integrations/Pacs`, signed in as Admin.*
+
+![Settings for video consultations](../screenshots/connections-video.png)
+
+*Settings for video consultations. Page `/Integrations/Telemedicine`, signed in as Admin.*
+
 ## 12. Common errors
 
 | Message or problem | What to do |
@@ -281,6 +396,10 @@ All pictures come from the running application with invented patients.
 
 ## 14. Frequently asked questions
 
+**What happens when I approve a request for an account?**
+
+The person can sign in with the role asked for and appears in the staff list. Complete department and salary there.
+
 **What works when the licence has expired?**
 
 Everything needed to care for patients. Administrative pages are closed until it is renewed.
@@ -293,9 +412,21 @@ Yes, administrators must, and all staff when the hospital requires it.
 
 Within 30 days. The list shows the date.
 
+**Can the system make backups by itself?**
+
+Yes: **Security & Backups > Backups > Schedule**. A failed or missing backup is reported to every SuperAdmin.
+
+**Does single sign-on give people their rights?**
+
+No. Roles are given in MedyxHMS only.
+
+**May we switch on another language at once?**
+
+Have the words read first. They were translated by a computer. Clinical words stay English until a doctor approves them.
+
 **What must be backed up?**
 
-The database and the folder App_Data\keys, kept apart. Without the keys, two-step keys and service passwords must be set up again.
+The database, the uploaded files and the folder App_Data\keys, the keys kept apart. Without the keys, two-step keys and service passwords must be set up again.
 
 > **Safety:** Restore a backup on a test server regularly. A backup that was never restored is not a backup.
 

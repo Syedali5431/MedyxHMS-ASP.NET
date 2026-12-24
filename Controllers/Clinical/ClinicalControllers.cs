@@ -70,7 +70,7 @@ namespace MedyxHMS.Controllers
             if (term.Length < 2) return Json(Array.Empty<object>());
             var found = await _db.Patients.AsNoTracking()
                 .Where(p => p.IsActive && ((p.FirstName + " " + p.LastName).Contains(term) || p.PatientId.Contains(term) || p.Phone.Contains(term)))
-                .OrderBy(p => p.FirstName).ThenBy(p => p.LastName).Take(15)
+                .OrderBy(p => p.PatientId == term ? 0 : p.PatientId.StartsWith(term) ? 1 : 2).ThenBy(p => p.FirstName).ThenBy(p => p.LastName).Take(15) // the exact number first
                 .Select(p => new { p.Id, p.PatientId, p.FirstName, p.LastName, p.DateOfBirth, p.Gender }).ToListAsync();
             return Json(found.Select(p => new { id = p.Id, text = $"{p.FirstName} {p.LastName}", detail = $"{p.PatientId} · {p.DateOfBirth:dd-MMM-yyyy} · {p.Gender}" }));
         }
@@ -118,8 +118,14 @@ namespace MedyxHMS.Controllers
             Do(() => _chart.SetRestrictionAsync(patientId, restrict, reason), restrict ? "The chart is now confidential." : "The chart is open to clinical staff again.");
 
         [HttpPost]
-        public Task<IActionResult> AddAllergy(int patientId, string? substance, string? allergyType, string? reaction, string? severity) =>
-            Do(() => _chart.AddAllergyAsync(patientId, substance, allergyType, reaction, severity), "Allergy recorded.");
+        public Task<IActionResult> AddAllergy(int patientId, string? substance, string? allergyType, string? reaction, string? severity, string? responsible, bool fromRegistration) =>
+            Do(() => _chart.AddAllergyAsync(patientId, substance, allergyType, reaction, severity, responsible, fromRegistration), "Allergy recorded.");
+
+        [HttpPost]
+        public Task<IActionResult> UpdateAllergy(int id, string? reaction, string? severity) => Do(() => _chart.UpdateAllergyAsync(id, reaction, severity), "Allergy changed. It needs to be verified again.");
+
+        [HttpPost]
+        public Task<IActionResult> VerifyAllergy(int id, string? status, string? basis) => Do(() => _chart.VerifyAllergyAsync(id, status, basis), "Verification saved.");
 
         [HttpPost]
         public Task<IActionResult> AllergyStatus(int id, string? status, string? reason) => Do(() => _chart.SetAllergyStatusAsync(id, status, reason), "Allergy updated.");
@@ -380,7 +386,12 @@ namespace MedyxHMS.Controllers
     public class DecisionSupportController : ClinicalController
     {
         private readonly DecisionSupportService _support;
-        public DecisionSupportController(DecisionSupportService support) => _support = support;
+        private readonly RuleGovernanceService _rules;
+        public DecisionSupportController(DecisionSupportService support, RuleGovernanceService rules)
+        {
+            _support = support;
+            _rules = rules;
+        }
 
         [HttpGet]
         public async Task<IActionResult> Index(bool answered = false)
@@ -397,18 +408,131 @@ namespace MedyxHMS.Controllers
         [HttpGet]
         public async Task<IActionResult> Rules()
         {
-            ViewBag.LabTests = await Db.LabTests.AsNoTracking().Where(t => t.IsActive).OrderBy(t => t.TestName).ToListAsync();
+            ViewBag.LabTests = await LabTestsAsync();
+            ViewBag.Versions = (await Db.ClinicalRuleVersions.AsNoTracking().ToListAsync()).ToLookup(v => v.ClinicalRuleId);
+            ViewBag.Reference = await Db.MedicineReferenceSets.AsNoTracking().Where(s => s.Status == MedicineReferenceSet.Active).OrderBy(s => s.Name).ToListAsync();
             return View(await Db.ClinicalRules.AsNoTracking().Include(r => r.LabTest).OrderByDescending(r => r.IsActive).ThenBy(r => r.RuleType).ThenBy(r => r.Name).ToListAsync());
         }
 
-        [HttpPost, Authorize(Roles = "SuperAdmin,Admin,Doctor")]
-        public Task<IActionResult> AddRule([Bind("RuleType,Name,TermA,TermB,LabTestId,LowLimit,HighLimit,Severity,Message,SourceReference")] ClinicalRule rule) =>
-            Do(() => _support.AddRuleAsync(rule), "Rule saved. It takes effect after another doctor has validated it.");
+        private Task<List<LabTest>> LabTestsAsync() => Db.LabTests.AsNoTracking().Where(t => t.IsActive).OrderBy(t => t.TestName).ToListAsync();
+
+        /// <summary>One rule with its versions, tests and history.</summary>
+        [HttpGet]
+        public async Task<IActionResult> Rule(int id)
+        {
+            var rule = await Db.ClinicalRules.AsNoTracking().Include(r => r.LabTest).FirstOrDefaultAsync(r => r.Id == id);
+            if (rule == null) return NotFound();
+            ViewBag.LabTests = await LabTestsAsync();
+            ViewBag.Versions = await Db.ClinicalRuleVersions.AsNoTracking().Include(v => v.Tests).Where(v => v.ClinicalRuleId == id).OrderByDescending(v => v.VersionNumber).ToListAsync();
+            ViewBag.Events = await Db.ClinicalRuleEvents.AsNoTracking().Where(e => e.ClinicalRuleId == id).OrderByDescending(e => e.Id).Take(200).ToListAsync();
+            return View(rule);
+        }
+
+        private const string RuleFields = "RuleType,Name,TermA,TermB,LabTestId,LowLimit,HighLimit,Severity,Message,SourceReference";
+        private const string RuleEditors = "SuperAdmin,Admin,Doctor";
+
+        [HttpPost, Authorize(Roles = RuleEditors)]
+        public async Task<IActionResult> AddRule([Bind(RuleFields)] ClinicalRule rule)
+        {
+            var added = await _rules.AddAsync(rule);
+            TempData["SuccessMessage"] = "Rule saved as a draft. Test it below. It takes effect after another doctor has approved it.";
+            return RedirectToAction(nameof(Rule), new { id = added.Id });
+        }
+
+        [HttpPost, Authorize(Roles = RuleEditors)]
+        public Task<IActionResult> AddVersion(int id, [Bind(RuleFields)] ClinicalRule rule, string? reason) => Do(() => _rules.AddVersionAsync(id, rule, reason), "New version saved as a draft.");
+
+        [HttpPost, Authorize(Roles = RuleEditors)]
+        public async Task<IActionResult> TestRule(int versionId, string? scenario, string? ordered, string? current, decimal? value, bool expectAlert)
+        {
+            var passed = await _rules.RunTestAsync(versionId, scenario, ordered, current, value, expectAlert);
+            TempData[passed ? "SuccessMessage" : "ErrorMessage"] = passed ? "Test passed: the rule answered as expected." : "Test failed: the rule did not answer as expected. Correct the rule or the scenario.";
+            return Back();
+        }
 
         [HttpPost, Authorize(Roles = ClinicalRoles.Doctor)]
-        public Task<IActionResult> ValidateRule(int id) => Do(() => _support.ValidateRuleAsync(id), "Rule validated and in force.");
+        public Task<IActionResult> ApproveRule(RuleDecision decision) => Do(() => _rules.ApproveAsync(decision), "Version approved. It is in force from its effective date.");
 
-        [HttpPost, Authorize(Roles = "SuperAdmin,Admin,Doctor")]
-        public Task<IActionResult> SwitchOffRule(int id) => Do(() => _support.SwitchOffRuleAsync(id), "Rule switched off.");
+        [HttpPost, Authorize(Roles = ClinicalRoles.Doctor)]
+        public Task<IActionResult> RejectRule(int versionId, string? note) => Do(() => _rules.RejectAsync(versionId, note), "Version rejected.");
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Doctor)]
+        public Task<IActionResult> RollBackRule(int versionId, string? reason) => Do(() => _rules.RollBackAsync(versionId, reason), "The earlier version is in force again.");
+
+        [HttpPost, Authorize(Roles = RuleEditors)]
+        public Task<IActionResult> SwitchRule(int id, bool on, string? reason) => Do(() => _rules.SwitchAsync(id, on, reason), on ? "Rule switched on." : "Rule switched off.");
+    }
+
+    // ── Medicine reference ───────────────────────────────────────
+    [Authorize(Roles = "SuperAdmin,Admin,Doctor,Pharmacist")]
+    public class MedicineReferenceController : ClinicalController
+    {
+        private readonly MedicineReferenceService _reference;
+        public MedicineReferenceController(MedicineReferenceService reference) => _reference = reference;
+
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            var medicines = Db.Medicines.IgnoreQueryFilters().Where(m => m.IsActive);
+            ViewBag.Medicines = await medicines.CountAsync();
+            ViewBag.Linked = await Db.MedicineLinks.CountAsync(l => medicines.Any(m => m.Id == l.MedicineId)
+                && Db.MedicineReferenceItems.Any(i => i.Code == l.Code && i.CodeSystem == l.CodeSystem && i.MedicineReferenceSet.Status == MedicineReferenceSet.Active));
+            return View(await Db.MedicineReferenceSets.AsNoTracking().OrderBy(s => s.Name).ThenByDescending(s => s.ImportedAt).ToListAsync());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Details(int id, string? q)
+        {
+            var set = await Db.MedicineReferenceSets.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id);
+            if (set == null) return NotFound();
+            var term = q?.Trim().ToLowerInvariant() ?? "";
+            ViewBag.Term = term;
+            ViewBag.Items = await Db.MedicineReferenceItems.AsNoTracking().Where(i => i.MedicineReferenceSetId == id && (term == "" || i.Name.Contains(term) || i.Ingredients.Contains(term) || i.Classes.Contains(term) || i.Code == term)).OrderBy(i => i.Name).Take(100).ToListAsync();
+            ViewBag.Facts = await Db.MedicineReferenceFacts.AsNoTracking().Where(f => f.MedicineReferenceSetId == id && (term == "" || f.SubjectA.Contains(term) || f.SubjectB.Contains(term))).OrderBy(f => f.FactType).ThenBy(f => f.SubjectA).Take(100).ToListAsync();
+            return View(set);
+        }
+
+        [HttpPost, Authorize(Roles = "SuperAdmin,Admin,Pharmacist"), RequestSizeLimit(MedicineReferenceService.MaxBytes + 100_000), RequestFormLimits(MultipartBodyLengthLimit = MedicineReferenceService.MaxBytes + 100_000)]
+        public Task<IActionResult> Import(IFormFile? file, bool licenceConfirmed) => Do(async () =>
+        {
+            if (file == null) throw new ClinicalException("Choose a file.");
+            await using var stream = file.OpenReadStream();
+            await _reference.ImportAsync(stream, licenceConfirmed);
+        }, "The reference was imported. It has no effect until it is approved and put in use.");
+
+        [HttpPost, Authorize(Roles = "Doctor,Pharmacist")]
+        public Task<IActionResult> Approve(int id, string? authority, DateTime? reviewOn, string? note) => Do(() => _reference.ApproveAsync(id, authority, reviewOn, note), "Edition approved.");
+
+        [HttpPost, Authorize(Roles = "Doctor,Pharmacist")]
+        public Task<IActionResult> Activate(int id) => Do(() => _reference.ActivateAsync(id), "This edition is now in use.");
+
+        [HttpPost, Authorize(Roles = "Doctor,Pharmacist")]
+        public Task<IActionResult> Retire(int id, string? reason) => Do(() => _reference.RetireAsync(id, reason), "This edition is no longer in use.");
+
+        /// <summary>The hospital's medicines and the reference entry a pharmacist has confirmed for each.</summary>
+        [HttpGet]
+        public async Task<IActionResult> Links(string? q, bool open = false)
+        {
+            var term = q?.Trim() ?? "";
+            ViewBag.Term = term;
+            ViewBag.Open = open;
+            var links = await Db.MedicineLinks.AsNoTracking().ToDictionaryAsync(l => l.MedicineId);
+            var codes = links.Values.Select(l => l.Code).Distinct().ToList();
+            ViewBag.Links = links;
+            ViewBag.Names = (await Db.MedicineReferenceItems.AsNoTracking().Where(i => i.MedicineReferenceSet.Status == MedicineReferenceSet.Active && codes.Contains(i.Code)).ToListAsync())
+                .GroupBy(i => (i.CodeSystem + "|" + i.Code).ToLowerInvariant()).ToDictionary(g => g.Key, g => g.First().Name);
+            return View(await Db.Medicines.AsNoTracking().Where(m => m.IsActive && (term == "" || m.Name.Contains(term) || m.GenericName.Contains(term)) && (!open || !Db.MedicineLinks.Any(l => l.MedicineId == m.Id)))
+                .OrderBy(m => m.Name).Take(200).ToListAsync());
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Search(string? q) => (q?.Trim().Length ?? 0) < 2 ? Json(Array.Empty<object>())
+            : Json((await _reference.SearchAsync(q!.Trim().ToLowerInvariant())).Select(i => new { i.CodeSystem, i.Code, i.Name, ingredients = i.Ingredients.Replace("|", ", ") }));
+
+        [HttpPost, Authorize(Roles = "Pharmacist")]
+        public Task<IActionResult> Link(int medicineId, string? codeSystem, string? code) => Do(() => _reference.LinkAsync(medicineId, codeSystem, code), "Medicine linked.");
+
+        [HttpPost, Authorize(Roles = "Pharmacist")]
+        public Task<IActionResult> Unlink(int medicineId) => Do(() => _reference.UnlinkAsync(medicineId), "Link removed.");
     }
 }

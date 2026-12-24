@@ -1,6 +1,6 @@
 # MedyxHMS — Functionality Reference
 
-> **Date**: 2026-12-20 | **Architecture**: Controllers → Services → Data (EF Core). Step-by-step instructions: [user guides](../user-guides/INDEX.md). Open points: [PRD, section 30](PRD.md#30-known-limitations).
+> **Date**: 2026-12-24 | **Architecture**: Controllers → Services → Data (EF Core). Step-by-step instructions: [user guides](../user-guides/INDEX.md). Open points: [PRD, section 30](PRD.md#30-known-limitations).
 
 ---
 
@@ -10,7 +10,7 @@
 **Files:** `Models/ApplicationUser.cs`, `Program.cs` (lines 35–46)
 
 - ASP.NET Core Identity with `ApplicationUser : IdentityUser`
-- Password policy: 8+ chars, requires digit, lowercase, uppercase
+- Password policy (`Services/Security/PasswordRules.cs`): 12 or more characters with digit, small letter, capital and sign, not containing the user name
 - Email-based login with optional Employee ID lookup
 - Role-based authorization with 12 roles: SuperAdmin, Admin, Doctor, Nurse, Staff, Accountant, Receptionist, Pharmacist, LabTechnician, Pathologist, Radiologist, Patient
 
@@ -324,7 +324,8 @@
 **Files:** `Controllers/LeaveController.cs`, `Services/Implementations/LeaveService.cs`
 
 ### Leave Requests
-- Submit leave request with date range, type, reason
+- Submit leave request with date range, type, reason; the same days cannot be asked for twice
+- Staff see their own requests, balances and attendance only; administrators see all
 - Approve / Reject by Admin/SuperAdmin
 - Leave balances by year
 
@@ -338,6 +339,7 @@
 **Files:** `Controllers/PayrollController.cs`, `Services/Implementations/PayrollService.cs`
 
 - Payroll generation with month/year selection
+- Administrators and accountants see all salaries, others only their own
 - Automatic calculation based on salary + attendance
 - Mark payroll as paid
 - Payroll listing with year filter
@@ -551,7 +553,7 @@
 ---
 
 ## 34. Help assistant (AI chatbot)
-**Files:** `Controllers/ChatbotController.cs`, `Services/Implementations/ChatbotService.cs`, `Services/Assistant/`, `Help/`. Design: [CHATBOT-DESIGN.md](../design/CHATBOT-DESIGN.md)
+**Files:** `Controllers/ChatbotController.cs`, `Services/Implementations/ChatbotService.cs`, `Services/Assistant/`, `Help/`. Design: [CHATBOT_ARCHITECTURE.md](../ai/CHATBOT_ARCHITECTURE.md)
 
 - Answers how-to questions from the help texts and the description of the pages, with the source
 - Knows the page the person is on: explains fields and buttons, and why a form does not save
@@ -851,3 +853,71 @@
 
 - Pages needed for patients stay open for people who treat or register patients, with a red notice
 - Administration, finance, reports and settings close until renewal. A SuperAdmin can always renew
+
+---
+
+## 53. Medicine reference and alert rules
+
+**Files:** `Services/Clinical/MedicineReferenceService.cs`, `RuleGovernanceService.cs`, `DecisionSupportService.cs`
+
+- Import of a licensed edition with source, licence and date. A second person approves it. The program supplies no medical content
+- Medicines of the hospital are linked to the reference; only links that were confirmed count
+- Alert rules have versions, tests, an approving authority, effective and review dates, and can be set back
+- Allergies keep who verified them and every change
+
+## 54. FHIR interface
+
+**Files:** `Controllers/Integration/FhirController.cs`, `Services/Integration/FhirService.cs`, `FhirMapper.cs`
+
+- R4, reading only, 14 kinds of resources. Each program has its own access for one hospital, with an end date
+- Confidential charts are never given out. Every request is in the audit log
+- Guide: [FHIR_API_GUIDE.md](../integrations/FHIR_API_GUIDE.md)
+
+## 55. Laboratory analysers and image archive
+
+**Files:** `Services/Integration/LabDeviceService.cs`, `LabDeviceListener.cs`, `AnalyserFormats.cs`, `PacsService.cs`
+
+- HL7 v2, ASTM and CSV over the network, a folder or upload. Codes and units are matched per device; repeats are recognised
+- Messages that do not fit wait in a list. A pathologist signs every result
+- DICOMweb: studies and series of the patient, preview, link to the viewer
+
+## 56. Video consultations
+
+**Files:** `Services/Integration/TelemedicineService.cs`, `Controllers/LiveConsultationController.cs`, `wwwroot/js/video-room.js`
+
+- Consent, waiting room, video room for doctor and patient, summary released to the patient, follow-up
+- Nothing is recorded. Calls over the internet need a TURN server
+
+## 57. Online payments
+
+**Files:** `Services/Integration/OnlinePaymentService.cs`, `Services/Implementations/PaymentGatewayService.cs`, `BillingService.cs`
+
+- The patient pays on the page of the provider; card details never reach the program
+- Booked once, after the server asked the provider. Doubtful payments wait for a person. Refunds and comparison with the statement
+- A payment is never more than is owed, also with two cashiers at once
+
+## 58. Claim files
+
+**Files:** `Services/Integration/ClaimExchangeService.cs`, `Controllers/Clinical/DepartmentControllers.cs`
+
+- Checks before sending, file per insurer (CSV or XML), record of sending, reading of answers, settlement on the bill, resubmission
+
+## 59. Record of changes, form protection, long lists
+
+**Files:** `Extensions/SaveAudit.cs`, `PostedRecordRules.cs`, `Paging.cs`, `Services/Implementations/ListIndexes.cs`
+
+- Every saving action of a signed-in person leaves an audit entry: page, kind and number of the record
+- A form changes only the fields it shows
+- Lists come in pages from the database; forms find a patient by name, number or phone
+
+## Added in version 2.2
+
+| Function | Where |
+|---|---|
+| Sign-on with the hospital's identity provider (OpenID Connect) | Connections, [guide](../security/SSO_CONFIGURATION_GUIDE.md) |
+| Android app for patients and staff, own devices page | `mobile/`, `Controllers/Api`, My Devices, [guide](../mobile/MOBILE_USER_GUIDE.md) |
+| Planned, checked backups | Security & Backups, [operation](../operations/BACKUP_AND_RECOVERY.md) |
+| Triage scale with draft, second approval and versions | Emergency, Triage Scale |
+| Results reach patients after signature only | Patient portal, app |
+| Spanish, French and Arabic (from right to left) with approval of clinical words | Languages, [state](../localization/TRANSLATION_STATUS.md) |
+| Clear message with a way back when the database refuses an entry | Every form |

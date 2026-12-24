@@ -1,5 +1,5 @@
 // One patient's journey through the clinical modules, with the real pages and different people signed in.
-const { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, sql } = require('./common');
+const { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, sql, ruleInForce } = require('./common');
 const stamp = Date.now().toString().slice(-6);
 (async () => {
   const browser = await open();
@@ -120,19 +120,17 @@ const stamp = Date.now().toString().slice(-6);
   await attempt('the chart is opened again', async () => { await visit(doctor, `${base}/ClinicalChart/Chart/${patientId}`); has(await send(doctor, 'Restrict', {}), 'open to clinical staff'); });
 
   // ── Decision support rules ──
-  await attempt('a new rule is not in force until a second doctor validates it', async () => {
-    await visit(doctor, base + '/DecisionSupport/Rules'); await doctor.selectOption('#rtp', 'Vital sign limit');
-    await send(doctor, 'AddRule', { Name: 'Synthetic rule ' + stamp, Severity: 'Critical', TermA: 'PainScore', HighLimit: 9, Message: 'Synthetic limit ' + stamp, SourceReference: 'Automated test, not clinical' });
-    const row = p => p.locator('tr', { hasText: 'Synthetic rule ' + stamp });
-    has(await row(doctor).innerText(), 'Not in force');
-    await Promise.all([doctor.waitForNavigation(), row(doctor).locator('button').click()]); if (/in force\./.test(await message(doctor)) && !/not/i.test(await message(doctor))) throw new Error('author validated the own rule');
-    await visit(doctor2, base + '/DecisionSupport/Rules'); await Promise.all([doctor2.waitForNavigation(), row(doctor2).locator('button').click()]); has(await message(doctor2), 'in force');
+  let ruleUrl;
+  await attempt('a rule works only after tests and the approval of a second doctor', async () => {
+    ruleUrl = await ruleInForce(doctor, doctor2, 'Vital sign limit', { Name: 'Synthetic rule ' + stamp, Severity: 'Critical', TermA: 'PainScore', HighLimit: 9, Message: 'Synthetic limit ' + stamp, SourceReference: 'Automated test, not clinical' }, [[{ value: 10 }, true], [{ value: 9 }, false]]);
+    has(await doctor2.locator('main').innerText(), 'is in force');
+    await visit(doctor, ruleUrl); return await doctor.locator('form[action*="ApproveRule"]').count() === 0;
   });
   await attempt('the rule raises an alert that must be answered', async () => {
     await visit(nurse, `${base}/Nursing/Patient/${admission}`); has(await send(nurse, 'AddVitals', { PainScore: 10 }), 'outside');
     await visit(doctor, base + '/DecisionSupport'); const row = doctor.locator('tr', { hasText: 'Synthetic limit ' + stamp }); await row.locator('input[name=note]').fill('Seen'); await Promise.all([doctor.waitForNavigation(), row.locator('button').click()]); has(await message(doctor), 'Alert answered');
   });
-  await attempt('the test rule is switched off again', async () => { await visit(doctor2, base + '/DecisionSupport/Rules'); const row = doctor2.locator('tr', { hasText: 'Synthetic rule ' + stamp }); await Promise.all([doctor2.waitForNavigation(), row.locator('button').click()]); has(await message(doctor2), 'switched off'); });
+  await attempt('the test rule is switched off again', async () => { await visit(doctor2, ruleUrl); has(await send(doctor2, 'SwitchRule', { reason: 'Test finished' }), 'switched off'); });
 
   // ── Permissions ──
   for (const [name, page, path] of [['reception cannot open a chart', reception, `/ClinicalChart/Chart/${patientId}`], ['reception cannot open the medication chart', reception, `/Emar/Chart/${patientId}`], ['the laboratory cannot open ward nursing', lab, '/Nursing'], ['a nurse cannot review emergency access', nurse, '/ClinicalChart/AccessReview'], ['a doctor cannot plan purchase orders', doctor, '/Procurement/Order']])

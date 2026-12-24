@@ -56,7 +56,7 @@
                             <td>
                                 <form asp-action="DeleteMenuItem" asp-route-id="@item.Id"
                                       method="post" class="d-inline"
-                                      onsubmit="return confirm('Remove this menu item?')">
+                                      data-confirm="Remove this menu item?">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
                                 </form>

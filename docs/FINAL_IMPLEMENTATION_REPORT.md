@@ -1,4 +1,6 @@
-# MedyxHMS upgrade: final report
+# MedyxHMS upgrade: final report of version 2.0
+
+> Later work: [FINAL_IMPLEMENTATION_REPORT_V2_1.md](FINAL_IMPLEMENTATION_REPORT_V2_1.md).
 
 **Date:** 2026-12-20 · **Branch:** `feature/clinical-modules-and-local-ai` (not pushed) · Base: `main`
 
@@ -39,7 +41,7 @@ Emergency, Nursing, Electronic Health Record, Roster, Procurement, Specialist Se
 
 ## 5. AI chatbot improvements
 
-The old assistant gave fixed or wrong answers and was designed for an outside service. The new one runs on the hospital's server, answers only from help texts and page descriptions, knows the page in front of the person, checks rights before it answers, refuses medical advice, and also works without a language model. Files: `Services/Assistant`, `ChatbotService.cs`, `Help`, `wwwroot/js/assistant.js`. Design: [CHATBOT-DESIGN.md](design/CHATBOT-DESIGN.md).
+The old assistant gave fixed or wrong answers and was designed for an outside service. The new one runs on the hospital's server, answers only from help texts and page descriptions, knows the page in front of the person, checks rights before it answers, refuses medical advice, and also works without a language model. Files: `Services/Assistant`, `ChatbotService.cs`, `Help`, `wwwroot/js/assistant.js`. Design: [CHATBOT_ARCHITECTURE.md](ai/CHATBOT_ARCHITECTURE.md).
 
 ## 6. Database changes
 

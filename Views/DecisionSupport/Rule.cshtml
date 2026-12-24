@@ -1,0 +1,87 @@
+@using MedyxHMS.Services.Clinical
+@model ClinicalRule
+@{
+    ViewData["Title"] = "Rule " + Model.Name;
+    var versions = (List<ClinicalRuleVersion>)ViewBag.Versions;
+    var tests = (List<LabTest>)ViewBag.LabTests;
+    var current = RuleGovernanceService.Current(versions, DateTime.Now);
+    var doctor = User.IsInRole("Doctor");
+    var editor = doctor || User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+    var limit = RuleGovernanceService.IsLimit(Model.RuleType);
+    string Checks(ClinicalRuleVersion v) => string.Join(" ", new[] { v.LabTestId != null ? tests.FirstOrDefault(t => t.Id == v.LabTestId)?.TestName ?? "Laboratory test " + v.LabTestId : v.TermA, v.TermB == "" ? "" : "with " + v.TermB, v.LowLimit.HasValue ? $"below {v.LowLimit:0.##}" : "", v.HighLimit.HasValue ? $"above {v.HighLimit:0.##}" : "" }.Where(x => x != ""));
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><h1 class="h4 mb-0">@Model.Name</h1><a class="btn btn-sm btn-outline-secondary" href="/DecisionSupport/Rules">All rules</a></div>
+    <p class="text-muted">R-@Model.Id.ToString("D4") · @Model.RuleType ·
+        @if (!Model.IsActive) { <strong>switched off</strong> } else if (current != null) { <strong>version @current.VersionNumber is in force</strong> } else { <strong>not in force</strong> }</p>
+    @if (editor)
+    {
+        <form method="post" asp-action="SwitchRule" class="d-flex flex-wrap gap-2 mb-3" style="max-width:640px"><input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="on" value="@(Model.IsActive ? "false" : "true")" />
+            @if (Model.IsActive || doctor) { <input name="reason" required maxlength="500" class="form-control form-control-sm w-auto flex-grow-1" placeholder="Reason" aria-label="Reason" /><button class="btn btn-sm @(Model.IsActive ? "btn-outline-danger" : "btn-success")" type="submit">@(Model.IsActive ? "Switch off" : "Switch on")</button> }</form>
+    }
+    @foreach (var v in versions)
+    {
+        var missing = RuleGovernanceService.Missing(v);
+        <section class="card shadow-sm mb-3"><div class="card-header d-flex justify-content-between flex-wrap gap-2"><h2 class="h6 mb-0">Version @v.VersionNumber</h2><span>@(v.Id == current?.Id && Model.IsActive ? ClinicalUi.Badge("Active") : v.Status == ClinicalRuleVersion.Draft ? ClinicalUi.Badge("Pending") : ClinicalUi.Badge(v.Status == ClinicalRuleVersion.Approved && v.EffectiveFrom <= DateTime.Now ? "Replaced" : v.Status))</span></div>
+            <div class="card-body"><dl class="row mb-0">
+                <dt class="col-sm-3">Checks</dt><dd class="col-sm-9">@Checks(v)</dd>
+                <dt class="col-sm-3">Message</dt><dd class="col-sm-9">@ClinicalUi.Badge(v.Severity) @v.Message</dd>
+                <dt class="col-sm-3">Clinical source</dt><dd class="col-sm-9">@v.SourceReference</dd>
+                <dt class="col-sm-3">Written</dt><dd class="col-sm-9">@v.CreatedBy, @ClinicalUi.When(v.CreatedAt)@(v.ChangeReason == "" ? "" : ". " + v.ChangeReason)</dd>
+                @if (v.DecidedAt != null)
+                {
+                    <dt class="col-sm-3">Decision</dt><dd class="col-sm-9">@v.Status by @v.DecidedBy, @ClinicalUi.When(v.DecidedAt). @v.DecisionNote</dd>
+                    if (v.Status == ClinicalRuleVersion.Approved) { <dt class="col-sm-3">Authority and dates</dt><dd class="col-sm-9">@(v.ApprovingAuthority == "" ? "Not recorded" : v.ApprovingAuthority). Effective @ClinicalUi.Day(v.EffectiveFrom), review @(v.ReviewOn == null ? "not planned" : ClinicalUi.Day(v.ReviewOn)).</dd> }
+                }
+            </dl>
+            @if (v.Tests.Any())
+            {
+                <div class="table-responsive"><table class="table table-sm mt-3 mb-0"><thead><tr><th>Test</th><th>Input</th><th>Expected</th><th>Result</th><th>Run by</th></tr></thead><tbody>
+                    @foreach (var t in v.Tests.OrderBy(t => t.Id)) { <tr><td>@t.Scenario</td><td>@(limit ? t.MeasuredValue?.ToString("0.##") : $"{t.OrderedMedicine} ordered, {t.CurrentMedicine} current")</td><td>@(t.ExpectAlert ? "Alert" : "No alert")</td><td>@(t.Passed ? ClinicalUi.Badge("Completed") : ClinicalUi.Badge("Rejected")) @(t.Passed ? "Passed" : "Failed")</td><td class="small">@t.RunBy, @ClinicalUi.When(t.RunAt)</td></tr> }
+                </tbody></table></div>
+            }
+            @if (v.Status == ClinicalRuleVersion.Draft)
+            {
+                if (editor)
+                {
+                    <h3 class="h6 mt-3">Test this version</h3>
+                    <form method="post" asp-action="TestRule" class="row g-2"><input type="hidden" name="versionId" value="@v.Id" />
+                        <div class="col-md-4"><input name="scenario" required maxlength="200" class="form-control form-control-sm" placeholder="Scenario" aria-label="Scenario" /></div>
+                        @if (limit) { <div class="col-md-3"><input name="value" type="number" step="any" required class="form-control form-control-sm" placeholder="Measured value" aria-label="Measured value" /></div> }
+                        else { <div class="col-md-2"><input name="ordered" required maxlength="200" class="form-control form-control-sm" placeholder="Ordered medicine" aria-label="Ordered medicine" /></div><div class="col-md-2"><input name="current" required maxlength="200" class="form-control form-control-sm" placeholder="Current medicine" aria-label="Current medicine" /></div> }
+                        <div class="col-md-2"><select name="expectAlert" class="form-select form-select-sm" aria-label="Expected answer"><option value="true">Must alert</option><option value="false">Must stay silent</option></select></div>
+                        <div class="col-md-2"><button class="btn btn-sm btn-outline-primary" type="submit">Run test</button></div></form>
+                }
+                if (missing.Count > 0) { <p class="small text-muted mt-3 mb-0">Before the approval this is needed: @string.Join(", ", missing).</p> }
+                else if (doctor && v.CreatedBy != User.Identity!.Name)
+                {
+                    <h3 class="h6 mt-3">Decide</h3>
+                    <form method="post" asp-action="ApproveRule" class="row g-2"><input type="hidden" name="VersionId" value="@v.Id" />
+                        <div class="col-md-4"><label class="form-label small" for="aa">Approving authority</label><input id="aa" name="ApprovingAuthority" required maxlength="300" class="form-control form-control-sm" placeholder="For example: Medicines committee, minute 12" /></div>
+                        <div class="col-md-2"><label class="form-label small" for="ae">Effective from</label><input id="ae" name="EffectiveFrom" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" required class="form-control form-control-sm" /></div>
+                        <div class="col-md-2"><label class="form-label small" for="ar">Next review</label><input id="ar" name="ReviewOn" type="date" value="@DateTime.Today.AddYears(1).ToString("yyyy-MM-dd")" required class="form-control form-control-sm" /></div>
+                        <div class="col-md-4"><label class="form-label small" for="an">Note</label><input id="an" name="Note" maxlength="1000" class="form-control form-control-sm" /></div>
+                        <div class="col-12"><button class="btn btn-sm btn-success" type="submit">Approve</button></div></form>
+                }
+                else { <p class="small text-muted mt-3 mb-0">Tests are complete. A doctor who did not write this version must approve it.</p> }
+                if (doctor) { <form method="post" asp-action="RejectRule" class="d-flex gap-2 mt-2" style="max-width:520px"><input type="hidden" name="versionId" value="@v.Id" /><input name="note" required maxlength="1000" class="form-control form-control-sm" placeholder="Reason for the rejection" aria-label="Reason for the rejection" /><button class="btn btn-sm btn-outline-danger" type="submit">Reject</button></form> }
+            }
+            else if (doctor && v.Status == ClinicalRuleVersion.Approved && v.Id != current?.Id && v.EffectiveFrom <= DateTime.Now)
+            {
+                <form method="post" asp-action="RollBackRule" class="d-flex gap-2 mt-3" style="max-width:520px"><input type="hidden" name="versionId" value="@v.Id" /><input name="reason" required maxlength="500" class="form-control form-control-sm" placeholder="Reason" aria-label="Reason" /><button class="btn btn-sm btn-outline-warning text-nowrap" type="submit">Put back in force</button></form>
+            }
+            </div></section>
+    }
+    @if (editor && versions.All(v => v.Status != ClinicalRuleVersion.Draft))
+    {
+        <details class="mb-3"><summary class="btn btn-sm btn-outline-primary">New version</summary>
+            <form method="post" asp-action="AddVersion" class="card shadow-sm mt-2"><div class="card-body row g-3"><input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="RuleType" value="@Model.RuleType" />
+                <partial name="_RuleFields" model="Model" />
+                <div class="col-12"><label class="form-label" for="rwhy">Reason for the change</label><input id="rwhy" name="reason" required maxlength="500" class="form-control" /></div>
+                <div class="col-12"><button class="btn btn-primary" type="submit">Save as draft</button></div></div></form></details>
+    }
+    <h2 class="h5">History</h2>
+    <div class="table-responsive"><table class="table table-sm"><thead><tr><th>When</th><th>What</th><th>Version</th><th>Details</th><th>Who</th></tr></thead><tbody>
+        @foreach (var e in (List<ClinicalRuleEvent>)ViewBag.Events) { <tr><td class="text-nowrap">@ClinicalUi.When(e.OccurredAt)</td><td>@e.Action</td><td>@(e.VersionNumber == 0 ? "" : e.VersionNumber)</td><td>@e.Details</td><td>@e.UserName</td></tr> }
+    </tbody></table></div>
+</div>

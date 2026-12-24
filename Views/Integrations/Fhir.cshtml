@@ -1,0 +1,23 @@
+@using MedyxHMS.Services.Integration
+@using MedyxHMS.Services.Interfaces
+@model List<FhirClient>
+@{ ViewData["Title"] = "FHIR Access"; }
+<div class="container-fluid mt-3">
+    <h1 class="h4">FHIR access for other programs</h1>
+    <partial name="_Tabs" model="@("Fhir")" />
+    <div class="alert alert-info">Other programs can read data in the FHIR R4 format at <code>@Context.Request.Scheme://@Context.Request.Host/fhir</code>. They can never change anything. Each program gets its own access for one hospital, for named kinds of data and until a date. Confidential charts are never given out. Every request is in the audit log.</div>
+    <div class="card shadow-sm table-responsive mb-4"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Program</th><th>Hospital</th><th>May read</th><th>Valid until</th><th>Last used</th><th></th></tr></thead><tbody>
+        @foreach (var c in Model) { var usable = c.IsActive && c.ExpiresAt > DateTime.Now; <tr><td><strong>@c.Name</strong><div class="small text-muted">@c.Purpose<br />@c.ClientId, made by @c.CreatedBy</div></td><td>@c.Hospital.Name</td><td class="small">@c.Resources.Replace(" ", ", ")</td><td>@ClinicalUi.Day(c.ExpiresAt)</td><td>@ClinicalUi.When(c.LastUsedAt)</td>
+            <td>@if (usable) { <form method="post" asp-action="DisableFhirClient"><input type="hidden" name="id" value="@c.Id" /><button class="btn btn-sm btn-outline-danger" type="submit">Switch off</button></form> } else { <span class="badge bg-secondary">@(c.IsActive ? "Expired" : "Switched off")</span> }</td></tr> }
+        @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">No program has access.</td></tr> }
+    </tbody></table></div>
+    <h2 class="h5">Give a program access</h2>
+    <form method="post" asp-action="AddFhirClient" class="card shadow-sm"><div class="card-body row g-3">
+        <div class="col-md-4"><label class="form-label" for="fn">Name of the program</label><input id="fn" name="name" required maxlength="150" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label" for="fh">Hospital</label><select id="fh" name="hospitalId" class="form-select">@foreach (var h in (IReadOnlyList<HospitalOption>)ViewBag.Hospitals) { <option value="@h.Id">@h.Name</option> }</select></div>
+        <div class="col-md-4"><label class="form-label" for="fe">Valid until</label><input id="fe" name="expiresAt" type="date" required value="@DateTime.Today.AddYears(1).ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <div class="col-12"><label class="form-label" for="fp">Purpose and responsible person</label><input id="fp" name="purpose" required maxlength="500" class="form-control" /></div>
+        <fieldset class="col-12"><legend class="form-label fs-6">Data the program may read. Give only what it needs.</legend>
+            @foreach (var r in FhirService.Supported.Keys) { <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="r-@r" name="resources" value="@r" /><label class="form-check-label" for="r-@r">@r</label></div> }</fieldset>
+        <div class="col-12"><button class="btn btn-primary" type="submit">Create access</button></div></div></form>
+</div>

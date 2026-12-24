@@ -55,7 +55,7 @@ namespace MedyxHMS.Controllers
         [HttpGet]
         public async Task<IActionResult> Issue()
         {
-            ViewBag.Patients = await _patientService.GetAllPatientsAsync();
+            ViewBag.Patients = await HttpContext.PatientChoicesAsync();
             ViewBag.Inventory = await _bloodBankService.GetStockForIssueAsync();
             return View(new BloodIssue());
         }
@@ -66,7 +66,7 @@ namespace MedyxHMS.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewBag.Patients = await _patientService.GetAllPatientsAsync();
+                ViewBag.Patients = await HttpContext.PatientChoicesAsync();
                 ViewBag.Inventory = await _bloodBankService.GetStockForIssueAsync();
                 return View(model);
             }
@@ -88,7 +88,7 @@ namespace MedyxHMS.Controllers
             catch (Exception ex)
             {
                 ModelState.AddModelError(string.Empty, ex.ForUser());
-                ViewBag.Patients = await _patientService.GetAllPatientsAsync();
+                ViewBag.Patients = await HttpContext.PatientChoicesAsync();
                 ViewBag.Inventory = await _bloodBankService.GetStockForIssueAsync();
                 return View(model);
             }

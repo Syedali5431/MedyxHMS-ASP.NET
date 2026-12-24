@@ -1,0 +1,8 @@
+@model List<VideoVisit>
+@{ ViewData["Title"] = "Video Visits"; Layout = "~/Areas/PatientPortal/Views/Shared/_Layout.cshtml"; }
+<h1 class="page-title"><i class="fas fa-video text-primary"></i> Video Visits</h1>
+<p class="text-muted">Talk to your doctor by video. Open a visit to prepare for it.</p>
+<div class="card shadow-sm table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Time</th><th>Doctor</th><th>Status</th><th>Summary</th><th></th></tr></thead><tbody>
+    @foreach (var v in Model) { var s = v.Session; <tr><td>@ClinicalUi.When(s.ScheduledAt)</td><td>@s.DoctorName</td><td>@ClinicalUi.Badge(s.Status switch { "InProgress" => "In progress", "NoShow" => "Missed", _ => s.Status })</td><td>@(v.SummaryReleasedAt != null ? "Available" : "–")</td><td><a class="btn btn-sm btn-outline-primary" href="/PatientPortal/VideoVisits/Details/@s.Id">Open</a></td></tr> }
+    @if (Model.Count == 0) { <tr><td colspan="5" class="text-center text-muted py-4">You have no video visits. Ask the reception if you would like one.</td></tr> }
+</tbody></table></div>

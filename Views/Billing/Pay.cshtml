@@ -23,20 +23,20 @@
                 <form asp-action="Pay" method="post">
                     <input type="hidden" asp-for="BillId" />
                     <div class="mb-3">
-                        <label class="form-label">Bill Number</label>
-                        <input class="form-control" value="@Model.BillNumber" readonly />
+                        <label class="form-label" for="billingpay-input-1">Bill Number</label>
+                        <input id="billingpay-input-1" class="form-control" value="@Model.BillNumber" readonly />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Patient Name</label>
-                        <input class="form-control" value="@Model.PatientName" readonly />
+                        <label class="form-label" for="billingpay-input-2">Patient Name</label>
+                        <input id="billingpay-input-2" class="form-control" value="@Model.PatientName" readonly />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Bill Amount</label>
-                        <input class="form-control" value="@Model.BillAmount.ToString("C")" readonly />
+                        <label class="form-label" for="billingpay-input-3">Bill Amount</label>
+                        <input id="billingpay-input-3" class="form-control" value="@Model.BillAmount.ToString("C")" readonly />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Pending Amount</label>
-                        <input class="form-control" value="@Model.PendingAmount.ToString("C")" readonly />
+                        <label class="form-label" for="billingpay-input-4">Pending Amount</label>
+                        <input id="billingpay-input-4" class="form-control" value="@Model.PendingAmount.ToString("C")" readonly />
                     </div>
                     <div class="mb-3">
                         <label asp-for="Amount" class="form-label"></label>
@@ -44,7 +44,7 @@
                         <span asp-validation-for="Amount" class="text-danger"></span>
                     </div>
                     <div class="mb-3">
-                        <label asp-for="PaymentMethod" class="form-label"></label>
+                        <label for="PaymentMethodSelect" asp-for="PaymentMethod" class="form-label"></label>
                         <select asp-for="PaymentMethod" class="form-select" id="PaymentMethodSelect">
                             @foreach (var method in Model.PaymentMethods)
                             {

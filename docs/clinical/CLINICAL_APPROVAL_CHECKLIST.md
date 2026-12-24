@@ -1,0 +1,30 @@
+# Clinical approval: checklist
+
+For the people of the hospital who are allowed to decide. **Every line is open. No automatic test replaces a signature here.** How to check rules and references: [CLINICAL_RULE_VALIDATION.md](CLINICAL_RULE_VALIDATION.md).
+
+| No. | Item | Where in the program | Check | Decided by (name, registration) | Date | Result |
+|---|---|---|---|---|---|---|
+| 1 | Triage scale | Emergency > Triage Scale | Is it the scale the hospital uses? Names, times, order | | | open |
+| 2 | Medicine reference | Pharmacy > Medicine Reference | Licence, edition, 20 samples | | | open |
+| 3 | Links to own medicines | same | No important medicine without a link | | | open |
+| 4 | Each alert rule | Clinical Alerts > Rules | Source, severity, test cases | | | open |
+| 5 | Limits of vital signs | same | Fit for adults, children, pregnancy | | | open |
+| 6 | Critical laboratory limits and escalation times | Laboratory, Result review | Agreed with the laboratory | | | open |
+| 7 | Codes and units of each analyser | Laboratory Quality > Analysers | Compared with print-outs | | | open |
+| 8 | Medicine round | Medication rounds | Tried on a ward with real wristbands and scanners | | | open |
+| 9 | Theatre checklist, anaesthesia and recovery forms | Theatre records | Fit the hospital's own standard | | | open |
+| 10 | Specialist forms | Specialist services | Per specialty | | | open |
+| 11 | Release of results to patients | Setting `Portal:ShowUnsignedResults` | Only signed results are shown. Is that right for every laboratory? | | | open |
+| 12 | Clinical words in Spanish, French, Arabic | Patient Charts > Languages | Read by a doctor who speaks the language | | | open |
+| 13 | Help texts for clinical work | Help assistant | No medical advice, right steps | | | open |
+| 14 | Paper procedure when the system is down | [Plan](../operations/DISASTER_RECOVERY_PLAN.md) | Practised | | | open |
+
+## Triage scale: what is new
+
+The program starts with five neutral steps as an example. They are **not** an official scale. A doctor can write another scale with its source; a **second** doctor must approve it. Earlier patients keep their category, and an earlier approved scale can be used again. Until somebody approves a scale the page shows a warning.
+
+## Signature
+
+| Clinical lead | Date | Signature |
+|---|---|---|
+| | | |

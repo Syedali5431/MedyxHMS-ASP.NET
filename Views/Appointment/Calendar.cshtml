@@ -37,16 +37,16 @@
         <div class="card-header py-3">
             <form method="get" class="row align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label">View Type</label>
-                    <select name="viewType" class="form-control" onchange="this.form.submit()">
+                    <label class="form-label" for="appointmentcal-viewType-1">View Type</label>
+                    <select id="appointmentcal-viewType-1" name="viewType" class="form-control" data-do="submit" data-on="change">
                         <option value="month" selected="@(Model.ViewType == "month")">Month View</option>
                         <option value="week" selected="@(Model.ViewType == "week")">Week View</option>
                         <option value="day" selected="@(Model.ViewType == "day")">Day View</option>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Doctor Filter</label>
-                    <select name="doctorFilter" class="form-control" onchange="this.form.submit()">
+                    <label class="form-label" for="appointmentcal-doctorFilter-2">Doctor Filter</label>
+                    <select id="appointmentcal-doctorFilter-2" name="doctorFilter" class="form-control" data-do="submit" data-on="change">
                         <option value="">All Doctors</option>
                         @foreach (var doctor in Model.AvailableDoctors)
                         {
@@ -55,8 +55,8 @@
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Status Filter</label>
-                    <select name="statusFilter" class="form-control" onchange="this.form.submit()">
+                    <label class="form-label" for="appointmentcal-statusFilter-3">Status Filter</label>
+                    <select id="appointmentcal-statusFilter-3" name="statusFilter" class="form-control" data-do="submit" data-on="change">
                         <option value="">All Statuses</option>
                         @foreach (var status in Model.StatusOptions)
                         {
@@ -65,7 +65,7 @@
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <button type="button" class="btn btn-primary w-100" onclick="goToToday()">
+                    <button type="button" class="btn btn-primary w-100" data-call="goToToday">
                         <i class="fas fa-calendar-day"></i> Today
                     </button>
                 </div>
@@ -120,15 +120,13 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="appointmentModalLabel">Appointment Details</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body" id="appointmentModalBody">
                 <!-- Appointment details will be loaded here -->
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                 <div id="appointmentActions">
                     <!-- Action buttons will be loaded here -->
                 </div>
@@ -138,8 +136,8 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js" integrity="sha384-5/vsv56401Wf+RP3yE5/aIKW4wutk4nLY3HjueTXN0rA+DmweMtrYaN6RSjdv31b" crossorigin="anonymous"></script>
-    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" integrity="sha384-39yVKLsD9lMelmY+ij49KZgE+Mfk6hjdUPNE8yKHqdMPceLXzhlCJAK81xlD5jDj" crossorigin="anonymous" rel="stylesheet">
+    <script src="~/lib/fullcalendar-5.11.3/main.min.js" asp-append-version="true"></script>
+    <link href="~/lib/fullcalendar-5.11.3/main.min.css" rel="stylesheet" asp-append-version="true">
 
     <script>
         $(document).ready(function() {

@@ -1,0 +1,14 @@
+@model PaymentOrder
+@{ ViewData["Title"] = "Payment"; Layout = "~/Areas/PatientPortal/Views/Shared/_Layout.cshtml"; }
+<div class="py-4" style="max-width:640px">
+    @switch (Model.Status)
+    {
+        case PaymentOrder.Paid: <h1 class="h3 text-success"><i class="fas fa-check-circle me-2"></i>Payment received</h1><p>Thank you. Your payment is on the bill.</p> break;
+        case PaymentOrder.Started: <h1 class="h3"><i class="fas fa-hourglass-half me-2"></i>Payment not confirmed yet</h1><p>If you have paid, please do not pay again. We ask the payment provider automatically; this can take some minutes.</p><a class="btn btn-primary mb-3" href="/PatientPortal/Bills/Payment/@Model.Reference">Check again</a> break;
+        case PaymentOrder.Review: <h1 class="h3"><i class="fas fa-user-clock me-2"></i>Payment is being checked</h1><p>Your money arrived, but something does not match. Our billing office takes care of it. Please do not pay again.</p> break;
+        default: <h1 class="h3 text-danger"><i class="fas fa-times-circle me-2"></i>Payment not completed</h1><p>@Model.Message Nothing was recorded on your bill. You can try again.</p> break;
+    }
+    <div class="card shadow-sm mb-3"><div class="card-body"><dl class="row mb-0"><dt class="col-5">Bill</dt><dd class="col-7">@Model.Bill.BillNumber</dd><dt class="col-5">Amount</dt><dd class="col-7">@Model.Amount.ToString("0.00") @Model.Currency</dd><dt class="col-5">Payment number</dt><dd class="col-7"><code>@Model.Reference</code></dd>@if (Model.TransactionId != "") { <dt class="col-5">Number at the provider</dt><dd class="col-7"><code>@Model.TransactionId</code></dd> }<dt class="col-5">Started</dt><dd class="col-7">@ClinicalUi.When(Model.StartedAt)</dd>@if (Model.RefundedAmount > 0) { <dt class="col-5">Refunded</dt><dd class="col-7">@Model.RefundedAmount.ToString("0.00") @Model.Currency</dd> }</dl></div></div>
+    @if (Model.Status == PaymentOrder.Paid) { <a class="btn btn-outline-success" asp-action="Download" asp-route-id="@Model.BillId"><i class="fas fa-download me-1"></i>Receipt (PDF)</a> }
+    <a class="btn btn-outline-secondary" href="/PatientPortal/Bills/Details?id=@Model.BillId">View bill</a> <a class="btn btn-outline-secondary" href="/PatientPortal/Bills/Payments">My online payments</a>
+</div>

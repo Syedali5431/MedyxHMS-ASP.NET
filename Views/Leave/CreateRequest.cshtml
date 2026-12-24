@@ -21,7 +21,7 @@
                 <div asp-validation-summary="All" class="text-danger mb-3"></div>
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label">Staff</label>
+                        <label class="form-label" asp-for="LeaveRequest.StaffId">Staff</label>
                         <select asp-for="LeaveRequest.StaffId" class="form-select" required>
                             <option value="">Select staff</option>
                             @foreach (var s in Model.StaffOptions)
@@ -31,7 +31,7 @@
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Leave Type</label>
+                        <label class="form-label" asp-for="LeaveRequest.LeaveTypeId">Leave Type</label>
                         <select asp-for="LeaveRequest.LeaveTypeId" class="form-select" required>
                             <option value="">Select leave type</option>
                             @foreach (var t in Model.LeaveTypes)
@@ -41,15 +41,15 @@
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Start Date</label>
+                        <label class="form-label" asp-for="LeaveRequest.StartDate">Start Date</label>
                         <input asp-for="LeaveRequest.StartDate" type="date" class="form-control" value="@Model.LeaveRequest.StartDate.ToString("yyyy-MM-dd")" required />
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">End Date</label>
+                        <label class="form-label" asp-for="LeaveRequest.EndDate">End Date</label>
                         <input asp-for="LeaveRequest.EndDate" type="date" class="form-control" value="@Model.LeaveRequest.EndDate.ToString("yyyy-MM-dd")" required />
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Reason</label>
+                        <label class="form-label" asp-for="LeaveRequest.Reason">Reason</label>
                         <input asp-for="LeaveRequest.Reason" class="form-control" required />
                     </div>
                 </div>

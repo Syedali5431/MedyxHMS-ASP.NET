@@ -122,25 +122,31 @@ namespace MedyxHMS.Services.Implementations
                 .ToListAsync();
         }
 
-        public async Task<bool> ProcessPaymentAsync(Payment payment)
+        public async Task<bool> ProcessPaymentAsync(Payment payment, bool notMoreThanOwed = false)
         {
             using var transaction = await _context.Database.BeginTransactionAsync();
 
             try
             {
-                // Add payment
                 payment.PaymentDate = DateTime.Now;
                 payment.Status = "Completed";
-                _context.Payments.Add(payment);
 
                 // Update bill
-                var bill = await _context.Bills.FindAsync(payment.BillId);
-                if (bill != null)
+                // The row is locked until the end: two payments at the same moment must not overwrite each other's sum.
+                await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT Id FROM Bills WITH (UPDLOCK, HOLDLOCK) WHERE Id = {payment.BillId}");
+                var bill = await _context.Bills.IgnoreQueryFilters().FirstOrDefaultAsync(b => b.Id == payment.BillId);
+                if (bill != null) await _context.Entry(bill).ReloadAsync();
+                // Without its bill a payment would be money nobody can explain. A refund is booked as an amount below zero.
+                if (bill == null || payment.Amount == 0 || (notMoreThanOwed && (payment.Amount < 0 || payment.Amount > bill.TotalAmount - bill.PaidAmount)))
                 {
-                    bill.PaidAmount += payment.Amount;
-                    bill.PendingAmount = bill.TotalAmount - bill.PaidAmount;
-                    bill.Status = GetBillStatus(bill.PendingAmount, bill.TotalAmount);
+                    await transaction.RollbackAsync();
+                    _context.Entry(payment).State = EntityState.Detached;
+                    return false;
                 }
+                _context.Payments.Add(payment);
+                bill.PaidAmount += payment.Amount;
+                bill.PendingAmount = bill.TotalAmount - bill.PaidAmount;
+                bill.Status = GetBillStatus(bill.PendingAmount, bill.TotalAmount);
 
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();

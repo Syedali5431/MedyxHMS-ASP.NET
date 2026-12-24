@@ -31,8 +31,8 @@
                     <form asp-action="CompleteMFASetup" method="post">
                         @Html.AntiForgeryToken()
                         <div class="mb-3">
-                            <label class="form-label">Enter 6-digit code from app</label>
-                            <input type="text" name="code" class="form-control form-control-lg text-center"
+                            <label class="form-label" for="accountenablem-code-1">Enter 6-digit code from app</label>
+                            <input id="accountenablem-code-1" type="text" name="code" class="form-control form-control-lg text-center"
                                    maxlength="6" pattern="\d{6}" placeholder="000000" required autocomplete="off" />
                         </div>
                         <button type="submit" class="btn btn-success w-100">
@@ -50,7 +50,7 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+    <script src="~/lib/qrcodejs-1.0.0/qrcode.min.js" asp-append-version="true"></script>
     <script>
         new QRCode(document.getElementById("qrcode"), {
             text: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model ?? string.Empty)),

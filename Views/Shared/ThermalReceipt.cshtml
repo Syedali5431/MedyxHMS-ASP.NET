@@ -67,6 +67,7 @@
         .net-status.busy { background: #e7f1ff; color: #084298; }
         @@media print { .no-print { display: none !important; } .receipt { padding-top: 0; } }
     </style>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 </head>
 <body>
     <div class="toolbar no-print">
@@ -82,21 +83,21 @@
                 </select>
                 <button type="submit" class="primary" id="netPrintBtn">Print to network printer</button>
             </form>
-            <button type="button" onclick="window.print()" title="Print dialog (Windows default printer)">Print dialog</button>
+            <button type="button" data-do="print" title="Print dialog (Windows default printer)">Print dialog</button>
         }
         else
         {
-            <button type="button" class="primary" onclick="window.print()">Print</button>
+            <button type="button" class="primary" data-do="print">Print</button>
         }
         @* Paper width is chosen here when printing; the choice is remembered on this computer (cookie). *@
         <span class="lbl">Paper width:</span>
-        <a href="@WidthUrl(80)" class="@(Model.PaperWidth == 80 ? "active" : "")" onclick="rememberWidth(80)" title="Standard 80 mm receipt roll">80 mm</a>
-        <a href="@WidthUrl(58)" class="@(Model.PaperWidth == 58 ? "active" : "")" onclick="rememberWidth(58)" title="Compact 58 mm receipt roll">58 mm</a>
+        <a href="@WidthUrl(80)" class="@(Model.PaperWidth == 80 ? "active" : "")" data-call="rememberWidth" data-args="80" title="Standard 80 mm receipt roll">80 mm</a>
+        <a href="@WidthUrl(58)" class="@(Model.PaperWidth == 58 ? "active" : "")" data-call="rememberWidth" data-args="58" title="Compact 58 mm receipt roll">58 mm</a>
         @if (!string.IsNullOrEmpty(Model.BackUrl))
         {
             <a href="@Model.BackUrl">Back</a>
         }
-        <button type="button" onclick="window.close()">Close</button>
+        <button type="button" data-do="close">Close</button>
     </div>
     @if (useNetwork)
     {

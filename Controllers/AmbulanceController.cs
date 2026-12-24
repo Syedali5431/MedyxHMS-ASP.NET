@@ -1,3 +1,4 @@
+using MedyxHMS.Extensions;
 using MedyxHMS.Data;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Implementations;
@@ -41,12 +42,8 @@ namespace MedyxHMS.Controllers
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> Create(AmbulanceVehicle vehicle)
         {
-            // Registration numbers are unique across all hospitals of the group.
-            var number = vehicle.VehicleNumber?.Trim() ?? string.Empty;
-            if (number.Length > 0 && await _context.AmbulanceVehicles.IgnoreQueryFilters().AnyAsync(v => v.VehicleNumber == number))
-                ModelState.AddModelError(nameof(AmbulanceVehicle.VehicleNumber), "This vehicle number is already registered (in this or another hospital of the group).");
+            await CheckNumberAsync(vehicle);
             if (!ModelState.IsValid) return View(vehicle);
-            vehicle.VehicleNumber = number;
 
             _context.AmbulanceVehicles.Add(vehicle);
             await _context.SaveChangesAsync();
@@ -54,6 +51,15 @@ namespace MedyxHMS.Controllers
                 "CREATE", "AmbulanceVehicle", vehicle.Id.ToString(), null, vehicle.VehicleNumber);
             TempData["SuccessMessage"] = "Vehicle added.";
             return RedirectToAction(nameof(Index));
+        }
+
+        /// <summary>Registration numbers are unique across all hospitals of the group.</summary>
+        private async Task CheckNumberAsync(AmbulanceVehicle vehicle)
+        {
+            var number = vehicle.VehicleNumber = vehicle.VehicleNumber?.Trim() ?? string.Empty;
+            if (number.Length is 0 or > 50) ModelState.AddModelError(nameof(AmbulanceVehicle.VehicleNumber), "Enter the vehicle number (up to 50 characters).");
+            else if (await _context.AmbulanceVehicles.IgnoreQueryFilters().AnyAsync(v => v.VehicleNumber == number && v.Id != vehicle.Id))
+                ModelState.AddModelError(nameof(AmbulanceVehicle.VehicleNumber), "This vehicle number is already registered (in this or another hospital of the group).");
         }
 
         [Authorize(Roles = "Admin,SuperAdmin")]
@@ -68,8 +74,10 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> Edit(int id, AmbulanceVehicle vehicle)
         {
             if (id != vehicle.Id) return BadRequest();
+            await CheckNumberAsync(vehicle);
             if (!ModelState.IsValid) return View(vehicle);
 
+            if (!await _context.AmbulanceVehicles.AnyAsync(v => v.Id == id)) return NotFound(); // of another hospital
             _context.AmbulanceVehicles.Update(vehicle);
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Vehicle updated.";
@@ -109,9 +117,7 @@ namespace MedyxHMS.Controllers
                 .Where(v => v.Status == "Available")
                 .OrderBy(v => v.VehicleNumber)
                 .ToListAsync();
-            ViewBag.Patients = await _context.Patients
-                .OrderBy(p => p.FirstName)
-                .ToListAsync();
+            ViewBag.Patients = await HttpContext.PatientChoicesAsync();
             return View(new AmbulanceDispatch { DispatchTime = DateTime.Now });
         }
 
@@ -122,7 +128,7 @@ namespace MedyxHMS.Controllers
             {
                 ViewBag.Vehicles = await _context.AmbulanceVehicles
                     .Where(v => v.Status == "Available").ToListAsync();
-                ViewBag.Patients = await _context.Patients.ToListAsync();
+                ViewBag.Patients = await HttpContext.PatientChoicesAsync();
                 return View(model);
             }
 

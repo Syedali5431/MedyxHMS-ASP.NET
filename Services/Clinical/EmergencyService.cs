@@ -229,23 +229,5 @@ namespace MedyxHMS.Services.Clinical
             }
             return count;
         }
-
-        public async Task SaveCategoryAsync(int id, int level, string? name, string? colour, int targetMinutes, string? description, bool isActive)
-        {
-            if (!_store.User.IsManager) throw new ClinicalException("Only an administrator can change triage categories.");
-            if (level is < 1 or > 9) throw new ClinicalException("The level must be from 1 to 9.");
-            if (targetMinutes is < 0 or > 1440) throw new ClinicalException("The target time must be from 0 to 1440 minutes.");
-            if (!System.Text.RegularExpressions.Regex.IsMatch(colour ?? "", "^#[0-9a-fA-F]{6}$")) throw new ClinicalException("Choose a colour.");
-            var category = id == 0 ? new TriageCategory() : await _db.TriageCategories.FindAsync(id) ?? throw new ClinicalException("The category was not found.");
-            category.Level = level;
-            category.Name = ClinicalStore.Required(name, "Name", 60);
-            category.Colour = colour!;
-            category.TargetMinutes = targetMinutes;
-            category.Description = ClinicalStore.Cut(description, 500);
-            category.IsActive = isActive;
-            if (id == 0) _db.TriageCategories.Add(category);
-            await _db.SaveChangesAsync();
-            await _store.AuditAsync(id == 0 ? "CREATE" : "UPDATE", "TriageCategory", category.Id, $"{level} {category.Name}, {targetMinutes} minutes");
-        }
     }
 }

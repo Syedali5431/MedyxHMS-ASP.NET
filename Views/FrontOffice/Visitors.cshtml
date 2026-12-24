@@ -25,11 +25,11 @@
             <form method="post" asp-action="AddVisitor" class="row g-3 align-items-end">
                 @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="Date" />
-                <div class="col-md-3"><label class="form-label">Name</label><input asp-for="NewVisitor.VisitorName" class="form-control" required /></div>
-                <div class="col-md-2"><label class="form-label">Phone</label><input asp-for="NewVisitor.Phone" class="form-control" /></div>
-                <div class="col-md-2"><label class="form-label">Purpose</label><input asp-for="NewVisitor.Purpose" class="form-control" /></div>
-                <div class="col-md-2"><label class="form-label">Meet</label><input asp-for="NewVisitor.PersonToMeet" class="form-control" /></div>
-                <div class="col-md-2"><label class="form-label">Visit Date</label><input asp-for="NewVisitor.VisitDate" type="date" class="form-control" value="@Model.Date.ToString("yyyy-MM-dd")" /></div>
+                <div class="col-md-3"><label class="form-label" asp-for="NewVisitor.VisitorName">Name</label><input asp-for="NewVisitor.VisitorName" class="form-control" required /></div>
+                <div class="col-md-2"><label class="form-label" asp-for="NewVisitor.Phone">Phone</label><input asp-for="NewVisitor.Phone" class="form-control" /></div>
+                <div class="col-md-2"><label class="form-label" asp-for="NewVisitor.Purpose">Purpose</label><input asp-for="NewVisitor.Purpose" class="form-control" /></div>
+                <div class="col-md-2"><label class="form-label" asp-for="NewVisitor.PersonToMeet">Meet</label><input asp-for="NewVisitor.PersonToMeet" class="form-control" /></div>
+                <div class="col-md-2"><label class="form-label" asp-for="NewVisitor.VisitDate">Visit Date</label><input asp-for="NewVisitor.VisitDate" type="date" class="form-control" value="@Model.Date.ToString("yyyy-MM-dd")" /></div>
                 <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">Add</button></div>
             </form>
         </div>

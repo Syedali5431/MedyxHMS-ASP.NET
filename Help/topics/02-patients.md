@@ -1,7 +1,7 @@
 # Patients
 
 ## How do I register a patient?
-> url: /Patient/Create | keywords: add patient, new patient, create patient, registration, register, enrol
+> url: /Patient/Create | keywords: add patient, new patient, create patient, registration, register, enrol, patient file, new person, first visit
 1. Open **Patients > Add Patient**, or click **Add New Patient** on the patient list.
 2. Enter first name, last name, email, phone, date of birth and gender. These are required.
 3. Add address, blood group, allergies, medical history and the emergency contact if you know them.

@@ -1,18 +1,93 @@
-@model List<TriageCategory>
-@{ ViewData["Title"] = "Triage Categories"; }
-<div class="container-fluid mt-3">
-    <h1 class="h4">Triage categories</h1>
-    <div class="alert alert-warning">These categories and target times are starting values. The hospital's clinical lead must check and approve them before they are used for patients.</div>
-    @foreach (var c in Model.Append(new TriageCategory { Colour = "#6c757d", IsActive = true, Level = Model.Count + 1, TargetMinutes = 60 }))
+@using MedyxHMS.Services.Clinical
+@using MedyxHMS.Services.Implementations
+@model List<TriageScaleVersion>
+@{
+    ViewData["Title"] = "Triage Scale";
+    var inUse = TriageScaleService.InUse(Model);
+    var draft = Model.FirstOrDefault(v => v.Status == TriageScaleVersion.Draft);
+    var warning = TriageScaleService.Warning(inUse, DateTime.Today);
+    var doctor = User.IsInRole(ClinicalRoles.Doctor);
+    var levels = inUse == null ? new List<TriageLevel>() : TriageScaleService.Read(inUse);
+}
+@functions {
+    async Task Table(List<TriageLevel> levels)
     {
-        <form method="post" asp-action="SaveCategory" class="card shadow-sm mb-2"><div class="card-body row g-2 align-items-end"><input type="hidden" name="id" value="@c.Id" />
-            <div class="col-md-1"><label class="form-label small">Level</label><input type="number" min="1" max="10" name="level" value="@c.Level" required class="form-control" /></div>
-            <div class="col-md-2"><label class="form-label small">Name</label><input name="name" value="@c.Name" required maxlength="50" class="form-control" placeholder="@(c.Id == 0 ? "New category" : "")" /></div>
-            <div class="col-md-1"><label class="form-label small">Colour</label><input type="color" name="colour" value="@c.Colour" class="form-control form-control-color w-100" /></div>
-            <div class="col-md-2"><label class="form-label small">See within (min)</label><input type="number" min="0" max="1440" name="targetMinutes" value="@c.TargetMinutes" required class="form-control" /></div>
-            <div class="col-md-4"><label class="form-label small">Description</label><input name="description" value="@c.Description" maxlength="500" class="form-control" /></div>
-            <div class="col-md-1"><select name="isActive" class="form-select" aria-label="In use"><option value="true" selected="@c.IsActive">In use</option><option value="false" selected="@(!c.IsActive)">Off</option></select></div>
-            <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">@(c.Id == 0 ? "Add" : "Save")</button></div>
-        </div></form>
+        <div class="table-responsive"><table class="table table-sm align-middle mb-2">
+            <thead><tr><th>Level</th><th>Name</th><th>See within</th><th>Description</th></tr></thead>
+            <tbody>@foreach (var l in levels) { <tr><td><span class="badge" style="background:@l.Colour;outline:1px solid #0003">&nbsp;&nbsp;</span> @l.Level</td><td>@l.Name</td><td>@l.TargetMinutes min</td><td>@l.Description</td></tr> }</tbody>
+        </table></div>
+        await Task.CompletedTask;
     }
+}
+<div class="container-fluid mt-3">
+    <h1 class="h4">Triage scale</h1>
+    @if (warning != null) { <div class="alert alert-warning">@warning</div> }
+    <div class="card shadow-sm mb-3"><div class="card-body">
+        <h2 class="h6">In use@(inUse == null ? "" : $": version {inUse.VersionNumber}")</h2>
+        @{ await Table(levels); }
+        @if (inUse?.Status == TriageScaleVersion.Approved) { <div class="small text-muted">Source: @inUse.SourceReference. Approved by @inUse.DecidedBy on @ClinicalUi.When(inUse.DecidedAt) for @inUse.ApprovingAuthority. Next review: @inUse.ReviewOn?.ToString("dd-MMM-yyyy").</div> }
+    </div></div>
+
+    @if (draft != null)
+    {
+        <div class="card shadow-sm mb-3 border-warning"><div class="card-body">
+            <h2 class="h6">Draft: version @draft.VersionNumber</h2>
+            @{ await Table(TriageScaleService.Read(draft)); }
+            <div class="small text-muted mb-3">Written by @draft.CreatedBy on @ClinicalUi.When(draft.CreatedAt). Source: @draft.SourceReference. Reason: @draft.ChangeReason</div>
+            @if (doctor)
+            {
+                <form method="post" asp-action="ApproveScale" class="row g-2 align-items-end mb-3"><input type="hidden" name="id" value="@draft.Id" />
+                    <div class="col-md-4"><label class="form-label small" for="scale-authority">Approving authority</label><input id="scale-authority" name="authority" required maxlength="300" class="form-control" placeholder="For example the emergency committee, with the minute" /></div>
+                    <div class="col-md-2"><label class="form-label small" for="scale-review">Next review</label><input id="scale-review" type="date" name="reviewOn" required class="form-control" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" max="@DateTime.Today.AddYears(3).ToString("yyyy-MM-dd")" /></div>
+                    <div class="col-md-4"><label class="form-label small" for="scale-note">Note</label><input id="scale-note" name="note" maxlength="1000" class="form-control" /></div>
+                    <div class="col-md-2"><button class="btn btn-success w-100" type="submit">Approve</button></div>
+                </form>
+                <form method="post" asp-action="RejectScale" class="row g-2 align-items-end"><input type="hidden" name="id" value="@draft.Id" />
+                    <div class="col-md-10"><label class="form-label small" for="scale-reject">Reason for the rejection</label><input id="scale-reject" name="note" required maxlength="1000" class="form-control" /></div>
+                    <div class="col-md-2"><button class="btn btn-outline-danger w-100" type="submit">Reject</button></div>
+                </form>
+            }
+            else { <p class="mb-0">A doctor who did not write the draft approves or rejects it.</p> }
+        </div></div>
+    }
+    else
+    {
+        <details class="card shadow-sm mb-3"><summary class="card-header">Propose a change</summary>
+            <form method="post" asp-action="ProposeScale" class="card-body">
+                <p class="small text-muted">Enter the scale your hospital has adopted. Level 1 is the most urgent. Leave the name empty to leave a line out. Nothing changes until a second doctor approves it.</p>
+                @for (var i = 0; i < 9; i++)
+                {
+                    var l = i < levels.Count ? levels[i] : new TriageLevel(i + 1, "", "#6c757d", 240, "");
+                    <div class="row g-2 mb-2">
+                        <div class="col-3 col-md-1"><input aria-label="Level, line @(i + 1)" type="number" min="1" max="9" name="levels[@i].Level" value="@l.Level" required class="form-control" /></div>
+                        <div class="col-9 col-md-3"><input aria-label="Name, line @(i + 1)" name="levels[@i].Name" value="@l.Name" maxlength="60" class="form-control" placeholder="Name" /></div>
+                        <div class="col-3 col-md-1"><input aria-label="Colour, line @(i + 1)" type="color" name="levels[@i].Colour" value="@l.Colour" class="form-control form-control-color w-100" /></div>
+                        <div class="col-9 col-md-2"><div class="input-group"><input aria-label="See within minutes, line @(i + 1)" type="number" min="0" max="1440" name="levels[@i].TargetMinutes" value="@l.TargetMinutes" required class="form-control" /><span class="input-group-text">min</span></div></div>
+                        <div class="col-12 col-md-5"><input aria-label="Description, line @(i + 1)" name="levels[@i].Description" value="@l.Description" maxlength="500" class="form-control" placeholder="Description" /></div>
+                    </div>
+                }
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-5"><label class="form-label small" for="scale-source">Source (published scale or policy, with its edition)</label><input id="scale-source" name="source" required maxlength="500" class="form-control" /></div>
+                    <div class="col-md-5"><label class="form-label small" for="scale-reason">Reason for the change</label><input id="scale-reason" name="reason" required maxlength="500" class="form-control" /></div>
+                    <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Save the draft</button></div>
+                </div>
+            </form>
+        </details>
+    }
+
+    <div class="card shadow-sm"><div class="card-body">
+        <h2 class="h6">History</h2>
+        @foreach (var v in Model.OrderByDescending(v => v.VersionNumber))
+        {
+            <details class="border-top py-2"><summary>Version @v.VersionNumber @ClinicalUi.Badge(v.Status) @if (v.Id == inUse?.Id) { <strong>in use</strong> } <span class="small text-muted">@ClinicalUi.When(v.CreatedAt), @v.CreatedBy</span></summary>
+                <div class="pt-2">@{ await Table(TriageScaleService.Read(v)); }
+                    <p class="small mb-2">Reason: @v.ChangeReason @if (v.SourceReference != "") { <text><br />Source: @v.SourceReference</text> } @if (v.DecidedAt != null) { <text><br />@v.Status by @v.DecidedBy on @ClinicalUi.When(v.DecidedAt). @v.ApprovingAuthority @v.DecisionNote</text> }</p>
+                    @if (doctor && v.Status == TriageScaleVersion.Approved && v.Id != inUse?.Id)
+                    {
+                        <form method="post" asp-action="RollBackScale" class="d-flex gap-2"><input type="hidden" name="id" value="@v.Id" /><input aria-label="Reason for returning to version @v.VersionNumber" name="reason" required maxlength="400" class="form-control" placeholder="Reason" /><button class="btn btn-outline-warning text-nowrap" type="submit">Use this version again</button></form>
+                    }
+                </div>
+            </details>
+        }
+    </div></div>
 </div>

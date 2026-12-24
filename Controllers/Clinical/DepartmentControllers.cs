@@ -1,6 +1,8 @@
+using MedyxHMS.Extensions;
 using System.Text;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Clinical;
+using MedyxHMS.Services.Integration;
 using MedyxHMS.Services.Implementations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -139,7 +141,34 @@ namespace MedyxHMS.Controllers
             var study = await Db.ImagingStudies.AsNoTracking().FirstOrDefaultAsync(s => s.RadiologyResultId == id) ?? new ImagingStudy { RadiologyResultId = id };
             ViewBag.Study = study;
             ViewBag.ViewerUrl = await _operations.ViewerUrlAsync(study.StudyInstanceUid);
+            ViewBag.ShowSeries = study.StudyInstanceUid.Length > 0 && await HttpContext.RequestServices.GetRequiredService<Services.Integration.PacsService>().IsOnAsync();
             return View(result);
+        }
+
+        private async Task<string?> LinkedStudyAsync(int id)
+        {
+            var result = await Db.RadiologyResults.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
+            if (result == null) return null;
+            await _chart.RequireAccessAsync(result.PatientId);
+            var uid = await Db.ImagingStudies.AsNoTracking().Where(s => s.RadiologyResultId == id).Select(s => s.StudyInstanceUid).FirstOrDefaultAsync();
+            return string.IsNullOrEmpty(uid) ? null : uid;
+        }
+
+        /// <summary>The series of the linked study. Loaded after the page, so that a slow PACS does not hold it up.</summary>
+        [HttpGet]
+        public async Task<IActionResult> Series(int id, [FromServices] Services.Integration.PacsService pacs)
+        {
+            if (await LinkedStudyAsync(id) is not { } uid) return NotFound();
+            try { return PartialView("_Series", (id, await pacs.SeriesAsync(uid), "")); }
+            catch (ClinicalException ex) { return PartialView("_Series", (id, new List<Services.Integration.PacsSeries>(), ex.Message)); }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Preview(int id, string? series, [FromServices] Services.Integration.PacsService pacs)
+        {
+            if (!Services.Integration.PacsService.IsUid(series) || await LinkedStudyAsync(id) is not { } uid) return NotFound();
+            try { return await pacs.PreviewAsync(uid, series!) is { } picture ? File(picture.Content, picture.Type) : NotFound(); }
+            catch (ClinicalException) { return NotFound(); }
         }
 
         [HttpPost]
@@ -159,7 +188,56 @@ namespace MedyxHMS.Controllers
     public class ClaimsController : ClinicalController
     {
         private readonly OperationsService _operations;
-        public ClaimsController(OperationsService operations) => _operations = operations;
+        private readonly ClaimExchangeService _exchange;
+        public ClaimsController(OperationsService operations, ClaimExchangeService exchange) => (_operations, _exchange) = (operations, exchange);
+
+        // ── Files for insurers ───────────────────────────────────
+        [HttpGet]
+        public async Task<IActionResult> Exchange(int? providerId)
+        {
+            ViewBag.Providers = await Db.TpaProviders.AsNoTracking().Where(p => p.IsActive).OrderBy(p => p.Name).ToListAsync();
+            ViewBag.ProviderId = providerId;
+            var profile = providerId == null ? null : await Db.ClaimProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.TpaProviderId == providerId);
+            ViewBag.Profile = profile;
+            var ready = new List<(TpaClaim, List<string>)>();
+            if (profile != null) foreach (var c in await _exchange.ReadyAsync(providerId!.Value)) ready.Add((c, await _exchange.ProblemsAsync(c, profile)));
+            ViewBag.Ready = ready;
+            ViewBag.Responses = await Db.ClaimResponses.AsNoTracking().Include(r => r.TpaProvider).Where(r => providerId == null || r.TpaProviderId == providerId).OrderByDescending(r => r.Id).Take(20).ToListAsync();
+            ViewBag.Questions = await _exchange.OpenQuestionsAsync();
+            return View(await Db.ClaimBatches.AsNoTracking().Include(b => b.TpaProvider).Include(b => b.Lines).Where(b => providerId == null || b.TpaProviderId == providerId).OrderByDescending(b => b.Id).Take(50).ToListAsync());
+        }
+
+        [HttpPost, Authorize(Roles = "SuperAdmin,Admin")]
+        public Task<IActionResult> SaveProfile([Bind("TpaProviderId,Format,Separator,DateFormat,Layout,ResponseLayout,StatusWords")] ClaimProfile profile) => Do(() => _exchange.SaveProfileAsync(profile), "The layout was saved.");
+
+        [HttpPost]
+        public Task<IActionResult> CreateBatch(int providerId, int[]? claimIds) => Do(() => _exchange.CreateBatchAsync(providerId, claimIds, (claimIds ?? Array.Empty<int>()).Distinct().ToDictionary(i => i, i => (string?)Request.Form["correction_" + i].ToString())), "The file was made. Download it, send it to the insurer, then mark it as sent.");
+
+        [HttpGet]
+        public async Task<IActionResult> Download(int id)
+        {
+            var batch = await Db.ClaimBatches.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id);
+            if (batch == null) return NotFound();
+            await HttpContext.RequestServices.GetRequiredService<ClinicalStore>().AuditAsync("DOWNLOAD", "ClaimBatch", id, batch.BatchNumber);
+            return File(System.Text.Encoding.UTF8.GetBytes(batch.Content), "application/octet-stream", $"{batch.BatchNumber}.{ClaimExchangeService.Formats.First(f => f.Name == batch.Format).Extension}");
+        }
+
+        [HttpPost]
+        public Task<IActionResult> MoveBatch(int id, string? step, string? note) => Do(() => _exchange.MoveBatchAsync(id, step, note), "Saved.");
+
+        [HttpPost, RequestSizeLimit(3_000_000)]
+        public async Task<IActionResult> Import(int providerId, IFormFile? file)
+        {
+            if (file == null || file.Length == 0) throw new ClinicalException("Choose the file of the insurer.");
+            if (file.Length > 2_500_000) throw new ClinicalException("The file is too large.");
+            using var reader = new StreamReader(file.OpenReadStream());
+            var response = await _exchange.ImportAsync(providerId, Path.GetFileName(file.FileName), await reader.ReadToEndAsync());
+            TempData[response.Problems.Length == 0 ? "SuccessMessage" : "WarningMessage"] = $"{response.Applied} of {response.Lines} lines were taken over.{(response.Problems.Length == 0 ? "" : " The others are listed under Answers.")}";
+            return Back();
+        }
+
+        [HttpPost]
+        public Task<IActionResult> RecordOnBill(int id) => Do(() => _exchange.RecordOnBillAsync(id), "The settlement is on the bill.");
 
         [HttpGet]
         public async Task<IActionResult> Index(string? status)

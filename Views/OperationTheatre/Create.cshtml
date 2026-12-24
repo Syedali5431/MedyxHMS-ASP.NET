@@ -58,12 +58,12 @@
                         @if (isEdit)
                         {
                             var p = patients.FirstOrDefault(x => x.Id == Model.PatientId);
-                            <input class="form-control" value="@(p != null ? $"{p.FirstName} {p.LastName} - {p.PatientId}" : Model.PatientId.ToString())" disabled />
+                            <input aria-label="Patient" class="form-control" value="@(p != null ? $"{p.FirstName} {p.LastName} - {p.PatientId}" : Model.PatientId.ToString())" disabled />
                             <input type="hidden" asp-for="PatientId" />
                         }
                         else
                         {
-                            <select asp-for="PatientId" class="form-select" required>
+                            <select data-patient-list asp-for="PatientId" class="form-select" required>
                                 <option value="">Select patient</option>
                                 @foreach (var p in patients)
                                 {
@@ -79,7 +79,7 @@
                         <span asp-validation-for="ProcedureName" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6">
-                        <label asp-for="SurgeonDoctorId" class="form-label fw-semibold">Surgeon <span class="text-danger">*</span></label>
+                        <label for="surgeonSelect" asp-for="SurgeonDoctorId" class="form-label fw-semibold">Surgeon <span class="text-danger">*</span></label>
                         <select asp-for="SurgeonDoctorId" class="form-select" id="surgeonSelect">
                             <option value="">Visiting surgeon (enter name)</option>
                             @foreach (var d in doctors)
@@ -95,7 +95,7 @@
                         <span asp-validation-for="SurgeonName" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6">
-                        <label asp-for="OperationTheatreId" class="form-label fw-semibold">Theatre <span class="text-danger">*</span></label>
+                        <label for="theatreSelect" asp-for="OperationTheatreId" class="form-label fw-semibold">Theatre <span class="text-danger">*</span></label>
                         <select asp-for="OperationTheatreId" class="form-select" id="theatreSelect" required>
                             <option value="">Choose…</option>
                             @foreach (var t in theatres)
@@ -106,7 +106,7 @@
                         <span asp-validation-for="OperationTheatreId" class="text-danger small"></span>
                     </div>
                     <div class="col-md-3">
-                        <label asp-for="ScheduledDate" class="form-label fw-semibold">Start <span class="text-danger">*</span></label>
+                        <label for="startInput" asp-for="ScheduledDate" class="form-label fw-semibold">Start <span class="text-danger">*</span></label>
                         <input asp-for="ScheduledDate" type="datetime-local" class="form-control" id="startInput" value="@Model.ScheduledDate.ToString("yyyy-MM-ddTHH:mm")" />
                         <span asp-validation-for="ScheduledDate" class="text-danger small"></span>
                     </div>

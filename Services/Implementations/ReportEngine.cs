@@ -193,7 +193,7 @@ namespace MedyxHMS.Services.Implementations
         private async Task<List<MoneyRow>> MoneyInAsync(DateTime from, DateTime to)
         {
             var payments = await _db.Payments.AsNoTracking()
-                .Where(x => x.PaymentDate >= from && x.PaymentDate <= to)
+                .Where(x => x.PaymentDate >= from && x.PaymentDate <= to && x.Status != "Failed")
                 .Select(x => new { x.PaymentDate, x.Bill.BillNumber, x.Bill.Patient.FirstName, x.Bill.Patient.LastName, x.PaymentMethod, x.Status, x.ProcessedBy, x.Amount, x.TransactionId })
                 .ToListAsync();
             var pharmacy = await _db.PharmacyBills.AsNoTracking()

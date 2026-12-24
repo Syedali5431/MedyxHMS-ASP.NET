@@ -15,7 +15,7 @@ const shut = page => /AccessDenied|FeatureLocked|Account\/Login/.test(page.url()
   const foreign = (table, where = '1=1') => one(`SELECT TOP 1 Id FROM ${table} WHERE HospitalId<>${home} AND ${where} ORDER BY Id DESC`);
   for (const [who, page, url, table] of [['doctor', doctor, '/IPD/Details/', 'IPDAdmissions'], ['doctor', doctor, '/OPD/Details/', 'OPDVisits'], ['doctor', doctor, '/Lab/ResultDetails/', 'LabResults'], ['doctor', doctor, '/Radiology/ResultDetails/', 'RadiologyResults'],
     ['doctor', doctor, '/Appointment/Details/', 'Appointments'], ['accountant', accountant, '/Billing/Details/', 'Bills'], ['accountant', accountant, '/PurchaseBills/Details/', 'PurchaseBills']]) {
-    const same = one(`SELECT TOP 1 Id FROM ${table} WHERE HospitalId=${home} ORDER BY Id DESC`);
+    const same = one(`SELECT TOP 1 Id FROM ${table} WHERE HospitalId=${home}${table === 'PurchaseBills' ? '' : ' AND PatientId NOT IN (SELECT PatientId FROM PatientRestrictions)'} ORDER BY Id DESC`); // a confidential chart asks for a reason first
     if (same) await attempt(`${who} opens ${url}{id} of the own hospital`, async () => { const r = await visit(page, url + same); if (r.status() !== 200 || shut(page) || !page.url().toLowerCase().includes((url + same).toLowerCase())) throw new Error(r.status() + ' ' + page.url()); });
     const id = foreign(table); if (!id) { console.log('SKIP  no row of another hospital in ' + table); continue; }
     await attempt(`${who} cannot open ${url}{id} of another hospital`, async () => {
@@ -25,9 +25,11 @@ const shut = page => /AccessDenied|FeatureLocked|Account\/Login/.test(page.url()
 
   // ── A patient sees only their own record ──
   const own = one("SELECT p.Id FROM Patients p JOIN AspNetUsers u ON u.Id=p.UserId WHERE u.Email='patient.uat@hospital.com'");
+  // An appointment that is over cannot be moved, so one ahead is needed.
+  one(`UPDATE Appointments SET AppointmentDate = DATEADD(day, 7, CAST(GETDATE() AS date)) WHERE Id = (SELECT TOP 1 Id FROM Appointments WHERE PatientId = ${own} AND Status = 'Pending' ORDER BY Id DESC)`);
   // Two documents and an appointment or bill each: the own one opens, somebody else's does not.
-  for (const [url, table, where] of [['/PatientPortal/Appointments/Details?id=', 'Appointments'], ['/PatientPortal/Appointments/Reschedule?id=', 'Appointments', "Status NOT IN ('Cancelled','Completed')"], ['/PatientPortal/Bills/Details?id=', 'Bills'], ['/PatientPortal/Bills/Download?id=', 'Bills'], ['/PatientPortal/Documents/Download/', 'PatientDocuments']]) {
-    const pick = other => one(`SELECT TOP 1 Id FROM ${table} WHERE PatientId${other ? '<>' : '='}${own} AND ${where || '1=1'} ORDER BY Id DESC`);
+  for (const [url, table, where] of [['/PatientPortal/Appointments/Details?id=', 'Appointments'], ['/PatientPortal/Appointments/Reschedule?id=', 'Appointments', "Status NOT IN ('Cancelled','Completed') AND AppointmentDate > GETDATE()"], ['/PatientPortal/Bills/Details?id=', 'Bills'], ['/PatientPortal/Bills/Download?id=', 'Bills'], ['/PatientPortal/Documents/Download/', 'PatientDocuments']]) {
+    const pick = other => one(`SELECT TOP 1 Id FROM ${table} WHERE PatientId${other ? '<>' : '='}${own} AND ${other ? '1=1' : where || '1=1'} ORDER BY Id DESC`);
     const get = async id => { const r = await patient.request.get(base + url + id, { maxRedirects: 0 }); return r.status(); };
     const mine = pick(false), theirs = pick(true);
     if (mine && table !== 'PatientDocuments') await attempt(`patient opens the own ${url}{id}`, async () => { const s = await get(mine); if (s !== 200) throw new Error(mine + ': ' + s); });
@@ -65,6 +67,20 @@ const shut = page => /AccessDenied|FeatureLocked|Account\/Login/.test(page.url()
     await attempt(`form without a token is refused: ${url}`, async () => { const s = (await (url.startsWith('/Orders') || url.startsWith('/Emar') ? doctor : admin).request.post(base + url, { form: { x: '1' }, maxRedirects: 0 })).status(); if (![400, 404, 405].includes(s)) throw new Error(String(s)); });
   await attempt('sign-in does not forward to another website', async () => {
     const r = await doctor.request.get(base + '/SystemManagement/SetTheme?theme=light&returnUrl=https://example.com', { maxRedirects: 0 }); if ((r.headers().location || '').includes('example.com')) throw new Error(r.headers().location);
+  });
+  await attempt('a posted record cannot be signed, dated or placed in another hospital by its sender', async () => {
+    const stamp = 'FORGED' + Date.now(), patient = sql('SELECT TOP 1 Id FROM Patients ORDER BY Id').trim(), test = sql('SELECT TOP 1 Id FROM LabTests ORDER BY Id').trim(), other = sql('SELECT MAX(Id) FROM Hospitals').trim();
+    await visit(doctor, '/Lab/OrderTest'); const token = await doctor.locator('main form [name=__RequestVerificationToken]').first().inputValue();
+    await doctor.request.post(base + '/Lab/OrderTest', { form: { __RequestVerificationToken: token, PatientId: patient, LabTestId: test, OrderNumber: stamp, HospitalId: other, SignedOffAt: '2026-01-01', SignedOffBy: 'Dr Forged', SignatureHash: 'x', AccessionNumber: 'x', 'Patient.FirstName': 'Forged' } });
+    const row = sql(`SELECT CONCAT(HospitalId, '|', SignedOffAt, '|', SignedOffBy, '|', SignatureHash, '|', PatientId) FROM LabResults WHERE OrderNumber = '${stamp}'`).trim(); if (!row) throw new Error('the order itself was not saved');
+    const [hospital, at, by, hash, who] = row.split('|'); if (at || by || hash || who !== patient) throw new Error(row); if (hospital === other && sql('SELECT COUNT(*) FROM Hospitals').trim() !== '1') { const own = sql("SELECT TOP 1 a.HospitalId FROM UserHospitalAccesses a JOIN AspNetUsers u ON u.Id = a.UserId WHERE u.Email = 'doctor.uat@hospital.com' ORDER BY a.IsDefault DESC").trim(); if (own && own !== other) throw new Error('placed in hospital ' + other); }
+  });
+  await attempt('insurance of one patient cannot be moved to another by its number', async () => {
+    const [a, b] = sql('SELECT TOP 2 Id FROM Patients ORDER BY Id').trim().split(/\s+/); const id = sql(`INSERT INTO PatientInsurances (PatientId, ProviderName, PolicyNumber, InsurancePlan, HolderName, ContactNumber, Notes, IsActive, CreatedAtUtc) VALUES (${a}, 'Synthetic', 'KEEP', '', '', '', '', 1, GETUTCDATE()); SELECT SCOPE_IDENTITY()`).trim();
+    await visit(admin, '/Patient/InsuranceEdit/' + id); const token = await admin.locator('main form [name=__RequestVerificationToken]').first().inputValue();
+    const send = f => admin.request.post(base + '/Patient/InsuranceEdit', { form: { __RequestVerificationToken: token, Id: id, ProviderName: 'Synthetic', IsActive: 'true', ...f } });
+    if ((await send({ PatientId: b, PolicyNumber: 'STOLEN' })).status() !== 404) throw new Error('accepted'); await send({ PatientId: a, PolicyNumber: 'NEW' });
+    const now = sql(`SELECT CONCAT(PatientId, '|', PolicyNumber) FROM PatientInsurances WHERE Id = ${id}`).trim(); sql('DELETE FROM PatientInsurances WHERE Id = ' + id); if (now !== a + '|NEW') throw new Error(now);
   });
   await attempt('security headers are set', async () => {
     const h = (await visit(doctor, '/Dashboard')).headers(), missing = ['content-security-policy', 'x-content-type-options', 'x-frame-options', 'referrer-policy'].filter(x => !h[x]); if (missing.length) throw new Error('missing ' + missing);

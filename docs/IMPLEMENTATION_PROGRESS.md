@@ -1,0 +1,109 @@
+# Progress of version 2.2
+
+Branch `feature/v2.2-completion`, 24 December 2026. Not pushed and not installed.
+
+| Stage | State | Work | Tests | Open |
+|---|---|---|---|---|
+| 1 Audit | Done | [Audit](audit/COMPLETE_SYSTEM_AUDIT.md), [matrix](audit/FEATURE_VERIFICATION_MATRIX.md), [baseline](audit/BASELINE_TEST_RESULTS.md) | 431 unit, 611 browser on 2.1 | – |
+| 2 Defects | Done | [Register](testing/DEFECT_REGISTER.md), [repairs](testing/BUG_FIX_REPORT.md) | With a test where practical, see the register | – |
+| 3 Clinical safety | Technical part done | Triage scale with versions, release of results | [Report](testing/CLINICAL_SAFETY_TEST_REPORT.md) | **Blocked:** licensed medicine data, [clinical approval](clinical/CLINICAL_APPROVAL_CHECKLIST.md) |
+| 4 Interfaces | Technical part done | FHIR checked with the R4 definitions; acceptance steps | [FHIR](integrations/FHIR_CONFORMANCE_REPORT.md), [analysers](integrations/LAB_INTEGRATION_VERIFICATION.md), [archive](integrations/PACS_INTEGRATION_VERIFICATION.md) | **Blocked:** real devices and partners; AU Core |
+| 5 Payments, insurance | Technical part done | Bills, salaries and reports corrected and compared | [Payments](finance/PAYMENT_VERIFICATION_REPORT.md), [insurance](finance/INSURANCE_VERIFICATION_REPORT.md) | **Blocked:** accounts and agreements |
+| 6 Single sign-on | Done | OpenID Connect | [Report](testing/SSO_TEST_REPORT.md) | Test with a real provider |
+| 7 Mobile | Android done | Interface and app | [Report](testing/MOBILE_TEST_REPORT.md) | Real phones; **blocked:** iOS (Mac, account) |
+| 8 Assistant | Done | Better choice of the topic | [Report](ai/CHATBOT_IMPROVEMENT_REPORT.md) | Measure with real questions |
+| 9 Languages | Technical part done | Spanish, French, Arabic for portal and main pages | [Status](localization/TRANSLATION_STATUS.md) | **Blocked:** review by speakers and doctors |
+| 10 Backups | Done | Schedule, retention, notice, restore | [Report](testing/RESTORE_TEST_REPORT.md) | Practice by the hospital |
+| 11 Security, load, accessibility | Done | – | [Security](security/SECURITY_TEST_REPORT.md), [load](performance/LOAD_TEST_REPORT.md), [accessibility](accessibility/ACCESSIBILITY_VERIFICATION.md) | Independent test; screen readers |
+| 12 Every page and role | Done | – | [Regression](testing/REGRESSION_TEST_REPORT.md), [pages](testing/PAGE_TEST_MATRIX.md), [roles](testing/ROLE_PERMISSION_TESTS.md) | – |
+| 13 Pictures | Done | [Screenshots](screenshots) of the running program | – | – |
+| 14 Guides, PRD | Done | MD62 to MD68 | Links checked | – |
+| 15 Final check | Done | [Report](FINAL_IMPLEMENTATION_REPORT_V2_2.md) | – | – |
+
+**Database:** 4 new tables (`MobileSessions`, `TriageScaleVersions`, `UserLanguages`, `TranslationApprovals`) and new settings; no existing table changed.
+
+# Progress of version 2.1
+
+Branch `feature/v2.1-remaining-features`. Updated after each stage.
+
+## Stage 1: baseline (done)
+- **Work:** every item MD1 to MD49 checked in the code. Result: [IMPLEMENTATION_GAP_ANALYSIS_V2_1.md](IMPLEMENTATION_GAP_ANALYSIS_V2_1.md).
+- **Tests:** 263 unit tests passed. Browser suites as listed there.
+
+## Stage 2: medication safety (done, clinical approval open)
+- **Work:** rules with versions, tests, approval by a second person, rollback; medicine reference import and links; allergy verification and history; two dose-recording faults fixed.
+- **Files:** `Services/Clinical/RuleGovernanceService.cs`, `MedicineReferenceService.cs`, `DecisionSupportService*.cs`, `ChartService.cs`, `MedicationAdministrationService.cs`, `Models/Clinical/MedicationSafety.cs`, `Views/DecisionSupport`, `Views/MedicineReference`. 9 new tables, none changed.
+- **Tests:** [MEDICATION_SAFETY_TESTS.md](testing/MEDICATION_SAFETY_TESTS.md).
+- **Open:** a licensed medicine reference; clinical approval of every rule.
+
+## Stage 3: FHIR (done, read-only)
+- **Work:** 14 resource types, access for programs, capability statement, audit, limits.
+- **Files:** `Controllers/Integration`, `Services/Integration`, `Models/Integration`, `Views/Integrations`. 1 new table.
+- **Tests:** [FHIR_TEST_REPORT.md](testing/FHIR_TEST_REPORT.md).
+- **Faults found on the way and fixed:** people signing in at the same moment could get an error page (database deadlock in `ConcurrentSessionService`); one person signing in on two devices at once could too (`AccountController`). Test: `tests/browser/sign-in-together.js`, 0 of 3 rounds before, all after.
+- **Open:** AU Core conformance, SMART App Launch, partner agreements.
+
+## Stage 4: laboratory analysers and PACS (done with simulated equipment)
+- **Work:** message queue for HL7 v2, ASTM and CSV; network listener, folders, upload; code links, retry, list of open messages. PACS sign-in, patient check, series and previews.
+- **Files:** `Services/Integration/AnalyserFormats.cs`, `LabDeviceService.cs`, `LabDeviceListener.cs`, `PacsService.cs`, `Controllers/Integration/LabDevicesController.cs`, `Views/LabDevices`, `Views/Integrations/Pacs.cshtml`. 4 new tables.
+- **Tests:** [DIAGNOSTIC_INTEGRATION_TESTS.md](testing/DIAGNOSTIC_INTEGRATION_TESTS.md).
+- **Open:** real equipment, live ASTM, vendor protocols, DICOM modality worklist.
+
+## Stage 5: video consultations (done, tested on one computer)
+- **Work:** own video room (browser to browser), consent, waiting room, time window, course, released summary and follow-up, portal page, STUN/TURN settings. Free status texts, missing audit entries and open access for all staff were removed.
+- **Files:** `Services/Integration/TelemedicineService.cs`, `Controllers/LiveConsultationController.cs`, `Controllers/PatientPortal/VideoVisitsController.cs`, `Views/Shared/_VideoRoom.cshtml`, `wwwroot/js/video-room.js`. 1 new table.
+- **Tests:** [TELEMEDICINE_TEST_REPORT.md](testing/TELEMEDICINE_TEST_REPORT.md).
+- **Open:** calls over the internet need a TURN server of the hospital; iPhone and real cameras not tested.
+
+## Stage 6: claims and portal payments (24 December 2026)
+
+- **Done:** online payments on the provider's page, confirmed by the server, booked once, with review, refunds on record and statement comparison; claim files and answers per insurer with checks, resubmission and settlement on the bill.
+- **Files:** `Services/Integration/OnlinePaymentService.cs`, `ClaimExchangeService.cs`, `Models/Integration/PaymentOrder.cs`, `ClaimExchange.cs`, `PaymentGatewayService.cs`, `BillingController`, `BillsController`, `ClaimsController`, `TpaController`, views, `Program.cs` (order of the content check).
+- **Database:** 5 new tables (179 in all).
+- **Tests:** payments 21, claims 10, unit 290, portal 24, security 72, clinical 55, operations 47, FHIR 24, analysers 22, video 27; all passed.
+- **Remaining:** provider sandboxes and insurer formats need the hospital's accounts and agreements. See `docs/finance/` and `docs/testing/PAYMENT_TEST_REPORT.md`.
+
+## Stage 7: help assistant (24 December 2026)
+
+- **Done:** the local model finds the topic when words are not clear; limits for busy and slow models; "About this page"; help topics for all new pages (173 topics, 296 pages); a bank of 280 everyday questions with a floor in the unit tests.
+- **Files:** `Services/Assistant/*`, `ChatbotService.cs`, `Help/*`, `tests/assistant/*`, `ParaphraseTests.cs`, `AssistantModelTests.cs`, `docs/ai/*`.
+- **Tests:** unit 128, browser 123, without a model 4, languages 8; all passed. Everyday questions answered with the right topic: 46% before, 65% with the model.
+- **Remaining:** about a third of loosely worded questions still need a second try. See `docs/ai/CHATBOT_EVALUATION_REPORT.md`.
+
+## Stage 8: security, performance, accessibility (24 December 2026)
+
+- **Done:** posted records limited to form fields; checks of insurance, vehicles, stock and insurers; scripts only with a one-time mark; all libraries local; lists paged by the database, patient search in forms, nine indexes; labels, colours for 22 themes, skip link, keyboard.
+- **Files:** `Extensions/PostedRecordRules.cs`, `Paging.cs`, `Services/Implementations/ListIndexes.cs`, `Views/Shared/_Pager.cshtml`, `wwwroot/css/accessible-colours.css`, `wwwroot/lib`, list controllers, about 150 views.
+- **Database:** nine indexes, no change of tables.
+- **Tests:** unit 296; security 74, attack 18, permissions 3, keyboard 6, performance 3, accessibility on 294 pages; clinical 55, operations 47, portal 26, pages 9, payments 21, claims 10, FHIR 24, analysers 22, video 27, medication safety 23, reports 10, superadmin 13; all passed.
+- **Reports:** [security](security/SECURITY_AUDIT_REPORT.md), [performance](performance/PERFORMANCE_TEST_REPORT.md), [accessibility](accessibility/ACCESSIBILITY_REPORT.md).
+- **Remaining:** independent penetration test; screen reader tests; Firefox, Safari and real phones.
+
+## Stage 9: every page, module and role (24 December 2026)
+
+- **Done:** list of all 803 addresses read from the program; every page and saving action asked for as eleven roles and a visitor; every page opened, its buttons pressed and forms sent; workflows across departments; 16 faults found, repaired and guarded by tests (R1 to R16).
+- **Files:** `BillingService.cs`, `BillingController.cs`, `AccountsApprovalController.cs`, `OPDController.cs`, `PatientController.cs`, `AppointmentController.cs`, `ConcurrentSessionService.cs`, `ReportService.cs`, `Extensions/SaveAudit.cs`, `SecurityHeadersMiddleware.cs`, 16 views and two style files; tests `roles.js`, `workflows.js`, `records.js`, `matrices.js`, `PageInventoryTests.cs`.
+- **Database:** no change.
+- **Tests and results:** [REGRESSION_TEST_REPORT.md](testing/REGRESSION_TEST_REPORT.md).
+- **Remaining:** see "Not tested" in that report.
+
+## Stage 10: pictures and guides (24 December 2026)
+
+- **Done:** 138 pictures of the running program, 27 guides by module, 11 by role, function list, menu, page directory.
+- **Files:** `docs/screenshots`, `docs/user-guides`, `docs/reference`, `tests/browser/screenshots.js`, `tests/browser/guides`.
+- **Tests:** the guide builder stops when a picture or page is missing; it ended without a problem.
+
+## Stage 11: PRD and technical documents (24 December 2026)
+
+- **Done:** PRD with MD50 to MD63; traceability matrix checked by a script; six architecture documents; functionality, modules, README, runbook, index.
+- **Files:** `docs/reference`, `docs/architecture`, `tests/browser/guides/traceability.js`.
+- **Tests:** all links between the documents checked.
+
+## Stage 12: final verification (24 December 2026)
+
+- **Done:** clean build, rule tests, all browser suites, every page with every theme, large database, database scripts, new installation in an empty database (179 tables, 37 modules, no error in the log).
+- **Report:** [FINAL_IMPLEMENTATION_REPORT_V2_1.md](FINAL_IMPLEMENTATION_REPORT_V2_1.md).
+
+## Next
+
+Clinical approval, real partners, outside security test, acceptance by users. These are decisions and tasks of the hospital.

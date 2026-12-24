@@ -244,4 +244,33 @@ public class HospitalGroupTests
         Assert.Equal(2, await HospitalSetup.EnsureMedicinesAsync(db, 2));
         Assert.All(await db.Medicines.Where(m => m.HospitalId == 2).ToListAsync(), m => Assert.Equal(0, m.StockQuantity));
     }
+
+    [Fact]
+    public async Task DepartmentReport_ShowsOnlyTheStaffOfTheActiveHospital()
+    {
+        var options = NewDatabase();
+        await SeedHospitalsAsync(options);
+        await using (var db = new ApplicationDbContext(options))
+        {
+            foreach (var (id, hospital) in new[] { ("a", 1), ("b", 2) })
+            {
+                db.Staff.Add(new Staff { Id = id, EmployeeId = "E-" + id, FirstName = id, LastName = "Test" });
+                db.UserHospitalAccesses.Add(new UserHospitalAccess { UserId = id, HospitalId = hospital });
+            }
+            await db.SaveChangesAsync();
+        }
+
+        foreach (var (id, hospital) in new[] { ("a", 1), ("b", 2) })
+        {
+            var context = new HospitalContext { FilterEnabled = true, ActiveHospitalId = hospital, HospitalIdForNewRecords = hospital, DefaultHospitalId = 1, IsStaffContext = true };
+            await using var db = new ApplicationDbContext(options, context);
+            var service = new ReportService(db, new CacheService(new Microsoft.Extensions.Caching.Distributed.MemoryDistributedCache(
+                Microsoft.Extensions.Options.Options.Create(new Microsoft.Extensions.Caching.Memory.MemoryDistributedCacheOptions())),
+                Microsoft.Extensions.Logging.Abstractions.NullLogger<CacheService>.Instance),
+                Microsoft.Extensions.Logging.Abstractions.NullLogger<ReportService>.Instance, context);
+            var report = await service.GenerateDepartmentReportAsync(null, DateTime.Today, DateTime.Today);
+            var line = Assert.Single(report);
+            Assert.Equal(id, (string)line.GetType().GetProperty("StaffId").GetValue(line));
+        }
+    }
 }

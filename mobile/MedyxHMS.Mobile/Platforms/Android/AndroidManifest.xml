@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- No backup: the key of the device must not be copied to another phone. -->
+  <application android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/no_backup" android:networkSecurityConfig="@xml/network" android:supportsRtl="true" android:icon="@mipmap/appicon" android:label="MedyxHMS" />
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+</manifest>

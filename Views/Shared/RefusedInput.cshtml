@@ -1,0 +1,11 @@
+@model string
+@{
+    ViewData["Title"] = "Not saved";
+}
+
+<div class="container py-5">
+    <h1 class="h3">This could not be saved</h1>
+    <div class="alert alert-danger" role="alert">@Model</div>
+    <p>Go back to the form, correct the entry and save again.</p>
+    <button type="button" class="btn btn-primary" data-do="back">Back to the form</button>
+</div>

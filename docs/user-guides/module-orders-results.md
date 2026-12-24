@@ -71,12 +71,12 @@ Alerts warn about recorded allergies, the same medicine ordered twice, and the r
 
 ### How do I add a clinical alert rule?
 
-1. Open **Patient Charts > Alert Rules**.
-2. Choose the type, enter the medicines, test or limits, the message and the source (guideline, formulary or policy).
-3. Click **Save for validation**.
-4. A second doctor checks the rule and clicks **Validate**. Only then is it in force.
+1. Open **Patient Charts > Alert Rules** and fill in **Add a rule**. The clinical source is required.
+2. Click **Save as draft**. A draft gives no alerts.
+3. Open the rule and test the version with **Run test**: one case that must alert and one that must stay silent.
+4. Another qualified person enters the approving authority and clicks **Approve**.
 
-MedyxHMS comes without medical rules. Each hospital enters and validates its own.
+MedyxHMS contains no medical rules of its own. Your hospital is responsible for the content.
 
 ## 8. Important buttons
 
@@ -88,7 +88,7 @@ MedyxHMS comes without medical rules. Each hospital enters and validates its own
 | **All orders** | Order | Goes to the list. |
 | **Cancel order** | Order | Stops the entry. A reason is usually required. |
 | **Reviewed** | Results to Review | Records your decision with your name and the time. |
-| **Save for validation** | Decision Support Rules | Saves this step with your name and the time. |
+| **Save as draft** | Decision Support Rules | It stores your work without finishing it. You can open it again and change it. Others see that it is a draft. |
 
 ## 9. Important form fields
 
@@ -129,7 +129,7 @@ The form has 2 more optional or less used fields.
 | Medicines of the group, separated by commas | Yes | text |
 | Laboratory test | Yes | choose from a list |
 | Message shown to the clinician | Yes | text |
-| Source (guideline, formulary, policy) | Yes | text |
+| Clinical source (guideline, formulary or policy, with edition) | Yes | text |
 | Type | No | choose from a list |
 | Severity | No | choose from a list |
 | Vital sign | No | choose from a list |

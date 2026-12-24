@@ -74,7 +74,6 @@ Open **Operation Theatre > OT Schedule** and open the booking. Use **Reschedule 
 | **Cancel booking** | OT Booking | Stops the entry. A reason is usually required. |
 | **Show** | Theatre Availability | Shows only the rows that match your choice. Nothing is changed. |
 | **Add Theatre** | Operation Theatres | Opens the form for a new entry, or saves it when you are already on the form. |
-| **Complete form** | Operation Record | Saves this step with your name and the time. |
 | **Add to the team** | Operation Record | Opens the form for a new entry, or saves it when you are already on the form. |
 
 ## 9. Important form fields
@@ -83,7 +82,7 @@ Open **Operation Theatre > OT Schedule** and open the booking. Use **Reschedule 
 
 | Field | Required | Kind |
 |---|---|---|
-| Patient | Yes | choose from a list |
+| Patient | Yes | text |
 | Procedure | Yes | text |
 | Surgeon | Yes | choose from a list |
 | Theatre | Yes | choose from a list |

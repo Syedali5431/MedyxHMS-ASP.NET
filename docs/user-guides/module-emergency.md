@@ -19,7 +19,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 | Emergency Department | Emergency > Emergency Board | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 | Register Emergency Arrival | Emergency > Register Arrival | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 | Emergency Visits Report | Emergency > Visits and Report | SuperAdmin, Admin, Doctor, Nurse |
-| Triage Categories | Emergency > Triage Categories | SuperAdmin, Admin |
+| Triage Scale | Emergency > Triage Scale | SuperAdmin, Admin, Doctor |
 
 ## 4. Required permissions
 
@@ -27,6 +27,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 - The module is switched on for the hospital and for you, and is part of the licence.
 - Access to the hospital whose records you want to see.
 - Admission, discharge and transfer out of the emergency department: doctors.
+- Writing a triage scale: doctors and administrators. Approving it: a second doctor.
 
 ## 5. How to open it
 
@@ -71,9 +72,17 @@ A doctor does this on the emergency visit:
 
 Every open emergency visit of your hospital: category, waiting time, problem, doctor and status. The most urgent patients come first. Patients who wait longer than their category allows are marked. The board refreshes by itself.
 
-### How do I change the triage categories?
+### How do I change the triage scale?
 
-An administrator opens **Emergency > Triage Categories**, changes name, colour, level and the time within which a patient must be seen, and clicks **Save**. The hospital must confirm that the categories match its own triage policy.
+1. An administrator or a doctor opens **Emergency > Triage Scale** and then **Propose a change**.
+2. Enter the levels with name, colour and the time within which a patient must be seen, the source of the scale and the reason, and click **Save the draft**. Nothing changes yet.
+3. A doctor who did not write the draft enters the approving authority and the date of the next review and clicks **Approve**, or rejects it with a reason.
+
+The new scale is used from that moment. Patients triaged before keep their category and target time. Under **History** a doctor can use an earlier approved version again.
+
+### Why does the emergency board say that the triage scale has not been approved?
+
+The scale delivered with MedyxHMS consists of starting values. The warning stays until a doctor of the hospital has approved a scale. It also appears when the date of the next review has passed. Triage keeps working in the meantime.
 
 ## 8. Important buttons
 
@@ -82,18 +91,11 @@ An administrator opens **Emergency > Triage Categories**, changes name, colour, 
 | **Register arrival** | Emergency Department | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Cancel** | Register Emergency Arrival | Leaves the page without saving. |
 | **Back to the board** | Emergency Visit | Goes to the list. |
-| **Save** | Emergency Visit | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
-| **Save observations** | Emergency Visit | Saves this step with your name and the time. |
 | **Strike out** | Emergency Visit | It marks a wrong entry as entered in error. The entry stays visible, crossed out, with your reason. Clinical entries are never deleted. |
-| **New order** | Emergency Visit | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Save note** | Emergency Visit | Saves this step with your name and the time. |
-| **Assign** | Emergency Visit | Saves this step with your name and the time. |
-| **Admit** | Emergency Visit | Saves this step with your name and the time. |
-| **Discharge** | Emergency Visit | Saves this step with your name and the time. |
-| **Transfer** | Emergency Visit | Saves this step with your name and the time. |
 | **Show** | Emergency Visits Report | Shows only the rows that match your choice. Nothing is changed. |
 | **Print** | Emergency Visits Report | Opens a version for the printer. |
-| **Add** | Triage Categories | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Save the draft** | Triage Scale | Saves this step with your name and the time. |
 
 ## 9. Important form fields
 
@@ -110,33 +112,31 @@ An administrator opens **Emergency > Triage Categories**, changes name, colour, 
 
 | Field | Required | Kind |
 |---|---|---|
-| Category | Yes | choose from a list |
-| Triage findings | Yes | text |
-| Time taken | Yes | date and time |
 | Reason for striking out | Yes | text |
 | Title | Yes | text |
 | Note | Yes | text |
-| Doctor responsible | Yes | choose from a list |
-| Diagnosis | Yes | text |
-| Destination | Yes | text |
-| What is known | Yes | text |
-| Temperature (°C) | No | number |
-| Pulse (/min) | No | number |
-| Respirations (/min) | No | number |
-| Systolic BP | No | number |
+| Note type | No | choose from a list |
 
-The form has 10 more optional or less used fields.
-
-**Triage Categories**
+**Triage Scale**
 
 | Field | Required | Kind |
 |---|---|---|
-| Level | Yes | number |
-| Name | Yes | text |
-| See within (min) | Yes | number |
-| Colour | No | text |
-| Description | No | text |
-| In use | No | choose from a list |
+| Level, line 1 | Yes | number |
+| See within minutes, line 1 | Yes | number |
+| Level, line 2 | Yes | number |
+| See within minutes, line 2 | Yes | number |
+| Level, line 3 | Yes | number |
+| See within minutes, line 3 | Yes | number |
+| Level, line 4 | Yes | number |
+| See within minutes, line 4 | Yes | number |
+| Level, line 5 | Yes | number |
+| See within minutes, line 5 | Yes | number |
+| Level, line 6 | Yes | number |
+| See within minutes, line 6 | Yes | number |
+| Level, line 7 | Yes | number |
+| See within minutes, line 7 | Yes | number |
+
+The form has 33 more optional or less used fields.
 
 ## 10. Example
 
@@ -165,6 +165,10 @@ All pictures come from the running application with invented patients.
 
 *Emergency visits and waiting times. Page `/Emergency/Report`, signed in as Admin.*
 
+![The triage scale with its versions and approval](../screenshots/triage-scale.png)
+
+*The triage scale with its versions and approval. Page `/Emergency/Categories`, signed in as Doctor.*
+
 ## 12. Common errors
 
 | Message or problem | What to do |
@@ -184,6 +188,10 @@ All pictures come from the running application with invented patients.
 **Does the system calculate the triage category?**
 
 No. The nurse or doctor chooses it.
+
+**Can we use our own triage scale?**
+
+Yes. Under **Triage Scale** a doctor writes it with its source, and another doctor approves it. Earlier patients keep their category.
 
 **What if the patient is identified later?**
 

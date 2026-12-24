@@ -9,7 +9,7 @@
     @await Component.InvokeAsync("PatientBanner", new { patientId = e.PatientId })
     <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
         <h1 class="h4 mb-0">@(f?.Title ?? e.FormKey)</h1>
-        <div class="no-print"><button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="fas fa-print me-1"></i>Print</button>
+        <div class="no-print"><button class="btn btn-sm btn-outline-secondary" data-do="print"><i class="fas fa-print me-1"></i>Print</button>
             @if (f != null && f.Roles.Any(User.IsInRole)) { <a class="btn btn-sm btn-outline-primary" href="/ClinicalChart/Form?key=@e.FormKey&patientId=@e.PatientId&amendId=@e.Id&returnUrl=/ClinicalChart/Chart/@e.PatientId">Change</a> }</div>
     </div>
     @foreach (var v in Model)

@@ -1,0 +1,16 @@
+@model List<LabDevice>
+@using MedyxHMS.Services.Integration
+@{ ViewData["Title"] = "Laboratory Analysers"; var open = (Dictionary<int, int>)ViewBag.Open; var today = (Dictionary<int, int>)ViewBag.Today; var manage = User.IsInRole("Admin") || User.IsInRole("SuperAdmin"); }
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between mb-2"><h1 class="h4">Laboratory analysers</h1><a class="btn btn-outline-primary btn-sm" href="/LabDevices/Messages">Messages that need attention (@open.Values.Sum())</a></div>
+    <p class="text-muted">Results of analysers are entered for you, but never completed. A person checks each one. A result is refused when the sample, patient, test or unit does not fit.</p>
+    <div class="card shadow-sm table-responsive mb-4"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Analyser</th><th>Connection</th><th>State</th><th>Last message</th><th>Last 24 hours</th><th>Open</th></tr></thead><tbody>
+        @foreach (var d in Model) { <tr><td><a href="/LabDevices/Device/@d.Id"><strong>@d.Name</strong></a><div class="small text-muted">@d.Manufacturer @d.SerialNumber</div></td><td>@(d.Format == "HL7" ? "HL7 v2" : d.Format), @d.Connection.ToLowerInvariant()@if (d.Port != null) { <div class="small text-muted">@d.Address to port @d.Port</div> }</td>
+            <td>@(!d.IsActive ? "Switched off" : d.Connection == LabDevice.Upload ? "Ready" : LabDeviceListener.State.GetValueOrDefault(d.Id, "Starting"))</td><td>@ClinicalUi.When(d.LastMessageAt)</td><td>@today.GetValueOrDefault(d.Id)</td><td>@if (open.TryGetValue(d.Id, out var n)) { <a class="badge bg-danger text-decoration-none" href="/LabDevices/Messages?deviceId=@d.Id">@n</a> } else { <text>0</text> }</td></tr> }
+        @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">No analyser is set up.</td></tr> }
+    </tbody></table></div>
+    @if (Model.Any(d => d.IsActive)) { <div class="card shadow-sm mb-4"><div class="card-header bg-light fw-semibold">Send a file by hand</div><form method="post" asp-action="Upload" enctype="multipart/form-data" class="card-body row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label" for="ud">Analyser</label><select id="ud" name="deviceId" class="form-select">@foreach (var d in Model.Where(d => d.IsActive)) { <option value="@d.Id">@d.Name</option> }</select></div>
+        <div class="col-md-5"><label class="form-label" for="uf">File in the format of this analyser</label><input id="uf" type="file" name="file" required class="form-control" /></div><div class="col-md-3"><button class="btn btn-primary" type="submit">Send</button></div></form></div> }
+    @if (manage) { <details class="card shadow-sm"><summary class="card-header bg-light fw-semibold">Add an analyser</summary><partial name="_Device" model="new LabDevice()" /></details> }
+</div>

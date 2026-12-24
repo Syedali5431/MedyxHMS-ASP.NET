@@ -1,3 +1,4 @@
+using MedyxHMS.Extensions;
 using MedyxHMS.Data;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Implementations;
@@ -79,6 +80,7 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> Edit(int id, InventoryItem model)
         {
             if (id != model.Id) return BadRequest();
+            if (!await _context.InventoryItems.AnyAsync(i => i.Id == id)) return NotFound(); // of another hospital
             var currentVendorId = await _context.InventoryItems.Where(i => i.Id == id).Select(i => i.VendorId).FirstOrDefaultAsync();
             await ApplyVendorAsync(model, currentVendorId);
             if (!ModelState.IsValid)
@@ -265,8 +267,7 @@ namespace MedyxHMS.Controllers
         private async Task LoadConsumeListsAsync()
         {
             ViewBag.Items = await _context.InventoryItems.AsNoTracking().Where(i => i.IsActive).OrderBy(i => i.Name).ToListAsync();
-            ViewBag.Patients = await _context.Patients.AsNoTracking().Where(p => p.IsActive).OrderBy(p => p.FirstName).ThenBy(p => p.LastName)
-                .Select(p => new { p.Id, Name = p.FirstName + " " + p.LastName + " (" + p.PatientId + ")" }).ToListAsync();
+            ViewBag.Patients = (await HttpContext.PatientChoicesAsync()).Select(p => new { p.Id, Name = p.FirstName + " " + p.LastName + " (" + p.PatientId + ")" }).ToList();
             ViewBag.Departments = await _context.Departments.AsNoTracking().Where(d => d.IsActive).Select(d => d.Name).OrderBy(n => n).ToListAsync();
         }
 

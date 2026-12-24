@@ -52,6 +52,28 @@ After five wrong passwords the account is locked for 5 minutes; after five wrong
 
 A password that is printed in the program's documents works only on the hospital's own network, and only once: you must choose a new one straight away. New passwords need at least 12 characters and must not contain your name. A sentence of several words is easy to remember and hard to guess.
 
+### How do I sign in with the account of my organisation?
+
+1. On the **Login** page click the button with the name of your organisation below the password form.
+2. Sign in there. You come back to MedyxHMS signed in.
+3. The first time, connect the two accounts: enter your MedyxHMS password once, or ask for a new account if you have none. An administrator must approve it.
+
+You can also connect or disconnect the account in **My Profile**. The button is shown only when the hospital has switched single sign-on on. The password of MedyxHMS keeps working.
+
+### How do I use MedyxHMS on my phone?
+
+1. Ask your hospital for the MedyxHMS app and whether it is switched on.
+2. Open the app, enter the address of the hospital, your user name and your password, and the code of your authenticator app if you use one.
+
+Staff see their appointments, tasks, patients, shifts and messages. The rights are the same as on the website. The phone keeps no patient data. After 15 minutes in the background the password is needed again.
+
+### I lost my phone. How do I sign it out?
+
+1. Click your name at the top, open **My Profile** and then **My devices**.
+2. Click **Sign out** in the line of the phone. It works at once.
+
+A new password signs out all phones and tablets.
+
 ### How do I sign out?
 
 Click **Logout** at the top right of any page. Always sign out on a shared computer.
@@ -82,6 +104,13 @@ Ask an administrator of your hospital to set a new password for you. They do thi
 ### How do I change the colours of the pages?
 
 Open **System Management > Theme Management** and click **Apply This Theme** on the theme you like. The theme applies to your account only. There are light and dark themes.
+
+### How do I change the language?
+
+1. Open the language list in the top bar, next to the bell.
+2. Choose your language. The page opens again in this language, and the choice is kept for your account.
+
+You see the list only when your hospital offers more than one language. Texts that have no translation stay in English. Words that guide treatment, such as names of doses and allergies, stay in English until a doctor of the hospital has approved the translation. What people have typed, such as notes and names, is never translated.
 
 ### How do I find my way around?
 
@@ -150,6 +179,7 @@ Check the hospital at the top of the page first: lists show only that hospital. 
 
 | Field | Required | Kind |
 |---|---|---|
+| Profile image | Yes | file |
 | First name | Yes | text |
 | Last name | Yes | text |
 | Enter password for new recovery codes | Yes | password |
@@ -177,6 +207,18 @@ All pictures come from the running application with invented patients.
 ![The sign-in page](../screenshots/login.png)
 
 *The sign-in page. Page `/Account/Login`, signed in as visitor.*
+
+![Signing in to the app](../screenshots/mobile-sign-in.png)
+
+*Signing in to the app. Page `Mobile app`, signed in as patient.*
+
+![The dashboard of a nurse in Spanish](../screenshots/dashboard-spanish.png)
+
+*The dashboard of a nurse in Spanish. Page `/Dashboard`, signed in as Nurse.*
+
+![App: start page of a nurse](../screenshots/mobile-staff-home.png)
+
+*App: start page of a nurse. Page `Mobile app`, signed in as Nurse.*
 
 ![Dashboard of an administrator](../screenshots/dashboard-admin.png)
 

@@ -16,12 +16,12 @@ A module decides whether its menu entries and pages are available. A SuperAdmin 
 | 6 | `IPD` | Inpatient Department | Admissions, transfers, discharge reports | `/IPD`, `/Discharge` | itself | [open](../user-guides/module-inpatients.md) |
 | 7 | `BedManagement` | Bed Management | Wards, beds, reservations, cleaning, closing, transfers | `/BedManagement`, `/BedFlow` | `IPD` | [open](../user-guides/module-inpatients.md) |
 | 8 | `Prescription` | Pharmacy & Prescription | Prescriptions, medicines, stock and expiry, dispensing, pharmacy bills | `/Prescription`, `/Pharmacy` | itself | [open](../user-guides/module-pharmacy.md) |
-| 9 | `Lab` | Laboratory | Tests, orders, samples with accession number, results with signature, quality control, analyser file import | `/Lab`, `/LabQuality` | itself | [open](../user-guides/module-laboratory.md) |
-| 10 | `Radiology` | Radiology | Tests, orders, reports, imaging worklist, authorisation, link to the image archive | `/Radiology`, `/Imaging` | itself | [open](../user-guides/module-radiology.md) |
+| 9 | `Lab` | Laboratory | Tests, orders, samples with accession number, results with signature, quality control, analysers (HL7, ASTM, files) | `/Lab`, `/LabQuality` | itself | [open](../user-guides/module-laboratory.md) |
+| 10 | `Radiology` | Radiology | Tests, orders, reports, imaging worklist, authorisation, image archive over DICOMweb | `/Radiology`, `/Imaging` | itself | [open](../user-guides/module-radiology.md) |
 | 11 | `BloodBank` | Blood Bank | Blood stock and issue | `/BloodBank` | itself | [open](../user-guides/module-blood-ambulance.md) |
 | 12 | `OperationTheatre` | Operation Theatre | Schedule, conflicts, team, safety checklist, implants | `/OperationTheatre`, `/TheatreRecords` | itself | [open](../user-guides/module-operation-theatre.md) |
 | 13 | `Specialty` | Specialist Services | Programmes such as oncology, maternity and mental health with the forms the hospital defines | `/Specialty` | `OPD` | [open](../user-guides/module-specialist-services.md) |
-| 14 | `LiveConsultation` | Live Consultation | Planning of video consultations with the link of the hospital's video service | `/LiveConsultation` | itself | [open](../user-guides/module-telemedicine.md) |
+| 14 | `LiveConsultation` | Live Consultation | Video consultations: planning, consent, waiting room, video room, summary, follow-up | `/LiveConsultation` | itself | [open](../user-guides/module-telemedicine.md) |
 | 15 | `Referral` | Referrals | Referrals and their status | `/Referral` | itself | [open](../user-guides/module-outpatients.md) |
 | 16 | `Ambulance` | Ambulance Management | Vehicles and dispatches | `/Ambulance` | itself | [open](../user-guides/module-blood-ambulance.md) |
 
@@ -39,7 +39,7 @@ A module decides whether its menu entries and pages are available. A SuperAdmin 
 | # | Key | Module | What it does | Addresses | Licensed through | Guide |
 |---|---|---|---|---|---|---|
 | 21 | `Billing` | Billing | Bills, payments, receipts | `/Billing` | itself | [open](../user-guides/module-billing.md) |
-| 22 | `TPA` | TPA Management | Insurers, claims with allowed steps, amounts and history | `/Tpa`, `/Claims` | itself | [open](../user-guides/module-insurance.md) |
+| 22 | `TPA` | TPA Management | Insurers, claims with allowed steps, claim files, answers and settlement | `/Tpa`, `/Claims` | itself | [open](../user-guides/module-insurance.md) |
 | 23 | `Procurement` | Procurement | Purchase requests, orders, receiving, transfers between hospitals | `/Procurement` | `Inventory` | [open](../user-guides/module-inventory-purchasing.md) |
 | 24 | `Inventory` | Inventory Management | Items, stock movements, vendors, purchase bills, expiry | `/Inventory` | itself | [open](../user-guides/module-inventory-purchasing.md) |
 

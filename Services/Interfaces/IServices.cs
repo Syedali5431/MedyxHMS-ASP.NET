@@ -44,7 +44,8 @@ namespace MedyxHMS.Services.Interfaces
         Task<Bill> UpdateBillAsync(Bill bill);
         Task<bool> DeleteBillAsync(int id);
         Task<IEnumerable<Bill>> GetBillsByPatientAsync(int patientId);
-        Task<bool> ProcessPaymentAsync(Payment payment);
+        /// <summary>Books a payment on its bill. With notMoreThanOwed a payment above the open amount is refused.</summary>
+        Task<bool> ProcessPaymentAsync(Payment payment, bool notMoreThanOwed = false);
         Task<decimal> GetTotalRevenueAsync(DateTime startDate, DateTime endDate);
     }
 

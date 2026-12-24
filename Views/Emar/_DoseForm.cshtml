@@ -1,10 +1,10 @@
 @model (MedicationOrder Order, DateTime? DueAt)
 <form method="post" asp-action="Record" class="border rounded p-2 mt-2 row g-2">
     <input type="hidden" name="OrderId" value="@Model.Order.Id" />@if (Model.DueAt.HasValue) { <input type="hidden" name="ScheduledAt" value="@Model.DueAt.Value.ToString("yyyy-MM-ddTHH:mm:ss")" /> }
-    <div class="col-6"><label class="form-label small">Outcome</label><select name="Outcome" class="form-select form-select-sm">@foreach (var o in MedicationAdministration.Outcomes.Where(o => Model.DueAt.HasValue || o is "Given" or "Refused")) { <option>@o</option> }</select></div>
-    <div class="col-6"><label class="form-label small">Dose given</label><input name="DoseGiven" value="@Model.Order.Dose" maxlength="100" class="form-control form-control-sm" /></div>
-    <div class="col-6"><label class="form-label small">Scan wristband</label><input name="PatientCode" maxlength="50" autocomplete="off" class="form-control form-control-sm" /></div>
-    <div class="col-6"><label class="form-label small">Scan dose label</label><input name="DoseCode" maxlength="50" autocomplete="off" class="form-control form-control-sm" /></div>
+    <div class="col-6"><label class="form-label small" for="emar_doseform-Outcome-1">Outcome</label><select id="emar_doseform-Outcome-1" name="Outcome" class="form-select form-select-sm">@foreach (var o in MedicationAdministration.Outcomes.Where(o => Model.DueAt.HasValue || o is "Given" or "Refused")) { <option>@o</option> }</select></div>
+    <div class="col-6"><label class="form-label small" for="emar_doseform-DoseGiven-2">Dose given</label><input id="emar_doseform-DoseGiven-2" name="DoseGiven" value="@Model.Order.Dose" maxlength="100" class="form-control form-control-sm" /></div>
+    <div class="col-6"><label class="form-label small" for="emar_doseform-PatientCode-3">Scan wristband</label><input id="emar_doseform-PatientCode-3" name="PatientCode" maxlength="50" autocomplete="off" class="form-control form-control-sm" /></div>
+    <div class="col-6"><label class="form-label small" for="emar_doseform-DoseCode-4">Scan dose label</label><input id="emar_doseform-DoseCode-4" name="DoseCode" maxlength="50" autocomplete="off" class="form-control form-control-sm" /></div>
     <div class="col-12"><label class="small"><input type="checkbox" name="ManualCheck" value="true" /> No scanner: I checked patient, medicine, dose, route and time myself</label></div>
     <div class="col-6"><input name="Reason" maxlength="500" class="form-control form-control-sm" placeholder="Reason, if not given" aria-label="Reason" /></div>
     <div class="col-6"><input name="WitnessName" maxlength="256" class="form-control form-control-sm" placeholder="Witness, if needed" aria-label="Witness" /></div>

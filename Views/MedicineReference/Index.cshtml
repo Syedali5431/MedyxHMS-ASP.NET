@@ -1,0 +1,32 @@
+@model List<MedicineReferenceSet>
+@{ ViewData["Title"] = "Medicine Reference"; var expert = User.IsInRole("Doctor") || User.IsInRole("Pharmacist"); int medicines = ViewBag.Medicines, linked = ViewBag.Linked; }
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3"><h1 class="h4 mb-0">Medicine reference</h1><a class="btn btn-sm btn-outline-primary" href="/MedicineReference/Links">Link medicines (@linked of @medicines linked)</a></div>
+    <div class="alert alert-info">MedyxHMS brings no medicine data. The hospital imports an edition it has a licence for. The edition is used for alerts only after a doctor or pharmacist who did not import it has approved it and put it in use.</div>
+    <div class="card shadow-sm table-responsive mb-4"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Reference</th><th>Content</th><th>Licence</th><th>State</th><th></th></tr></thead><tbody>
+        @foreach (var s in Model)
+        {
+            <tr><td><a href="/MedicineReference/Details/@s.Id"><strong>@s.Name</strong></a> @s.Version<div class="small text-muted">@s.Publisher, @s.Region@(s.ReleasedOn == null ? "" : ", released " + ClinicalUi.Day(s.ReleasedOn))</div></td>
+                <td>@s.ItemCount.ToString("N0") medicines<br />@s.FactCount.ToString("N0") statements</td><td class="small">@s.Licence</td>
+                <td>@ClinicalUi.Badge(s.Status)<div class="small text-muted">Imported by @s.ImportedBy, @ClinicalUi.Day(s.ImportedAt)@if (s.ApprovedAt != null) { <br /><text>Approved by @s.ApprovedBy for @s.ApprovingAuthority, review @ClinicalUi.Day(s.ReviewOn)</text> }</div>@if (s.Status == MedicineReferenceSet.Active && s.ReviewOn < DateTime.Today) { <span class="badge bg-warning text-dark">Review overdue</span> }</td>
+                <td style="min-width:260px">@if (expert && s.Status == MedicineReferenceSet.Imported)
+                {
+                    <form method="post" asp-action="Approve" class="d-grid gap-1"><input type="hidden" name="id" value="@s.Id" /><input name="authority" required maxlength="300" class="form-control form-control-sm" placeholder="Approving authority" aria-label="Approving authority" /><input name="reviewOn" type="date" required class="form-control form-control-sm" aria-label="Next review" value="@DateTime.Today.AddYears(1).ToString("yyyy-MM-dd")" /><input name="note" required maxlength="1000" class="form-control form-control-sm" placeholder="What was checked" aria-label="What was checked" /><button class="btn btn-sm btn-success" type="submit">Approve</button></form>
+                }
+                else if (expert && s.Status == MedicineReferenceSet.Active)
+                {
+                    <form method="post" asp-action="Retire" class="d-flex gap-1"><input type="hidden" name="id" value="@s.Id" /><input name="reason" required maxlength="500" class="form-control form-control-sm" placeholder="Reason" aria-label="Reason" /><button class="btn btn-sm btn-outline-danger text-nowrap" type="submit">Take out of use</button></form>
+                }
+                else if (expert) { <form method="post" asp-action="Activate"><input type="hidden" name="id" value="@s.Id" /><button class="btn btn-sm btn-primary" type="submit">@(s.Status == MedicineReferenceSet.Retired ? "Use this edition again" : "Put in use")</button></form> }</td></tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="5" class="text-center text-muted py-4">No reference has been imported. Interactions are found only through the hospital's own <a href="/DecisionSupport/Rules">alert rules</a>.</td></tr> }
+    </tbody></table></div>
+    @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("Pharmacist"))
+    {
+        <h2 class="h5">Import an edition</h2>
+        <form method="post" asp-action="Import" enctype="multipart/form-data" class="card shadow-sm"><div class="card-body row g-3">
+            <div class="col-md-6"><label class="form-label" for="mf">Reference file (JSON, at most 30 MB)</label><input id="mf" type="file" name="file" accept=".json,application/json" required class="form-control" /></div>
+            <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="ml" name="licenceConfirmed" value="true" required /><label class="form-check-label" for="ml">The hospital holds a licence that allows using this data in its clinical system.</label></div></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">Import</button></div></div></form>
+    }
+</div>

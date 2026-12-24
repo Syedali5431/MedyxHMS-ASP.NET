@@ -26,7 +26,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 - A role from the table above.
 - The module is switched on for the hospital and for you, and is part of the licence.
 - Access to the hospital whose records you want to see.
-- Generating payroll and marking it paid: Admin or SuperAdmin. Accountants can look.
+- Generating payroll and marking it paid: Admin or SuperAdmin. Accountants can look. Everybody else sees only the own salary.
 
 ## 5. How to open it
 
@@ -53,7 +53,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 2. Choose **Payroll Month Report** or **Payroll Report**.
 3. Choose the period and generate the report. Save it as PDF or Excel, or print it.
 
-The list of payroll records itself is under **Human Resource > Payroll**.
+The list of payroll records itself is under **Human Resource > Payroll**. Administrators and accountants see all salaries, other staff only their own.
 
 ## 8. Important buttons
 

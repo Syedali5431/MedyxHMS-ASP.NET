@@ -42,6 +42,8 @@
                         <label class="btn btn-outline-primary" for="gateway_@gw.Key">@gw.DisplayName</label>
                     }
                 </div>
+                <div class="row mt-3"><div class="col-md-3"><label class="form-label" for="Currency">Currency</label><input class="form-control" id="Currency" name="Currency" value="@Model.Currency" pattern="[A-Za-z]{3}" maxlength="3" required /></div></div>
+                <div class="form-text">Patients can pay in the portal with PayPal, Stripe, Razorpay, Paystack, Midtrans, Pesapal, Flutterwave, Billplz and SSLCommerz. Address for server messages: <code>@($"{Context.Request.Scheme}://{Context.Request.Host}/Billing/GatewayCallback?gateway=")</code> followed by the name of the provider in small letters.</div>
                 <div class="form-text">Payments through Paytm, Instamojo, Walkingm and EasyPaisa cannot be confirmed automatically. Check them in the account of the provider and record them on the bill by hand. The others are recorded when the provider confirms them.</div>
             </div>
         </div>
@@ -72,6 +74,11 @@
                             <div class="row">
                                 <!-- Left: Credential Fields -->
                                 <div class="col-md-8">
+                                    @if (gw.Key is "stripe" or "razorpay" or "flutterwave")
+                                    {
+                                        var field = gw.Key == "stripe" ? "StripeWebhookSecret" : gw.Key == "razorpay" ? "RazorpayWebhookSecret" : "FlutterwaveWebhookSecret";
+                                        <div class="mb-3"><label for="@field" class="form-label">Secret for server messages (webhook)</label><input type="password" class="form-control" id="@field" name="@field" autocomplete="new-password" placeholder="@(Model.HasWebhookSecret.Contains(gw.Key) ? "(Saved)" : "")" /></div>
+                                    }
                                     @if (gw.Key == "paypal")
                                     {
                                         <div class="mb-3">

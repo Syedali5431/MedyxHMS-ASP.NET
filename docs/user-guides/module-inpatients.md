@@ -103,12 +103,13 @@ Open **Bed Management > Bed Overview**, open the menu of the bed and set it to A
 |---|---|---|
 | **New Admission** | IPD | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Filter** | IPD | Shows only the rows that match your choice. Nothing is changed. |
+| **View** | IPD | Opens the entry. |
+| **Edit** | IPD | Opens the entry so that you can change it, or saves the change. |
 | **Discharge report** | IPD | Saves this step with your name and the time. |
 | **Discharge Patient** | IPD | Saves this step with your name and the time. |
 | **Cancel** | Create IPD Admission | Leaves the page without saving. |
 | **Create Admission** | Create IPD Admission | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Back to List** | IPD Admission Details | It leaves the page without saving what you entered. Buttons that cancel a record say so, for example **Cancel order** or **Cancel booking**, and usually ask for a reason. |
-| **Edit** | IPD Admission Details | Opens the entry so that you can change it, or saves the change. |
 | **Add Beds** | Bed Management | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Clear Filters** | Bed Management | Removes the filters and shows everything again. |
 | **Mark Occupied** | Bed Management | Saves this step with your name and the time. |
@@ -120,7 +121,6 @@ Open **Bed Management > Bed Overview**, open the menu of the bed and set it to A
 | **Reserve** | Bed Reservations and History | Saves this step with your name and the time. |
 | **Clear** | Discharge Reports | Removes the filters and shows everything again. |
 | **Show reports** | Discharge Reports | Opens the entry. |
-| **View** | Discharge Reports | Opens the entry. |
 | **Download PDF** | Discharge Reports | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
 | **Complete** | Discharge Reports | Saves this step with your name and the time. |
 
@@ -130,7 +130,7 @@ Open **Bed Management > Bed Overview**, open the menu of the bed and set it to A
 
 | Field | Required | Kind |
 |---|---|---|
-| Patient | Yes | choose from a list |
+| Patient | Yes | text |
 | Doctor | Yes | choose from a list |
 | Admission Type | Yes | choose from a list |
 | Ward | Yes | choose from a list |
@@ -144,12 +144,12 @@ Open **Bed Management > Bed Overview**, open the menu of the bed and set it to A
 
 | Field | Required | Kind |
 |---|---|---|
-| Select Patient | Yes | choose from a list |
 | Target Bed (Available only) | Yes | choose from a list |
 | Block Name | No | choose from a list |
 | Floor No | No | choose from a list |
 | Ward Name | No | choose from a list |
 | Room Number | No | choose from a list |
+| Select Patient | No | text |
 
 **Add New Bed**
 

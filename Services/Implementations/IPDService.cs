@@ -218,12 +218,12 @@ namespace MedyxHMS.Services.Implementations
             var totalCharges = admission.DailyCharges * admissionDays;
             var noteMarker = $"{IpdBillingNotePrefix} {admission.Id}";
 
-            var existingBill = await _context.Bills
+            // "Admission 1" must not find the bill of admission 12.
+            var existingBill = (await _context.Bills
                 .Include(b => b.BillItems)
-                .FirstOrDefaultAsync(b =>
-                    b.PatientId == admission.PatientId &&
-                    b.BillType == "IPD" &&
-                    b.Notes.Contains(noteMarker));
+                .Where(b => b.PatientId == admission.PatientId && b.BillType == "IPD" && b.Notes.Contains(noteMarker))
+                .ToListAsync())
+                .FirstOrDefault(b => System.Text.RegularExpressions.Regex.IsMatch(b.Notes, System.Text.RegularExpressions.Regex.Escape(noteMarker) + @"(?!\d)"));
 
             if (existingBill == null)
             {
@@ -261,9 +261,6 @@ namespace MedyxHMS.Services.Implementations
 
             existingBill.BillDate = admission.DischargeDate.Value;
             existingBill.DueDate = admission.DischargeDate.Value.Date;
-            existingBill.TotalAmount = totalCharges;
-            existingBill.PendingAmount = Math.Max(0, totalCharges - existingBill.PaidAmount);
-            existingBill.Status = existingBill.PendingAmount == 0 ? "Paid" : "Unpaid";
             existingBill.Notes = noteMarker;
             existingBill.UpdatedDate = DateTime.Now;
 
@@ -288,6 +285,11 @@ namespace MedyxHMS.Services.Implementations
                 dailyChargesItem.TotalPrice = totalCharges;
                 dailyChargesItem.Description = $"Daily charges for {admissionDays} day(s), IPD Admission #{admission.Id}";
             }
+
+            // Other charges on the same bill stay part of the total, and a part payment stays visible.
+            existingBill.TotalAmount = existingBill.BillItems.Sum(i => i.TotalPrice);
+            existingBill.PendingAmount = Math.Max(0, existingBill.TotalAmount - existingBill.PaidAmount);
+            existingBill.Status = existingBill.PendingAmount == 0 ? "Paid" : existingBill.PaidAmount > 0 ? "Partially Paid" : "Unpaid";
         }
 
         public async Task<IEnumerable<IPDAdmission>> GetIPDAdmissionsByDateRangeAsync(DateTime startDate, DateTime endDate)

@@ -18,6 +18,17 @@ namespace MedyxHMS.Services.Implementations
         /// <summary>Discharge Summary Report: clinical details, for doctors, nurses and administrators only.</summary>
         public const string DischargeReportKey = "R50";
 
+        /// <summary>
+        /// Reports with salaries, sign-ins, diagnoses or results: besides administrators only these roles see them,
+        /// as long as an administrator has not chosen the roles on the report management page.
+        /// </summary>
+        public static readonly IReadOnlyDictionary<string, string[]> SensitiveReports = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["R8"] = [], ["R9"] = [], ["R14"] = [], ["R31"] = [], ["R32"] = [], ["R33"] = [],
+            ["R12"] = ["LabTechnician", "Pathologist"], ["R13"] = ["Radiologist"],
+            ["R23"] = ["Accountant"], ["R24"] = ["Accountant"], ["R28"] = ["Accountant"], ["R29"] = ["Accountant"], ["R30"] = ["Accountant"], ["R42"] = ["Accountant"], ["R44"] = ["Accountant"]
+        };
+
         public async Task<IReadOnlyList<ReportCatalogItem>> GetVisibleItemsForUserAsync(
             bool canSeeAdminOnly,
             bool isSuperAdmin,
@@ -48,7 +59,7 @@ namespace MedyxHMS.Services.Implementations
                 {
                     if (!roleMap.TryGetValue(item.Key, out var allowedRoles) || allowedRoles.Count == 0)
                     {
-                        return true;
+                        return isManager || !SensitiveReports.TryGetValue(item.Key, out var roles) || roles.Any(roleSet.Contains);
                     }
 
                     if (isSuperAdmin)

@@ -97,7 +97,7 @@ namespace MedyxHMS.Services.Clinical
                     break;
                 default:
                     medication = await BuildMedicationAsync(request, order);
-                    findings = await _support.CheckMedicineAsync(order.PatientId, medication.MedicineName, medication.GenericName);
+                    findings = await _support.CheckMedicineAsync(order.PatientId, medication.MedicineName, medication.GenericName, null, medication.MedicineId);
                     if (findings.Any(f => f.NeedsOverride))
                     {
                         if (string.IsNullOrWhiteSpace(request.OverrideReason)) throw new OverrideNeededException(findings);
@@ -220,7 +220,7 @@ namespace MedyxHMS.Services.Clinical
                 // Something may have changed while a nurse's order was waiting.
                 if (medication.PrescriberUserId != _store.User.Id)
                 {
-                    var findings = await _support.CheckMedicineAsync(order.PatientId, medication.MedicineName, medication.GenericName, medication.Id);
+                    var findings = await _support.CheckMedicineAsync(order.PatientId, medication.MedicineName, medication.GenericName, medication.Id, medication.MedicineId);
                     if (findings.Any(f => f.NeedsOverride)) throw new ClinicalException("An alert now applies: " + findings.First(f => f.NeedsOverride).Message + " Reject this order and write a new one.");
                     medication.PrescriberUserId = _store.User.Id;
                     medication.PrescriberName = _store.User.Name;

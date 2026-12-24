@@ -1,6 +1,6 @@
 # Deployment Runbook
 
-> Last updated: 2026-12-20
+> Last updated: 2026-12-24
 
 ## Purpose
 
@@ -45,6 +45,16 @@ This version adds 39 tables and 7 modules. It changes no existing table content.
 **Going back:** the old version ignores the new tables. Publish the old files again. Records made in the new modules stay in the database. Since 21 December 2026 two-step keys and provider passwords are encrypted, and older versions cannot read them: after going back, two-step sign-in must be set up again and the provider passwords entered again. Restore the backup only if you accept losing everything entered since.
 
 **Licence:** existing licences stay valid. The new modules are covered by the module they extend (`ModuleEntitlementMiddleware.LicensedThrough`), so the vendor tool MedyxHMS-Lic needs no change.
+
+## Upgrade to version 2.1
+
+The same steps. This version adds tables for medicine reference, rule versions, FHIR, analysers, video, payments and claim files, and nine indexes; 179 tables afterwards. It changes no existing table content. All new links are off until they are set up.
+
+Afterwards:
+
+1. Accounts that came from sign-up requests in an older version may have no staff record. Add it under **Staff**, otherwise single rights do not apply to them.
+2. Reference data and rules stay without effect until a qualified person approved them.
+3. The analyser listener needs its port open in the laboratory network only.
 
 ## Help assistant (optional local model)
 
@@ -147,3 +157,16 @@ If clone/check-out fails with `Filename too long` on Windows, apply the followin
 	- `git restore --source=HEAD :/`
 4. Prevent recurrence by ensuring build artifacts are ignored:
 	- `.gitignore` must include `bin/`, `obj/`, `temp_build_output/`, and `TestResults/`.
+
+## Upgrade to version 2.2
+
+The same steps. This version adds the tables `MobileSessions`, `TriageScaleVersions`, `UserLanguages` and `TranslationApprovals`; 183 tables afterwards. It changes no existing table content. Sign-on with an identity provider, the app, other languages and planned backups are off until they are switched on.
+
+Tell the staff before the upgrade:
+
+1. **Patients no longer see laboratory results without a signature.** Results that were only "Completed" disappear from the portal until somebody signs them. The setting `Portal:ShowUnsignedResults` brings the old behaviour back; use it only as a decision of the clinical lead.
+2. **Salaries, sign-ins, diagnoses and results in reports are closed** for roles that do not need them, unless roles were chosen under **System Management > Report Management**. Check the list there.
+3. **Doctors, nurses and general staff see only their own leave, attendance and salary.** Administrators keep all, accountants keep the salaries.
+4. The triage scale is changed by a draft and the approval of a second doctor. The scale in use stays in force.
+
+Then set up planned backups and test a restore: [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md).

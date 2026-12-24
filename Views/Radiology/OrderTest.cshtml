@@ -28,7 +28,7 @@
 
                         <div class="mb-3">
                             <label asp-for="PatientId" class="form-label">Patient *</label>
-                            <select asp-for="PatientId" class="form-control" required>
+                            <select data-patient-list asp-for="PatientId" class="form-control" required>
                                 <option value="">Select Patient</option>
                                 @foreach (var patient in (IEnumerable<Patient>)ViewBag.Patients)
                                 {
@@ -40,7 +40,7 @@
 
                         <div class="mb-3">
                             <label asp-for="RadiologyTestId" class="form-label">Radiology Test *</label>
-                            <select asp-for="RadiologyTestId" class="form-control" required onchange="updateTestInfo()">
+                            <select asp-for="RadiologyTestId" class="form-control" required data-call="updateTestInfo" data-on="change">
                                 <option value="">Select Test</option>
                                 @foreach (var test in (IEnumerable<RadiologyTest>)ViewBag.Tests)
                                 {

@@ -59,6 +59,18 @@ More: [Pharmacy](module-pharmacy.md)
 
 More: [Inventory and purchasing](module-inventory-purchasing.md)
 
+### Check and release a medicine reference
+
+1. Open **Patient Charts > Medicine Reference**. Import an edition only if your hospital holds the licence.
+2. Somebody who did not import it checks the content and clicks **Approve**, then **Put in use**.
+3. Click **Link medicines** and confirm the entry for each medicine.
+
+![Medicine reference: imported lists with source, version and approval](../screenshots/medicine-reference.png)
+
+*Medicine reference: imported lists with source, version and approval. Page `/MedicineReference`, signed in as Pharmacist.*
+
+More: [Pharmacy](module-pharmacy.md), [Orders, results and clinical alerts](module-orders-results.md)
+
 ## Your menu
 
 These pages are open to Pharmacist. Fewer pages appear when a module is switched off.
@@ -66,7 +78,7 @@ These pages are open to Pharmacist. Fewer pages appear when a module is switched
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Notifications |
-| Patient Charts | Charts, Orders, Clinical Alerts, Alert Rules |
+| Patient Charts | Charts, Orders, Clinical Alerts, Alert Rules, Medicine Reference |
 | Nursing | Medicine Round |
 | Pharmacy | Prescriptions, Medicines |
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |
@@ -79,7 +91,6 @@ These pages are open to Pharmacist. Fewer pages appear when a module is switched
 | Inventory | Items, Transactions, Low Stock, Vendors, Purchase Bills, Record Consumption, Consumption Report |
 | Messaging | Inbox, Sent, Compose |
 | Download Center | Files |
-| Live Consultation | Sessions, Schedule |
 | Bed Management | Bed Overview |
 | Quality & Compliance | Report Incident, Incidents, Corrective Actions, Controlled Documents, Training Records, Equipment Register |
 | System Management | Report List, Download Report, Theme Management |
@@ -88,7 +99,7 @@ These pages are open to Pharmacist. Fewer pages appear when a module is switched
 
 - You cannot create a prescription. Doctors do that.
 - You cannot record a dose as given.
-- MedyxHMS contains no interaction database. Your hospital can enter its own rules from a licensed source.
+- MedyxHMS comes without interaction data. Your hospital can import a licensed reference or enter its own rules.
 
 ## Rules to remember
 

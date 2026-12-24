@@ -75,6 +75,9 @@ namespace MedyxHMS.Services.Privacy
             {
                 var rows = await (Task<List<object>>)GetType().GetMethod(nameof(RowsAsync), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
                     .MakeGenericMethod(type).Invoke(this, new object[] { patientId })!;
+                // The copy the patient makes alone holds released results only. In the answer of the hospital a doctor has checked everything.
+                if (!everything && type == typeof(LabResult)) rows = (await new ReleasedResults(_db).LabsAsync(patientId)).Where(r => r.Status != ReleasedResults.Waiting).Cast<object>().ToList();
+                if (!everything && type == typeof(RadiologyResult)) rows = (await new ReleasedResults(_db).ImagingAsync(patientId)).Where(r => r.Status != ReleasedResults.Waiting).Cast<object>().ToList();
                 if (rows.Count == 0) continue;
                 var columns = _db.Model.FindEntityType(type)!.GetProperties().Where(p => p.PropertyInfo != null && p.Name != "Id" && p.Name != "PatientId" && !Internal.Contains(p.Name)
                     && (p.Name == "DoctorId" || !p.IsForeignKey()) && !p.Name.EndsWith("UserId") && p.ClrType != typeof(byte[])).ToList();

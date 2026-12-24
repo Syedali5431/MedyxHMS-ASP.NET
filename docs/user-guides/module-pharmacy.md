@@ -4,7 +4,7 @@
 
 ## 1. Module overview
 
-Medicines, stock, prescriptions, pharmacy bills and the check of ward orders.
+Medicines, stock, prescriptions, pharmacy bills, the check of ward orders and the medicine reference behind the safety alerts.
 
 ## 2. Purpose
 
@@ -19,6 +19,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 | Prescriptions | Pharmacy > Prescriptions | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Medicines | Pharmacy > Medicines | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Medicine Round | Nursing > Medicine Round | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Medicine Reference | Patient Charts > Medicine Reference | SuperAdmin, Admin, Doctor, Pharmacist |
 
 ## 4. Required permissions
 
@@ -27,6 +28,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 - Access to the hospital whose records you want to see.
 - Creating a prescription: Doctor, Staff, Admin or SuperAdmin. Pharmacists cannot create one.
 - Adding or changing medicines: Pharmacist, Admin or SuperAdmin.
+- Medicine reference: Pharmacist, Doctor, Admin or SuperAdmin. The person who imports a reference cannot approve it.
 
 ## 5. How to open it
 
@@ -36,6 +38,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 ## 6. The main screen
 
+- **Medicine reference** (from the alert rules or the menu) holds the lists that alerts use, with source, version and approval.
 - **Medicines** shows stock, minimum level and expiry.
 - **Prescriptions** lists prescriptions; opening one shows the receipt. Doctors write them, pharmacists add medicines.
 
@@ -80,6 +83,24 @@ Open **Pharmacy > Prescriptions**, open the prescription and click **Pharmacy Bi
 
 Open **Purchasing > Expiry Dates**, enter the number of days and click **Show**. The list shows batches of supplies and medicines.
 
+### Why is there no interaction alert for two medicines?
+
+An alert appears only when your hospital has an approved rule or a medicine reference in use, and when the medicines are linked to it. No alert does not mean that a combination is safe. Check with a pharmacist, and tell the person responsible for the **Alert Rules**.
+
+### How do I import a medicine reference?
+
+1. Open **Patient Charts > Medicine Reference** and choose the **Reference file** under **Import an edition**.
+2. Confirm that the hospital holds a licence for the data and click **Import**.
+3. A doctor or pharmacist who did not import it checks the content and clicks **Approve**, then **Put in use**.
+4. Click **Link medicines** and confirm which entry belongs to which medicine of the hospital.
+
+### How do I verify an allergy?
+
+1. Open the patient under **Patient Charts > Charts** and find the allergy.
+2. Click **More**, choose **Verified** or **Refuted**, enter what it is based on and click **Verify**.
+
+Doctors and pharmacists can verify. To remove a wrong allergy choose **Entered in error** and give a reason: it stays in the history.
+
 ## 8. Important buttons
 
 | Button | On the page | What it does |
@@ -87,16 +108,20 @@ Open **Purchasing > Expiry Dates**, enter the number of days and click **Show**.
 | **New Prescription** | Prescriptions | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Search** | Prescriptions | Shows only the rows that match your choice. Nothing is changed. |
 | **Clear** | Prescriptions | Removes the filters and shows everything again. |
+| **View** | Prescriptions | Opens the entry. |
+| **Delete** | Prescriptions | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
 | **Cancel** | Create Prescription | Leaves the page without saving. |
 | **Create Prescription** | Create Prescription | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Print** | Prescription | Opens a version for the printer. |
 | **Pharmacy Bill Receipt** | Prescription | Opens a version for the printer. |
 | **Add Medicine** | Medicines | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Reset** | Medicines | Removes the filters and shows everything again. |
+| **Edit** | Medicines | Opens the entry so that you can change it, or saves the change. |
 | **Back to Medicines** | Add Medicine | Goes to the list. |
 | **Save Changes** | Edit Medicine | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **Open chart** | Medicine Round | Opens the entry. |
-| **Checked** | Medicine Round | Records your decision with your name and the time. |
+| **Import** | Medicine Reference | Sends a file to the system. |
+| **Confirm** | Link Medicines | Records your decision with your name and the time. |
 
 ## 9. Important form fields
 
@@ -105,7 +130,7 @@ Open **Purchasing > Expiry Dates**, enter the number of days and click **Show**.
 | Field | Required | Kind |
 |---|---|---|
 | Pharmacy Bill | Yes | choose from a list |
-| Patient | Yes | choose from a list |
+| Patient | Yes | text |
 | Medicine | Yes | choose from a list |
 | Dosage | Yes | text |
 | Frequency | Yes | choose from a list |
@@ -130,6 +155,21 @@ Open **Purchasing > Expiry Dates**, enter the number of days and click **Show**.
 | Manufacturer | No | text |
 | Batch Number | No | text |
 | Active | No | tick box |
+
+**Medicine Reference**
+
+| Field | Required | Kind |
+|---|---|---|
+| Reference file (JSON, at most 30 MB) | Yes | file |
+| The hospital holds a licence that allows using this data in its clinical system. | No | tick box |
+
+**Link Medicines**
+
+| Field | Required | Kind |
+|---|---|---|
+| Code system | Yes | text |
+| Code | Yes | text |
+| Only without link | No | text |
 
 ## 10. Example
 
@@ -158,6 +198,14 @@ All pictures come from the running application with invented patients.
 
 *Adding a medicine. Page `/Prescription/CreateMedicine`, signed in as Pharmacist.*
 
+![Medicine reference: imported lists with source, version and approval](../screenshots/medicine-reference.png)
+
+*Medicine reference: imported lists with source, version and approval. Page `/MedicineReference`, signed in as Pharmacist.*
+
+![Linking the medicines of the hospital to the reference](../screenshots/medicine-links.png)
+
+*Linking the medicines of the hospital to the reference. Page `/MedicineReference/Links`, signed in as Pharmacist.*
+
 ## 12. Common errors
 
 | Message or problem | What to do |
@@ -176,6 +224,12 @@ All pictures come from the running application with invented patients.
 **Why does the alert not find a medicine?**
 
 Enter the generic name of the medicine. Alerts compare generic names.
+
+**Does MedyxHMS come with a list of interactions?**
+
+No. The hospital imports a list it is licensed to use, and a second qualified person approves it. Until then there are no interaction alerts.
+
+> **Safety:** No alert does not mean that a combination is safe. The reference must be approved by qualified staff before it is used for patients.
 
 ## 15. Related modules
 

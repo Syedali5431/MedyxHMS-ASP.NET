@@ -29,24 +29,27 @@ public class ClinicalSafetyTests
         }
     }
 
-    private sealed class Person : ClinicalUser
+    internal sealed class Person : ClinicalUser
     {
-        private readonly string _role;
-        public Person(string role) : base(new HttpContextAccessor()) => _role = role;
+        private readonly string _role, _name;
+        public Person(string role, string? name = null) : base(new HttpContextAccessor()) { _role = role; _name = name ?? role; }
         public override string Id => "user-" + _role;
         public override string Email => _role + "@test.local";
-        public override string Name => "Test " + _role;
+        public override string Name => "Test " + _name;
         public override bool IsInRole(string role) => role == _role;
     }
 
-    private sealed class World
+    internal sealed class World
     {
         public ApplicationDbContext Db { get; }
         public DecisionSupportService Support { get; private set; } = null!;
+        public RuleGovernanceService Rules { get; private set; } = null!;
+        public MedicineReferenceService Reference { get; private set; } = null!;
         public ChartService Chart { get; private set; } = null!;
         public OrderService Orders { get; private set; } = null!;
         public MedicationAdministrationService Doses { get; private set; } = null!;
         public OperationsService Operations { get; private set; } = null!;
+        public TriageScaleService Triage { get; private set; } = null!;
 
         public World(string role)
         {
@@ -57,10 +60,13 @@ public class ClinicalSafetyTests
             Act(role);
         }
 
-        public World Act(string role)
+        public World Act(string role, string? name = null)
         {
-            var store = new ClinicalStore(Db, new Person(role), Silent.Of<IAuditService>(), Silent.Of<ISystemNotificationService>());
+            var store = new ClinicalStore(Db, new Person(role, name), Silent.Of<IAuditService>(), Silent.Of<ISystemNotificationService>());
             Support = new DecisionSupportService(store);
+            Rules = new RuleGovernanceService(store);
+            Triage = new TriageScaleService(store);
+            Reference = new MedicineReferenceService(store);
             Chart = new ChartService(store, Support);
             Orders = new OrderService(store, Chart, Support, Silent.Of<ILabService>(), Silent.Of<IRadiologyService>());
             Doses = new MedicationAdministrationService(store, Chart, Support);

@@ -18,15 +18,15 @@
                         @Html.AntiForgeryToken()
                         <input type="hidden" asp-for="Id" />
                         <div class="mb-2">
-                            <label class="form-label">Name</label>
+                            <label class="form-label" asp-for="Name">Name</label>
                             <input asp-for="Name" class="form-control" />
                         </div>
                         <div class="mb-2">
-                            <label class="form-label">Report Type</label>
+                            <label class="form-label" asp-for="ReportType">Report Type</label>
                             <input asp-for="ReportType" class="form-control" />
                         </div>
                         <div class="mb-2">
-                            <label class="form-label">Description</label>
+                            <label class="form-label" asp-for="Description">Description</label>
                             <textarea asp-for="Description" rows="3" class="form-control"></textarea>
                         </div>
                         <div class="form-check">
@@ -51,16 +51,16 @@
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="templateId" value="@Model.Id" />
                         <div class="col-md-4">
-                            <input class="form-control" name="FieldName" placeholder="Field name" required />
+                            <input aria-label="Field name" class="form-control" name="FieldName" placeholder="Field name" required />
                         </div>
                         <div class="col-md-4">
-                            <input class="form-control" name="ColumnName" placeholder="DB column" />
+                            <input aria-label="DB column" class="form-control" name="ColumnName" placeholder="DB column" />
                         </div>
                         <div class="col-md-4">
-                            <input class="form-control" name="DisplayFormat" placeholder="Display format (optional)" />
+                            <input aria-label="Display format (optional)" class="form-control" name="DisplayFormat" placeholder="Display format (optional)" />
                         </div>
                         <div class="col-md-3">
-                            <select class="form-select" name="DataType">
+                            <select aria-label="string" class="form-select" name="DataType">
                                 <option value="string">string</option>
                                 <option value="int">int</option>
                                 <option value="decimal">decimal</option>
@@ -68,10 +68,10 @@
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <input class="form-control" type="number" name="SortOrder" placeholder="Sort" value="0" />
+                            <input aria-label="Sort" class="form-control" type="number" name="SortOrder" placeholder="Sort" value="0" />
                         </div>
                         <div class="col-md-3">
-                            <select class="form-select" name="Alignment">
+                            <select aria-label="left" class="form-select" name="Alignment">
                                 <option value="left">left</option>
                                 <option value="center">center</option>
                                 <option value="right">right</option>

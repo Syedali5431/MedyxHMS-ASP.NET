@@ -25,7 +25,7 @@ namespace MedyxHMS.Extensions
             var text = Humanize(context.Key.Name);
             if (text != context.Key.Name)
             {
-                context.DisplayMetadata.DisplayName = () => text;
+                context.DisplayMetadata.DisplayName = () => MedyxHMS.Services.Localization.InterfaceTexts.T(text);
             }
         }
 

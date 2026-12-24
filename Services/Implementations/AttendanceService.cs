@@ -47,6 +47,10 @@ namespace MedyxHMS.Services.Implementations
                 throw new ArgumentNullException(nameof(attendance));
 
             attendance.AttendanceDate = attendance.AttendanceDate.Date;
+            if (attendance.Status is not ("Present" or "Absent" or "HalfDay" or "OnLeave")) throw new InvalidOperationException("Choose a status from the list.");
+            if (attendance.CheckOutTime < attendance.CheckInTime) throw new InvalidOperationException("The check-out cannot be before the check-in.");
+            if (attendance.Notes?.Length > 500) throw new InvalidOperationException("The notes can have up to 500 characters.");
+            if (!await _context.Staff.AnyAsync(s => s.Id == attendance.StaffId)) throw new InvalidOperationException("Choose a staff member from the list.");
 
             var existing = await _context.StaffAttendances
                 .FirstOrDefaultAsync(x => x.StaffId == attendance.StaffId && x.AttendanceDate == attendance.AttendanceDate);

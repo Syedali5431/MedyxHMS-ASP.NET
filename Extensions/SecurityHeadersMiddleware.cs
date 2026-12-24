@@ -17,6 +17,9 @@ namespace MedyxHMS.Extensions
     /// </summary>
     public static class SecurityHeadersExtensions
     {
+        /// <summary>The only pages that may ask for camera and microphone.</summary>
+        public static bool IsVideoRoom(PathString path) => path.StartsWithSegments("/LiveConsultation/Room") || path.StartsWithSegments("/PatientPortal/VideoVisits/Room");
+
         public static IApplicationBuilder UseSecurityHeaders(this IApplicationBuilder app)
         {
             app.Use(async (context, next) =>
@@ -42,9 +45,9 @@ namespace MedyxHMS.Extensions
                 var isLocalHttp = !context.Request.IsHttps && context.Request.Host.Host == "localhost";
                 response.Headers["Content-Security-Policy"] =
                     "default-src 'self'; " +
-                    "script-src 'self' 'unsafe-inline' cdn.jsdelivr.net cdnjs.cloudflare.com; " +
-                    "style-src 'self' 'unsafe-inline' cdn.jsdelivr.net cdnjs.cloudflare.com fonts.googleapis.com; " +
-                    "font-src 'self' data: fonts.gstatic.com cdn.jsdelivr.net cdnjs.cloudflare.com; " +
+                    $"script-src 'self' 'nonce-{context.ScriptNonce()}'; " +
+                    "style-src 'self' 'unsafe-inline'; " +
+                    "font-src 'self' data:; " +
                     "img-src 'self' data: https:; " +
                     "connect-src 'self'; " +
                     // Map embeds on the public Contact us / Location pages.
@@ -59,7 +62,7 @@ namespace MedyxHMS.Extensions
 
                 // Feature Policy / Permissions Policy
                 response.Headers["Permissions-Policy"] =
-                    "geolocation=(), microphone=(), camera=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()";
+                    (IsVideoRoom(context.Request.Path) ? "geolocation=(), microphone=(self), camera=(self)" : "geolocation=(), microphone=(), camera=()") + ", usb=(), accelerometer=(), gyroscope=(), magnetometer=()";
 
                 // Cross-Origin policies
                 // Not on the public website: its Contact / Location pages embed Google Maps, which a page with
@@ -110,6 +113,8 @@ namespace MedyxHMS.Extensions
         // Every page loads the theme stylesheet and the number of notifications, so they are asked for as often as all pages together.
         private static readonly string[] OnEveryPage = { "/SystemManagement/ThemeStylesheet", "/Notifications/UnreadCount" };
         private const int MaxEveryPageRequestsPerMinute = 600;
+        // Programs using FHIR come without a cookie, often from one address. Each has its own limit in FhirController.
+        private const int MaxFhirRequestsPerMinute = 600;
         // Expired counters are purged once this many keys are tracked, so memory cannot grow without limit.
         private const int PurgeThreshold = 10_000;
 
@@ -125,7 +130,8 @@ namespace MedyxHMS.Extensions
             var key = $"{client}:{context.Request.Path}";
             var now = DateTime.UtcNow;
             var limited = false;
-            var limit = OnEveryPage.Contains(context.Request.Path.Value, StringComparer.OrdinalIgnoreCase) ? MaxEveryPageRequestsPerMinute : MaxRequestsPerMinute;
+            var limit = OnEveryPage.Contains(context.Request.Path.Value, StringComparer.OrdinalIgnoreCase) ? MaxEveryPageRequestsPerMinute
+                : context.Request.Path.StartsWithSegments("/fhir", out var rest) && rest != "/token" ? MaxFhirRequestsPerMinute : MaxRequestsPerMinute;
 
             lock (RequestCounts)
             {
@@ -159,6 +165,9 @@ namespace MedyxHMS.Extensions
             await _next(context);
         }
 
+        /// <summary>The two addresses of the mobile app that work without an access token.</summary>
+        public static bool IsMobileSignIn(PathString path) => path.Equals(MobileSignInMiddleware.Base + "/v1/sign-in", StringComparison.OrdinalIgnoreCase) || path.Equals(MobileSignInMiddleware.Base + "/v1/refresh", StringComparison.OrdinalIgnoreCase);
+
         /// <summary>
         /// Signed-in users get their own budget, so many staff behind one hospital NAT/proxy do not
         /// share (and exhaust) a single per-IP limit. Anonymous requests and static files stay per IP.
@@ -166,6 +175,9 @@ namespace MedyxHMS.Extensions
         private static async Task<string> ResolveClientAsync(HttpContext context)
         {
             var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            // Phones in one building share an address. Each token has its own budget; signing in still counts for the address.
+            if (context.Request.Path.StartsWithSegments(MobileSignInMiddleware.Base) && !IsMobileSignIn(context.Request.Path) && context.Request.Headers.Authorization.ToString() is { Length: > 20 } token)
+                return "token:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token)));
             if (context.Request.Cookies.Count == 0 || Path.HasExtension(context.Request.Path.Value))
                 return "ip:" + ip;
 
@@ -210,7 +222,17 @@ namespace MedyxHMS.Extensions
             if (context.Request.ContentType?.Contains("application/json") == true)
             {
                 context.Request.EnableBuffering();
-                var body = await new StreamReader(context.Request.Body).ReadToEndAsync();
+                string body;
+                try
+                {
+                    body = await new StreamReader(context.Request.Body).ReadToEndAsync();
+                }
+                catch (BadHttpRequestException ex)
+                {
+                    // Too large or broken off: the sender's mistake, not a fault of the program.
+                    context.Response.StatusCode = ex.StatusCode;
+                    return;
+                }
                 context.Request.Body.Position = 0;
 
                 if (ContainsMaliciousPatterns(body))
@@ -284,7 +306,7 @@ namespace MedyxHMS.Extensions
                 }
 
                 // Check for required API key or bearer token
-                if (!context.Request.Headers.ContainsKey("Authorization") && !HasAppAuthCookie(context))
+                if (!context.Request.Headers.ContainsKey("Authorization") && !HasAppAuthCookie(context) && !RateLimitingMiddleware.IsMobileSignIn(context.Request.Path))
                 {
                     context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                     await context.Response.WriteAsync("Authorization header required");
@@ -338,12 +360,23 @@ namespace MedyxHMS.Extensions
             app.UseMiddleware<RateLimitingMiddleware>();
 
             // Apply input validation
-            app.UseMiddleware<InputValidationMiddleware>();
 
             // Apply API security
             app.UseMiddleware<ApiSecurityMiddleware>();
 
             return app;
+        }
+    }
+
+    public static class ScriptNonceExtensions
+    {
+        /// <summary>A random number for the scripts of this answer.</summary>
+        public static string ScriptNonce(this HttpContext context)
+        {
+            if (context.Items["ScriptNonce"] is string nonce) return nonce;
+            nonce = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(18));
+            context.Items["ScriptNonce"] = nonce;
+            return nonce;
         }
     }
 }

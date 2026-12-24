@@ -16,13 +16,13 @@
         <div class="card-body">
             <form method="get" class="row g-2 mb-3">
                 <div class="col-md-3">
-                    <input name="reportType" class="form-control" placeholder="Report Type" value="@reportType" />
+                    <input aria-label="Report Type" name="reportType" class="form-control" placeholder="Report Type" value="@reportType" />
                 </div>
                 <div class="col-md-3">
-                    <input type="date" name="startDate" class="form-control" value="@startDate?.ToString("yyyy-MM-dd")" />
+                    <input aria-label="Start date" type="date" name="startDate" class="form-control" value="@startDate?.ToString("yyyy-MM-dd")" />
                 </div>
                 <div class="col-md-3">
-                    <input type="date" name="endDate" class="form-control" value="@endDate?.ToString("yyyy-MM-dd")" />
+                    <input aria-label="End date" type="date" name="endDate" class="form-control" value="@endDate?.ToString("yyyy-MM-dd")" />
                 </div>
                 <div class="col-md-3">
                     <button class="btn btn-secondary w-100" type="submit">Filter</button>
@@ -59,7 +59,7 @@
                                         <a asp-action="EditReport" asp-route-id="@report.Id" class="btn btn-sm btn-primary">Edit</a>
                                         <form asp-action="DeleteReport" method="post" class="d-inline">
                                             <input type="hidden" name="id" value="@report.Id" />
-                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this report?');">Delete</button>
+                                            <button type="submit" class="btn btn-sm btn-danger" data-confirm="Delete this report?">Delete</button>
                                         </form>
                                     </td>
                                 </tr>

@@ -1,0 +1,348 @@
+#Admin
+How do I sign in?|generated|What do I do if I keep entering the wrong password?
+How do I sign in?|generated|How long is my account locked if I enter the wrong password five times?
+How do I sign in with the account of my organisation?|generated|How do I log in using our org's account?
+How do I sign in with the account of my organisation?|generated|Can you tell me steps to sign in with the org account?
+How do I use MedyxHMS on my phone?|generated|Anyone know if the MedyxHMS app is working?
+How do I use MedyxHMS on my phone?|generated|Should I ask HR about the MedyxHMS app?
+I lost my phone. How do I sign it out?|generated|Can I sign out my phone by just clicking sign out?
+I lost my phone. How do I sign it out?|generated|What do I do if I lose my phone in the system?
+How do I sign out?|generated|How do I log out?
+How do I sign out?|generated|Can you tell me where to sign out?
+How do I get a new account?|generated|How do I request a new account as staff?
+How do I get a new account?|generated|What do I do if I need a new account?
+I forgot my password. What do I do?|generated|Can I get a new password from the admin in Setup/Settings > Password Mgmt?
+I forgot my password. What do I do?|generated|How do I get a new password since I can't reset it myself?
+How do I set up two-step sign-in (MFA)?|generated|How do I set up two-step sign-in?
+How do I set up two-step sign-in (MFA)?|generated|Need to enable MFA and get recovery codes too?
+How do I change my profile or picture?|generated|How do I edit my profile info?
+How do I change my profile or picture?|generated|Can't find how to change picture or details.
+How do I change the colours of the pages?|generated|How do I switch between light and dark themes?
+How do I change the colours of the pages?|generated|Can I change the page colors in the software?
+How do I find my way around?|generated|How do I see all the pages I can use?
+How do I find my way around?|generated|Can I make the menu bigger to see more options?
+How do I switch to another hospital?|generated|How do I switch hospitals in the software?
+How do I switch to another hospital?|generated|Need to switch to another hospital's records, what do I do?
+Where do I see my notifications?|generated|How do I check my notifications?
+Where do I see my notifications?|generated|Where's the bell icon to mark reads?
+How do I register a patient?|generated|How do I register a new patient normally?
+How do I register a patient?|generated|What if a patient arrives in an emergency?
+How do I find a patient?|generated|How do I look up a patient's name?
+How do I find a patient?|generated|Can I search by patient ID directly?
+How do I change a patient's details?|generated|How do I update a patient's info?
+How do I change a patient's details?|generated|Need to edit a patient record, where do I start?
+How do I add a patient's insurance?|generated|How do I add a patient's insurance info?
+How do I add a patient's insurance?|generated|Can you tell me steps to add insurance details?
+How do I add a document to a patient's record?|generated|How do I find the Records & Documents section?
+How do I add a document to a patient's record?|generated|Can you explain step 2 again?
+How do I record a birth or a death?|generated|How do I start a new birth or death entry?
+How do I record a birth or a death?|generated|Need to record a birth or death, where do I begin?
+How do I book an appointment?|generated|Need to book an appointment? Follow these steps in the software!
+How do I book an appointment?|generated|Not sure how to book an appointment? Start by opening Appointments > Schedule New.
+How do I reschedule or cancel an appointment?|generated|How do I change a doctor or time for an appo?
+How do I reschedule or cancel an appointment?|generated|Need to cancel an appo, where's the switch?
+How do I see the appointments of a day?|generated|Can I see all day's appointments easily in the calendar view?
+How do I see the appointments of a day?|generated|How do I filter appointments by doctor and status?
+How do I print an appointment slip?|generated|How do I print an appointment slip?
+How do I print an appointment slip?|generated|Can I print the slip by opening the appointment first?
+How do I record an outpatient (OPD) visit?|generated|How do I start a new outpatient visit in the software?
+How do I record an outpatient (OPD) visit?|generated|What's the first step to record an OPD visit?
+How do I change or print an OPD visit?|generated|How do I change or print an OPD visit?
+How do I change or print an OPD visit?|generated|Find the visit, then edit or print slip?
+How do I refer a patient to another doctor or hospital?|generated|How do I create a referral in the hospital software?
+How do I refer a patient to another doctor or hospital?|generated|Steps to refer a patient to another doctor?
+How do I hold an online consultation (telemedicine)?|generated|Is the room supposed to open early or just before the visit?
+How do I hold an online consultation (telemedicine)?|generated|Why isn't the call being recorded?
+Why does my camera or microphone not work in the video room?|generated|Check if browser asks to use camera/mic, try https and reconnect.
+Why does my camera or microphone not work in the video room?|generated|Make sure no other programs are using camera and try https again.
+How do I admit a patient?|generated|How do I admit a patient in the hospital software?
+How do I admit a patient?|generated|Can you show me steps to admit a patient?
+How do I discharge a patient?|generated|How do I discharge a patient step-by-step?
+How do I discharge a patient?|generated|Can you walk me through discharging a patient?
+Where do I find a discharge report?|generated|Where's the discharge report in IPD?
+Where do I find a discharge report?|generated|How do I find patient discharge reports?
+How do I see which beds are free?|generated|Check Bed Management > Bed Overview for free beds.
+How do I see which beds are free?|generated|Go to Bed Management > Bed Overview to see available beds.
+How do I move a patient to another bed?|generated|How do I switch a patient to a different bed?
+How do I move a patient to another bed?|generated|Can you tell me steps to transfer a patient?
+How do I reserve a bed?|generated|How do I reserve a bed for a patient?
+How do I reserve a bed?|generated|Can you show me the steps to reserve a bed?
+How do I add beds or wards?|generated|How do I add a new ward in the software?
+How do I add beds or wards?|generated|Can you tell me steps to add beds under a specific ward?
+A bed stays on Cleaning. How do I free it?|generated|How do I change a cleaning bed to available?
+A bed stays on Cleaning. How do I free it?|generated|Need to discharge or transfer patient first?
+How do I register an emergency patient?|generated|How do I register a new emergency patient?
+How do I register an emergency patient?|generated|Can you walk me through registering an unknown emergency patient?
+How do I triage an emergency patient?|generated|How do I start triaging an emergency patient in the system?
+How do I triage an emergency patient?|generated|Can you walk me through triaging an emergency patient?
+How do I admit, discharge or transfer an emergency patient?|generated|How do I handle emergency patient admissions, discharges, and transfers?
+How do I admit, discharge or transfer an emergency patient?|generated|Can you show me where to admit, discharge, or transfer an emergency patient?
+What does the emergency board show?|generated|What patients are most urgent on the emergency board?
+What does the emergency board show?|generated|How does the board show wait times and statuses?
+How do I change the triage scale?|generated|How do I change the triage levels?
+How do I change the triage scale?|generated|Can you walk me through proposing a new triage scale?
+Why does the emergency board say that the triage scale has not been approved?|generated|Do we have a doctor approve the triage scale yet?
+Why does the emergency board say that the triage scale has not been approved?|generated|Is the review date for triage scale passed?
+How do I assign a nurse to a patient?|generated|How do I assign a nurse to patients quickly?
+How do I assign a nurse to a patient?|generated|Can you show me the steps to assign nurses to patients?
+How do I record vital signs?|generated|How do I log a patient's vital signs in the system?
+How do I record vital signs?|generated|Can you walk me through recording vital signs for a patient?
+How do I add and finish nursing tasks?|generated|How do I add tasks for patients?
+How do I add and finish nursing tasks?|generated|Can you show me how to mark tasks as done?
+How do I record fluid balance?|generated|How do I log fluid intake and output?
+How do I record fluid balance?|generated|Can you show me where to enter fluid balance data?
+How do I write a care plan?|generated|How do I create a new care plan in the system?
+How do I write a care plan?|generated|Can you show me where to write a care plan?
+How do I hand over my patients at the end of the shift?|generated|How do I properly hand over patients at shift change?
+How do I hand over my patients at the end of the shift?|generated|Can I accept my own handover?
+How do I record a wound or another assessment?|generated|How do I add a wound assessment?
+How do I record a wound or another assessment?|generated|Can you show me where to record a wound?
+How do I record that a medicine was given?|generated|How do I document when medicine is given?
+How do I record that a medicine was given?|generated|What steps should I follow to record a medicine dose?
+How do I open a patient's chart?|generated|How do I find a patient's chart quickly?
+How do I open a patient's chart?|generated|Can I search by patient ID instead?
+How do I record an allergy?|generated|How do I add a patient allergy in the system?
+How do I record an allergy?|generated|Can you tell me where to input allergy info?
+How do I record a diagnosis or problem?|generated|How do I add a diagnosis for a patient?
+How do I record a diagnosis or problem?|generated|Can you tell me where to enter a diagnosis?
+How do I write a clinical note?|generated|How do I create a clinical note in the system?
+How do I write a clinical note?|generated|Can you walk me through writing a draft note?
+How do I order a lab test, an X-ray, a medicine or a procedure?|generated|How do I submit a nursing order and get it approved?
+How do I order a lab test, an X-ray, a medicine or a procedure?|generated|What's the process for nurses to order meds that need doc approval?
+How do I authorise or cancel an order?|generated|How do I approve or cancel an order in the system?
+How do I authorise or cancel an order?|generated|Can I stop a medicine order from the chart?
+How do I review laboratory and imaging results?|generated|How do I find critical results to review?
+How do I review laboratory and imaging results?|generated|Where are the critical results listed?
+What are clinical alerts?|generated|How do I view clinical alerts for a patient?
+What are clinical alerts?|generated|Where can I find open clinical alerts?
+How do I add a clinical alert rule?|generated|How do I set up a clinical alert in MedyxHMS?
+How do I add a clinical alert rule?|generated|Can you walk me through adding a new alert rule?
+Why is a patient's chart closed to me?|generated|How do I get access to a confidential patient chart in an emergency?
+Why is a patient's chart closed to me?|generated|Can I request emergency access for a closed chart?
+How do I make a chart confidential?|generated|How do I set a patient chart to confidential?
+How do I make a chart confidential?|generated|Can you tell me where to make a chart confidential?
+How do I check pharmacy stock?|generated|How do I see the stock for medicines in the pharmacy?
+How do I check pharmacy stock?|generated|Can you show me where to find the expiry medicine report?
+How do I add a medicine or change its stock?|generated|How do I add a new medicine?
+How do I add a medicine or change its stock?|generated|Can I edit an existing drug's info?
+How do I create a prescription?|generated|How do I make a prescription in the software?
+How do I create a prescription?|generated|Can you tell me steps to create a prescription?
+How do I check a medicine order as a pharmacist?|generated|How do I mark a med order as checked?
+How do I check a medicine order as a pharmacist?|generated|What's the steps to review and check a med order?
+How do I print a pharmacy receipt?|generated|How do I get a pharmacy receipt in this software?
+How do I print a pharmacy receipt?|generated|Can I print a receipt for the prescription?
+How do I request a lab test?|generated|How do I start a lab test request?
+How do I request a lab test?|generated|Can you walk me through ordering a lab test?
+How do I collect and receive a sample?|generated|How do I label and collect a sample?
+How do I collect and receive a sample?|generated|Steps to collect and receive a sample, quick rundown?
+How do I enter a lab result?|generated|How do I open the pathology results page?
+How do I enter a lab result?|generated|Can someone show me where to edit lab results?
+How do I sign off a lab result?|generated|How do I lock a lab result after confirming it?
+How do I sign off a lab result?|generated|What's the process to revoke a signed-off result?
+How do I add a lab test to the catalogue?|generated|How do I add a new lab test?
+How do I add a lab test to the catalogue?|generated|Can you show me where to create a lab test?
+How do I record laboratory quality control?|generated|How do I know if a control is rejected?
+How do I record laboratory quality control?|generated|What do I do if a control is rejected?
+How do I import results from an analyser?|generated|How do I import results from external analysers?
+How do I import results from an analyser?|generated|Need to import CSV files from non-connected analysers, any clue?
+Where can I see laboratory results and reports?|generated|Check Pathology > Results for test statuses.
+Where can I see laboratory results and reports?|generated|Look for tests under Patient Charts > Results to Review.
+How do I order an X-ray or scan?|generated|How do I request an X-ray for a patient?
+How do I order an X-ray or scan?|generated|Can you show me where to order a scan?
+How do I plan an imaging examination and write the report?|generated|How do I plan and schedule an imaging exam?
+How do I plan an imaging examination and write the report?|generated|Steps to write an imaging report?
+How do I see the images of an examination (PACS)?|generated|How do I open the images for an exam?
+How do I see the images of an examination (PACS)?|generated|Can you link images if no viewer shows up?
+How do I book an operation?|generated|How do I book an operation when the theatre is full?
+How do I book an operation?|generated|What if the theatre or surgeon is already booked?
+How do I reschedule or cancel an operation?|generated|How do I change or cancel an op?
+How do I reschedule or cancel an operation?|generated|Can I reschedule or cancel an ongoing op?
+How do I complete the surgical safety checklist and theatre records?|generated|Can I open Theatre Records and start a new op there?
+How do I complete the surgical safety checklist and theatre records?|generated|How do I add team members and fill in forms in Theatre Records?
+How do I issue blood?|generated|How do I release blood to a patient?
+How do I issue blood?|generated|Can you tell me the steps to issue blood?
+How do I update the blood stock?|generated|How do I update blood stock levels?
+How do I update the blood stock?|generated|Can I change the blood group units directly?
+How do I send an ambulance?|generated|How do I start an ambulance dispatch?
+How do I send an ambulance?|generated|Can you show me where to send an ambulance?
+How do I create an invoice?|generated|How do I make a new invoice manually?
+How do I create an invoice?|generated|Can system-generated bills be edited?
+How do I take a payment?|generated|How do I process partial payments for bills?
+How do I take a payment?|generated|Can I pay part of a bill and see the remaining balance?
+How do I print a receipt or invoice?|generated|Can I print a PDF receipt or use a thermal printer instead?
+How do I print a receipt or invoice?|generated|How do I get a printed receipt or invoice?
+Where can I see unpaid bills?|generated|Check Billing > Bills, filter unpaid ones then export.
+Where can I see unpaid bills?|generated|Go to Billing > Bills, apply unpaid filter and export.
+How do I make an insurance claim?|generated|How do I start a new insurance claim?
+How do I make an insurance claim?|generated|Can you walk me through making a claim?
+How do I follow up an insurance claim?|generated|How do I mark a claim as approved?
+How do I follow up an insurance claim?|generated|What do I do if a claim is rejected?
+Where is the financial report?|generated|How do I get the financial report in this software?
+Where is the financial report?|generated|Can you tell me where the generate button is for the financial report?
+How does a patient pay online at the desk?|generated|How do I process online payments for patients?
+How does a patient pay online at the desk?|generated|Can you guide me on paying bills online?
+How do I record a refund of an online payment?|generated|Did you make the refund through the payment provider first?
+How do I record a refund of an online payment?|generated|Go to Billing > Online Payments, find the payment, then click Record a refund.
+How do I compare online payments with the provider's statement?|generated|Where's the compare feature?
+How do I compare online payments with the provider's statement?|generated|How do I see payment differences?
+How do I send claims to an insurer as a file?|generated|Can you walk me through sending claims to an insurer?
+How do I send claims to an insurer as a file?|generated|How do I create a file for insurance claims?
+How do I read the answer file of an insurer?|generated|How do I open the insurer's answer file?
+How do I read the answer file of an insurer?|generated|What do I do after choosing the insurer's answer file?
+How do I check the stock of supplies?|generated|Check Inventory > Items for supplies, meds in Pharmacy > Medicines.
+How do I check the stock of supplies?|generated|Go to Inventory > Items for stock; meds are in Pharmacy > Medicines.
+How do I add stock or a new item?|generated|How do I add stock for an existing item?
+How do I add stock or a new item?|generated|What's the quick way to add a new item?
+How do I record supplies used on a ward?|generated|How do I log supplies used in the ward?
+How do I record supplies used on a ward?|generated|Can you show me where to record ward consumption?
+How do I ask for supplies to be bought?|generated|How do I place a supply order?
+How do I ask for supplies to be bought?|generated|Can I request more stock items?
+How do I create a purchase order?|generated|How do I start creating a purchase order in the system?
+How do I create a purchase order?|generated|Need to create a purchase order; where do I begin?
+How do I enter and pay a vendor's bill?|generated|How do I pay a vendor's bill in the system?
+How do I enter and pay a vendor's bill?|generated|Can you tell me steps to pay a vendor's bill?
+How do I see which items expire soon?|generated|Go to Purchasing > Expiry Dates, enter days, then click Show.
+How do I see which items expire soon?|generated|Open Purchasing > Expiry Dates, input days, hit Show.
+How do I move stock to another hospital?|generated|How do I transfer stock to another hospital?
+How do I move stock to another hospital?|generated|Can you show me where to move items between hospitals?
+How do I add a vendor?|generated|Can I add a vendor by going to Inventory > Vendors and clicking Add Vendor?
+How do I add a vendor?|generated|How do I enter vendor details like payment terms and bank info?
+How do I add a doctor or another staff member?|generated|How do I add a new doctor without being a SuperAdmin?
+How do I add a doctor or another staff member?|generated|Can I add staff if I'm not a SuperAdmin?
+How do I change or deactivate a staff member?|generated|How do I deactivate a staff member who's leaving?
+How do I change or deactivate a staff member?|generated|What should I do with a staff member's account who's quitting?
+How do I change several staff members at once?|generated|How do I select multiple staff at once?
+How do I change several staff members at once?|generated|Can you tell me where to find bulk actions?
+How do I reset another user's password?|generated|How do I reset a co-worker's password in the hospital software?
+How do I reset another user's password?|generated|Can you walk me through resetting another user's password?
+How do I approve a new account?|generated|How do I approve a new account in the software?
+How do I approve a new account?|generated|Where's the Accounts Approval setting?
+How do I make a staff roster?|generated|How do I create a staff schedule in the system?
+How do I make a staff roster?|generated|Can you tell me the steps to plan shifts for the team?
+When do I work? Where are my shifts?|generated|Check Staff Roster then My Shifts.
+When do I work? Where are my shifts?|generated|Look in Staff Roster > My Shifts.
+How do I record attendance?|generated|How do I log my attendance?
+How do I record attendance?|generated|Can admins enter attendance for others?
+How do I ask for leave?|generated|How do I start a leave request in HR?
+How do I ask for leave?|generated|Can you tell me steps for a new leave request?
+How do I generate payroll?|generated|How do I start generating payroll?
+How do I generate payroll?|generated|Can you tell me steps to generate payroll?
+How do I generate a payroll report?|generated|How do I start a payroll report in the hospital software?
+How do I generate a payroll report?|generated|Can you tell me where to find the payroll report option?
+How do I change a user's permissions?|generated|Need to change someone's access? Start by setting their role and modules, then assign hospitals they work in.
+How do I change a user's permissions?|generated|Check Setup > User Module Access for modules, and Hospitals > Staff Access for locations.
+How do I turn a module on or off?|generated|How do I see which modules are on or off?
+How do I turn a module on or off?|generated|Where's the switch for turning modules on or off?
+How do I change the hospital settings?|generated|How do I update hospital info like address and phone number?
+How do I change the hospital settings?|generated|Can you show me where to change hospital settings like printers and security?
+How do I add a hospital or branch?|generated|How do I add a new hospital in the system?
+How do I add a hospital or branch?|generated|Can you tell me where to add a branch?
+How do I make a backup?|generated|Where do I set up backups?
+How do I make a backup?|generated|How do I back up the keys folder?
+How do I make backups automatically?|generated|How do I set up automatic backups?
+How do I make backups automatically?|generated|Can you tell me about automatic backup scheduling?
+How do I set up single sign-on?|generated|How do I register MedyxHMS with our ID provider?
+How do I set up single sign-on?|generated|Where do I enter the client ID and secret for SSO?
+How do I switch on the mobile app?|generated|How do I enable the mobile app access?
+How do I switch on the mobile app?|generated|What do I need for phones to use the app?
+How do I make two-step sign-in compulsory for all staff?|generated|Set up two-step login in Security & Backups, save changes, staff will need to set it up next sign-in.
+How do I make two-step sign-in compulsory for all staff?|generated|Tick 'Require two-step login for all staff' in Security & Backups, test accs exempt inside network.
+How do I answer a privacy request or record a data breach?|generated|How do I handle patient privacy requests in the system?
+How do I answer a privacy request or record a data breach?|generated|What's the process for recording a data breach?
+How do I see who changed what (audit log)?|generated|How do I check who made changes recently?
+How do I see who changed what (audit log)?|generated|Can I filter the audit log by date?
+How do I set up receipt and label printers?|generated|How do I add a network printer for receipts?
+How do I set up receipt and label printers?|generated|Can I test a printer setup quickly?
+What happens when the licence expires?|generated|When the license expires, what do clinical staff see?
+What happens when the licence expires?|generated|What happens if the license runs out?
+How do I change the public website?|generated|Where's the website settings in this CMS?
+How do I change the public website?|generated|Can't find how to edit public site—help!
+How do I see what people ask the assistant?|generated|Check the Analytics section for unanswered questions.
+How do I see what people ask the assistant?|generated|Go to Chatbot Admin, then look at Analytics for unanswered queries.
+How do I report an incident?|generated|What do I do if I'm not sure about the severity level?
+How do I report an incident?|generated|How do I find the patient's record number quickly?
+How do I investigate an incident and follow up actions?|generated|How do I start an investigation for an incident?
+How do I investigate an incident and follow up actions?|generated|What's the next step after finding the root cause?
+How do I report an infection?|generated|How do I log an infection in the system?
+How do I report an infection?|generated|Can you tell me the steps to report an infection?
+Where are the quality indicators?|generated|Check Infection & Quality, then Quality Indicators.
+Where are the quality indicators?|generated|Go to Infection & Quality > Quality Indicators to find them.
+How do I manage policies, audits, training and equipment?|generated|Where do I put policies and stuff like that?
+How do I manage policies, audits, training and equipment?|generated|How do I plan audits and keep track of training?
+How do I open a case in a specialist service?|generated|How do I start a new case in oncology?
+How do I open a case in a specialist service?|generated|Can you show me where to open a case in cardiology?
+How do I record a visit or session in a specialist case?|generated|How do I log a visit for a specialist case?
+How do I record a visit or session in a specialist case?|generated|Can you show me steps to end a specialist case?
+How do I run a report?|generated|How do I access the reports workspace?
+How do I run a report?|generated|Can you tell me steps to run a report?
+How do I make my own report?|generated|How do I start making my own report?
+How do I make my own report?|generated|Can you walk me through creating a new report?
+How do I export a list?|generated|Check if the table has Export CSV or PDF buttons above it.
+How do I export a list?|generated|See if there's an export option near the table of data.
+How do I send a message to a colleague?|generated|How do I send a private msg to a co-worker?
+How do I send a message to a colleague?|generated|Can't find the send message option, help!
+Where can I download forms and files?|generated|Check the Download Center under Files.
+Where can I download forms and files?|generated|Go to Download Center > Files to find them.
+How do I print certificates and ID cards?|generated|How do I print certificates and ID cards in this software?
+How do I print certificates and ID cards?|generated|Can you tell me where to print certificates and ID cards?
+How do I record visitors, complaints or post?|generated|How do I log a visitor's name and info?
+How do I record visitors, complaints or post?|generated|Need to report a complaint, where do I start?
+How do I get a report automatically every week or month?|generated|How do I set up a weekly report in the scheduler?
+How do I get a report automatically every week or month?|generated|Can you walk me through creating a monthly report notification?
+Why is this form not saving?|generated|Check for any red error messages first.
+Why is this form not saving?|generated|Make sure all required fields are filled, especially hidden tabs.
+Why can't I open a page?|generated|Check if your role includes access to this page.
+Why can't I open a page?|generated|Make sure you're logged into the right hospital's system.
+The page says "Too many requests". What does that mean?|generated|Got too many clicks in a short time.
+The page says "Too many requests". What does that mean?|generated|Wait a min, too many quick clicks.
+The page shows an error. What do I do?|generated|Try reloading the page first.
+The page shows an error. What do I do?|generated|Reload, then check if it saved before continuing.
+I was signed out suddenly. Why?|generated|Was my session idle too long?
+I was signed out suddenly. Why?|generated|Did someone else log in with my account?
+I cannot find a record that I know exists.|generated|Did you check all filters? Try clearing them and search by ID.
+I cannot find a record that I know exists.|generated|Deactivated records need a special filter. Check if you have the right status set.
+Who can help me if the assistant cannot?|generated|Who can I go to if the assistant is unavailable?
+Who can help me if the assistant cannot?|generated|Should I contact admin if the helper is busy?
+What can this assistant do?|generated|Can you tell me where I can find the patient records page?
+What can this assistant do?|generated|Why can't I access the patient records?
+Why is there no interaction alert for two medicines?|generated|Did we set up any rules for interaction alerts between these medicines?
+Why is there no interaction alert for two medicines?|generated|Check if there are any references for these medicines in our system.
+How do I import a medicine reference?|generated|How do I start importing a medicine ref in the software?
+How do I import a medicine reference?|generated|Steps to import a medicine ref, anyone know?
+How do I verify an allergy?|generated|How do I mark an allergy as verified in the software?
+How do I verify an allergy?|generated|Can I remove an incorrect allergy and why?
+How do I connect a laboratory analyser?|generated|How do I set up a new lab analyser in the system?
+How do I connect a laboratory analyser?|generated|Can you walk me through adding a lab analyser?
+An analyser result did not arrive. What can I do?|generated|Did you check the analyser's connection yet?
+An analyser result did not arrive. What can I do?|generated|Any messages about the missing result showing up?
+How do I set up the image archive (PACS)?|generated|How do I connect to the PACS archive?
+How do I set up the image archive (PACS)?|generated|Can you tell me where to enter the DICOMweb address?
+How do I give another program access with FHIR?|generated|How do I set up access for an external program using FHIR?
+How do I give another program access with FHIR?|generated|Can you walk me through creating FHIR access for another program?
+How do I set up video consultations?|generated|How do I add video consultation settings?
+How do I set up video consultations?|generated|Can you tell me about setting up video rooms?
+#Patient
+How do I book an appointment in the patient portal?|generated|How do I book an appointment for the first time?
+How do I book an appointment in the patient portal?|generated|Can you walk me through booking a new appointment?
+How do I cancel or move my appointment?|generated|How do I cancel an appointment?
+How do I cancel or move my appointment?|generated|Can I change a completed appointment?
+Where are my test results?|generated|Can't find test results? Check Medical Records, Pathology, Radiology, Prescriptions, or Discharge Reports.
+Where are my test results?|generated|Look in Medical Records for Pathology, Radiology, Prescriptions, or Discharge Reports to find test results.
+How do I pay my bill?|generated|How do I pay my hospital bill online?
+How do I pay my bill?|generated|Can I pay my bill directly here or go to the billing desk?
+How do I change my details or password?|generated|How do I update my info and password?
+How do I change my details or password?|generated|Where's the two-step sign-in setting?
+How do I choose which messages I get?|generated|How do I control which types of messages I receive?
+How do I choose which messages I get?|generated|Can you show me how to customize my message preferences?
+How do I keep my account safe?|generated|How do I make my hospital account safer?
+How do I keep my account safe?|generated|Where can I check recent logins on my hospital account?
+How do I get a copy of my information or ask for a correction?|generated|How do I get a copy of my info or ask for a correction?
+How do I get a copy of my information or ask for a correction?|generated|Can I download my info or request a change?
+How do I send a document to the hospital?|generated|How do I attach a document to my record?
+How do I send a document to the hospital?|generated|Can you tell me where to upload files?
+Where do I see if my online payment arrived?|generated|Where do I check if my online payment went through?
+Where do I see if my online payment arrived?|generated|How do I see if my payment is confirmed?
+How do I use the app on my phone?|generated|How do I check if the MedyxHMS app is enabled at my hospital?
+How do I use the app on my phone?|generated|Can you tell me how to sign in to the MedyxHMS app on my phone?
+How do I join my video visit?|generated|How do I start my video visit?
+How do I join my video visit?|generated|Can you walk me through joining a video visit?

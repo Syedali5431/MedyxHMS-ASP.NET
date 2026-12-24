@@ -31,8 +31,8 @@
         <div class="card-body">
             <form method="get" asp-action="Index" class="row g-3 align-items-end">
                 <div class="col-md-9">
-                    <label class="form-label">Staff</label>
-                    <select name="staffId" class="form-select">
+                    <label class="form-label" for="certificateind-staffId-1">Staff</label>
+                    <select id="certificateind-staffId-1" name="staffId" class="form-select">
                         <option value="">All staff</option>
                         @foreach (var s in Model.StaffOptions)
                         {

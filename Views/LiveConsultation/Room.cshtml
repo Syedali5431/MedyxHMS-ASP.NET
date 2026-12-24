@@ -1,0 +1,3 @@
+@model VideoVisit
+@{ Layout = null; var room = (Model, "clinician", "/LiveConsultation", $"/LiveConsultation/Details/{Model.Session.Id}"); }
+@await Html.PartialAsync("_VideoRoom", room)

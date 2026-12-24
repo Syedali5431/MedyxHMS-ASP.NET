@@ -55,7 +55,11 @@ namespace MedyxHMS.Services.Implementations
             if (string.IsNullOrWhiteSpace(staffId))
                 throw new InvalidOperationException("Staff ID is required.");
 
+            if (allowances < 0 || deductions < 0)
+                throw new InvalidOperationException("Allowances and deductions cannot be below zero.");
             var normalizedMonth = new DateTime(payrollMonth.Year, payrollMonth.Month, 1);
+            if (normalizedMonth.Year < 2000 || normalizedMonth > DateTime.Today.AddMonths(1))
+                throw new InvalidOperationException("Choose a month up to the next month.");
 
             var staff = await _context.Staff.FirstOrDefaultAsync(x => x.Id == staffId);
             if (staff == null)
@@ -68,6 +72,8 @@ namespace MedyxHMS.Services.Implementations
 
             var basicSalary = staff.Salary;
             var netSalary = basicSalary + allowances - deductions;
+            if (netSalary < 0)
+                throw new InvalidOperationException($"The deductions are higher than the salary with allowances ({basicSalary + allowances:N2}).");
 
             var payroll = new PayrollRecord
             {
@@ -93,6 +99,8 @@ namespace MedyxHMS.Services.Implementations
             var payroll = await _context.PayrollRecords.FindAsync(payrollRecordId);
             if (payroll == null)
                 return false;
+            if (payroll.Status == "Paid")
+                throw new InvalidOperationException("This salary is already marked as paid.");
 
             payroll.Status = "Paid";
             payroll.PaymentDate = paymentDate;

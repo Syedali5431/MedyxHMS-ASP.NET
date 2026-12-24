@@ -15,6 +15,10 @@
     var hourStep = hours.Count > 14 ? 2 : 1;
     var durations = new[] { 30, 45, 60, 90, 120, 180, 240, 360 };
     var now = DateTime.Now;
+    // A finished case is drawn when it really took place: another one may have taken the rest of its planned time.
+    DateTime From(OTSchedule c) => c.Status == "Completed" ? c.StartedAt ?? c.ScheduledDate : c.ScheduledDate;
+    DateTime Until(OTSchedule c) => c.Status == "Completed" && c.CompletedAt > From(c) ? c.CompletedAt.Value : c.Status == "Completed" && c.StartedAt != null ? From(c)
+        : MedyxHMS.Services.Implementations.OperationTheatreService.OccupiedUntil(c, now);
 }
 
 <style>
@@ -29,9 +33,9 @@
     .ot-open { top: 0; bottom: 0; border-radius: 0; background: rgba(25,135,84,.08); padding: 0; }
     .ot-free { top: 0; bottom: 0; border-radius: 0; background: rgba(25,135,84,.18); color: #146c43; text-decoration: none; padding: 0; }
     .ot-free:hover, .ot-free:focus { background: rgba(25,135,84,.35); outline: 2px solid #198754; }
-    .ot-case { color: #fff; text-decoration: none; z-index: 2; }
+    .ot-case { color: #fff; text-decoration: none; z-index: 2; bottom: auto; height: 40px; min-width: 26px; }
     .ot-case.s-scheduled { background: #0d6efd; }
-    .ot-case.s-progress { background: #fd7e14; }
+    .ot-case.s-progress { background: #b34700; }
     .ot-case.s-completed { background: #6c757d; }
     .ot-turnover { background: repeating-linear-gradient(45deg, rgba(13,110,253,.25), rgba(13,110,253,.25) 4px, transparent 4px, transparent 8px); z-index: 1; }
     .ot-block { background: repeating-linear-gradient(45deg, rgba(220,53,69,.55), rgba(220,53,69,.55) 6px, rgba(220,53,69,.3) 6px, rgba(220,53,69,.3) 12px); color: #fff; z-index: 2; }
@@ -77,7 +81,7 @@
                 <div class="small ot-legend mb-2">
                     <span style="background:rgba(25,135,84,.35)"></span>Free
                     <span class="ms-2" style="background:#0d6efd"></span>Scheduled
-                    <span class="ms-2" style="background:#fd7e14"></span>In progress
+                    <span class="ms-2" style="background:#b34700"></span>In progress
                     <span class="ms-2" style="background:#6c757d"></span>Completed
                     <span class="ms-2" style="background:rgba(13,110,253,.3)"></span>Turnover
                     <span class="ms-2" style="background:rgba(220,53,69,.55)"></span>Blocked
@@ -94,12 +98,22 @@
                         @foreach (var t in Model.Theatres)
                         {
                             var utilisation = t.OpenMinutes > 0 ? (int)Math.Round(100.0 * t.BookedMinutes / t.OpenMinutes) : 0;
+                            // Tiles that would cover each other get a line of their own. A tile is never narrower than 26 pixels (of at least 550).
+                            var lines = new List<DateTime>();
+                            var line = new Dictionary<int, int>();
+                            foreach (var c in t.Cases.OrderBy(From))
+                            {
+                                var seen = new[] { Until(c), From(c).AddMinutes(total / 20) }.Max();
+                                var free = lines.FindIndex(end => end <= From(c));
+                                if (free < 0) { lines.Add(seen); free = lines.Count - 1; } else { lines[free] = seen; }
+                                line[c.Id] = free;
+                            }
                             <div class="ot-row">
                                 <div class="ot-label">
                                     <a asp-action="TheatreDetails" asp-route-id="@t.Theatre.Id" class="fw-semibold">@t.Theatre.Code</a> <span class="text-muted">@t.Theatre.TheatreType</span>
                                     <div class="text-muted">@(t.Theatre.Is24Hours ? "24 h" : $"{t.Theatre.OpensAt:hh\\:mm}–{t.Theatre.ClosesAt:hh\\:mm}") · @utilisation% booked</div>
                                 </div>
-                                <div class="ot-track" role="group" aria-label="@t.Theatre.Code timeline">
+                                <div class="ot-track" style="height:@(Math.Max(1, lines.Count) * 46 + 6)px" role="group" aria-label="@t.Theatre.Code timeline">
                                     <div class="ot-seg ot-open" style="left:@Pct(t.OpenFrom)%;width:@Width(t.OpenFrom, t.OpenUntil)%"></div>
                                     @for (var i = 0; i < hours.Count; i += hourStep) { <div class="ot-tick" style="left:@Pct(hours[i])%"></div> }
                                     @foreach (var f in t.Free.Where(f => f.LongestCaseMinutes >= Model.Duration))
@@ -113,14 +127,14 @@
                                     }
                                     @foreach (var c in t.Cases)
                                     {
-                                        var until = MedyxHMS.Services.Implementations.OperationTheatreService.OccupiedUntil(c, now);
+                                        DateTime start = From(c), until = Until(c);
                                         var css = c.Status == "In Progress" ? "s-progress" : c.Status == "Completed" ? "s-completed" : "s-scheduled";
                                         if (c.Status != "Completed" && t.Theatre.TurnoverMinutes > 0)
                                         {
                                             <div class="ot-seg ot-turnover" style="left:@Pct(until)%;width:@Width(until, until.AddMinutes(t.Theatre.TurnoverMinutes))%" title="Turnover @t.Theatre.TurnoverMinutes min"></div>
                                         }
-                                        <a class="ot-seg ot-case @css" style="left:@Pct(c.ScheduledDate)%;width:@Width(c.ScheduledDate, until)%" asp-action="Details" asp-route-id="@c.Id"
-                                           title="@c.ScheduledDate.ToString("HH:mm")–@until.ToString("HH:mm") @c.ProcedureName – @c.Patient?.FirstName @c.Patient?.LastName, @c.SurgeonName (@c.Status)">@c.ScheduledDate.ToString("HH:mm") @c.ProcedureName<br />@c.SurgeonName</a>
+                                        <a class="ot-seg ot-case @css" style="left:@Pct(start)%;width:@Width(start, until)%;top:@(line[c.Id] * 46 + 6)px" asp-action="Details" asp-route-id="@c.Id"
+                                           title="@start.ToString("HH:mm")–@until.ToString("HH:mm") @c.ProcedureName – @c.Patient?.FirstName @c.Patient?.LastName, @c.SurgeonName (@c.Status)">@start.ToString("HH:mm") @c.ProcedureName<br />@c.SurgeonName</a>
                                     }
                                     @if (Model.Date == now.Date && now >= Model.GridFrom && now <= Model.GridUntil)
                                     {

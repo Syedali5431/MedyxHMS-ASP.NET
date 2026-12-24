@@ -5,6 +5,7 @@ using MedyxHMS.Models;
 using MedyxHMS.Services;
 using MedyxHMS.Services.Implementations;
 using MedyxHMS.Services.Interfaces;
+using MedyxHMS.Services.Security;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -27,10 +28,16 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add<MedyxHMS.Services.Filters.ConfidentialChartFilter>();
     // Every form post needs the token of its own page. Exceptions are marked at the action (mobile API, payment gateways).
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
+    options.Filters.Add(new MedyxHMS.Extensions.RefusedInput());
     options.Filters.Add(new MedyxHMS.Extensions.RecordViewAudit());
+    options.Filters.Add(new MedyxHMS.Extensions.SaveAudit());
+    options.Filters.Add(new MedyxHMS.Services.Localization.TranslatePages());
 })
+.AddDataAnnotationsLocalization()
 .AddMvcOptions(options =>
 {
+    options.ModelMetadataDetailsProviders.Add(new MedyxHMS.Extensions.PostedRecordRules());
+    options.ModelMetadataDetailsProviders.Add(new MedyxHMS.Services.Localization.TranslatableMessages());
     // The project enables nullable annotations (see .csproj) but most DTO properties are
     // declared as non-nullable `string` without an explicit [Required] attribute, relying on
     // [StringLength]/etc. alone to mean "optional". Without this, ASP.NET Core's default
@@ -40,6 +47,17 @@ builder.Services.AddControllersWithViews(options =>
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
     // Labels/validation messages read "Date of birth", "Doctor" instead of "DateOfBirth", "DoctorId".
     options.ModelMetadataDetailsProviders.Add(new MedyxHMS.Extensions.HumanizedDisplayNameProvider());
+});
+// Languages of the interface: the texts are in Resources/Languages/strings.txt, English is the key.
+MedyxHMS.Services.Localization.InterfaceTexts.Load(Path.Combine(builder.Environment.ContentRootPath, "Resources", "Languages", "strings.txt"));
+builder.Services.AddSingleton<Microsoft.Extensions.Localization.IStringLocalizerFactory, MedyxHMS.Services.Localization.InterfaceTextsLocalizer>();
+builder.Services.AddLocalization();
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    options.SetDefaultCulture("en-US");
+    options.SupportedCultures = new[] { new System.Globalization.CultureInfo("en-US") };
+    options.SupportedUICultures = MedyxHMS.Services.Localization.InterfaceTexts.Languages.Select(l => new System.Globalization.CultureInfo(l.Code)).ToArray();
+    options.RequestCultureProviders = new[] { new MedyxHMS.Services.Localization.ChosenLanguageProvider() };
 });
 builder.Services.AddTransient<MedyxHMS.Services.Filters.LicenseExpiryFilter>();
 builder.Services.AddScoped<MedyxHMS.Services.Filters.ConfidentialChartFilter>();
@@ -71,6 +89,9 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddPasswordValidator<MedyxHMS.Services.Security.StrongPasswordValidator>()
 .AddSignInManager<MedyxHMS.Services.Security.MedyxSignInManager>();
 builder.Services.AddScoped<MedyxHMS.Services.Security.SignInGuard>();
+builder.Services.AddSso();
+builder.Services.AddScoped<MedyxHMS.Services.Mobile.MobileAccess>();
+builder.Services.AddScoped<MedyxHMS.Services.Privacy.ReleasedResults>();
 
 // A changed password or a switched-off account ends running sessions within a minute (the default is 30 minutes).
 builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));
@@ -141,6 +162,8 @@ builder.Services.AddScoped<INetworkPrintService, NetworkPrintService>();
 builder.Services.AddScoped<ISecurityPolicyService, SecurityPolicyService>();
 builder.Services.AddScoped<IDatabaseBackupService, DatabaseBackupService>();
 builder.Services.AddHostedService<AuditRetentionHostedService>();
+builder.Services.AddScoped<BackupScheduleService>();
+builder.Services.AddHostedService<BackupHostedService>();
 builder.Services.AddHostedService<MedyxHMS.Services.Privacy.AppointmentReminderHostedService>();
 builder.Services.AddScoped<MedyxHMS.Services.Privacy.PatientDataService>();
 builder.Services.AddHostedService<LicenseReminderHostedService>();
@@ -379,6 +402,8 @@ app.UseMiddleware<ProtectedFilesMiddleware>();
 app.UseStaticFiles();
 
 app.UseRouting();
+// After routing, which applies the size limit of the page before anything reads the body.
+app.UseMiddleware<MedyxHMS.Extensions.InputValidationMiddleware>();
 
 // Enable CORS
 app.UseCors("AllowConfiguredOrigins");
@@ -391,9 +416,13 @@ app.UseSession();
 
 // Authentication must run before license/module checks so policies can inspect user roles/claims.
 app.UseAuthentication();
+// The mobile app is signed in with its token, never with the cookie of a browser.
+app.UseMiddleware<MobileSignInMiddleware>();
 // Multi-hospital: select the hospital this staff request works in (used by query filters and the switcher).
 app.UseMiddleware<HospitalContextMiddleware>();
 // Money is shown in the hospital's currency (Print Settings → currency symbol) on every page.
+app.UseRequestLocalization();
+
 app.UseMiddleware<HospitalCurrencyMiddleware>();
 // Security hardening: admins must set up two-step login before using the system (Security & Backups policy).
 app.UseMiddleware<AdminMfaEnforcementMiddleware>();

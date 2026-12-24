@@ -81,3 +81,9 @@ code { color: #f0a6ca; }
 .table-success { --bs-table-bg: color-mix(in srgb, #198754 24%, var(--hms-card-bg)); --bs-table-color: var(--hms-text); --bs-table-border-color: var(--hms-border); }
 .table-info { --bs-table-bg: color-mix(in srgb, #0dcaf0 20%, var(--hms-card-bg)); --bs-table-color: var(--hms-text); --bs-table-border-color: var(--hms-border); }
 .table-primary { --bs-table-bg: color-mix(in srgb, var(--hms-primary) 22%, var(--hms-card-bg)); --bs-table-color: var(--hms-text); --bs-table-border-color: var(--hms-border); }
+.table-danger, .table-warning, .table-success, .table-info, .table-primary { --bs-table-striped-bg: var(--bs-table-bg); --bs-table-striped-color: var(--hms-text); --bs-table-hover-bg: var(--hms-hover-bg); --bs-table-hover-color: var(--hms-text); }
+
+/* Alerts are light boxes: links and codes in them keep dark colours. */
+.alert a:not(.btn) { color: #0a3a8f; text-decoration: underline; }
+.alert code { color: #8a1c57; }
+[class*="-subtle"] .text-muted { color: var(--hms-text) !important; }

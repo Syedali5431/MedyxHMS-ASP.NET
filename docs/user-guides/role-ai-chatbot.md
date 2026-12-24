@@ -59,6 +59,14 @@ More: [Help assistant (AI chatbot)](module-assistant.md)
 
 More: [Help assistant (AI chatbot)](module-assistant.md), [Administration](module-administration.md)
 
+### Learn what a page is for
+
+1. Open the page and then the assistant.
+2. Click **About this page**. It explains the page, its fields and its buttons.
+3. Click **helpful** or **not helpful**, so that the guides can be improved.
+
+More: [Help assistant (AI chatbot)](module-assistant.md)
+
 ## Not possible with this role
 
 - It gives no medical advice: no diagnosis, no doses, no treatment.

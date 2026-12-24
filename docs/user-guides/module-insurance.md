@@ -6,7 +6,7 @@
 
 Insurance providers, claims, every step until settlement, and rejections.
 
-> **Not included:** Sending claims to insurers electronically.
+> **Not included:** A direct connection to an insurer. Claim files are created here and sent the way your insurer asks for.
 
 ## 2. Purpose
 
@@ -23,6 +23,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 | New TPA Claim | TPA Management > New Claim | SuperAdmin, Admin, Doctor, Receptionist |
 | Add TPA Provider | TPA Management > Add Provider | SuperAdmin, Admin |
 | Insurance Claims | Insurance Claims > Claims | SuperAdmin, Admin, Receptionist, Accountant |
+| Files for Insurers | Insurance Claims > Files for Insurers | SuperAdmin, Admin, Receptionist, Accountant |
 
 ## 4. Required permissions
 
@@ -41,6 +42,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 - **Claims** lists claims by status with the number of days they wait.
 - A claim shows the allowed next steps and its history.
+- **Claim files** collects claims for one insurer in a file and reads the answer.
 
 ## 7. Step by step
 
@@ -57,6 +59,23 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 A claim only moves one step at a time. The approved amount cannot be higher than the claimed amount. A rejected claim can be corrected and submitted again. The page keeps the history of every step.
 
+### How do I send claims to an insurer as a file?
+
+1. Open **Insurance Claims > Files for Insurers**, choose the insurer and click **Show**.
+2. Tick the claims. A claim with missing data cannot be ticked; the column **Check** says what is missing.
+3. Click **Make the file**, then **Download** it and send it to the insurer.
+4. Click **I have sent it**. When the insurer confirms, enter its number and click **Received by insurer**.
+
+An administrator sets up the **File layout** of each insurer once.
+
+### How do I read the answer file of an insurer?
+
+1. Open **Insurance Claims > Files for Insurers** and choose the insurer.
+2. Under **Answer of the insurer (CSV)** choose the file and click **Read answer**.
+3. Lines that do not fit are listed under **Answers** and change nothing.
+
+A settled claim is not put on the bill by itself: click **Put on the bill** under the open questions.
+
 ## 8. Important buttons
 
 | Button | On the page | What it does |
@@ -64,13 +83,13 @@ A claim only moves one step at a time. The approved amount cannot be higher than
 | **Add TPA Provider** | TPA Management | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Edit** | TPA Management | Opens the entry so that you can change it, or saves the change. |
 | **New Claim** | TPA Claims | Opens the form for a new entry, or saves it when you are already on the form. |
-| **Update** | TPA Claims | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
+| **Open** | TPA Claims | Opens the entry. |
 | **Submit Claim** | New TPA Claim | Saves this step with your name and the time. |
 | **Cancel** | New TPA Claim | Leaves the page without saving. |
 | **Save** | Add TPA Provider | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
-| **All claims** | Claim details | Goes to the list. |
-| **Approved** | Claim details | Records your decision with your name and the time. |
-| **Rejected** | Claim details | Stops the entry. A reason is usually required. |
+| **All claims** | Claim C707529D | Goes to the list. |
+| **Show** | Files for Insurers | Shows only the rows that match your choice. Nothing is changed. |
+| **Download** | Files for Insurers | Saves the data as a file on your computer. |
 
 ## 9. Important form fields
 
@@ -79,11 +98,10 @@ A claim only moves one step at a time. The approved amount cannot be higher than
 | Field | Required | Kind |
 |---|---|---|
 | TPA Provider | Yes | choose from a list |
-| Patient | Yes | choose from a list |
+| Patient | Yes | text |
 | Claim Date | Yes | date |
 | Claimed Amount | Yes | number |
 | Bill | No | choose from a list |
-| Initial Status | No | choose from a list |
 | Remarks | No | text |
 
 **Add TPA Provider**
@@ -99,13 +117,6 @@ A claim only moves one step at a time. The approved amount cannot be higher than
 | Address | No | text |
 | Active | No | tick box |
 | Notes | No | text |
-
-**Claim details**
-
-| Field | Required | Kind |
-|---|---|---|
-| Amount | Yes | number |
-| Reason | Yes | text |
 
 ## 10. Example
 
@@ -130,6 +141,10 @@ All pictures come from the running application with invented patients.
 
 *A claim with its history. Page `/Claims/Details/{id}`, signed in as Accountant.*
 
+![Claim files for insurers and their answers](../screenshots/insurance-claim-files.png)
+
+*Claim files for insurers and their answers. Page `/Claims/Exchange`, signed in as Accountant.*
+
 ## 12. Common errors
 
 | Message or problem | What to do |
@@ -148,7 +163,7 @@ All pictures come from the running application with invented patients.
 
 **Are claims sent to the insurer electronically?**
 
-No. Send them the way your insurer requires and record the steps here.
+MedyxHMS writes the claim file (CSV or XML). Upload it to your insurer, then import the answer; the claims and bills are updated.
 
 ## 15. Related modules
 

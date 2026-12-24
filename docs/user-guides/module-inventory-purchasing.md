@@ -116,7 +116,6 @@ Open **Inventory > Vendors** and click **Add Vendor**. Enter name, category and 
 | **New purchase order** | Purchase Requests | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Approve** | Purchase Requests | Records your decision with your name and the time. |
 | **Reject** | Purchase Requests | Stops the entry. A reason is usually required. |
-| **Create order** | Purchase Requests | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Create purchase order** | New Purchase Order | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Print** | Purchase Order | Opens a version for the printer. |
 | **All orders** | Purchase Order | Goes to the list. |
@@ -160,7 +159,7 @@ Open **Inventory > Vendors** and click **Add Vendor**. Enter name, category and 
 | Item | Yes | choose from a list |
 | Quantity | Yes | number |
 | Department / ward | Yes | text |
-| Patient (optional) | No | choose from a list |
+| Patient (optional) | No | text |
 | Charge to the patient's bill | No | tick box |
 | Price per unit (if charged) | No | number |
 | Notes | No | text |

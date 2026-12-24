@@ -348,7 +348,7 @@ Primary docs folder: [docs](../../docs)
 High-value references:
 - [PRD.md](../reference/PRD.md): Product requirements and module scope.
 - [LICENSING-DESIGN.md](../design/LICENSING-DESIGN.md): Licensing architecture rationale.
-- [CHATBOT-DESIGN.md](../design/CHATBOT-DESIGN.md): Chatbot governance and design.
+- [CHATBOT_ARCHITECTURE.md](../ai/CHATBOT_ARCHITECTURE.md): Chatbot governance and design.
 - [DEPLOYMENT-RUNBOOK.md](../reference/DEPLOYMENT-RUNBOOK.md): Deployment operations guide.
 
 ## 5. Recommended Reading Order for New Programmers

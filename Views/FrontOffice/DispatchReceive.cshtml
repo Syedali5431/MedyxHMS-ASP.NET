@@ -26,11 +26,11 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="RecordTypeFilter" />
                 <input type="hidden" asp-for="DateFilter" />
-                <div class="col-md-2"><label class="form-label">Type</label><select asp-for="NewRecord.RecordType" class="form-select"><option>Dispatch</option><option>Receive</option></select></div>
-                <div class="col-md-2"><label class="form-label">Ref No</label><input asp-for="NewRecord.ReferenceNumber" class="form-control" /></div>
-                <div class="col-md-2"><label class="form-label">Party</label><input asp-for="NewRecord.PartyName" class="form-control" /></div>
-                <div class="col-md-2"><label class="form-label">Contact</label><input asp-for="NewRecord.ContactNumber" class="form-control" /></div>
-                <div class="col-md-3"><label class="form-label">Summary</label><input asp-for="NewRecord.ContentSummary" class="form-control" /></div>
+                <div class="col-md-2"><label class="form-label" asp-for="NewRecord.RecordType">Type</label><select asp-for="NewRecord.RecordType" class="form-select"><option>Dispatch</option><option>Receive</option></select></div>
+                <div class="col-md-2"><label class="form-label" asp-for="NewRecord.ReferenceNumber">Ref No</label><input asp-for="NewRecord.ReferenceNumber" class="form-control" /></div>
+                <div class="col-md-2"><label class="form-label" asp-for="NewRecord.PartyName">Party</label><input asp-for="NewRecord.PartyName" class="form-control" /></div>
+                <div class="col-md-2"><label class="form-label" asp-for="NewRecord.ContactNumber">Contact</label><input asp-for="NewRecord.ContactNumber" class="form-control" /></div>
+                <div class="col-md-3"><label class="form-label" asp-for="NewRecord.ContentSummary">Summary</label><input asp-for="NewRecord.ContentSummary" class="form-control" /></div>
                 <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">Add</button></div>
             </form>
         </div>

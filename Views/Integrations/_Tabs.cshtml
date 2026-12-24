@@ -1,0 +1,5 @@
+@model string
+@* The connection pages, one tab each. *@
+<ul class="nav nav-tabs mb-3">
+    @foreach (var (action, text) in new[] { ("Fhir", "FHIR access"), ("Pacs", "Image archive (PACS)"), ("Telemedicine", "Video consultations"), ("Mobile", "Mobile app"), ("SignOn", "Single sign-on") }.Where(t => t.Item1 != "SignOn" || User.IsInRole("SuperAdmin"))) { <li class="nav-item"><a class="nav-link @(Model == action ? "active" : "")" href="/Integrations/@action">@text</a></li> }
+</ul>

@@ -1,0 +1,36 @@
+# Defect register, version 2.2
+
+Defects found on 24 December 2026 while auditing 2.1 and building 2.2. Those of version 2.1 (R1 to R16): [REGRESSION_TEST_REPORT.md](REGRESSION_TEST_REPORT.md). Cause and repair: [BUG_FIX_REPORT.md](BUG_FIX_REPORT.md).
+
+Severity: **high** = danger for patients, money or privacy; **medium** = wrong or misleading; **low** = inconvenient.
+
+| No. | Defect | Found by | In | Severity | State | Guarded by |
+|---|---|---|---|---|---|---|
+| V1 | Patients could see laboratory and imaging results that nobody had signed | Reading the code | 2.1 | High | Fixed | `ReleasedResultsTests`, `mobile-api.js` |
+| V2 | One administrator could change the triage scale alone, without a trace | Audit | 2.1 | High | Fixed | `TriageScaleTests`, `triage-scale.js` |
+| V3 | The bill of a hospital stay left out charges that were added by hand | Comparing figures | 2.1 | High | Fixed | `MoneyRulesTests`, `figures.js` |
+| V4 | A part-paid bill of a stay was shown as unpaid | Comparing figures | 2.1 | High | Fixed | `MoneyRulesTests`, `figures.js` |
+| V5 | The bill of admission 1 could be taken for that of admission 12 | Reading the code | 2.1 | High | Fixed | `MoneyRulesTests` |
+| V6 | A salary could be negative or be marked as paid twice | Reading the code | 2.1 | Medium | Fixed | `MoneyRulesTests` |
+| V7 | Failed payments would have counted as income in transaction reports | Reading the code | 2.1 | Medium | Fixed | `figures.js` |
+| V8 | An old report service returned made-up figures. No page used it | Audit | 2.1 | Medium | Removed | `ReportServiceTests` |
+| V9 | FHIR: a dose without a number was sent as an empty quantity | Firely validator | 2.1 | Medium | Fixed | `FhirTests` |
+| V10 | Assistant: repairing typing errors changed short, correct words | Question set | 2.1 | Low | Fixed | `ParaphraseTests` |
+| V11 | Unsigned token of an identity provider accepted | Attack test | new part | High | Fixed before release | `sso.js` |
+| V12 | Error page when the identity provider cannot be reached | Test | new part | Medium | Fixed before release | `sso.js` |
+| V13 | App gave no reason when a session had ended | Phone test | new part | Low | Fixed before release | `android.js` |
+| V14 | Every form with a "maximum length" field answered with an error page after the languages were added | `records.js` in the final round | new part | High | Fixed before release | `LanguageTests` (every field of every form), `records.js` |
+| V15 | Doctors, nurses and general staff could read the leave requests with reasons, balances and attendance of everybody; general staff also all salaries | Writing the staff work flow test | 2.1 | High | Fixed | `staff.js` |
+| V16 | Doctors, nurses and general staff could write the attendance of others and check in for another day | `staff.js` | 2.1 | Medium | Fixed | `staff.js` |
+| V17 | Until an administrator had chosen the roles, the front desk and others could open reports with salaries, sign-ins, diagnoses and results | `staff.js` | 2.1 | High | Fixed | `staff.js` |
+| V18 | The same days of leave could be asked for twice, and two approvals at the same moment took the days twice | Reading the code | 2.1 | Medium | Fixed | `LeaveRulesTests`, `staff.js` |
+| V19 | Leave without dates was saved for today | `staff.js` | 2.1 | Medium | Fixed | `staff.js` |
+| V20 | Too long texts or too large numbers led to an error page on five forms (beds, ambulances, theatre blocks, purchase bills, vital signs) | `inputs.js` | 2.1 | Medium | Fixed for all forms | `RefusedInputTests`, `inputs.js` |
+| V21 | A double click could send older forms twice (patient, appointment, bill) | Reading the code | 2.1 | Medium | Fixed for all forms | `inputs.js` |
+| V22 | The error page showed instructions for developers | Reading the code | 2.1 | Low | Fixed | – |
+| V23 | Assistant: "patient fell out of bed" led to the steps for vital signs instead of the incident report | `assistant-offline.js` with the model | new part | Medium | Fixed before release | `ParaphraseTests` |
+| V24 | An ambulance could be saved without a number | Every-button run | 2.1 | Low | Fixed | `inputs.js` |
+| V25 | Three links led nowhere: a confidential patient in the list of the front desk, "Book an appointment" for nurses, notices about deleted appointments | Every-button run | 2.1 | Low | Fixed | `permissions.js` |
+| V26 | Check boxes touched their labels | Looking at the pictures | 2.1 | Low | Fixed | – |
+
+Open defects known to the developer: **none**. Known limits are not defects and are listed in the [PRD](../reference/PRD.md#30-known-limitations).

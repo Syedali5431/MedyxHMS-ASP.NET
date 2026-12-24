@@ -57,6 +57,8 @@ namespace MedyxHMS.Services.Clinical
                     new TriageCategory { Level = 5, Name = "Non-urgent", Colour = "#2471a3", TargetMinutes = 240, Description = note });
             }
 
+            await TriageScaleService.AddFirstVersionAsync(db);
+
             if (!await db.RosterShifts.AnyAsync())
             {
                 db.RosterShifts.AddRange(
@@ -65,6 +67,9 @@ namespace MedyxHMS.Services.Clinical
                     new RosterShift { Name = "Night", StartTime = new TimeSpan(23, 0, 0), EndTime = new TimeSpan(7, 0, 0) });
             }
 
+            await RuleGovernanceService.AddFirstVersionsAsync(db);
+            await ChartService.AddFirstAllergyReviewsAsync(db);
+
             var settings = new (string Key, string Value, string Type, string Category, string Description)[]
             {
                 ("Clinical:CriticalResultEscalationMinutes", "30", "int", "Clinical", "Minutes after which an unanswered critical result is escalated again."),
@@ -72,8 +77,33 @@ namespace MedyxHMS.Services.Clinical
                 ("Clinical:DoseWindowMinutes", "60", "int", "Clinical", "Minutes after the due time at which a dose is shown as late."),
                 ("Clinical:EmergencyAccessMinutes", "60", "int", "Clinical", "How long emergency access to a confidential chart lasts."),
                 ("Emergency:VisitFee", "0", "decimal", "Clinical", "Emergency attendance charge added to the bill at disposition (0 = no charge)."),
+                ("Telemedicine:OpenMinutesBefore", "15", "int", "Clinical", "Minutes before a video consultation at which its room opens."),
+                ("Telemedicine:CloseMinutesAfter", "30", "int", "Clinical", "Minutes after the planned end at which the room closes."),
+                ("Telemedicine:StunUrl", "", "string", "Clinical", "STUN server for video consultations over the internet, for example stun:turn.example:3478"),
+                ("Telemedicine:TurnUrl", "", "string", "Clinical", "TURN server for video consultations over the internet, for example turns:turn.example:5349"),
+                ("Telemedicine:Turn:Secret", "", "string", "Clinical", "Shared secret of the TURN server, stored encrypted."),
+                ("Sso:Enabled", "false", "bool", "Sso", "Staff may sign in with the account of the organisation (OpenID Connect)."),
+                ("Sso:Name", "", "string", "Sso", "Text on the sign-in button, for example the name of the organisation."),
+                ("Sso:Authority", "", "string", "Sso", "Address of the identity provider (issuer)."),
+                ("Sso:ClientId", "", "string", "Sso", "Client ID of MedyxHMS at the identity provider."),
+                ("Sso:ClientSecret", "", "string", "Sso", "Client secret at the identity provider, stored encrypted."),
+                ("Sso:GroupClaim", "groups", "string", "Sso", "Claim that holds the groups of the person."),
+                ("Sso:RoleMap", "", "string", "Sso", "Which group proposes which role for a new account, one per line: group = role."),
+                ("Sso:AllowRequests", "true", "bool", "Sso", "People without an account may ask for one. An administrator approves it."),
+                ("Languages:Enabled", "en", "string", "Languages", "Languages people can choose for the interface."),
+                ("Languages:Default", "en", "string", "Languages", "Language of the interface for people who have not chosen one."),
+                ("Mobile:Enabled", "false", "bool", "Mobile", "Patients and staff may use the mobile app."),
+                ("Portal:ShowUnsignedResults", "false", "bool", "Portal", "Patients see finished laboratory results without the signature of a pathologist. Only for hospitals that do not sign results here."),
+                ("Backup:Repeat", "Off", "string", "Backup", "Backups on a schedule: Off, Daily or Weekly."),
+                ("Backup:At", "02:00", "string", "Backup", "Time of the scheduled backup."),
+                ("Backup:Day", "Sunday", "string", "Backup", "Day of a weekly backup."),
+                ("Backup:KeepDays", "30", "int", "Backup", "Days a scheduled backup is kept."),
+                ("Backup:FilesFolder", "", "string", "Backup", "Folder for the backup of uploaded files. Empty: files are not saved."),
                 ("Pacs:Enabled", "false", "bool", "Imaging", "Connect to a PACS through DICOMweb (QIDO-RS)."),
                 ("Pacs:DicomWebUrl", "", "string", "Imaging", "DICOMweb base address, for example https://pacs.example/dicom-web"),
+                ("Pacs:SignIn", "None", "string", "Imaging", "Sign-in at the PACS: None, Basic or Bearer."),
+                ("Pacs:Username", "", "string", "Imaging", "User name at the PACS."),
+                ("Pacs:Password", "", "string", "Imaging", "Password or access token at the PACS, stored encrypted."),
                 ("Pacs:ViewerUrlTemplate", "", "string", "Imaging", "Web viewer address with {StudyUid}, for example https://viewer.example/viewer?StudyInstanceUIDs={StudyUid}"),
             };
             var known = await db.Settings.Select(s => s.Key).ToListAsync();

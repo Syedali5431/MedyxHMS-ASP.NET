@@ -42,7 +42,7 @@ namespace MedyxHMS.Controllers
 
         // GET: Patient
         [HttpGet]
-        public async Task<IActionResult> Index(string searchTerm)
+        public async Task<IActionResult> Index(string searchTerm, int page = 1)
         {
             // Check permissions
             if (!await HasPermissionAsync("Patient", "View"))
@@ -50,19 +50,24 @@ namespace MedyxHMS.Controllers
                 return Forbid();
             }
 
-            var patients = string.IsNullOrWhiteSpace(searchTerm)
-                ? await _patientService.GetAllPatientsAsync()
-                : await _patientService.SearchPatientsAsync(searchTerm);
+            var matching = _context.Patients.AsNoTracking().AsQueryable();
+            foreach (var word in (searchTerm ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(5))
+                matching = matching.Where(p => p.FirstName.Contains(word) || p.LastName.Contains(word) || p.Email.Contains(word) || p.Phone.Contains(word) || p.PatientId.Contains(word));
+            var (rows, info) = await matching.Where(p => p.IsActive).OrderByDescending(p => p.CreatedDate).ThenByDescending(p => p.Id).PageAsync(page, 25);
+            var inactive = await matching.CountAsync(p => !p.IsActive);
 
-            var patientDtos = patients.Select(MapToDto).ToList();
-
+            ViewBag.Pager = info;
+            // The details of a confidential chart are closed to people who cannot ask for emergency access: no buttons that lead nowhere.
+            var shown = rows.Select(p => p.Id).ToList();
+            ViewBag.Closed = User.IsInRole("Doctor") || User.IsInRole("Nurse") ? new HashSet<int>()
+                : (await _context.PatientRestrictions.Where(r => r.IsActive && shown.Contains(r.PatientId) && r.SetBy != User.Identity!.Name).Select(r => r.PatientId).ToListAsync()).ToHashSet();
             var viewModel = new PatientIndexViewModel
             {
-                Patients = patientDtos,
+                Patients = rows.Select(MapToDto).ToList(),
                 SearchTerm = searchTerm,
-                TotalPatients = patientDtos.Count,
-                ActivePatients = patientDtos.Count(p => p.IsActive),
-                InactivePatients = patientDtos.Count(p => !p.IsActive)
+                TotalPatients = info.Total + inactive,
+                ActivePatients = info.Total,
+                InactivePatients = inactive
             };
 
             return View(viewModel);
@@ -612,6 +617,8 @@ namespace MedyxHMS.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
+            if (!await _context.Patients.AnyAsync(p => p.Id == model.PatientId && p.IsActive)) return NotFound();
+            model.Id = 0;
             _context.PatientInsurances.Add(model);
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Insurance details added.";
@@ -625,8 +632,10 @@ namespace MedyxHMS.Controllers
             var ins = await _context.PatientInsurances.FindAsync(id);
             if (ins == null) return NotFound();
 
+            // Same rule as the list: the insurance of a removed patient is not opened or changed.
             var patient = await _patientService.GetPatientByIdAsync(ins.PatientId);
-            ViewBag.PatientName = patient != null ? $"{patient.FirstName} {patient.LastName}" : "";
+            if (patient == null) return NotFound();
+            ViewBag.PatientName = $"{patient.FirstName} {patient.LastName}";
             return View(ins);
         }
 
@@ -643,8 +652,13 @@ namespace MedyxHMS.Controllers
                 return View(model);
             }
 
-            _context.PatientInsurances.Update(model);
+            // The record stays with its patient, whatever number was posted.
+            var stored = await _context.PatientInsurances.FirstOrDefaultAsync(i => i.Id == model.Id && i.PatientId == model.PatientId && i.Patient.IsActive);
+            if (stored == null) return NotFound();
+            (stored.ProviderName, stored.PolicyNumber, stored.InsurancePlan, stored.HolderName, stored.ContactNumber, stored.ValidFrom, stored.ValidTo, stored.Notes, stored.IsActive, stored.UpdatedAtUtc) =
+                (model.ProviderName, model.PolicyNumber, model.InsurancePlan, model.HolderName, model.ContactNumber, model.ValidFrom, model.ValidTo, model.Notes ?? "", model.IsActive, DateTime.UtcNow);
             await _context.SaveChangesAsync();
+            await _auditService.LogActivityAsync(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, "Update", "PatientInsurance", stored.Id.ToString(), null, $"Patient {stored.PatientId}");
             TempData["SuccessMessage"] = "Insurance details updated.";
             return RedirectToAction(nameof(InsuranceList), new { patientId = model.PatientId });
         }

@@ -29,7 +29,11 @@ namespace MedyxHMS.Controllers
                 ? new DateTime(month.Value.Year, month.Value.Month, 1)
                 : new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
 
-            var staff = (await _staffService.GetAllStaffAsync()).OrderBy(s => s.FirstName).ThenBy(s => s.LastName).ToList();
+            // Salaries of others are for those who pay them.
+            var all = User.ManagesStaff() || User.IsInRole("Accountant");
+            var me = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!all) staffId = me;
+            var staff = (await _staffService.GetAllStaffAsync()).Where(s => all || s.Id == me).OrderBy(s => s.FirstName).ThenBy(s => s.LastName).ToList();
             var records = await _payrollService.GetPayrollRecordsAsync(selectedMonth, staffId);
 
             var viewModel = new PayrollIndexViewModel
@@ -84,7 +88,13 @@ namespace MedyxHMS.Controllers
         [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> MarkPaid(int id, DateTime? paymentDate = null, string notes = null)
         {
-            var paid = await _payrollService.MarkPayrollAsPaidAsync(id, paymentDate ?? DateTime.Now, notes);
+            bool paid;
+            try { paid = await _payrollService.MarkPayrollAsPaidAsync(id, paymentDate ?? DateTime.Now, notes); }
+            catch (InvalidOperationException problem)
+            {
+                TempData["ErrorMessage"] = problem.Message;
+                return RedirectToAction(nameof(Index));
+            }
             if (!paid)
             {
                 TempData["ErrorMessage"] = "Payroll record not found.";

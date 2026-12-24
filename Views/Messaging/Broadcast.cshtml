@@ -13,12 +13,12 @@
             <form asp-action="Broadcast" method="post">
                 @Html.AntiForgeryToken()
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold" asp-for="Subject">Subject <span class="text-danger">*</span></label>
                     <input asp-for="Subject" class="form-control" />
                     <span asp-validation-for="Subject" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Message <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold" asp-for="Body">Message <span class="text-danger">*</span></label>
                     <textarea asp-for="Body" class="form-control" rows="6"></textarea>
                     <span asp-validation-for="Body" class="text-danger small"></span>
                 </div>

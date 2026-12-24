@@ -36,6 +36,7 @@ const shots = [
   ['emergency-board', 'nurse', '/Emergency', 'Live emergency board'],
   ['emergency-registration', 'receptionist', '/Emergency/Register', 'Registering an arrival', null, 'full'],
   ['emergency-visit', 'doctor', `/Emergency/Details/${latest('EmergencyVisits')}`, 'An emergency visit with triage, treatment and decision', null, 'full'],
+  ['triage-scale', 'doctor', '/Emergency/Categories', 'The triage scale with its versions and approval', null, 'full'],
   ['emergency-report', 'admin', '/Emergency/Report', 'Emergency visits and waiting times'],
   ['nursing-dashboard', 'nurse', '/Nursing', 'Ward nursing: patients with tasks and doses'],
   ['nursing-patient', 'nurse', `/Nursing/Patient/${latest('IPDAdmissions', "Status='Admitted'")}`, 'Nursing page of one patient', tab('Observations')],
@@ -54,11 +55,15 @@ const shots = [
   ['pharmacy-prescriptions', 'pharmacist', '/Prescription', 'Prescriptions'],
   ['pharmacy-prescription-form', 'doctor', '/Prescription/Create', 'Creating a prescription', null, 'full'],
   ['pharmacy-medicine-form', 'pharmacist', '/Prescription/CreateMedicine', 'Adding a medicine', null, 'full'],
+  ['medicine-reference', 'pharmacist', '/MedicineReference', 'Medicine reference: imported lists with source, version and approval'],
+  ['medicine-links', 'pharmacist', '/MedicineReference/Links', 'Linking the medicines of the hospital to the reference'],
   ['laboratory-tests', 'lab', '/Lab', 'Catalogue of laboratory tests'],
   ['laboratory-samples', 'lab', '/Lab/Samples', 'Specimen tracking'],
   ['laboratory-results', 'lab', '/Lab/Results', 'Laboratory results'],
   ['laboratory-result-details', 'pathologist', `/Lab/ResultDetails/${latest('LabResults')}`, 'A laboratory result'],
   ['laboratory-quality-control', 'lab', '/LabQuality', 'Quality control and analyser import'],
+  ['laboratory-analysers', 'lab', '/LabDevices', 'Connected analysers'],
+  ['laboratory-analyser-messages', 'lab', '/LabDevices/Messages', 'Messages of the analysers'],
   ['radiology-tests', 'radiologist', '/Radiology', 'Catalogue of examinations'],
   ['radiology-results', 'radiologist', '/Radiology/Results', 'Radiology results'],
   ['imaging-worklist', 'radiologist', '/Imaging', 'Imaging worklist'],
@@ -74,10 +79,13 @@ const shots = [
   ['billing-list', 'accountant', '/Billing', 'Bills'],
   ['billing-create', 'accountant', '/Billing/Create', 'Creating a bill', null, 'full'],
   ['billing-details', 'accountant', `/Billing/Details/${latest('Bills')}`, 'A bill with items and payments'],
+  ['billing-pay', 'accountant', `/Billing/Pay/${latest('Bills', "Status<>'Paid' AND TotalAmount>PaidAmount")}`, 'Taking a payment'],
+  ['online-payments', 'accountant', '/Billing/OnlinePayments', 'Payments of patients in the portal'],
   ['financial-report', 'accountant', '/Report/FinancialReport', 'Financial report'],
   ['insurance-claims', 'accountant', '/Claims', 'Insurance claims by status'],
   ['insurance-claim-form', 'admin', '/Tpa/CreateClaim', 'Creating a claim', null, 'full'],
   ['insurance-claim-details', 'accountant', `/Claims/Details/${one('SELECT TOP 1 c.Id FROM TpaClaims c JOIN TpaClaimEvents e ON e.TpaClaimId=c.Id ORDER BY c.Id DESC')}`, 'A claim with its history'],
+  ['insurance-claim-files', 'accountant', '/Claims/Exchange', 'Claim files for insurers and their answers'],
   ['inventory-items', 'admin', '/Inventory', 'Inventory items'],
   ['inventory-low-stock', 'admin', '/Inventory/LowStock', 'Items that must be ordered'],
   ['purchasing', 'admin', '/Procurement', 'Purchase requests and orders'],
@@ -106,8 +114,10 @@ const shots = [
   ['specialist-oncology', 'doctor', '/Specialty?service=oncology', 'Oncology cases'],
   ['specialist-maternity', 'doctor', '/Specialty?service=maternity', 'Maternity cases'],
   ['specialist-case', 'doctor', `/Specialty/Case/${latest('SpecialtyCases')}`, 'A specialist case with its forms'],
-  ['telemedicine-sessions', 'doctor', '/LiveConsultation', 'Online consultations'],
+  ['telemedicine-sessions', 'doctor', '/LiveConsultation?show=all', 'Video consultations'],
   ['telemedicine-schedule', 'doctor', '/LiveConsultation/Schedule', 'Planning an online consultation', null, 'full'],
+  ['telemedicine-session', 'doctor', `/LiveConsultation/Details/${latest('LiveConsultationSessions')}`, 'A video consultation with consent and history'],
+  ['patient-portal-video-visits', 'patient', '/PatientPortal/VideoVisits', 'Video visits in the patient portal'],
   ['administration-user-management', 'admin', '/SystemManagement/UserManagement', 'User management'],
   ['roles-and-permissions', 'admin', `/Staff/Edit/${one("SELECT Id FROM AspNetUsers WHERE Email='nurse2.uat@hospital.com'")}`, 'Roles of a staff member', null, 'full'],
   ['staff-hospital-access', 'admin', '/Hospital/Access/1', 'Hospitals in which a person works'],
@@ -124,6 +134,17 @@ const shots = [
   ['licence', 'superadmin', '/License', 'Licence status'],
   ['audit-log', 'admin', '/Audit', 'Audit log'],
   ['website-cms', 'admin', '/Cms', 'Pages of the public website'],
+  ['connections-fhir', 'admin', '/Integrations/Fhir', 'Programs that may read data with FHIR'],
+  ['connections-pacs', 'admin', '/Integrations/Pacs', 'Connection to the image archive'],
+  ['connections-single-sign-on', 'superadmin', '/Integrations/SignOn', 'Settings for single sign-on', null, 'full'],
+  ['connections-mobile', 'admin', '/Integrations/Mobile', 'Settings for the mobile app and signed-in devices'],
+  ['my-devices', 'patient', '/MyDevices', 'Own phones signed in with the app'],
+  ['languages', 'admin', '/Languages', 'Which languages the hospital offers', null, 'full'],
+  ['language-words', 'doctor', '/Languages/Words/es', 'The words of a language and their approval'],
+  ['sign-in-single-sign-on', null, '/Account/Login', 'The sign-in page with the button of the organisation', undefined, undefined, 'sso'],
+  ['patient-portal-arabic', 'patient', '/PatientPortal/Dashboard', 'The patient portal in Arabic', p => speak(p, 'ar'), undefined, 'ar'],
+  ['dashboard-spanish', 'nurse', '/Dashboard', 'The dashboard of a nurse in Spanish', p => speak(p, 'es'), undefined, 'es'],
+  ['connections-video', 'admin', '/Integrations/Telemedicine', 'Settings for video consultations'],
   ['patient-portal-dashboard', 'patient', '/PatientPortal/Dashboard', 'Patient portal: start page'],
   ['patient-portal-booking', 'patient', '/PatientPortal/Appointments/Book', 'Booking in the patient portal', null, 'full'],
   ['patient-portal-records', 'patient', '/PatientPortal/MedicalRecords', 'Medical records in the patient portal'],
@@ -139,6 +160,10 @@ const shots = [
   ['ai-chatbot-analytics', 'admin', '/ChatbotAdmin/Analytics', 'Use of the assistant and questions without an answer'],
 ];
 
+const speak = async (p, code) => { await Promise.all([p.waitForNavigation(), p.locator('#languageForm select').selectOption(code)]); await p.waitForTimeout(700); };
+// Some pictures need a setting for a moment. It is put back at once.
+const setting = (key, value) => sql(`UPDATE Settings SET Value = N'${value.replace(/'/g, "''")}' WHERE [Key] = '${key}'`), valueOf = key => one(`SELECT Value FROM Settings WHERE [Key] = '${key}'`);
+async function offer(admin, codes) { await visit(admin, '/Languages'); for (const c of ['es', 'fr', 'ar']) await admin.locator(`[name=enabled][value=${c}]`).setChecked(codes.includes(c)); await Promise.all([admin.waitForNavigation(), admin.locator('form[action="/Languages/Save"] button').click()]); }
 async function chat(page, ...questions) {
   if (await page.locator('#medyxAssistantOpen').isVisible()) await page.click('#medyxAssistantOpen');
   await page.locator('.ma-start, .ma-message').first().waitFor();
@@ -158,7 +183,7 @@ async function chat(page, ...questions) {
   const browser = await open(), pages = {}, access = {}, failed = [];
   const index = fs.existsSync(path.join(out, 'index.json')) ? JSON.parse(fs.readFileSync(path.join(out, 'index.json'))) : {};
   const staff = ['superadmin', 'admin', 'doctor', 'nurse', 'receptionist', 'accountant', 'pharmacist', 'lab', 'pathologist', 'radiologist'];
-  for (const role of staff.concat('patient')) if (!only.length || shots.some(s => s[1] === role && only.includes(s[0]))) {
+  for (const role of staff.concat('patient')) if (!only.length || shots.some(s => (s[1] === role || role === 'admin' && /^(ar|es)$/.test(s[6])) && only.includes(s[0]))) {
     const page = pages[role] = await signIn(browser, role);
     await page.setViewportSize({ width: 1440, height: 900 });
     if (role !== 'patient') access[role] = await page.evaluate(() => [...document.querySelectorAll('.staff-sidebar-sublink, a.staff-sidebar-link[href^="/"]')].map(a => {
@@ -168,9 +193,11 @@ async function chat(page, ...questions) {
   }
   if (!only.length) fs.writeFileSync(path.join(__dirname, 'guides/access.json'), JSON.stringify(access, null, 1) + '\n');
   if (process.env.MENUS === '1') { await browser.close(); return; } // only the menus, no pictures
-  for (const [name, role, url, caption, before, size] of shots) {
+  for (const [name, role, url, caption, before, size, needs] of shots) {
     if (only.length && !only.includes(name)) continue;
-    let page = pages[role], own;
+    let page = pages[role], own, undo = async () => {};
+    if (needs === 'sso') { const keys = { Enabled: 'true', Name: 'Harbour Health account', Authority: 'https://login.example', ClientId: 'medyx' }, old = Object.keys(keys).map(k => [k, valueOf('Sso:' + k)]); for (const k in keys) setting('Sso:' + k, keys[k]); undo = async () => old.forEach(([k, v]) => setting('Sso:' + k, v)); }
+    if (/^(ar|es)$/.test(needs)) { const old = valueOf('Languages:Enabled').split(','); await offer(pages.admin, ['es', 'fr', 'ar']); undo = async () => { await speak(page, 'en').catch(() => {}); await offer(pages.admin, old); }; }
     try {
       if (!role) { own = await browser.newContext({ viewport: { width: 1440, height: 900 } }); page = await own.newPage(); page.problems = []; }
       const r = await visit(page, url); await page.waitForTimeout(900);
@@ -182,7 +209,7 @@ async function chat(page, ...questions) {
       index[name] = { caption, page: url.replace(/(\/|=)[0-9a-f-]{8,}/gi, '$1{id}').replace(/(\/|Id=)\d+/g, '$1{id}'), role: role || 'visitor' };
       console.log('ok   ' + name);
     } catch (e) { failed.push(name); console.log(`FAIL ${name} (${url}): ${e.message.split('\n')[0]}`); }
-    if (own) await own.close();
+    await undo(); if (own) await own.close();
   }
   fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify(index, null, 1) + '\n');
   await browser.close(); console.log(`${failed.length} failed of ${only.length || shots.length}`); process.exitCode = failed.length ? 1 : 0;

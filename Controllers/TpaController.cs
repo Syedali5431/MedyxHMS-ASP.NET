@@ -66,6 +66,7 @@ namespace MedyxHMS.Controllers
             if (id != model.Id) return BadRequest();
             if (!ModelState.IsValid) return View(model);
 
+            if (!await _context.TpaProviders.AnyAsync(p => p.Id == model.Id)) return NotFound();
             _context.TpaProviders.Update(model);
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "TPA provider updated.";
@@ -87,7 +88,7 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> CreateClaim()
         {
             ViewBag.Providers = await _context.TpaProviders.Where(p => p.IsActive).OrderBy(p => p.Name).ToListAsync();
-            ViewBag.Patients = await _context.Patients.OrderBy(p => p.FirstName).ToListAsync();
+            ViewBag.Patients = await HttpContext.PatientChoicesAsync();
             ViewBag.Bills = await _context.Bills.OrderByDescending(b => b.CreatedDate).Take(200).ToListAsync();
             return View(new TpaClaim { ClaimDate = DateTime.Today });
         }
@@ -98,10 +99,24 @@ namespace MedyxHMS.Controllers
             if (!ModelState.IsValid)
             {
                 ViewBag.Providers = await _context.TpaProviders.Where(p => p.IsActive).ToListAsync();
-                ViewBag.Patients = await _context.Patients.ToListAsync();
+                ViewBag.Patients = await HttpContext.PatientChoicesAsync();
                 ViewBag.Bills = await _context.Bills.OrderByDescending(b => b.CreatedDate).Take(200).ToListAsync();
                 return View(model);
             }
+
+            var bill = model.BillId == null ? null : await _context.Bills.AsNoTracking().FirstOrDefaultAsync(b => b.Id == model.BillId);
+            var refusal = !await _context.TpaProviders.AnyAsync(p => p.Id == model.TpaProviderId && p.IsActive) ? "Choose the insurer."
+                : model.ClaimedAmount <= 0 ? "Enter the claimed amount."
+                : model.BillId != null && bill?.PatientId != model.PatientId ? "The bill belongs to another patient."
+                : bill != null && model.ClaimedAmount > bill.TotalAmount ? "The claim is higher than the bill."
+                : !string.IsNullOrWhiteSpace(model.ClaimNumber) && await _context.TpaClaims.IgnoreQueryFilters().AnyAsync(c => c.ClaimNumber == model.ClaimNumber) ? "This claim number exists already." : null;
+            if (refusal != null)
+            {
+                TempData["ErrorMessage"] = refusal;
+                return RedirectToAction(nameof(CreateClaim));
+            }
+            // A new claim starts at the beginning. Approval and payment have their own steps with their own checks.
+            model = new TpaClaim { TpaProviderId = model.TpaProviderId, PatientId = model.PatientId, BillId = model.BillId, ClaimNumber = model.ClaimNumber, ClaimedAmount = model.ClaimedAmount, ClaimDate = model.ClaimDate, Remarks = model.Remarks };
 
             if (string.IsNullOrWhiteSpace(model.ClaimNumber))
                 model.ClaimNumber = $"TPA-{DateTime.Now:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";

@@ -60,7 +60,7 @@
                                 <a asp-action="InsuranceEdit" asp-route-id="@ins.Id" class="btn btn-sm btn-outline-primary">Edit</a>
                                 @if (User.IsInRole("Receptionist") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin"))
                                 {
-                                    <form asp-action="InsuranceDelete" method="post" class="d-inline" onsubmit="return confirm('Delete this insurance record?')">
+                                    <form asp-action="InsuranceDelete" method="post" class="d-inline" data-confirm="Delete this insurance record?">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@ins.Id" />
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>

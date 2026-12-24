@@ -19,16 +19,16 @@
         <div class="card-body">
             <form method="get" asp-action="Index" class="row g-3 align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label">Start Date</label>
-                    <input type="date" name="startDate" class="form-control" value="@Model.StartDate?.ToString("yyyy-MM-dd")" />
+                    <label class="form-label" for="auditindex-startDate-1">Start Date</label>
+                    <input id="auditindex-startDate-1" type="date" name="startDate" class="form-control" value="@Model.StartDate?.ToString("yyyy-MM-dd")" />
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">End Date</label>
-                    <input type="date" name="endDate" class="form-control" value="@Model.EndDate?.ToString("yyyy-MM-dd")" />
+                    <label class="form-label" for="auditindex-endDate-2">End Date</label>
+                    <input id="auditindex-endDate-2" type="date" name="endDate" class="form-control" value="@Model.EndDate?.ToString("yyyy-MM-dd")" />
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Entity</label>
-                    <select name="entityType" class="form-select">
+                    <label class="form-label" for="auditindex-entityType-3">Entity</label>
+                    <select id="auditindex-entityType-3" name="entityType" class="form-select">
                         <option value="">All entities</option>
                         @foreach (var entity in entityTypes)
                         {
@@ -37,8 +37,8 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">User Id</label>
-                    <input type="text" name="userId" class="form-control" placeholder="Optional" />
+                    <label class="form-label" for="auditindex-userId-4">User Id</label>
+                    <input id="auditindex-userId-4" type="text" name="userId" class="form-control" placeholder="Optional" />
                 </div>
                 <div class="col-md-2 d-flex gap-2">
                     <button class="btn btn-primary w-100" type="submit">Apply</button>
@@ -96,6 +96,7 @@
                     }
                 </tbody>
             </table>
+            <partial name="_Pager" model="(MedyxHMS.Extensions.PageInfo)ViewBag.Pager" />
         </div>
     </div>
 </div>

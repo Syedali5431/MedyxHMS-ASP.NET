@@ -83,6 +83,18 @@ More: [Inpatients, beds and discharge](module-inpatients.md)
 
 More: [Operation theatre](module-operation-theatre.md)
 
+### See a patient by video
+
+1. Open **Live Consultation** and open the visit.
+2. Click **Open the room** and allow camera and microphone.
+3. Click **Let the patient in**. At the end click **Finish** and write the summary.
+
+![A video consultation with consent and history](../screenshots/telemedicine-session.png)
+
+*A video consultation with consent and history. Page `/LiveConsultation/Details/{id}`, signed in as Doctor.*
+
+More: [Telemedicine (live consultation)](module-telemedicine.md)
+
 ## Your menu
 
 These pages are open to Doctor. Fewer pages appear when a module is switched off.
@@ -90,8 +102,8 @@ These pages are open to Doctor. Fewer pages appear when a module is switched off
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Notifications |
-| Patient Charts | Charts, Orders, Results to Review, Clinical Alerts, Alert Rules |
-| Emergency | Emergency Board, Register Arrival, Visits and Report |
+| Patient Charts | Charts, Orders, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Languages |
+| Emergency | Emergency Board, Register Arrival, Visits and Report, Triage Scale |
 | Nursing | Ward Nursing, Medicine Round |
 | Specialist Services | Specialist Services |
 | Bed Flow | Reservations and History |

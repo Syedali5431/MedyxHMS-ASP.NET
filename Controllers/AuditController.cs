@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+using MedyxHMS.Extensions;
+using System.Security.Claims;
 using System.Text.Json;
 using MedyxHMS.Data;
 using MedyxHMS.Services.Interfaces;
@@ -6,6 +7,7 @@ using MedyxHMS.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 // Purpose: Contains application code for AuditController and its related runtime behavior.
 namespace MedyxHMS.Controllers
@@ -27,7 +29,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(DateTime? startDate, DateTime? endDate, string entityType, string userId, string? export = null)
+        public async Task<IActionResult> Index(DateTime? startDate, DateTime? endDate, string entityType, string userId, string? export = null, int page = 1)
         {
             // Meta-audit: log who viewed audit logs
             var currentUserId = User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier);
@@ -40,21 +42,20 @@ namespace MedyxHMS.Controllers
 
             // A date picked in the filter is midnight: include the whole end day.
             var endOfRange = endDate.Value.TimeOfDay == TimeSpan.Zero ? endDate.Value.Date.AddDays(1).AddTicks(-1) : endDate.Value;
-            var logs = (await _auditService.GetAuditLogsAsync(startDate, endOfRange, userId)).AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(entityType))
-                logs = logs.Where(x => x.EntityName == entityType);
-
-            var items = logs.OrderByDescending(x => x.Timestamp).ToList();
+            var logs = _context.AuditLogs.AsNoTracking().Include(a => a.User).Where(a => a.Timestamp >= startDate && a.Timestamp <= endOfRange);
+            if (!string.IsNullOrEmpty(userId)) logs = logs.Where(a => a.UserId == userId);
+            if (!string.IsNullOrWhiteSpace(entityType)) logs = logs.Where(a => a.EntityName == entityType);
+            logs = logs.OrderByDescending(a => a.Timestamp).ThenByDescending(a => a.Id);
 
             // The "CSV" button on the page passes export=csv with the current filters.
             if (string.Equals(export, "csv", StringComparison.OrdinalIgnoreCase))
             {
                 var headers = new[] { "Timestamp", "User", "Action", "Entity", "Entity ID", "IP Address" };
-                var rows = items.Select(x => (IReadOnlyList<string>)new[]
+                // Only the columns of the file are read, not the old and new values of each change.
+                var rows = (await logs.Select(a => new { a.Timestamp, UserName = a.User != null ? a.User.UserName : null, a.UserId, a.Action, a.EntityName, a.EntityId, a.IpAddress }).ToListAsync()).Select(x => (IReadOnlyList<string>)new[]
                 {
                     x.Timestamp.ToString("yyyy-MM-dd HH:mm:ss"),
-                    x.User?.UserName ?? x.UserId ?? string.Empty,
+                    x.UserName ?? x.UserId ?? string.Empty,
                     x.Action ?? string.Empty,
                     x.EntityName ?? string.Empty,
                     x.EntityId ?? string.Empty,
@@ -64,20 +65,30 @@ namespace MedyxHMS.Controllers
                 return File(bytes, "text/csv", $"audit_logs_{DateTime.Now:yyyyMMdd_HHmmss}.csv");
             }
 
-            ViewData["EntityTypes"] = await _context.AuditLogs
+            // The list of kinds changes rarely, and finding it reads the whole log.
+            var cache = HttpContext.RequestServices.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>();
+            var kinds = cache.Get<List<string>>("audit-entity-types");
+            if (kinds == null)
+            {
+                kinds = await _context.AuditLogs
                 .Where(a => !string.IsNullOrEmpty(a.EntityName))
                 .Select(a => a.EntityName)
                 .Distinct()
                 .OrderBy(x => x)
                 .ToListAsync();
+                cache.Set("audit-entity-types", kinds, TimeSpan.FromMinutes(10));
+            }
+            ViewData["EntityTypes"] = kinds;
 
+            var (items, info) = await logs.PageAsync(page, 50);
+            ViewBag.Pager = info;
             var vm = new AuditLogIndexViewModel
             {
                 AuditLogs = items,
                 StartDate = startDate,
                 EndDate = endDate,
                 EntityType = entityType,
-                TotalLogs = items.Count
+                TotalLogs = info.Total
             };
 
             return View(vm);

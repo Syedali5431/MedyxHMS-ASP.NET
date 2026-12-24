@@ -54,8 +54,8 @@
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@c.Id" />
                                 <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                <input name="notes" class="form-control form-control-sm" placeholder="What was done?" style="min-width:140px;flex:1" />
-                                <select name="status" class="form-select form-select-sm" style="width:auto">
+                                <input aria-label="What was done?" name="notes" class="form-control form-control-sm" placeholder="What was done?" style="min-width:140px;flex:1" />
+                                <select aria-label="In progress" name="status" class="form-select form-select-sm" style="width:auto">
                                     <option value="In progress">In progress</option>
                                     <option value="Completed">Completed</option>
                                 </select>
@@ -68,7 +68,7 @@
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@c.Id" />
                                 <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                <input name="effectivenessNotes" class="form-control form-control-sm" placeholder="How was effectiveness checked?" style="min-width:160px;flex:1" />
+                                <input aria-label="How was effectiveness checked?" name="effectivenessNotes" class="form-control form-control-sm" placeholder="How was effectiveness checked?" style="min-width:160px;flex:1" />
                                 <button type="submit" class="btn btn-sm btn-outline-success">Verify</button>
                             </form>
                         }

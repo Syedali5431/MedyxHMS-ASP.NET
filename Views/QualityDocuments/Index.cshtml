@@ -16,9 +16,9 @@
     </div>
 
     <form method="get" class="row g-2 mb-3">
-        <div class="col-sm-4"><input name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Search title or number" /></div>
+        <div class="col-sm-4"><input aria-label="Search title or number" name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Search title or number" /></div>
         <div class="col-sm-3">
-            <select name="category" class="form-select form-select-sm">
+            <select aria-label="All categories" name="category" class="form-select form-select-sm">
                 <option value="">All categories</option>
                 @foreach (var c in QualityService.DocumentCategories) { <option value="@c" selected="@(ViewBag.Category == c)">@c</option> }
             </select>

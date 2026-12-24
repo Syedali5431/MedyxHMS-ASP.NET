@@ -68,18 +68,18 @@
                 <form asp-action="AddLine" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-end">
                     @Html.AntiForgeryToken()
                     <div class="col-md-3">
-                        <label class="form-label small mb-0">Stock item</label>
-                        <select name="inventoryItemId" class="form-select form-select-sm">
+                        <label class="form-label small mb-0" for="purchasebillsd-inventoryItemId-1">Stock item</label>
+                        <select id="purchasebillsd-inventoryItemId-1" name="inventoryItemId" class="form-select form-select-sm">
                             <option value="">Not stocked (service / other)</option>
                             @foreach (var s in stock) { <option value="@s.Id">@s.Name (@s.ItemCode)</option> }
                         </select>
                     </div>
-                    <div class="col-md-2"><label class="form-label small mb-0">Description</label><input name="description" class="form-control form-control-sm" placeholder="(item name)" /></div>
-                    <div class="col-md-1"><label class="form-label small mb-0">Qty</label><input name="quantity" type="number" step="0.01" min="0.01" class="form-control form-control-sm" /></div>
-                    <div class="col-md-1"><label class="form-label small mb-0">Unit cost</label><input name="unitCost" type="number" step="0.01" min="0" class="form-control form-control-sm" /></div>
-                    <div class="col-md-1"><label class="form-label small mb-0">Tax %</label><input name="taxPercent" type="number" step="0.01" min="0" max="100" value="0" class="form-control form-control-sm" /></div>
-                    <div class="col-md-1"><label class="form-label small mb-0">Batch</label><input name="batchNumber" class="form-control form-control-sm" /></div>
-                    <div class="col-md-2"><label class="form-label small mb-0">Expiry</label><input name="expiryDate" type="date" class="form-control form-control-sm" /></div>
+                    <div class="col-md-2"><label class="form-label small mb-0">Description</label><input aria-label="Description" name="description" class="form-control form-control-sm" placeholder="(item name)" /></div>
+                    <div class="col-md-1"><label class="form-label small mb-0">Qty</label><input aria-label="Qty" name="quantity" type="number" step="0.01" min="0.01" class="form-control form-control-sm" /></div>
+                    <div class="col-md-1"><label class="form-label small mb-0">Unit cost</label><input aria-label="Unit cost" name="unitCost" type="number" step="0.01" min="0" class="form-control form-control-sm" /></div>
+                    <div class="col-md-1"><label class="form-label small mb-0">Tax %</label><input aria-label="Tax %" name="taxPercent" type="number" step="0.01" min="0" max="100" value="0" class="form-control form-control-sm" /></div>
+                    <div class="col-md-1"><label class="form-label small mb-0">Batch</label><input aria-label="Batch" name="batchNumber" class="form-control form-control-sm" /></div>
+                    <div class="col-md-2"><label class="form-label small mb-0">Expiry</label><input aria-label="Expiry" name="expiryDate" type="date" class="form-control form-control-sm" /></div>
                     <div class="col-md-1"><button type="submit" class="btn btn-sm btn-success w-100">Add</button></div>
                 </form>
             </div>
@@ -101,7 +101,7 @@
                         {
                             <form asp-action="Decide" asp-route-id="@Model.Id" method="post" class="d-flex gap-1 flex-wrap">
                                 @Html.AntiForgeryToken()
-                                <input name="comments" class="form-control form-control-sm" placeholder="Comments (required to reject)" style="min-width:180px;flex:1" />
+                                <input aria-label="Comments (required to reject)" name="comments" class="form-control form-control-sm" placeholder="Comments (required to reject)" style="min-width:180px;flex:1" />
                                 <button type="submit" name="approve" value="true" class="btn btn-sm btn-success">Approve</button>
                                 <button type="submit" name="approve" value="false" class="btn btn-sm btn-outline-danger">Reject</button>
                             </form>
@@ -113,14 +113,14 @@
                     }
                     @if (Model.Status == "Approved")
                     {
-                        <form asp-action="Receive" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Confirm that the goods have been received? Stock will be updated.');">@Html.AntiForgeryToken()<button type="submit" class="btn btn-sm btn-success"><i class="fas fa-dolly me-1"></i>Goods received – add to stock</button></form>
+                        <form asp-action="Receive" asp-route-id="@Model.Id" method="post" data-confirm="Confirm that the goods have been received? Stock will be updated.">@Html.AntiForgeryToken()<button type="submit" class="btn btn-sm btn-success"><i class="fas fa-dolly me-1"></i>Goods received – add to stock</button></form>
                     }
                     @if (Model.Status == "Received") { <p class="small mb-0 text-success">Goods received by @Model.ReceivedBy on @Model.ReceivedAt?.ToString("dd-MMM-yyyy HH:mm"); stock updated.</p> }
                     @if (Model.Status is "Draft" or "Submitted" or "Rejected")
                     {
                         <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-flex gap-1 mt-2">
                             @Html.AntiForgeryToken()
-                            <input name="reason" class="form-control form-control-sm" placeholder="Reason for cancelling" />
+                            <input aria-label="Reason for cancelling" name="reason" class="form-control form-control-sm" placeholder="Reason for cancelling" />
                             <button type="submit" class="btn btn-sm btn-outline-secondary">Cancel bill</button>
                         </form>
                     }
@@ -147,11 +147,11 @@
                     <div class="card-footer">
                         <form asp-action="AddPayment" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-end">
                             @Html.AntiForgeryToken()
-                            <div class="col-md-3"><input name="amount" type="number" step="0.01" min="0.01" max="@balance.ToString(CultureInfo.InvariantCulture)" class="form-control form-control-sm" placeholder="Amount" /></div>
-                            <div class="col-md-3"><input name="paymentDate" type="date" class="form-control form-control-sm" value="@DateTime.Today.ToString("yyyy-MM-dd")" /></div>
-                            <div class="col-md-3"><select name="method" class="form-select form-select-sm">@foreach (var m in PurchaseBillsController.PaymentMethods) { <option>@m</option> }</select></div>
-                            <div class="col-md-3"><input name="reference" class="form-control form-control-sm" placeholder="Reference" /></div>
-                            <div class="col-md-9"><input name="notes" class="form-control form-control-sm" placeholder="Notes" /></div>
+                            <div class="col-md-3"><input aria-label="Amount" name="amount" type="number" step="0.01" min="0.01" max="@balance.ToString(CultureInfo.InvariantCulture)" class="form-control form-control-sm" placeholder="Amount" /></div>
+                            <div class="col-md-3"><input aria-label="Payment date" name="paymentDate" type="date" class="form-control form-control-sm" value="@DateTime.Today.ToString("yyyy-MM-dd")" /></div>
+                            <div class="col-md-3"><select aria-label="Method" name="method" class="form-select form-select-sm">@foreach (var m in PurchaseBillsController.PaymentMethods) { <option>@m</option> }</select></div>
+                            <div class="col-md-3"><input aria-label="Reference" name="reference" class="form-control form-control-sm" placeholder="Reference" /></div>
+                            <div class="col-md-9"><input aria-label="Notes" name="notes" class="form-control form-control-sm" placeholder="Notes" /></div>
                             <div class="col-md-3"><button type="submit" class="btn btn-sm btn-success w-100">Record payment</button></div>
                         </form>
                     </div>

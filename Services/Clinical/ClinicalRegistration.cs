@@ -7,11 +7,28 @@ namespace MedyxHMS.Services.Clinical
             services.AddScoped<ClinicalUser>();
             services.AddScoped<ClinicalStore>();
             services.AddScoped<DecisionSupportService>();
+            services.AddScoped<RuleGovernanceService>();
+            services.AddScoped<MedicineReferenceService>();
+            services.AddScoped<Integration.FhirService>();
+            services.AddScoped<Integration.FhirAccess>();
+            services.AddScoped<Integration.LabDeviceService>();
+            services.AddScoped<Integration.PacsService>();
+            services.AddScoped<Integration.TelemedicineService>();
+            services.AddScoped<Integration.OnlinePaymentService>();
+            services.AddScoped<Integration.ClaimExchangeService>();
+            services.AddHostedService<Integration.OnlinePaymentWorker>();
+            services.AddTransient<Integration.PaymentSimulatorHandler>();
+            services.AddHttpClient(Implementations.PaymentGatewayService.HttpName, c => c.Timeout = TimeSpan.FromSeconds(20)).AddHttpMessageHandler<Integration.PaymentSimulatorHandler>();
+            services.AddHostedService<Integration.LabDeviceListener>();
+            // The PACS answers directly: a redirect could carry the sign-in elsewhere.
+            services.AddHttpClient("pacs").ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
             services.AddScoped<ChartService>();
             services.AddScoped<OrderService>();
             services.AddScoped<MedicationAdministrationService>();
             services.AddScoped<ResultReviewService>();
             services.AddScoped<EmergencyService>();
+            services.AddScoped<TriageScaleService>();
+            services.AddScoped<MedyxHMS.Services.Localization.LanguageService>();
             services.AddScoped<NursingService>();
             services.AddScoped<OperationsService>();
             services.AddScoped<SupplyService>();

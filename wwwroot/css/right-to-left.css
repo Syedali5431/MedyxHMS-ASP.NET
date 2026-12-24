@@ -1,0 +1,27 @@
+/* Added to the page only for languages written from right to left. Bootstrap brings its own mirrored file. */
+.border-left-primary, .border-left-secondary, .border-left-success, .border-left-info, .border-left-warning, .border-left-danger { border-left: 0 !important; }
+.border-left-primary { border-right: .25rem solid #4e73df !important; }
+.border-left-secondary { border-right: .25rem solid #858796 !important; }
+.border-left-success { border-right: .25rem solid #1cc88a !important; }
+.border-left-info { border-right: .25rem solid #36b9cc !important; }
+.border-left-warning { border-right: .25rem solid #f6c23e !important; }
+.border-left-danger { border-right: .25rem solid #e74a3b !important; }
+.staff-sidebar { border-right: 0; border-left: 1px solid var(--sb-border); box-shadow: -2px 0 24px rgba(0, 0, 0, .3); }
+.staff-sidebar-icon { margin-right: 0; margin-left: .7rem; }
+.staff-sidebar-chevron { margin-left: 0; margin-right: auto; }
+.patient-banner { border-left: 1px solid var(--hms-border); border-right: 6px solid var(--hms-primary); }
+.patient-banner.has-allergy { border-left-color: var(--hms-border); border-right-color: #c0392b; }
+.ed-card { border-left: 0; border-right: 8px solid var(--ed-colour, #6c757d); }
+.picker-list button { text-align: right; }
+html[dir=rtl] .ma-open, html[dir=rtl] .ma-window { right: auto; left: 1rem; }
+.fa-arrow-right, .fa-arrow-left, .fa-chevron-right, .fa-chevron-left { transform: scaleX(-1); }
+#languageForm select { padding-left: 2rem; padding-right: .5rem; }
+/* Far to the left would make the page scroll sideways here. */
+.skip-link { left: auto; right: .5rem; top: -200px; }
+.skip-link:focus { left: auto; right: .5rem; top: .5rem; }
+/* Codes, numbers and dates keep their own direction. */
+input[type=email], input[type=tel], input[type=url], input[type=password], code, pre { direction: ltr; text-align: right; }
+@media (max-width: 991.98px) {
+    .staff-sidebar { left: auto; right: 0; transform: translateX(100%); border-radius: 16px 0 0 16px; }
+    .staff-sidebar.show, .staff-sidebar.mobile-open { transform: translateX(0); }
+}

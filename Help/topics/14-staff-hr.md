@@ -24,14 +24,14 @@ Only a SuperAdmin can change, switch off or delete the account of a SuperAdmin. 
 **Export Report** on the same page saves the staff list as an Excel file (without salaries).
 
 ## How do I reset another user's password?
-> url: /AccountsApproval/Passwords | keywords: reset password, reset a user password, set password, user forgot password
+> url: /AccountsApproval/Passwords | keywords: reset password, reset a user password, set password, user forgot password, unlock account, locked user
 1. Open **Setup / Settings > Password Mgmt**.
 2. Search for the person by name, email or employee ID.
 3. Click **Reset Password**, enter the new password twice and click **Update Password**.
 4. Give the password to the person directly, not by email or chat.
 
 ## How do I approve a new account?
-> url: /AccountsApproval | keywords: approve user, account request, pending account, sign up request, reject account
+> url: /AccountsApproval | keywords: approve user, account request, pending account, sign up request, reject account, asked for a login, waiting for a login, pending account
 Open **Setup / Settings > Accounts Approval**. Check who the person is, then approve the request. To reject it you must enter a reason.
 
 ## How do I make a staff roster?
@@ -48,7 +48,7 @@ Open **Staff Roster > My Shifts**.
 
 ## How do I record attendance?
 > url: /Attendance | keywords: check in, check out, attendance, present, absent, clock in
-Staff click **Self Check-In** and **Self Check-Out** under **Human Resource > Attendance**. Administrators can enter attendance for others there and click **Save Attendance**.
+Staff click **Self Check-In** and **Self Check-Out** under **Human Resource > Attendance**. Administrators can enter attendance for others there and click **Save Attendance**. You check in and out for today only; an administrator corrects another day. Everybody else sees the own attendance only.
 
 ## How do I ask for leave?
 > url: /Leave/CreateRequest | open: /Leave | keywords: leave request, apply, vacation, holiday, sick leave, time off, annual leave
@@ -69,4 +69,4 @@ Staff click **Self Check-In** and **Self Check-Out** under **Human Resource > At
 2. Choose **Payroll Month Report** or **Payroll Report**.
 3. Choose the period and generate the report. Save it as PDF or Excel, or print it.
 
-The list of payroll records itself is under **Human Resource > Payroll**.
+The list of payroll records itself is under **Human Resource > Payroll**. Administrators and accountants see all salaries, other staff only their own.

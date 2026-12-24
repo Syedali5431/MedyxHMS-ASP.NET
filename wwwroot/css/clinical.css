@@ -2,13 +2,13 @@
 .patient-banner { background: var(--hms-card-bg); border: 1px solid var(--hms-border); border-left: 6px solid var(--hms-primary); border-radius: .6rem; padding: .75rem 1rem; margin-bottom: 1rem; }
 .patient-banner.has-allergy { border-left-color: #c0392b; }
 .allergy-strip { background: #c0392b; color: #fff; border-radius: .4rem; padding: .25rem .6rem; font-weight: 600; display: inline-block; }
-.allergy-none { color: #1e8449; font-weight: 600; }
+.allergy-none { color: var(--hms-success-text, #146c43); font-weight: 600; }
 .ed-card { border-left: 8px solid var(--ed-colour, #6c757d); }
 .ed-card.overdue { box-shadow: 0 0 0 2px #c0392b; }
 .stat-tile { background: var(--hms-card-bg); border: 1px solid var(--hms-border); border-radius: .6rem; padding: .75rem 1rem; height: 100%; }
 .stat-tile .value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
 .stat-tile.alerting .value { color: #c0392b; }
-.struck { text-decoration: line-through; opacity: .6; }
+.struck { text-decoration: line-through; color: var(--hms-text-muted, #565e64); }
 .note-body { white-space: pre-wrap; overflow-wrap: anywhere; }
 .picker { position: relative; }
 .picker-list { position: absolute; z-index: 1050; left: 0; right: 0; max-height: 280px; overflow-y: auto; background: var(--hms-card-bg); border: 1px solid var(--hms-border); border-radius: .4rem; box-shadow: var(--hms-shadow-lg); }

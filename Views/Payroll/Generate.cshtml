@@ -20,7 +20,7 @@
                 @Html.AntiForgeryToken()
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label">Staff</label>
+                        <label class="form-label" asp-for="StaffId">Staff</label>
                         <select asp-for="StaffId" class="form-select" required>
                             <option value="">Select staff</option>
                             @foreach (var s in Model.StaffOptions)
@@ -30,19 +30,19 @@
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Payroll Month</label>
+                        <label class="form-label" asp-for="PayrollMonth">Payroll Month</label>
                         <input asp-for="PayrollMonth" type="month" class="form-control" value="@Model.PayrollMonth.ToString("yyyy-MM")" required />
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Allowances</label>
+                        <label class="form-label" asp-for="Allowances">Allowances</label>
                         <input asp-for="Allowances" type="number" min="0" step="0.01" class="form-control" />
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Deductions</label>
+                        <label class="form-label" asp-for="Deductions">Deductions</label>
                         <input asp-for="Deductions" type="number" min="0" step="0.01" class="form-control" />
                     </div>
                     <div class="col-md-9">
-                        <label class="form-label">Notes</label>
+                        <label class="form-label" asp-for="Notes">Notes</label>
                         <input asp-for="Notes" class="form-control" />
                     </div>
                 </div>

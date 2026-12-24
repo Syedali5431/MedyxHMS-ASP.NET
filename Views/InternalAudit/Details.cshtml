@@ -51,12 +51,12 @@
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="findingId" value="@f.Id" />
                                         <input type="hidden" name="actionType" value="Corrective" />
-                                        <input name="description" class="form-control form-control-sm" placeholder="Corrective action" style="min-width:120px;flex:1" />
-                                        <select name="ownerUserId" class="form-select form-select-sm" style="width:auto;max-width:150px">
+                                        <input aria-label="Corrective action" name="description" class="form-control form-control-sm" placeholder="Corrective action" style="min-width:120px;flex:1" />
+                                        <select aria-label="Owner" name="ownerUserId" class="form-select form-select-sm" style="width:auto;max-width:150px">
                                             <option value="">Owner…</option>
                                             @foreach (var s in staff) { <option value="@s.Id">@s.Name</option> }
                                         </select>
-                                        <input name="dueDate" type="date" class="form-control form-control-sm" style="width:auto" value="@DateTime.Today.AddDays(30).ToString("yyyy-MM-dd")" />
+                                        <input aria-label="Due date" name="dueDate" type="date" class="form-control form-control-sm" style="width:auto" value="@DateTime.Today.AddDays(30).ToString("yyyy-MM-dd")" />
                                         <button type="submit" class="btn btn-sm btn-outline-success">Raise</button>
                                     </form>
                                 }
@@ -76,12 +76,12 @@
                 <form asp-action="AddFinding" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-end">
                     @Html.AntiForgeryToken()
                     <div class="col-md-3">
-                        <select name="findingType" class="form-select form-select-sm">
+                        <select aria-label="Finding type" name="findingType" class="form-select form-select-sm">
                             @foreach (var t in QualityService.FindingTypes) { <option value="@t">@t</option> }
                         </select>
                     </div>
-                    <div class="col-md-2"><input name="clause" class="form-control form-control-sm" placeholder="Clause, e.g. 7.5.3" /></div>
-                    <div class="col-md-6"><input name="description" class="form-control form-control-sm" placeholder="Finding (evidence and requirement)" /></div>
+                    <div class="col-md-2"><input aria-label="Clause, e.g. 7.5.3" name="clause" class="form-control form-control-sm" placeholder="Clause, e.g. 7.5.3" /></div>
+                    <div class="col-md-6"><input aria-label="Finding (evidence and requirement)" name="description" class="form-control form-control-sm" placeholder="Finding (evidence and requirement)" /></div>
                     <div class="col-md-1"><button type="submit" class="btn btn-sm btn-primary w-100">Add</button></div>
                 </form>
             </div>
@@ -95,8 +95,8 @@
                 <form asp-action="Complete" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-end">
                     @Html.AntiForgeryToken()
                     <div class="col-md-10">
-                        <label class="form-label small fw-semibold mb-1">Complete audit</label>
-                        <input name="summary" class="form-control form-control-sm" placeholder="Summary and conclusion" />
+                        <label class="form-label small fw-semibold mb-1" for="internalauditd-summary-1">Complete audit</label>
+                        <input id="internalauditd-summary-1" name="summary" class="form-control form-control-sm" placeholder="Summary and conclusion" />
                     </div>
                     <div class="col-md-2"><button type="submit" class="btn btn-sm btn-outline-success w-100">Complete</button></div>
                 </form>

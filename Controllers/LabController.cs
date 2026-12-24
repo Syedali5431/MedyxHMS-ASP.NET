@@ -59,6 +59,7 @@ namespace MedyxHMS.Controllers
             ViewBag.TotalPages = (int)Math.Ceiling(allTests.Count() / (double)pageSize);
             ViewBag.CurrentPage = page;
             ViewBag.PageSize = pageSize;
+            ViewBag.TotalRecords = allTests.Count();
             ViewBag.Search = search;
             ViewBag.FromDate = from?.ToString("yyyy-MM-dd");
             ViewBag.ToDate = to?.ToString("yyyy-MM-dd");
@@ -68,32 +69,19 @@ namespace MedyxHMS.Controllers
 
         public async Task<IActionResult> Dashboard()
         {
-            var results = (await _labService.GetAllLabResultsAsync()).ToList();
+            var results = _context.LabResults.AsNoTracking();
             var tests = (await _labService.GetAllLabTestsAsync()).ToList();
 
-            var today = DateTime.Today;
-            var todayResults = results.Where(r => r.OrderDate.Date == today).ToList();
-            var pendingResults = results.Where(r => r.Status != "Completed" && r.Status != "Cancelled").ToList();
-            var completedToday = results.Where(r => r.Status == "Completed" && r.ResultDate.HasValue && r.ResultDate.Value.Date == today).ToList();
-
-            bool IsCritical(LabResult r) =>
-                r.Status == "Completed" &&
-                !string.IsNullOrWhiteSpace(r.Interpretation) &&
-                !r.Interpretation.Equals("Normal", StringComparison.OrdinalIgnoreCase);
-
-            var criticalResults = results.Where(IsCritical).ToList();
+            DateTime today = DateTime.Today, tomorrow = today.AddDays(1);
+            var critical = results.Where(r => r.Status == "Completed" && r.Interpretation != null && r.Interpretation != "" && r.Interpretation != "Normal");
 
             var testsByCategory = tests
                 .GroupBy(t => t.Category)
                 .ToDictionary(g => g.Key, g => g.Count());
 
-            var resultsByStatus = results
-                .GroupBy(r => r.Status)
-                .ToDictionary(g => g.Key, g => g.Count());
+            var resultsByStatus = (await results.GroupBy(r => r.Status).Select(g => new { g.Key, Count = g.Count() }).ToListAsync()).ToDictionary(g => g.Key ?? "Unknown", g => g.Count);
 
-            var criticalResultsList = criticalResults
-                .OrderByDescending(r => r.ResultDate ?? r.OrderDate)
-                .Take(10)
+            var criticalResultsList = (await critical.Include(r => r.Patient).Include(r => r.LabTest).OrderByDescending(r => r.ResultDate ?? r.OrderDate).Take(10).ToListAsync())
                 .Select(r => new LabResultDto
                 {
                     Id = r.Id,
@@ -115,10 +103,10 @@ namespace MedyxHMS.Controllers
 
             var viewModel = new LabDashboardViewModel
             {
-                TodayTests = todayResults.Count,
-                PendingTests = pendingResults.Count,
-                CompletedToday = completedToday.Count,
-                CriticalResults = criticalResults.Count,
+                TodayTests = await results.CountAsync(r => r.OrderDate >= today && r.OrderDate < tomorrow),
+                PendingTests = resultsByStatus.Where(s => s.Key != "Completed" && s.Key != "Cancelled").Sum(s => s.Value),
+                CompletedToday = await results.CountAsync(r => r.Status == "Completed" && r.ResultDate >= today && r.ResultDate < tomorrow),
+                CriticalResults = await critical.CountAsync(),
                 CriticalResultsList = criticalResultsList,
                 TestsByCategory = testsByCategory,
                 ResultsByStatus = resultsByStatus
@@ -216,23 +204,11 @@ namespace MedyxHMS.Controllers
 
         public async Task<IActionResult> Results(int page = 1, int pageSize = 10, string status = "All")
         {
-            if (pageSize < 1) pageSize = 10;
-            if (page < 1) page = 1;
-            IEnumerable<LabResult> results;
-
-            if (status == "All")
-                results = await _labService.GetAllLabResultsAsync();
-            else
-                results = await _labService.GetLabResultsByStatusAsync(status);
-
-            var paginatedResults = results
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
-
-            ViewBag.TotalPages = (int)Math.Ceiling(results.Count() / (double)pageSize);
-            ViewBag.CurrentPage = page;
-            ViewBag.PageSize = pageSize;
+            var query = _context.LabResults.AsNoTracking().Include(r => r.Patient).Include(r => r.LabTest).Where(r => status == "All" || r.Status == status);
+            var (paginatedResults, info) = await query.OrderByDescending(r => r.CreatedDate).ThenByDescending(r => r.Id).PageAsync(page, pageSize);
+            ViewBag.TotalRecords = info.Total;
+            ViewBag.CurrentPage = info.Page;
+            ViewBag.PageSize = info.Size;
             ViewBag.CurrentStatus = status;
 
             return View(paginatedResults);
@@ -241,7 +217,7 @@ namespace MedyxHMS.Controllers
         [HttpGet]
         public async Task<IActionResult> OrderTest()
         {
-            var patients = await _patientService.GetAllPatientsAsync();
+            var patients = await HttpContext.PatientChoicesAsync();
             var tests = await _labService.GetActiveLabTestsAsync();
 
             ViewBag.Patients = patients;
@@ -255,7 +231,7 @@ namespace MedyxHMS.Controllers
         {
             if (!ModelState.IsValid)
             {
-                var patients = await _patientService.GetAllPatientsAsync();
+                var patients = await HttpContext.PatientChoicesAsync();
                 var tests = await _labService.GetActiveLabTestsAsync();
                 ViewBag.Patients = patients;
                 ViewBag.Tests = tests;
@@ -273,7 +249,7 @@ namespace MedyxHMS.Controllers
             catch (Exception ex)
             {
                 ModelState.AddModelError("", $"Error ordering lab test: {ex.ForUser()}");
-                var patients = await _patientService.GetAllPatientsAsync();
+                var patients = await HttpContext.PatientChoicesAsync();
                 var tests = await _labService.GetActiveLabTestsAsync();
                 ViewBag.Patients = patients;
                 ViewBag.Tests = tests;

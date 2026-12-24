@@ -31,10 +31,11 @@
         .screen-wrap .label { border: 1px dashed #9ca3af; }
         @@media print { .no-print { display: none !important; } .screen-wrap { padding: 0; display: block; } .screen-wrap .label { border: 0; } }
     </style>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 </head>
 <body>
     <div class="toolbar no-print">
-        <button type="button" class="primary" onclick="window.print()">Print</button>
+        <button type="button" class="primary" data-do="print">Print</button>
         <a href="?copies=@(copies + 1)">+1 copy (@copies)</a>
         <a href="@Url.Action("ResultDetails", new { id = Model.Id })">Back</a>
     </div>

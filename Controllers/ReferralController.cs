@@ -32,7 +32,7 @@ namespace MedyxHMS.Controllers
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            ViewBag.Patients = await _patientService.GetAllPatientsAsync();
+            ViewBag.Patients = await HttpContext.PatientChoicesAsync();
             return View(new Referral { ReferralDate = DateTime.Now, Status = "Pending", ReferralType = "External" });
         }
 
@@ -42,7 +42,7 @@ namespace MedyxHMS.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewBag.Patients = await _patientService.GetAllPatientsAsync();
+                ViewBag.Patients = await HttpContext.PatientChoicesAsync();
                 return View(model);
             }
 
@@ -63,7 +63,7 @@ namespace MedyxHMS.Controllers
             catch (Exception ex)
             {
                 ModelState.AddModelError(string.Empty, ex.ForUser());
-                ViewBag.Patients = await _patientService.GetAllPatientsAsync();
+                ViewBag.Patients = await HttpContext.PatientChoicesAsync();
                 return View(model);
             }
         }

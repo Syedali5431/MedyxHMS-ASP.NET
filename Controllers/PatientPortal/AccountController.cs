@@ -108,8 +108,7 @@ namespace MedyxHMS.Controllers.PatientPortal
                     await register.TryRegisterLoginAsync(user.Id, "Patient", HttpContext.Session.Id, HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString());
                     HttpContext.Session.SetString("ActiveRole", "Patient");
                     await _signInManager.SignInAsync(user, viewModel.RememberMe);
-                    user.LastLoginDate = DateTime.Now;
-                    await _userManager.UpdateAsync(user);
+                    await _context.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.LastLoginDate, DateTime.Now));
                     await HttpContext.RequestServices.GetRequiredService<IAuditService>().LogActivityAsync(user.Id, "LOGIN_SUCCESS", "User", user.Id);
 
                     // Patient portal should only redirect to patient-portal-local paths.

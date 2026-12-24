@@ -18,6 +18,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 |---|---|---|
 | Billing Overview | Billing > Bills | SuperAdmin, Admin, Receptionist, Accountant |
 | Create Bill | Billing > New Bill | SuperAdmin, Admin, Receptionist, Accountant |
+| Online Payments | Billing > Online Payments | SuperAdmin, Admin, Accountant |
 | Financial Report | Finance | SuperAdmin, Admin, Accountant |
 
 ## 4. Required permissions
@@ -35,7 +36,8 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 ## 6. The main screen
 
-- **Bills** lists all bills with amount, paid and pending. Filter by status.
+- **Bills** lists all bills with amount, paid and pending. Filter by status. **Previous** and **Next** at the bottom turn the pages.
+- **Online Payments** shows what patients paid in the portal and what needs a look.
 - A bill shows items, payments and the print buttons.
 
 ## 7. Step by step
@@ -69,6 +71,24 @@ Open **Billing > Bills**, choose the status under **Filter Status** and click **
 
 Open **Finance** in the menu. Choose the period and click **Generate**. Use **PDF**, **Excel** or **Print** to keep it.
 
+### How does a patient pay online at the desk?
+
+1. Open the bill under **Billing > Bills** and click **Pay online**.
+2. The payment is made on the page of the payment provider. MedyxHMS never asks for card details.
+3. The bill changes only after the provider has confirmed the payment.
+
+**Billing > Online Payments** shows every attempt. Use **Ask the provider** when a payment is still waiting. If money arrived that does not fit the bill, it is listed there for a decision: **Put on the bill**, or **I have refunded it at the provider**.
+
+### How do I record a refund of an online payment?
+
+1. Make the refund at the payment provider first. MedyxHMS does not move money.
+2. Open **Billing > Online Payments**, find the payment and open **Record a refund**.
+3. Enter amount, number of the refund at the provider and reason, and click **Record refund**.
+
+### How do I compare online payments with the provider's statement?
+
+Open **Billing > Online Payments**. Under **Compare with the statement of the provider** choose the provider and the dates, choose the CSV file and click **Compare**. The list shows payments that match, that are missing here and that are missing in the statement.
+
 ## 8. Important buttons
 
 | Button | On the page | What it does |
@@ -77,12 +97,16 @@ Open **Finance** in the menu. Choose the period and click **Generate**. Use **PD
 | **Export CSV** | Billing Overview | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
 | **Export PDF** | Billing Overview | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
 | **Apply Filter** | Billing Overview | Shows only the rows that match your choice. Nothing is changed. |
+| **View** | Billing Overview | Opens the entry. |
 | **Thermal receipt** | Billing Overview | Opens a version for the printer. |
 | **Download Receipt PDF** | Billing Overview | Opens a version for the printer. |
+| **Pay** | Billing Overview | Saves this step with your name and the time. |
 | **Add Item** | Create Bill | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Download Invoice** | Bill Details | Opens a version for the printer. |
+| **Pay online** | Bill Details | Saves this step with your name and the time. |
 | **Pay Bill** | Bill Details | Saves this step with your name and the time. |
 | **Pay Now** | Pay Bill | Saves this step with your name and the time. |
+| **Show** | Online Payments | Shows only the rows that match your choice. Nothing is changed. |
 | **All reports** | Financial Report | Goes to the list. |
 | **Generate** | Financial Report | Opens the form for a new entry, or saves it when you are already on the form. |
 | **PDF** | Financial Report | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
@@ -95,8 +119,8 @@ Open **Finance** in the menu. Choose the period and click **Generate**. Use **PD
 
 | Field | Required | Kind |
 |---|---|---|
-| Patient | Yes | choose from a list |
 | Bill date | Yes | date |
+| Patient | No | text |
 | Due date | No | date |
 | Appointment ID | No | number |
 | Notes | No | text |
@@ -112,6 +136,18 @@ Open **Finance** in the menu. Choose the period and click **Generate**. Use **PD
 | Bill Amount | No | text |
 | Pending Amount | No | text |
 | Notes | No | text |
+
+**Online Payments**
+
+| Field | Required | Kind |
+|---|---|---|
+| Amount | Yes | number |
+| Refund number at the provider | Yes | text |
+| Reason for the refund | Yes | text |
+| CSV file | Yes | file |
+| From | No | date |
+| To | No | date |
+| Provider | No | choose from a list |
 
 ## 10. Example
 
@@ -135,6 +171,14 @@ All pictures come from the running application with invented patients.
 
 *A bill with items and payments. Page `/Billing/Details/{id}`, signed in as Accountant.*
 
+![Taking a payment](../screenshots/billing-pay.png)
+
+*Taking a payment. Page `/Billing/Pay/{id}`, signed in as Accountant.*
+
+![Payments of patients in the portal](../screenshots/online-payments.png)
+
+*Payments of patients in the portal. Page `/Billing/OnlinePayments`, signed in as Accountant.*
+
 ![Financial report](../screenshots/financial-report.png)
 
 *Financial report. Page `/Report/FinancialReport`, signed in as Accountant.*
@@ -143,7 +187,8 @@ All pictures come from the running application with invented patients.
 
 | Message or problem | What to do |
 |---|---|
-| "The amount is more than the balance" | Enter at most what is still open. |
+| "Only … is owed on this bill." | The amount is higher than what is still open. Enter at most that. |
+| "This bill is already paid." | Somebody else took the payment. Open the bill to see it. |
 | A bill cannot be changed | Paid bills are closed. |
 
 ## 13. Troubleshooting
@@ -161,7 +206,7 @@ Admissions, operations, blood and charged supplies create bills or items automat
 
 **Are card payments processed?**
 
-Online payment needs a payment provider account, which an administrator configures. Without it payments are recorded by hand.
+Online payment needs a payment provider account, which an administrator configures. Without it payments are recorded by hand. Card numbers are entered at the provider and never stored here.
 
 ## 15. Related modules
 

@@ -53,15 +53,6 @@
         if (wanted && window.bootstrap) bootstrap.Tab.getOrCreateInstance(wanted).show();
     });
 
-    // A second click never sends the same form twice.
-    document.addEventListener('submit', function (e) {
-        var form = e.target; if (form.method !== 'post' || e.defaultPrevented) return;
-        if (form.dataset.sent) { e.preventDefault(); return; }
-        form.dataset.sent = '1';
-        form.querySelectorAll('button[type=submit], button:not([type])').forEach(function (b) { b.classList.add('disabled'); });
-        setTimeout(function () { delete form.dataset.sent; form.querySelectorAll('.disabled').forEach(function (b) { b.classList.remove('disabled'); }); }, 8000);
-    });
-
     // Sections that belong to one choice: <select data-shows="x"> with <div data-when-x="A|B">.
     document.querySelectorAll('[data-shows]').forEach(function (select) {
         var name = 'data-when-' + select.dataset.shows;
@@ -74,3 +65,32 @@
         select.addEventListener('change', apply); apply();
     });
 })();
+
+// Medicine links: typing a name offers the entries of the reference in use; choosing one also fills in its code system.
+(function () {
+    const list = document.getElementById('referenceItems');
+    if (!list) return;
+    let timer, found = [];
+    document.addEventListener('input', function (e) {
+        const box = e.target.closest('[data-reference-code]');
+        if (!box) return;
+        const hit = found.find(i => i.code === box.value);
+        if (hit) { box.form.elements.codeSystem.value = hit.codeSystem; return; }
+        clearTimeout(timer);
+        timer = setTimeout(async function () {
+            if (box.value.trim().length < 2) return;
+            const reply = await fetch('/MedicineReference/Search?q=' + encodeURIComponent(box.value.trim()));
+            if (!reply.ok) return;
+            found = await reply.json();
+            list.replaceChildren(...found.map(i => { const o = document.createElement('option'); o.value = i.code; o.label = i.name + ' (' + i.ingredients + ')'; return o; }));
+        }, 300);
+    });
+})();
+
+// Parts that come from another system are loaded after the page.
+document.querySelectorAll('[data-load]').forEach(async function (box) {
+    try {
+        const reply = await fetch(box.dataset.load);
+        box.innerHTML = reply.ok ? await reply.text() : 'This part could not be loaded.';
+    } catch { box.textContent = 'This part could not be loaded.'; }
+});

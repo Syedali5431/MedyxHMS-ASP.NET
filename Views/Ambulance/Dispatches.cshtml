@@ -26,16 +26,16 @@
     @* Filter Form *@
     <form method="get" asp-action="Dispatches" class="row g-2 mb-3">
         <div class="col-auto">
-            <label class="form-label small mb-0">From</label>
-            <input type="date" name="from" class="form-control form-control-sm" value="@ViewBag.FromDate" />
+            <label class="form-label small mb-0" for="ambulancedispa-from-1">From</label>
+            <input id="ambulancedispa-from-1" type="date" name="from" class="form-control form-control-sm" value="@ViewBag.FromDate" />
         </div>
         <div class="col-auto">
-            <label class="form-label small mb-0">To</label>
-            <input type="date" name="to" class="form-control form-control-sm" value="@ViewBag.ToDate" />
+            <label class="form-label small mb-0" for="ambulancedispa-to-2">To</label>
+            <input id="ambulancedispa-to-2" type="date" name="to" class="form-control form-control-sm" value="@ViewBag.ToDate" />
         </div>
         <div class="col-auto">
-            <label class="form-label small mb-0">Vehicle</label>
-            <select name="vehicleId" class="form-select form-select-sm">
+            <label class="form-label small mb-0" for="ambulancedispa-vehicleId-3">Vehicle</label>
+            <select id="ambulancedispa-vehicleId-3" name="vehicleId" class="form-select form-select-sm">
                 <option value="">All Vehicles</option>
                 @if (ViewBag.Vehicles is IEnumerable<MedyxHMS.Models.AmbulanceVehicle> vehicles)
                 {

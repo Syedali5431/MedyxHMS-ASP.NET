@@ -1,5 +1,7 @@
 # Mobile API Compatibility Layer
 
+> The app of version 2.2 uses the new addresses under `/api/mobile/v1`: [MOBILE_API_GUIDE.md](../mobile/MOBILE_API_GUIDE.md). This page describes the older ones.
+
 > **Last Updated:** 2026-06-24
 
 ## Purpose

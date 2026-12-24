@@ -1,0 +1,18 @@
+*{box-sizing:border-box}
+body{margin:0;background:#10202c;color:#fff;font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:100vh}
+h1{font-size:1.2rem;margin:0}header p{margin:0;color:#cfe0ea}
+#status{margin:0;padding:10px 14px;border-radius:8px;background:#1d3a4d}
+#status.bad{background:#7a1f1f}#status.good{background:#14532d}
+#stage{position:relative;background:#000;border-radius:10px;overflow:hidden;flex:1;min-height:260px}
+#other{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+#own{position:absolute;right:10px;bottom:10px;width:22%;min-width:96px;max-width:220px;border:2px solid #fff;border-radius:8px;background:#222}
+#controls,#endButtons{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;padding:11px 18px;border-radius:8px;border:1px solid #9db8c7;background:#fff;color:#10202c;cursor:pointer;min-height:44px}
+button[aria-pressed=true]{background:#ffd9a0}.go{background:#15803d;color:#fff;border-color:#15803d}.stop{background:#b42318;color:#fff;border-color:#b42318}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+[hidden]{display:none!important}
+.note{font-size:.875rem;color:#cfe0ea;margin:0}
+dialog{border:0;border-radius:10px;padding:20px;max-width:560px;width:calc(100% - 24px)}dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog label{display:block;margin:12px 0 4px}dialog .line{display:flex;gap:8px;align-items:center}dialog textarea,dialog input[type=date]{width:100%;font:inherit;padding:8px;border:1px solid #6b7f8b;border-radius:6px}
+dialog .note{color:#44525b;margin:12px 0}

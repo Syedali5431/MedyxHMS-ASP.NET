@@ -1,6 +1,9 @@
-﻿using MedyxHMS.Data;
+using MedyxHMS.Extensions;
+using MedyxHMS.Data;
 using MedyxHMS.DTOs;
 using MedyxHMS.Models;
+using MedyxHMS.Services.Clinical;
+using MedyxHMS.Services.Integration;
 using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -18,35 +21,29 @@ namespace MedyxHMS.Controllers
         private readonly IExportService _exportService;
         private readonly ApplicationDbContext _db;
         private readonly IPaymentGatewayService _gatewayService;
-        private static readonly SemaphoreSlim GatewayBooking = new(1, 1);
+        private readonly OnlinePaymentService _payments;
 
-        public BillingController(IBillingService billingService, IExportService exportService, ApplicationDbContext db, IPaymentGatewayService gatewayService)
+        public BillingController(IBillingService billingService, IExportService exportService, ApplicationDbContext db, IPaymentGatewayService gatewayService, OnlinePaymentService payments)
         {
             _billingService = billingService;
             _exportService = exportService;
             _db = db;
             _gatewayService = gatewayService;
+            _payments = payments;
         }
 
         public async Task<IActionResult> Index(string filter = "all", int page = 1, int pageSize = 10)
         {
-            var bills = await _billingService.GetAllBillsAsync();
+            var bills = _db.Bills.AsNoTracking().Include(b => b.Patient).Include(b => b.BillItems).Include(b => b.Payments).AsSplitQuery();
             if (!string.IsNullOrEmpty(filter) && filter != "all")
-            {
-                bills = bills.Where(b => string.Equals(b.Status, filter, StringComparison.OrdinalIgnoreCase));
-            }
-
-            var billList = bills
-                .OrderByDescending(b => b.CreatedDate)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
+                bills = bills.Where(b => b.Status == filter);
+            var (billList, info) = await bills.OrderByDescending(b => b.CreatedDate).ThenByDescending(b => b.Id).PageAsync(page, pageSize);
 
             var viewModel = new BillViewModel
             {
-                CurrentPage = page,
-                PageSize = pageSize,
-                TotalRecords = bills.Count(),
+                CurrentPage = info.Page,
+                PageSize = info.Size,
+                TotalRecords = info.Total,
                 Filter = filter,
                 Bills = billList.Select(b => new DTOs.BillDto
                 {
@@ -304,8 +301,7 @@ namespace MedyxHMS.Controllers
 
         private async Task LoadPatientsAsync()
         {
-            ViewBag.Patients = await _db.Patients.AsNoTracking().Where(p => p.IsActive)
-                .OrderBy(p => p.FirstName).ThenBy(p => p.LastName).ToListAsync();
+            ViewBag.Patients = await HttpContext.PatientChoicesAsync();
         }
 
         [HttpPost]
@@ -394,16 +390,14 @@ namespace MedyxHMS.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Pay(PaymentViewModel viewModel)
         {
-            if (!ModelState.IsValid)
-            {
-                return View(viewModel);
-            }
-
-            if (!int.TryParse(viewModel.BillId, out var billId))
-            {
-                ModelState.AddModelError(string.Empty, "Invalid bill identifier.");
-                return View(viewModel);
-            }
+            // Only a bill of the own hospital, and never more than is owed.
+            var bill = int.TryParse(viewModel.BillId, out var billId) ? await _db.Bills.AsNoTracking().Include(b => b.Patient).FirstOrDefaultAsync(b => b.Id == billId) : null;
+            if (bill == null) return NotFound();
+            var owed = bill.TotalAmount - bill.PaidAmount;
+            (viewModel.BillNumber, viewModel.BillAmount, viewModel.PendingAmount, viewModel.PatientName) = (bill.BillNumber, bill.TotalAmount, owed, $"{bill.Patient?.FirstName} {bill.Patient?.LastName}".Trim());
+            if (owed <= 0) ModelState.AddModelError(nameof(viewModel.Amount), "This bill is already paid.");
+            else if (viewModel.Amount > owed) ModelState.AddModelError(nameof(viewModel.Amount), $"Only {owed:N2} is owed on this bill.");
+            if (!ModelState.IsValid) return View(viewModel);
 
             var payment = new Payment
             {
@@ -418,13 +412,14 @@ namespace MedyxHMS.Controllers
                 ProcessedBy = User.Identity?.Name ?? "System"
             };
 
-            var success = await _billingService.ProcessPaymentAsync(payment);
+            var success = await _billingService.ProcessPaymentAsync(payment, notMoreThanOwed: true);
             if (!success)
             {
                 ModelState.AddModelError(string.Empty, "Payment processing failed. Please try again.");
                 return View(viewModel);
             }
 
+            await HttpContext.RequestServices.GetRequiredService<IAuditService>().LogActivityAsync(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, "PAYMENT", "Bill", billId.ToString(), $"Paid before: {bill.PaidAmount:N2} of {bill.TotalAmount:N2}", $"{payment.Amount:N2} {payment.PaymentMethod}, payment {payment.Id}");
             return RedirectToAction(nameof(Details), new { id = billId });
         }
 
@@ -437,6 +432,8 @@ namespace MedyxHMS.Controllers
             var vm = new PaymentGatewaySettingsViewModel
             {
                 ActiveGateway             = await GetGwSetting("Payment:ActiveGateway") ?? "none",
+                Currency                  = await _payments.CurrencyAsync(),
+                HasWebhookSecret          = (await _db.Settings.AsNoTracking().Where(x => x.Key.EndsWith(":WebhookSecret")).ToListAsync()).Where(x => !string.IsNullOrWhiteSpace(x.Value)).Select(x => x.Key.Split(':')[1].ToLowerInvariant()).ToList(),
                 PayPalClientId            = await GetGwSetting("Payment:PayPal:ClientId") ?? string.Empty,
                 PayPalTestMode            = (await GetGwSetting("Payment:PayPal:TestMode")) != "false",
                 HasSavedPayPalClientSecret = !string.IsNullOrWhiteSpace(await GetGwSetting("Payment:PayPal:ClientSecret")),
@@ -505,6 +502,11 @@ namespace MedyxHMS.Controllers
             if (!string.IsNullOrWhiteSpace(vm.StripeSecretKey))
                 await UpsertGwSetting("Payment:Stripe:SecretKey", vm.StripeSecretKey);
             await UpsertGwSetting("Payment:Stripe:TestMode", vm.StripeTestMode ? "true" : "false");
+
+            // Secrets with which the messages of the provider's server are checked, and the currency
+            foreach (var (key, value) in new[] { ("Stripe", vm.StripeWebhookSecret), ("Razorpay", vm.RazorpayWebhookSecret), ("Flutterwave", vm.FlutterwaveWebhookSecret) })
+                if (!string.IsNullOrWhiteSpace(value)) await UpsertGwSetting($"Payment:{key}:WebhookSecret", value.Trim());
+            if (System.Text.RegularExpressions.Regex.IsMatch(vm.Currency ?? "", "^[A-Za-z]{3}$")) await UpsertGwSetting("Payment:Currency", vm.Currency!.ToUpperInvariant());
 
             // PayU
             await UpsertGwSetting("Payment:PayU:MerchantKey", vm.PayUMerchantKey ?? string.Empty);
@@ -595,146 +597,133 @@ namespace MedyxHMS.Controllers
             return RedirectToAction(nameof(GatewaySettings));
         }
 
-        // ── Online Gateway Checkout ───────────────────────────────────────────────
+        // ── Online payment ───────────────────────────────────────────────────────
 
+        /// <summary>Shows what will be paid and with which provider. Nothing starts before the button is pressed.</summary>
         [HttpGet]
-        public async Task<IActionResult> Checkout(int id, string gateway)
+        public async Task<IActionResult> Checkout(int id)
         {
             var bill = await _billingService.GetBillByIdAsync(id);
             if (bill == null) return NotFound();
-
-            var activeGateway = await GetGwSetting("Payment:ActiveGateway") ?? "none";
-            if (string.IsNullOrWhiteSpace(gateway)) gateway = activeGateway;
-
-            var patientEmail = bill.Patient?.Email ?? string.Empty;
-            var patientPhone = bill.Patient?.Phone ?? string.Empty;
-            var patientName  = bill.Patient != null ? $"{bill.Patient.FirstName} {bill.Patient.LastName}".Trim() : "Patient";
-
-            var baseUrl  = $"{Request.Scheme}://{Request.Host}";
-            var returnUrl   = Url.Action("GatewayReturn",  "Billing", new { id, gateway }, Request.Scheme) ?? string.Empty;
-            var cancelUrl   = Url.Action("Details",        "Billing", new { id },          Request.Scheme) ?? string.Empty;
-            var callbackUrl = Url.Action("GatewayCallback","Billing", new { gateway },     Request.Scheme) ?? string.Empty;
-
-            var req = new PaymentGatewayRequest
+            var gateway = (await GetGwSetting("Payment:ActiveGateway") ?? "none").ToLowerInvariant();
+            if (gateway == "none" || !await _gatewayService.IsSetUpAsync(gateway))
             {
-                BillId       = id,
-                BillNumber   = bill.BillNumber ?? id.ToString(),
-                Amount       = bill.PendingAmount,
-                Currency     = await GetGwSetting("Payment:Currency") ?? "PKR",
-                PatientName  = patientName,
-                PatientEmail = patientEmail,
-                PatientPhone = patientPhone,
-                Gateway      = gateway,
-                ReturnUrl    = returnUrl,
-                CancelUrl    = cancelUrl,
-                CallbackUrl  = callbackUrl
-            };
-
-            var result = await _gatewayService.InitiateAsync(req);
-            if (!result.Success)
-            {
-                TempData["ErrorMessage"] = result.Error ?? "Payment initiation failed.";
+                TempData["ErrorMessage"] = "Online payment is not set up. An administrator can do this under Billing > Payment gateway settings.";
                 return RedirectToAction(nameof(Details), new { id });
             }
-
-            // JS-based gateways need a rendered page
-            if (!string.IsNullOrWhiteSpace(result.GatewayKey) && string.IsNullOrWhiteSpace(result.RedirectUrl))
-            {
-                var vm = new CheckoutViewModel
-                {
-                    BillId       = id,
-                    BillNumber   = bill.BillNumber ?? id.ToString(),
-                    Amount       = bill.PendingAmount,
-                    Currency     = req.Currency,
-                    PatientName  = patientName,
-                    PatientEmail = patientEmail,
-                    Gateway      = gateway,
-                    GatewayKey   = result.GatewayKey,
-                    ClientToken  = result.ClientToken ?? string.Empty,
-                    ReturnUrl    = returnUrl,
-                    CallbackUrl  = callbackUrl
-                };
-                return View(vm);
-            }
-
-            // POST-form gateways
-            if (!string.IsNullOrWhiteSpace(result.PostFormHtml))
-                return Content(result.PostFormHtml, "text/html");
-
-            // Redirect-based gateways
-            return Redirect(result.RedirectUrl!);
+            ViewBag.Gateway = gateway;
+            ViewBag.Currency = await _payments.CurrencyAsync();
+            return View(bill);
         }
 
-        /// <summary>Return URL after gateway redirect (success/failure).</summary>
+        [HttpPost, ValidateAntiForgeryToken, ActionName("Checkout")]
+        public async Task<IActionResult> StartCheckout(int id)
+        {
+            var bill = await _billingService.GetBillByIdAsync(id);
+            if (bill == null) return NotFound();
+            try
+            {
+                var (_, next) = await _payments.StartAsync(bill, await GetGwSetting("Payment:ActiveGateway") ?? "none", "Counter", $"{Request.Scheme}://{Request.Host}");
+                return ToProvider(this, next);
+            }
+            catch (ClinicalException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+                return RedirectToAction(nameof(Details), new { id });
+            }
+        }
+
+        /// <summary>The page that hands over to the provider. A redirect would be stopped by our own rule that forms go to this site only.</summary>
+        public static IActionResult ToProvider(Controller controller, PaymentGatewayResult next)
+        {
+            var target = new Uri(next.PostUrl ?? next.RedirectUrl!);
+            if (next.PostUrl != null)
+            {
+                var policy = controller.Response.Headers.ContentSecurityPolicy.ToString();
+                controller.Response.Headers.ContentSecurityPolicy = policy.Replace("form-action 'self'", $"form-action 'self' {target.GetLeftPart(UriPartial.Authority)}");
+            }
+            return controller.View("~/Views/Billing/ToProvider.cshtml", next);
+        }
+
+        /// <summary>The browser comes back from the provider. Its word alone books nothing.</summary>
         [AcceptVerbs("GET", "POST")]
         [AllowAnonymous]
         [IgnoreAntiforgeryToken] // some providers post back; the service checks the proof of the provider
-        public async Task<IActionResult> GatewayReturn(int id, string gateway)
+        public async Task<IActionResult> GatewayReturn(int id, string? gateway, string? order)
         {
-            // A browser redirect back from the gateway is a GET with no form body; reading
-            // Request.Form there throws, so only use it when a form was actually posted.
             var form = Request.HasFormContentType ? Request.Form : FormCollection.Empty;
-            var result = await _gatewayService.HandleCallbackAsync(gateway, Request.Query, form);
-            return await FinalizeGatewayPayment(result, id);
+            var payment = await _payments.ReturnAsync(order, (gateway ?? "").ToLowerInvariant(), Request.Query, form);
+            if (payment == null) return RedirectToAction("Index", "Home");
+            if (payment.Channel == "Portal") return LocalRedirect($"/PatientPortal/Bills/Payment/{payment.Reference}");
+            TempData[payment.Status switch { PaymentOrder.Paid => "SuccessMessage", PaymentOrder.Started => "WarningMessage", _ => "ErrorMessage" }] =
+                payment.Status switch { PaymentOrder.Paid => "Payment received.", PaymentOrder.Started => "The payment is not confirmed yet. It is checked again automatically.", _ => payment.Message };
+            return RedirectToAction(nameof(Details), new { id = payment.BillId });
         }
 
-        /// <summary>Server-side IPN/webhook from gateway.</summary>
-        [HttpPost]
+        /// <summary>The provider's server reports a payment.</summary>
+        [AcceptVerbs("GET", "POST")]
         [AllowAnonymous]
         [IgnoreAntiforgeryToken]
-        public async Task<IActionResult> GatewayCallback(string gateway)
+        [RequestSizeLimit(262_144)]
+        public async Task<IActionResult> GatewayCallback(string? gateway)
         {
-            // Some gateways post JSON webhooks rather than form data.
-            var form = Request.HasFormContentType ? Request.Form : FormCollection.Empty;
-            var result = await _gatewayService.HandleCallbackAsync(gateway, Request.Query, form);
-            if (!result.Success)
-            {
-                return Ok(); // return 200 to gateway even on failure to prevent retries
-            }
-            await FinalizeGatewayPayment(result, result.BillId);
-            return Ok();
+            Request.EnableBuffering();
+            string body;
+            using (var reader = new StreamReader(Request.Body, leaveOpen: true)) body = await reader.ReadToEndAsync();
+            Request.Body.Position = 0;
+            var form = Request.HasFormContentType ? await Request.ReadFormAsync() : FormCollection.Empty;
+            return await _payments.NotifiedAsync((gateway ?? "").ToLowerInvariant(), Request.Headers, Request.Query, form, body) ? Ok() : BadRequest();
         }
 
-        private async Task<IActionResult> FinalizeGatewayPayment(PaymentGatewayCallbackResult result, int fallbackBillId)
-        {
-            var billId = result.BillId > 0 ? result.BillId : fallbackBillId;
-            if (!result.Success)
-            {
-                TempData["ErrorMessage"] = result.Error ?? "Payment failed.";
-                return RedirectToAction(nameof(Details), new { id = billId });
-            }
+        // ── Reconciliation of online payments ────────────────────────────────────
+        private const string Office = "Admin,SuperAdmin,Accountant";
 
-            // The browser and the provider's server report the same payment, often at the same moment: it is booked once.
-            await GatewayBooking.WaitAsync();
+        [HttpGet, Authorize(Roles = Office)]
+        public async Task<IActionResult> OnlinePayments(string? status, DateTime? from, DateTime? to)
+        {
+            await FillOnlineAsync(status, from, to);
+            return View(new List<StatementLine>());
+        }
+
+        private async Task FillOnlineAsync(string? status, DateTime? from, DateTime? to)
+        {
+            var (start, end) = ((from ?? DateTime.Today.AddDays(-30)).Date, (to ?? DateTime.Today).Date);
+            var orders = await _db.PaymentOrders.AsNoTracking().Include(o => o.Bill).ThenInclude(b => b.Patient).Where(o => o.StartedAt >= start && o.StartedAt < end.AddDays(1)).OrderByDescending(o => o.Id).Take(1000).ToListAsync();
+            // What needs a person is shown whatever the dates say.
+            ViewBag.Review = await _db.PaymentOrders.AsNoTracking().Include(o => o.Bill).ThenInclude(b => b.Patient).Where(o => o.Status == PaymentOrder.Review).OrderBy(o => o.Id).ToListAsync();
+            (ViewBag.All, ViewBag.Status, ViewBag.From, ViewBag.To) = (orders, status, start, end);
+            ViewBag.Orders = string.IsNullOrEmpty(status) ? orders : orders.Where(o => o.Status == status).ToList();
+        }
+
+        private async Task<IActionResult> OfficeAsync(Func<Task> work, string done)
+        {
+            try { await work(); TempData["SuccessMessage"] = done; }
+            catch (ClinicalException ex) { TempData["ErrorMessage"] = ex.Message; }
+            return RedirectToAction(nameof(OnlinePayments));
+        }
+
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Office)]
+        public Task<IActionResult> CheckPayment(int id) => OfficeAsync(async () => await _payments.CheckAsync(await _db.PaymentOrders.FirstOrDefaultAsync(o => o.Id == id) ?? throw new ClinicalException("The payment was not found.")), "The provider was asked. The list shows the result.");
+
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Office)]
+        public Task<IActionResult> DecidePayment(int id, bool book, string? reason) => OfficeAsync(() => _payments.DecideAsync(id, book, reason), book ? "The payment is on the bill." : "The refund was noted.");
+
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Office)]
+        public Task<IActionResult> RefundPayment(int id, decimal amount, string? providerReference, string? reason) => OfficeAsync(() => _payments.RecordRefundAsync(id, amount, providerReference, reason), "The refund was recorded on the bill.");
+
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Office), RequestSizeLimit(3_000_000)]
+        public async Task<IActionResult> ComparePayments(string? gateway, DateTime from, DateTime to, IFormFile? file)
+        {
+            var lines = new List<StatementLine>();
             try
             {
-                if (!await _db.Payments.IgnoreQueryFilters().AnyAsync(p => p.TransactionId == result.TransactionId && p.PaymentGateway == result.Gateway))
-                {
-                    var booked = await _db.Bills.IgnoreQueryFilters().AnyAsync(b => b.Id == billId) && await _billingService.ProcessPaymentAsync(new Payment
-                    {
-                        BillId        = billId,
-                        Amount        = result.Amount,
-                        PaymentMethod = "Online",
-                        TransactionId = result.TransactionId,
-                        PaymentGateway = result.Gateway,
-                        Status        = "Completed",
-                        Notes         = $"Online payment via {result.Gateway}",
-                        PaymentDate   = DateTime.Now,
-                        ProcessedBy   = User?.Identity?.Name ?? "Gateway"
-                    });
-                    if (!booked)
-                    {
-                        TempData["ErrorMessage"] = "The payment was received but could not be recorded on the bill. Record it by hand.";
-                        return RedirectToAction(nameof(Details), new { id = billId });
-                    }
-                }
+                if (file == null || file.Length == 0) throw new ClinicalException("Choose the file of the provider.");
+                using var reader = new StreamReader(file.OpenReadStream());
+                lines = await _payments.CompareAsync((gateway ?? "").ToLowerInvariant(), from, to, await reader.ReadToEndAsync());
             }
-            finally
-            {
-                GatewayBooking.Release();
-            }
-            TempData["SuccessMessage"] = "Payment received successfully.";
-            return RedirectToAction(nameof(Details), new { id = billId });
+            catch (ClinicalException ex) { ModelState.AddModelError("", ex.Message); }
+            await FillOnlineAsync(null, from, to);
+            return View(nameof(OnlinePayments), lines);
         }
 
         private async Task<string?> GetGwSetting(string key)

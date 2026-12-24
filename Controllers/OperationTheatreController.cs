@@ -1,3 +1,4 @@
+using MedyxHMS.Extensions;
 using System.Globalization;
 using System.Security.Claims;
 using MedyxHMS.Data;
@@ -516,7 +517,7 @@ namespace MedyxHMS.Controllers
 
         private async Task LoadFormAsync(OTBookingInput? input = null)
         {
-            ViewBag.Patients = await _patientService.GetAllPatientsAsync();
+            ViewBag.Patients = await HttpContext.PatientChoicesAsync();
             ViewBag.Doctors = await _context.Doctors.AsNoTracking().Where(d => d.IsActive || (input != null && d.Id == input.SurgeonDoctorId))
                 .OrderBy(d => d.FirstName).ThenBy(d => d.LastName).ToListAsync();
             ViewBag.Theatres = await _context.OperationTheatres.AsNoTracking().Where(t => t.IsActive || (input != null && t.Id == input.OperationTheatreId))

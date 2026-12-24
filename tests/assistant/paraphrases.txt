@@ -1,0 +1,143 @@
+How do I sign out?|leave the program safely|end my session
+How do I set up two-step sign-in (MFA)?|turn on the authenticator app for my account|extra code when logging in
+How do I change my profile or picture?|upload a new photo of me|my phone number in my own account is wrong
+How do I change the colours of the pages?|dark mode|switch to another theme
+How do I switch to another hospital?|I work at two branches, how do I change between them|change the active facility
+Where do I see my notifications?|where are my unread alerts and notices|what does the bell show
+How do I register a patient?|a new person is at the desk and was never here before|create a patient file
+How do I find a patient?|look up someone by phone number|search for a patient by name
+How do I change a patient's details?|the patient moved, new address|correct a wrong date of birth of a patient
+How do I add a patient's insurance?|enter the policy number of a patient|patient has a new health insurer
+How do I add a document to a patient's record?|upload a scanned letter for a patient|attach a PDF to the patient file
+How do I record a birth or a death?|a baby was born|issue a death certificate
+How do I book an appointment?|patient wants to see the cardiologist next Tuesday|make a booking for a patient
+How do I reschedule or cancel an appointment?|patient called, cannot come tomorrow|move a booking to another day
+How do I see the appointments of a day?|who is coming today|today's schedule of a doctor
+How do I print an appointment slip?|give the patient a paper with the appointment time|print the booking confirmation
+How do I record an outpatient (OPD) visit?|document an outpatient consultation|new OPD entry
+How do I refer a patient to another doctor or hospital?|send the patient to a specialist elsewhere|write a referral letter
+How do I hold an online consultation (telemedicine)?|plan a video call with a patient|start a remote consultation
+Why does my camera or microphone not work in the video room?|the patient cannot hear me in the video call|no picture during the video consultation
+How do I admit a patient?|patient must stay overnight|put a patient on the ward
+How do I discharge a patient?|patient goes home today|finish an inpatient stay
+Where do I find a discharge report?|reprint the discharge summary|open an old discharge letter
+How do I see which beds are free?|is there an empty bed in ICU|bed occupancy overview
+How do I move a patient to another bed?|transfer to a different ward|change the room of an inpatient
+How do I reserve a bed?|keep a bed for tomorrow's admission|hold a bed for a patient
+How do I add beds or wards?|we opened a new ward|create additional beds
+A bed stays on Cleaning. How do I free it?|the bed was cleaned but cannot be used|mark bed as clean
+How do I register an emergency patient?|unconscious patient arrives by ambulance|new casualty patient without a name
+How do I triage an emergency patient?|set the urgency of an emergency case|reassess triage level
+How do I admit, discharge or transfer an emergency patient?|emergency patient needs to go to a ward|close an emergency case
+How do I assign a nurse to a patient?|who looks after which patient this shift|give a patient to another nurse
+How do I record vital signs?|enter blood pressure and temperature|chart pulse and oxygen saturation
+How do I add and finish nursing tasks?|remind me to change the dressing at 4 pm|tick off a nursing task
+How do I record fluid balance?|enter intake and output|how much did the patient drink and urinate
+How do I write a care plan?|set nursing goals for a patient|plan the nursing care
+How do I hand over my patients at the end of the shift?|shift change report|SBAR handover
+How do I record a wound or another assessment?|document a pressure ulcer|falls risk score
+How do I record that a medicine was given?|sign for a dose|patient refused the tablet, where do I note that
+How do I open a patient's chart?|see the whole clinical picture of a patient|electronic health record of a patient
+How do I record an allergy?|patient reacts to penicillin|add an intolerance
+How do I verify an allergy?|confirm that the penicillin allergy is real|the allergy turned out to be wrong
+How do I record a diagnosis or problem?|add diabetes to the problem list|enter an ICD code
+How do I write a clinical note?|document my ward round|progress note
+How do I order a lab test, an X-ray, a medicine or a procedure?|new order for my inpatient|prescribe for an inpatient
+How do I authorise or cancel an order?|stop an order|co-sign the order of a junior
+How do I review laboratory and imaging results?|which results have I not looked at yet|acknowledge a critical result
+What are clinical alerts?|a warning popped up when I ordered|override an allergy warning
+Why is a patient's chart closed to me?|chart says it is confidential|break the glass
+How do I make a chart confidential?|hide the record of a VIP|restrict who can read a patient file
+How do I check pharmacy stock?|how many paracetamol do we have|which medicines are running low
+How do I add a medicine or change its stock?|new drug in the pharmacy list|correct the quantity of a drug
+How do I create a prescription?|write a script for tablets|prescribe antibiotics to an outpatient
+How do I check a medicine order as a pharmacist?|verify a medication order|pharmacist approval of inpatient medicines
+How do I request a lab test?|order a blood count|send blood for testing
+How do I collect and receive a sample?|label the tube|specimen arrived in the lab
+How do I enter a lab result?|type in the haemoglobin value|fill in test values
+How do I sign off a lab result?|release a report to the doctor|pathologist approval of results
+How do I add a lab test to the catalogue?|we offer a new test|change the reference range of a test
+How do I record laboratory quality control?|enter control values|Levey-Jennings
+How do I connect a laboratory analyser?|link our blood count machine|HL7 connection to the lab machine
+An analyser result did not arrive. What can I do?|the machine measured but nothing is in the system|unknown sample number from the analyser
+How do I order an X-ray or scan?|request a CT of the head|chest radiograph for a patient
+How do I plan an imaging examination and write the report?|dictate a radiology report|schedule an MRI slot
+How do I see the images of an examination (PACS)?|look at the CT pictures|open the DICOM viewer
+How do I book an operation?|schedule a surgery|reserve the theatre for an appendectomy
+How do I reschedule or cancel an operation?|surgery is postponed|surgeon is ill, move the operation
+How do I complete the surgical safety checklist and theatre records?|WHO checklist before incision|count of swabs and instruments
+How do I issue blood?|patient needs two units of red cells|hand out a blood bag
+How do I update the blood stock?|new blood donations arrived|how many O negative bags are left
+How do I send an ambulance?|pick up a patient at home|dispatch a vehicle
+How do I create an invoice?|charge a patient for a consultation|write a bill
+How do I take a payment?|patient pays in cash|receive money for a bill
+How do I print a receipt or invoice?|patient wants proof of payment|bill as PDF
+Where can I see unpaid bills?|who still owes us money|list of outstanding invoices
+How do I make an insurance claim?|the insurer should pay for this patient|new claim for a bill
+How do I follow up an insurance claim?|what happened to the claim|the insurer rejected it, what now
+How does a patient pay online at the desk?|send the patient to the card payment page|card payment did not show up on the bill
+How do I record a refund of an online payment?|patient was charged twice by card, give it back|money back for an internet payment
+How do I compare online payments with the provider's statement?|check the Stripe export against our books|monthly reconciliation of card payments
+How do I send claims to an insurer as a file?|export many claims at once|make a CSV for the insurance company
+How do I read the answer file of an insurer?|load the remittance file|insurer sent back a list of paid claims
+Where is the financial report?|income this month|revenue overview
+How do I check the stock of supplies?|do we still have gloves|how many syringes are left
+How do I add stock or a new item?|delivery of bandages arrived|add a product to the store
+How do I record supplies used on a ward?|I took ten gloves from the store|book out consumables
+How do I ask for supplies to be bought?|we need more masks, request purchase|purchase requisition
+How do I create a purchase order?|order goods from a supplier|send a PO
+How do I enter and pay a vendor's bill?|supplier sent an invoice|pay the supplier
+How do I see which items expire soon?|products near their expiry date|short-dated stock
+How do I move stock to another hospital?|send supplies to our other branch|inter-branch stock transfer
+How do I add a vendor?|new supplier|register a company we buy from
+How do I add a doctor or another staff member?|new nurse starts on Monday|hire a new physician
+How do I change or deactivate a staff member?|an employee left us|update the department of a colleague
+How do I reset another user's password?|a colleague forgot the password|unlock a user account
+How do I approve a new account?|someone asked for a login and is waiting|pending sign-up requests
+How do I make a staff roster?|plan the night shifts|weekly duty plan
+When do I work? Where are my shifts?|am I on duty on Friday|my working hours next week
+How do I record attendance?|clock in|mark who was present today
+How do I ask for leave?|I want to go on holiday|sick day request
+How do I generate payroll?|pay the salaries of this month|calculate wages
+How do I change a user's permissions?|give a clerk access to billing|user should not see payroll any more
+How do I turn a module on or off?|we do not use the blood bank, hide it|enable telemedicine for our hospital
+How do I change the hospital settings?|our logo and address are wrong|change the currency
+How do I make a backup?|save a copy of the database|protect us against data loss
+How do I make two-step sign-in compulsory for all staff?|force MFA for everyone|all users must use an authenticator
+How do I answer a privacy request or record a data breach?|patient wants all the data we hold|an e-mail with records went to the wrong person
+How do I see who changed what (audit log)?|who deleted this record|trace user actions
+How do I set up receipt and label printers?|label printer does not have the right size|configure the thermal printer
+What happens when the licence expires?|our license ends next week|renew the subscription of the software
+How do I change the public website?|put news on our homepage|edit the web page of the hospital
+How do I report an incident?|a patient fell out of bed|near miss with a medicine
+How do I report an infection?|patient has MRSA|hospital-acquired infection
+How do I manage policies, audits, training and equipment?|upload a new hygiene policy|maintenance of medical devices
+How do I open a case in a specialist service?|start a dialysis case|new maternity patient record
+How do I run a report?|statistics of the last quarter|number of patients per month
+How do I make my own report?|choose the columns of a report myself|custom report
+How do I send a message to a colleague?|write to the ward nurse inside the program|internal mail
+How do I print certificates and ID cards?|staff badge|fitness certificate for a patient
+How do I record visitors, complaints or post?|a relative complains about the food|log a visitor
+How do I get a report automatically every week or month?|e-mail me the report every Monday|schedule a report
+How do I add a clinical alert rule?|warn doctors when two drugs are combined|set a limit that triggers a warning
+Why is there no interaction alert for two medicines?|the system did not warn about warfarin and aspirin|should there not be a warning for this combination
+How do I import a medicine reference?|load the drug database we bought|new edition of the formulary data
+How do I set up the image archive (PACS)?|enter the address of our DICOM server|connect the X-ray archive
+How do I give another program access with FHIR?|a research app wants to read our data|API key for an outside system
+How do I set up video consultations?|TURN server settings|how early can people enter the video room
+I was signed out suddenly. Why?|the program threw me out|session expired
+I cannot find a record that I know exists.|the patient is gone from the list|bill does not show up
+The page says "Too many requests". What does that mean?|error 429|too many clicks, now blocked
+#Patient
+How do I book an appointment in the patient portal?|I want to see a doctor|make a booking for myself
+How do I cancel or move my appointment?|I cannot come tomorrow|change my appointment to next week
+Where are my test results?|did my blood test come back|show my x-ray report
+How do I pay my bill?|pay what I owe|settle my invoice with a card
+Where do I see if my online payment arrived?|I paid but the bill is still open|was my card charged twice
+How do I join my video visit?|enter the online appointment|how do I talk to the doctor by video
+How do I choose which messages I get?|stop the e-mails|turn off reminders
+How do I keep my account safe?|someone knows my login|add a second factor for my portal
+How do I get a copy of my information or ask for a correction?|my record contains a mistake|I want all my data
+How do I send a document to the hospital?|upload my insurance card|send a letter from my GP
+#Unknown
+|what is the weather in Sydney|who won the cricket match|write me a poem about hospitals|how do I cook rice|what is the capital of France|how do I repair my car|which stock should I buy|translate this book into German|how many planets are there|install Windows on my laptop

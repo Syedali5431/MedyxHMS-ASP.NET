@@ -1,7 +1,7 @@
 // Operations and specialist modules: laboratory to result review, imaging, theatre, beds, roster, purchasing, claims,
 // infection control and specialist cases. Needs the patient created by clinical.js.
 const fs = require('fs'), path = require('path');
-const { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, sql } = require('./common');
+const { base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, sql, ruleInForce } = require('./common');
 const stamp = Date.now().toString().slice(-6);
 const day = n => local(new Date(Date.now() + n * 864e5)).slice(0, 10);
 const { patientId } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results', 'journey.json')));
@@ -42,11 +42,9 @@ const { patientId } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results',
     await lab.setInputFiles('input[name=file]', { name: 'a.csv', mimeType: 'text/csv', buffer: Buffer.from(`accession,value,comment\n${accession},987,Synthetic\nL0000000000,1,none`) }); await send(lab, 'Import', {});
     const t = await lab.locator('main').innerText(); has(t, '1 imported, 1 not imported');
   });
-  const ruleRow = p => p.locator('tr', { hasText: 'Lab limit ' + stamp });
-  await attempt('a critical limit is entered by one doctor and validated by another', async () => {
-    await visit(doctor, '/DecisionSupport/Rules'); await doctor.selectOption('#rtp', 'Critical laboratory limit');
-    await send(doctor, 'AddRule', { Name: 'Lab limit ' + stamp, Severity: 'Critical', LabTestId: testId, HighLimit: 900, Message: 'Synthetic', SourceReference: 'Automated test, not clinical' });
-    await visit(doctor2, '/DecisionSupport/Rules'); await Promise.all([doctor2.waitForNavigation(), ruleRow(doctor2).locator('button').click()]); has(await message(doctor2), 'in force');
+  let limitUrl;
+  await attempt('a critical limit is entered by one doctor and approved by another', async () => {
+    limitUrl = await ruleInForce(doctor, doctor2, 'Critical laboratory limit', { Name: 'Lab limit ' + stamp, Severity: 'Critical', LabTestId: testId, HighLimit: 900, Message: 'Synthetic', SourceReference: 'Automated test, not clinical' }, [[{ value: 901 }, true], [{ value: 900 }, false]]);
   });
   await attempt('laboratory completes the result', async () => { await visit(lab, '/Lab/EditResult/' + resultId); await send(lab, 'main', { Status: 'Completed' }, 'button[type=submit]'); await visit(lab, '/Lab/ResultDetails/' + resultId); has(await lab.locator('main').innerText(), 'Completed'); });
   await attempt('the critical result reaches the doctor and cannot be closed without an action', async () => {
@@ -55,7 +53,7 @@ const { patientId } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results',
   });
   await attempt('a nurse cannot sign off a result', async () => { await visit(nurse, `/Results?patientId=${patientId}`); return await nurse.locator('form[action*="Acknowledge"]').count() === 0; });
   await attempt('doctor reviews the result', async () => has(await send(doctor, 'Acknowledge', { actionTaken: 'Synthetic action' }), 'Result reviewed'));
-  await attempt('the limit is switched off again', async () => { await visit(doctor2, '/DecisionSupport/Rules'); await Promise.all([doctor2.waitForNavigation(), ruleRow(doctor2).locator('button').click()]); has(await message(doctor2), 'switched off'); });
+  await attempt('the limit is switched off again', async () => { await visit(doctor2, limitUrl); has(await send(doctor2, 'SwitchRule', { reason: 'Test finished' }), 'switched off'); });
 
   // ── Imaging ──
   let study;
@@ -90,7 +88,7 @@ const { patientId } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results',
   await attempt('theatre record: team and checklist', async () => {
     // Its own operation, because older ones can be finished or belong to a restricted chart.
     await visit(admin, '/OperationTheatre/Create'); const sel = admin.locator('select[name=PatientId]'); if (await sel.count()) await sel.selectOption(String(patientId));
-    await send(admin, 'main', { ProcedureName: 'Synthetic procedure ' + stamp, SurgeonDoctorId: { index: 1 }, OperationTheatreId: { index: 1 }, ScheduledDate: local(new Date(Date.now() + 864e5 * (3 + Number(stamp.slice(-3)) % 300))).slice(0, 11) + '10:00' });
+    await send(admin, 'main', { ProcedureName: 'Synthetic procedure ' + stamp, SurgeonDoctorId: { index: 1 }, OperationTheatreId: { index: 1 }, ScheduledDate: local(new Date(Date.now() + 864e5 * (3 + Number(stamp.slice(-3)) % 300))).slice(0, 11) + ['08:00', '10:00', '12:30', '14:30', '16:30'][Number(stamp.slice(-4, -3)) % 5] });
     const operation = sql(`SELECT Id FROM OTSchedules WHERE ProcedureName='Synthetic procedure ${stamp}'`).trim(); if (!operation) throw new Error('not booked: ' + await message(admin));
     await visit(doctor, '/TheatreRecords/Operation/' + operation);
     if (doctor.url().includes('EmergencyAccess')) throw new Error('restricted chart');
@@ -100,6 +98,7 @@ const { patientId } = JSON.parse(fs.readFileSync(path.join(__dirname, 'results',
 
   // ── Roster ──
   await attempt('roster: a shift is planned, an overlap is left out', async () => {
+    sql("DELETE FROM RosterEntries WHERE ShiftDate > DATEADD(day, 30, GETDATE())"); // shifts planned by earlier runs
     await visit(admin, '/Roster'); const fields = { staffId: { index: 2 }, shiftId: { index: 0 }, from: day(40 + Number(stamp.slice(-2))), to: day(40 + Number(stamp.slice(-2))) };
     const first = await send(admin, '/Roster/Plan', fields), second = await send(admin, '/Roster/Plan', fields);
     if (!/planned\./.test(first)) throw new Error(first); has(second, 'Not planned');

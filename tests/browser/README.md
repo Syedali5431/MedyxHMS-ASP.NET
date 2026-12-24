@@ -1,6 +1,6 @@
 # Browser tests
 
-They open the running program in Chrome, sign in as each role and work like a person. They **create records**: run them only against a copy of the database. `common.js` refuses other computers and port 5000.
+They open the running program in Chrome or Edge, sign in as each role and work like a person. They **create records**: run them only against a copy of the database. `common.js` refuses other computers and port 5000.
 
 ## Once
 
@@ -20,10 +20,28 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 |---|---|
 | `clinical.js` | Registration to the ward: emergency, chart, orders, alerts, medicine round, handover. Creates the patient the others use |
 | `operations.js` | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, specialist cases, and the discharge of that patient. Run `clinical.js` before it |
+| `medication-safety.js` | Reference data, allergy verification, two people recording the same dose at once. Run `clinical.js` before it |
+| `fhir.js` | The FHIR interface over HTTP. Run `clinical.js` before it |
+| `diagnostics.js` | A simulated analyser (HL7 over the network) and a simulated PACS |
+| `telemedicine.js` | A video call between two browsers with an artificial camera |
+| `sign-in-together.js` | Ten people sign in at the same moment, one person on four devices. Run it alone: it is heavy |
 | `pages.js` | Every page of every role opens without errors |
 | `security.js` | Closed pages, other people's records, files, uploads, forged forms and payments, lockout |
 | `attack.js` | Tries to break in: every page without an account and as a patient, SQL, scripts in names, guessed codes, copied cookies, forged fields and pictures |
-| `everything.js` | Opens every page a role can reach, presses every button and sends every form once. `ROLES=doctor` for one role, `PAGES=700` for the limit. Changes many records of the copy |
+| `roles.js` | Asks for every page and every saving action of the program as eleven roles and as a visitor, and compares the answer with the roles in the code. Needs `results/inventory.json` (below). Run it alone |
+| `workflows.js` | Registration to payment, double payment, audit trail, a complete operation |
+| `records.js` | Pages of single records, exports, all 44 reports as PDF, sign-up to first work |
+| `permissions.js` | An account that is switched off, or loses a right, is stopped at once. Run it alone |
+| `sso.js` | Single sign-on with a simulated identity provider |
+| `backups.js` | Schedule, retention, failure and a real restore under a new name |
+| `mobile-api.js` | The interface of the mobile app, compared with the database |
+| `../mobile/android.js` | The built app on an emulated phone (`adb` and a started emulator needed) |
+| `triage-scale.js` | Draft, approval by a second doctor, way back |
+| `languages.js` | Offer, choice, right to left, approval of clinical words |
+| `figures.js` | Totals of money reports, salaries and bills against the database |
+| `payments.js`, `claims.js` | See the end of this page |
+| `keyboard.js`, `accessibility.js`, `performance.js` | Use without a mouse; axe-core on every page; speed with the large copy |
+| `everything.js` | Opens every page a role can reach, presses every button and sends every form once. `ROLES=doctor` for one role, `PAGES=700` for the limit, `AXE=1` checks each page with axe-core too. Changes many records of the copy |
 | `portal.js` | Patient portal |
 | `reports.js` | Scheduled reports and their archive |
 | `superadmin.js` | Pages of the SuperAdmin |
@@ -39,5 +57,14 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `screenshots.js` | `docs/screenshots` and `guides/access.json` (menu per role) |
 | `guides/build.js` | `docs/user-guides` |
 | `guides/reference.js` | Function list, menu and page directory |
+| `guides/traceability.js` | `docs/reference/TRACEABILITY_MATRIX.md`; stops when a named file, table or test does not exist |
+| `translation-coverage.js` | A list of texts that are still English |
+| `matrices.js` | The four reports in `docs/testing` from `results/`. Notes written by people are in `docs/testing/regression-notes.md` |
+
+The list of all addresses: `MEDYX_INVENTORY=<path>/results/inventory.json dotnet test tests/MedyxHMS.BedManagement.Tests --filter PageInventoryTests`.
 
 After changing a page run the four tools in this order. Restart the program after `build-help-index.js`.
+
+## Payments and claims
+
+`payments.js` starts a simulated provider on port 5699. Start the test copy with `Payments__Simulator=http://127.0.0.1:5699` (Development only). It changes the payment settings and puts them back. `claims.js` needs nothing extra.

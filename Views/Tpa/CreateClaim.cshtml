@@ -11,7 +11,7 @@
                 @Html.AntiForgeryToken()
                 <div asp-validation-summary="All" class="text-danger mb-3"></div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">TPA Provider <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold" asp-for="TpaProviderId">TPA Provider <span class="text-danger">*</span></label>
                     <select asp-for="TpaProviderId" class="form-select">
                         <option value="">-- Select provider --</option>
                         @foreach (var p in (IEnumerable<MedyxHMS.Models.TpaProvider>)ViewBag.Providers)
@@ -22,8 +22,8 @@
                     <span asp-validation-for="TpaProviderId" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Patient <span class="text-danger">*</span></label>
-                    <select asp-for="PatientId" class="form-select">
+                    <label class="form-label fw-semibold" asp-for="PatientId">Patient <span class="text-danger">*</span></label>
+                    <select data-patient-list asp-for="PatientId" class="form-select">
                         <option value="">-- Select patient --</option>
                         @foreach (var p in (IEnumerable<MedyxHMS.Models.Patient>)ViewBag.Patients)
                         {
@@ -34,17 +34,17 @@
                 </div>
                 <div class="row g-3 mb-3">
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Claim Date</label>
+                        <label class="form-label fw-semibold" asp-for="ClaimDate">Claim Date</label>
                         <input asp-for="ClaimDate" type="date" class="form-control" />
                     </div>
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Claimed Amount <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold" asp-for="ClaimedAmount">Claimed Amount <span class="text-danger">*</span></label>
                         <input asp-for="ClaimedAmount" type="number" step="0.01" class="form-control" />
                         <span asp-validation-for="ClaimedAmount" class="text-danger small"></span>
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Bill</label>
+                    <label class="form-label fw-semibold" asp-for="BillId">Bill</label>
                     <select asp-for="BillId" class="form-select">
                         <option value="">-- Optional bill link --</option>
                         @foreach (var bill in (IEnumerable<MedyxHMS.Models.Bill>)ViewBag.Bills)
@@ -54,16 +54,7 @@
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Initial Status</label>
-                    <select asp-for="Status" class="form-select">
-                        <option value="Pending">Pending</option>
-                        <option value="Approved">Approved</option>
-                        <option value="Rejected">Rejected</option>
-                        <option value="Settled">Settled</option>
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Remarks</label>
+                    <label class="form-label fw-semibold" asp-for="Remarks">Remarks</label>
                     <textarea asp-for="Remarks" class="form-control" rows="2"></textarea>
                 </div>
                 <div class="d-flex gap-2">

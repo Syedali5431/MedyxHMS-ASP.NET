@@ -40,35 +40,19 @@ namespace MedyxHMS.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(int page = 1, int pageSize = 10, int? patientId = null, string? search = null, DateTime? from = null, DateTime? to = null)
         {
-            var prescriptions = await _prescriptionService.GetAllPrescriptionsAsync();
-
-            if (patientId.HasValue)
-            {
-                prescriptions = prescriptions.Where(p => p.PharmacyBill.PatientId == patientId.Value).ToList();
-            }
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                prescriptions = prescriptions.Where(p =>
-                    (p.Medicine?.Name != null && p.Medicine.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                    (p.PharmacyBill?.Patient?.FirstName != null && p.PharmacyBill.Patient.FirstName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                    (p.PharmacyBill?.Patient?.LastName != null && p.PharmacyBill.Patient.LastName.Contains(search, StringComparison.OrdinalIgnoreCase))).ToList();
-            }
-            if (from.HasValue)
-                prescriptions = prescriptions.Where(p => p.CreatedDate >= from.Value).ToList();
-            if (to.HasValue)
-                prescriptions = prescriptions.Where(p => p.CreatedDate <= to.Value.AddDays(1).AddTicks(-1)).ToList();
-
-            var prescriptionList = prescriptions
-                .OrderByDescending(p => p.CreatedDate)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
+            var prescriptions = _context.Prescriptions.AsNoTracking().Include(p => p.Medicine).Include(p => p.PharmacyBill).AsQueryable();
+            if (patientId.HasValue) prescriptions = prescriptions.Where(p => p.PharmacyBill.PatientId == patientId.Value);
+            foreach (var word in (search ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(5))
+                prescriptions = prescriptions.Where(p => p.Medicine.Name.Contains(word) || p.PharmacyBill.Patient.FirstName.Contains(word) || p.PharmacyBill.Patient.LastName.Contains(word));
+            if (from.HasValue) prescriptions = prescriptions.Where(p => p.CreatedDate >= from.Value.Date);
+            if (to.HasValue) prescriptions = prescriptions.Where(p => p.CreatedDate < to.Value.Date.AddDays(1));
+            var (prescriptionList, info) = await prescriptions.OrderByDescending(p => p.CreatedDate).ThenByDescending(p => p.Id).PageAsync(page, pageSize);
 
             var viewModel = new PrescriptionListViewModel
             {
-                CurrentPage = page,
-                PageSize = pageSize,
-                TotalRecords = prescriptions.Count(),
+                CurrentPage = info.Page,
+                PageSize = info.Size,
+                TotalRecords = info.Total,
                 PatientId = patientId,
                 Search = search,
                 FromDate = from,
@@ -321,7 +305,7 @@ namespace MedyxHMS.Controllers
         }
 
         private async Task<List<Patient>> GetPatientOptionsAsync() =>
-            await _context.Patients.AsNoTracking().Where(p => p.IsActive).OrderBy(p => p.FirstName).ThenBy(p => p.LastName).ToListAsync();
+            await HttpContext.PatientChoicesAsync();
 
         // Delete prescription
         [HttpPost]

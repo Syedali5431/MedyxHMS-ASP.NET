@@ -38,7 +38,7 @@
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="preview-tab" data-bs-toggle="tab"
                         data-bs-target="#previewPane" type="button" role="tab"
-                        onclick="renderPreview()">
+                        data-call="renderPreview">
                     <i class="bi bi-eye"></i> Preview
                 </button>
             </li>
@@ -96,8 +96,8 @@
                             <div class="card-body">
                                 <div class="row g-3">
                                     <div class="col-sm-6">
-                                        <label asp-for="ColorScheme" class="form-label">Color Scheme</label>
-                                        <select asp-for="ColorScheme" class="form-select" id="colorSchemeSelect" onchange="applyStylePreview()">
+                                        <label for="colorSchemeSelect" asp-for="ColorScheme" class="form-label">Color Scheme</label>
+                                        <select asp-for="ColorScheme" class="form-select" id="colorSchemeSelect" data-call="applyStylePreview" data-on="change">
                                             <option value="default">Default</option>
                                             <option value="professional">Professional (Blue)</option>
                                             <option value="colorful">Colorful</option>
@@ -112,7 +112,7 @@
                                     </div>
                                     <div class="col-sm-6">
                                         <label asp-for="HeaderFont" class="form-label">Header Font</label>
-                                        <select asp-for="HeaderFont" class="form-select" onchange="applyStylePreview()">
+                                        <select asp-for="HeaderFont" class="form-select" data-call="applyStylePreview" data-on="change">
                                             <option value="Arial">Arial</option>
                                             <option value="Helvetica">Helvetica</option>
                                             <option value="Georgia">Georgia</option>
@@ -122,7 +122,7 @@
                                     </div>
                                     <div class="col-sm-6">
                                         <label asp-for="BodyFont" class="form-label">Body Font</label>
-                                        <select asp-for="BodyFont" class="form-select" onchange="applyStylePreview()">
+                                        <select asp-for="BodyFont" class="form-select" data-call="applyStylePreview" data-on="change">
                                             <option value="Arial">Arial</option>
                                             <option value="Helvetica">Helvetica</option>
                                             <option value="Georgia">Georgia</option>
@@ -134,11 +134,11 @@
                                     <div class="col-12">
                                         <div class="form-check form-switch">
                                             <input class="form-check-input" type="checkbox" asp-for="ShowGridLines" id="showGridLines" />
-                                            <label class="form-check-label" asp-for="ShowGridLines">Show grid lines</label>
+                                            <label class="form-check-label" for="showGridLines" asp-for="ShowGridLines">Show grid lines</label>
                                         </div>
                                         <div class="form-check form-switch mt-1">
                                             <input class="form-check-input" type="checkbox" asp-for="ShowAlternatingRows" id="showAltRows" />
-                                            <label class="form-check-label" asp-for="ShowAlternatingRows">Alternating row colors</label>
+                                            <label class="form-check-label" for="showAltRows" asp-for="ShowAlternatingRows">Alternating row colors</label>
                                         </div>
                                         <div class="form-check form-switch mt-1">
                                             <input class="form-check-input" type="checkbox" asp-for="ShowTotals" />
@@ -159,7 +159,7 @@
                         <div class="card shadow-sm">
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <span class="fw-semibold">Field Builder</span>
-                                <button type="button" class="btn btn-sm btn-success" onclick="addField()">
+                                <button type="button" class="btn btn-sm btn-success" data-call="addField">
                                     <i class="bi bi-plus-circle"></i> Add Field
                                 </button>
                             </div>
@@ -193,12 +193,12 @@
                 </div><!-- /row -->
 
                 <div class="d-flex gap-2 mt-3">
-                    <button type="submit" class="btn btn-primary" onclick="serializeFields()">
+                    <button type="submit" class="btn btn-primary" data-call="serializeFields">
                         <i class="bi bi-save"></i> Save Report
                     </button>
                     <a asp-action="ReportManagement" class="btn btn-outline-secondary">Cancel</a>
                     <button type="button" class="btn btn-outline-info ms-auto"
-                            onclick="document.getElementById('preview-tab').click();">
+                            data-do="click" data-target="#preview-tab">
                         <i class="bi bi-eye"></i> Preview
                     </button>
                 </div>
@@ -217,10 +217,10 @@
                 </div>
                 <div class="d-flex gap-2 mt-3">
                     <button type="button" class="btn btn-outline-secondary"
-                            onclick="document.getElementById('editor-tab').click()">
+                            data-do="click" data-target="#editor-tab">
                         <i class="bi bi-pencil-square"></i> Back to Editor
                     </button>
-                    <button type="submit" class="btn btn-primary" onclick="serializeFields()">
+                    <button type="submit" class="btn btn-primary" data-call="serializeFields">
                         <i class="bi bi-save"></i> Save Report
                     </button>
                 </div>
@@ -297,30 +297,30 @@
             tbody.innerHTML = fields.map((f, i) => `
                 <tr>
                     <td class="text-muted small">${i + 1}</td>
-                    <td><input id="fn_${f.id}" class="form-control form-control-sm" value="${escHtml(f.fieldName)}" placeholder="Display Name" /></td>
-                    <td><input id="cn_${f.id}" class="form-control form-control-sm" value="${escHtml(f.columnName)}" placeholder="db_column or key" /></td>
+                    <td><input aria-label="Display Name" id="fn_${f.id}" class="form-control form-control-sm" value="${escHtml(f.fieldName)}" placeholder="Display Name" /></td>
+                    <td><input aria-label="db_column or key" id="cn_${f.id}" class="form-control form-control-sm" value="${escHtml(f.columnName)}" placeholder="db_column or key" /></td>
                     <td>
-                        <select id="dt_${f.id}" class="form-select form-select-sm">
+                        <select aria-label="Data type" id="dt_${f.id}" class="form-select form-select-sm">
                             ${['string','int','decimal','datetime'].map(t => `<option value="${t}" ${f.dataType === t ? 'selected' : ''}>${t}</option>`).join('')}
                         </select>
                     </td>
                     <td>
-                        <select id="al_${f.id}" class="form-select form-select-sm">
+                        <select aria-label="Alignment" id="al_${f.id}" class="form-select form-select-sm">
                             ${['left','center','right'].map(a => `<option value="${a}" ${f.alignment === a ? 'selected' : ''}>${a}</option>`).join('')}
                         </select>
                     </td>
                     <td class="text-center">
-                        <input type="checkbox" id="si_${f.id}" class="form-check-input" ${f.isSortable ? 'checked' : ''} />
+                        <input type="checkbox" aria-label="Can be sorted" id="si_${f.id}" class="form-check-input" ${f.isSortable ? 'checked' : ''} />
                     </td>
                     <td class="text-center">
-                        <input type="checkbox" id="sv_${f.id}" class="form-check-input" ${f.isVisible ? 'checked' : ''} />
+                        <input type="checkbox" aria-label="Visible" id="sv_${f.id}" class="form-check-input" ${f.isVisible ? 'checked' : ''} />
                     </td>
-                    <td><input id="so_${f.id}" type="number" class="form-control form-control-sm" value="${f.sortOrder}" min="1" style="width:60px" /></td>
+                    <td><input aria-label="Order" id="so_${f.id}" type="number" class="form-control form-control-sm" value="${f.sortOrder}" min="1" style="width:60px" /></td>
                     <td>
                         <div class="btn-group btn-group-sm">
-                            <button type="button" class="btn btn-outline-secondary py-0 px-1" title="Move up" onclick="collectFieldValues(); moveField(${f.id}, -1)">▲</button>
-                            <button type="button" class="btn btn-outline-secondary py-0 px-1" title="Move down" onclick="collectFieldValues(); moveField(${f.id}, 1)">▼</button>
-                            <button type="button" class="btn btn-outline-danger py-0 px-1" title="Remove" onclick="removeField(${f.id})">✕</button>
+                            <button type="button" class="btn btn-outline-secondary py-0 px-2" title="Move up" data-call="collectFieldValues moveField" data-args="${f.id}|-1">▲</button>
+                            <button type="button" class="btn btn-outline-secondary py-0 px-2" title="Move down" data-call="collectFieldValues moveField" data-args="${f.id}|1">▼</button>
+                            <button type="button" class="btn btn-outline-danger py-0 px-2" title="Remove" data-call="removeField" data-args="${f.id}">✕</button>
                         </div>
                     </td>
                 </tr>`).join('');

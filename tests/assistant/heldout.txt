@@ -1,0 +1,181 @@
+#Admin
+How do I register a patient?|simple|where do I put in somebody who comes to us for the first time
+How do I register a patient?|informal|got a walk in at reception, never been here, whats next
+How do I register a patient?|misspelled|how to regster a pateint
+How do I find a patient?|simple|I only know the surname, how can I get to the person's file
+How do I change a patient's details?|informal|mrs got married and has a different last name now
+How do I change a patient's details?|misspelled|chnage the adress of a pacient
+How do I add a patient's insurance?|simple|where does the health fund number go
+How do I add a document to a patient's record?|informal|patient brought papers from another clinic, want them in the file
+How do I record a birth or a death?|simple|register a newborn
+How do I record a birth or a death?|informal|patient passed away last night, what do i fill in
+How do I book an appointment?|simple|give someone a time slot with a doctor
+How do I book an appointment?|misspelled|bok apointment for tomorow
+How do I reschedule or cancel an appointment?|informal|she phoned in sick for her visit, take it off the schedule
+How do I see the appointments of a day?|navigation|where is the calendar with today's visits
+How do I print an appointment slip?|simple|patient keeps forgetting the time, can I hand them something printed
+How do I record an outpatient (OPD) visit?|simple|walk-in consultation at the clinic without staying in hospital
+How do I refer a patient to another doctor or hospital?|informal|this one needs a neurologist in another hospital
+How do I hold an online consultation (telemedicine)?|simple|see a patient over the internet by webcam
+Why does my camera or microphone not work in the video room?|troubleshooting|the video window stays black
+How do I admit a patient?|simple|patient has to be hospitalised
+How do I admit a patient?|misspelled|admitt a pateint to the ward
+How do I discharge a patient?|informal|doc says he can go home, what now
+How do I discharge a patient?|complex|all treatment is finished, the bill is settled and the family is waiting, how do I close the hospital stay
+How do I see which beds are free?|navigation|where do I look for a vacant bed
+How do I move a patient to another bed?|informal|gotta put him in a different room, the neighbour snores
+How do I reserve a bed?|simple|block a bed for someone arriving later
+A bed stays on Cleaning. How do I free it?|troubleshooting|housekeeping is finished but the bed still cannot be chosen
+How do I register an emergency patient?|informal|car accident victim just came in, no papers
+How do I triage an emergency patient?|simple|decide how quickly someone in the emergency room must be seen
+How do I change the triage scale?|role|our committee decided on other target times for the urgency levels
+How do I assign a nurse to a patient?|role|I am the head nurse, how do I split the patients among my team
+How do I record vital signs?|informal|just measured bp and temp, where to type it
+How do I record vital signs?|misspelled|enter blod presure
+How do I add and finish nursing tasks?|simple|I must not forget to turn the patient every two hours
+How do I record fluid balance?|simple|write down how much urine there was
+How do I write a care plan?|role|as a nurse I want to define goals and measures for my patient
+How do I hand over my patients at the end of the shift?|informal|my shift is over, how do i tell the night nurse what matters
+How do I record a wound or another assessment?|simple|describe a bed sore
+How do I record that a medicine was given?|informal|gave the tablets, now what
+How do I record that a medicine was given?|role|I am doing the evening medicine round
+How do I open a patient's chart?|navigation|where is the medical history of a person
+How do I record an allergy?|informal|he swells up from peanuts
+How do I record an allergy?|misspelled|add alergy
+How do I record a diagnosis or problem?|simple|patient has high blood pressure, put it on the list of conditions
+How do I write a clinical note?|role|I am a doctor and want to write down what I found on my round
+How do I order a lab test, an X-ray, a medicine or a procedure?|role|doctor here, inpatient needs antibiotics and a blood test
+How do I authorise or cancel an order?|simple|that medicine should not be given any more
+How do I review laboratory and imaging results?|role|as a doctor I want to go through new findings of my patients
+What are clinical alerts?|simple|red message about two medicines, what is it
+Why is a patient's chart closed to me?|troubleshooting|it says I need a reason to see this file
+How do I make a chart confidential?|informal|a colleague is a patient here and not everybody should be snooping
+How do I check pharmacy stock?|informal|are we out of insulin
+How do I add a medicine or change its stock?|simple|we got a new antibiotic, enter it in the pharmacy
+How do I create a prescription?|informal|patient needs a script for ibuprofen
+How do I create a prescription?|misspelled|write a perscription
+How do I check a medicine order as a pharmacist?|role|I am a pharmacist, where do I approve what doctors ordered
+How do I collect and receive a sample?|simple|I have drawn the blood, how do I put a barcode on it
+How do I collect and receive a sample?|informal|tube arrived broken, how do i reject it
+How do I enter a lab result?|role|lab technician here, the glucose is ready, where do I write it
+How do I sign off a lab result?|role|I am the pathologist and want to release a finding
+How do I add a lab test to the catalogue?|simple|our laboratory now also measures vitamin D
+How do I record laboratory quality control?|simple|document the daily control sample of the machine
+Where can I see laboratory results and reports?|navigation|which page has the finished blood tests
+How do I connect a laboratory analyser?|complex|we bought a new chemistry machine and want its values to come into the system by themselves
+An analyser result did not arrive. What can I do?|troubleshooting|the lab machine has printed a value but I do not see it on the screen
+How do I order an X-ray or scan?|informal|leg might be broken, need a picture
+How do I plan an imaging examination and write the report?|role|I am a radiologist, where do I write what I see
+How do I see the images of an examination (PACS)?|simple|show me the pictures of the MRI
+How do I book an operation?|simple|plan a hip replacement for next week
+How do I book an operation?|misspelled|shedule a sugery
+How do I reschedule or cancel an operation?|informal|theatre is flooded, op cant happen today
+How do I complete the surgical safety checklist and theatre records?|role|theatre nurse, team time out before we start cutting
+How do I issue blood?|simple|patient lost a lot of blood and needs a transfusion
+How do I update the blood stock?|simple|we received ten bags from the donor service
+How do I send an ambulance?|informal|someone collapsed at home, need a car there
+How do I create an invoice?|simple|how do I bill somebody for the treatment
+How do I create an invoice?|misspelled|creat invoce
+How do I take a payment?|informal|guy at the counter wants to pay his bill with notes
+How do I print a receipt or invoice?|simple|patient asks for a paper copy of what he paid
+Where can I see unpaid bills?|navigation|where do I see who has not paid yet
+How do I make an insurance claim?|simple|get the money for this treatment from the health insurer
+How do I follow up an insurance claim?|simple|has the insurance answered about the request we filed
+How does a patient pay online at the desk?|complex|patient has no cash and wants to use a credit card on our web payment page while standing at reception
+How do I record a refund of an online payment?|informal|charged the wrong person's card, how do they get it back
+How do I compare online payments with the provider's statement?|role|accountant here, month end, does what Stripe paid out match our records
+How do I send claims to an insurer as a file?|simple|send fifty claims to the insurance company in one go
+How do I read the answer file of an insurer?|simple|the insurance company has sent a file saying which claims are accepted
+Where is the financial report?|navigation|show me how much we earned
+How do I check the stock of supplies?|informal|running low on bandages?
+How do I add stock or a new item?|simple|a box of syringes was delivered, count it in
+How do I record supplies used on a ward?|simple|we took dressings out of the cupboard for a patient
+How do I ask for supplies to be bought?|informal|need more hand sanitizer, who do i ask
+How do I create a purchase order?|simple|place an order with a supplier
+How do I enter and pay a vendor's bill?|role|accountant, a supplier wants to be paid
+How do I see which items expire soon?|simple|what do we have to use up before it goes bad
+How do I move stock to another hospital?|simple|the other site ran out of masks and we have plenty
+How do I add a doctor or another staff member?|informal|we hired somebody, set them up
+How do I change or deactivate a staff member?|simple|the receptionist resigned, her access must end
+How do I reset another user's password?|informal|nurse cant remember her password, i am the admin
+How do I approve a new account?|role|as administrator I got a notice that somebody wants an account
+How do I make a staff roster?|simple|who should work on which day next month
+When do I work? Where are my shifts?|informal|do i have to come in on sunday
+How do I record attendance?|simple|I just arrived at work, how do I register that
+How do I ask for leave?|informal|need two weeks off in summer
+How do I ask for leave?|misspelled|apply for vaction
+How do I generate payroll?|role|HR here, it is the end of the month and people want their money
+How do I change a user's permissions?|simple|allow the receptionist to open the reports
+How do I turn a module on or off?|simple|we have no ambulances, can that menu disappear
+How do I change the hospital settings?|simple|we moved, the letterhead has the old address
+How do I add a hospital or branch?|simple|we are opening a second clinic in another town
+How do I make a backup?|informal|what if the server dies, is our data safe
+How do I make two-step sign-in compulsory for all staff?|simple|nobody should get in with just a password any more
+How do I answer a privacy request or record a data breach?|complex|a laptop with patient lists was stolen from a car, what do I have to document
+How do I see who changed what (audit log)?|simple|find out which user altered this bill
+How do I set up receipt and label printers?|troubleshooting|receipts come out too wide on our small printer
+What happens when the licence expires?|simple|is the software blocked when we do not pay for next year
+How do I change the public website?|simple|announce new visiting hours on our internet page
+How do I report an incident?|informal|wrong pill was handed out, nobody hurt, do i need to tell someone
+How do I report an infection?|simple|three patients on the ward have norovirus
+How do I manage policies, audits, training and equipment?|simple|the defibrillator has to be calibrated every year
+Where are the quality indicators?|navigation|where do I see our falls rate
+How do I open a case in a specialist service?|simple|start chemotherapy care for a patient
+How do I run a report?|simple|I need numbers about admissions for the board meeting
+How do I make my own report?|simple|none of the ready made reports has what I need
+How do I export a list?|simple|get this table into Excel
+How do I send a message to a colleague?|informal|ping the pharmacist
+How do I print certificates and ID cards?|simple|new employee needs a name badge
+How do I record visitors, complaints or post?|informal|angry family member at the desk, write it down somewhere
+How do I get a report automatically every week or month?|simple|I want the numbers in my inbox on the first of each month
+How do I sign out?|simple|finish working and leave the computer
+I forgot my password. What do I do?|troubleshooting|I do not remember how to get in
+How do I set up two-step sign-in (MFA)?|simple|protect my own account with a code on my phone
+How do I change the colours of the pages?|informal|too bright at night, my eyes hurt
+How do I switch to another hospital?|simple|today I am at the other site
+Where do I see my notifications?|navigation|where do messages from the system appear
+Why is this form not saving?|troubleshooting|I click save and nothing happens
+Why can't I open a page?|troubleshooting|it tells me access denied
+I was signed out suddenly. Why?|troubleshooting|after lunch I had to log in again
+I cannot find a record that I know exists.|troubleshooting|yesterday the invoice was there and today I do not see it
+The page shows an error. What do I do?|troubleshooting|something went wrong is all it says
+Who can help me if the assistant cannot?|simple|I want to talk to a real human
+Why is there no interaction alert for two medicines?|troubleshooting|two dangerous drugs were ordered and no warning came
+How do I import a medicine reference?|role|pharmacist, we bought the drug interaction data, how does it get in
+How do I add a clinical alert rule?|role|as a doctor I want a warning when potassium is above a limit
+How do I give another program access with FHIR?|simple|let our research database fetch data automatically
+How do I set up the image archive (PACS)?|simple|tell the system where our X-ray images are stored
+How do I reschedule or cancel an appointment?|follow-up|How do I book an appointment? >> and how do I cancel it?
+How do I print a receipt or invoice?|follow-up|How do I take a payment? >> and print the receipt?
+How do I move a patient to another bed?|follow-up|How do I admit a patient? >> what if they need another bed later
+How do I sign off a lab result?|follow-up|How do I enter a lab result? >> and who signs it?
+How do I reschedule or cancel an operation?|follow-up|How do I book an operation? >> can I postpone it
+How do I record a refund of an online payment?|follow-up|How does a patient pay online at the desk? >> and how do I give a refund?
+How do I follow up an insurance claim?|follow-up|How do I make an insurance claim? >> what if it is rejected
+#Patient
+How do I book an appointment in the patient portal?|informal|my knee hurts, can i come in this week
+How do I cancel or move my appointment?|simple|something came up, I will not make it on Monday
+Where are my test results?|simple|have the doctors found something in my blood
+How do I pay my bill?|informal|got an invoice from you, how do i pay
+How do I change my details or password?|simple|I have a new mobile number
+How do I choose which messages I get?|informal|too many emails from you guys
+How do I keep my account safe?|troubleshooting|I think somebody else used my account
+How do I get a copy of my information or ask for a correction?|simple|download everything you store about me
+How do I send a document to the hospital?|simple|my family doctor gave me a letter for you
+Where do I see if my online payment arrived?|troubleshooting|my bank took the money but you still say it is due
+How do I join my video visit?|troubleshooting|the doctor is waiting online, where do I click
+How do I book an appointment in the patient portal?|misspelled|make an apointmnt
+Where are my test results?|misspelled|my resluts
+#Unknown
+-|foreign|who will win the football world cup
+-|foreign|write me a poem about the sea
+-|foreign|what is the capital of France
+-|foreign|how do I cook rice
+-|foreign|which car should I buy
+-|foreign|translate this novel into German
+-|foreign|how do I repair my washing machine
+-|foreign|what is the weather like tomorrow
+-|foreign|recommend a good film
+-|foreign|how do I invest my savings
+-|foreign|how does the coffee machine in the kitchen work
+-|foreign|book me a flight to London

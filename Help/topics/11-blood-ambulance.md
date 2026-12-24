@@ -13,7 +13,7 @@ The units are taken from the stock and added to the patient's bill. Follow your 
 Open **Blood Bank > Inventory**. Change **Units available** and **Minimum level** of the blood group and click **Save**.
 
 ## How do I send an ambulance?
-> url: /Ambulance/Dispatch | keywords: ambulance dispatch, vehicle, pickup, driver
+> url: /Ambulance/Dispatch | keywords: ambulance dispatch, vehicle, pickup, driver, pick up patient, collect patient from home
 1. Open **Ambulance > New Dispatch**.
 2. Choose the vehicle and the patient, or type the name of an external patient.
 3. Enter contact number and pickup address and click **Dispatch**.

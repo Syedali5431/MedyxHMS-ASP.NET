@@ -83,9 +83,9 @@ Open **Blood Bank > Inventory**. Change **Units available** and **Minimum level*
 
 | Field | Required | Kind |
 |---|---|---|
-| Patient | Yes | choose from a list |
 | Blood Group | Yes | choose from a list |
 | Units issued | Yes | number |
+| Patient | No | text |
 | Cross match status | No | choose from a list |
 | Requested by | No | text |
 | Notes | No | text |
@@ -97,7 +97,7 @@ Open **Blood Bank > Inventory**. Change **Units available** and **Minimum level*
 | Vehicle | Yes | choose from a list |
 | Contact Number | Yes | text |
 | Pickup Address | Yes | text |
-| Patient (optional) | No | choose from a list |
+| Patient (optional) | No | text |
 | Patient Name (if external) | No | text |
 | Purpose | No | choose from a list |
 | Charges (optional) | No | number |

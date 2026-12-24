@@ -114,12 +114,16 @@ namespace MedyxHMS.Services.Clinical
             if (outcome == "Given")
             {
                 method = Verify(order, request);
+                // A dose that differs from the order is only recorded with an explanation.
+                if (!string.IsNullOrWhiteSpace(request.DoseGiven) && !Same(request.DoseGiven, order.Dose) && reason.Length == 0)
+                    throw new ClinicalException($"The order says {order.Dose}. Enter a reason for giving {request.DoseGiven.Trim()}.");
                 // An allergy recorded after the order was written stops the dose until the prescriber decides.
-                var allergy = (await _support.CheckMedicineAsync(order.PatientId, order.MedicineName, order.GenericName, order.Id)).FirstOrDefault(f => f.AlertType == "Allergy");
+                var allergy = (await _support.CheckMedicineAsync(order.PatientId, order.MedicineName, order.GenericName, order.Id, order.MedicineId)).FirstOrDefault(f => f.AlertType == "Allergy");
                 if (allergy != null && !await _db.ClinicalAlerts.AnyAsync(a => a.SourceType == "MedicationOrder" && a.SourceId == order.Id && a.AlertType == "Allergy" && a.Status == ClinicalAlert.Overridden))
                     throw new ClinicalException($"Do not give this dose. {allergy.Message} Contact the prescriber.");
             }
 
+            await using var turn = order.IsPrn ? await TakeTurnAsync(order.Id, now) : null;
             _db.MedicationAdministrations.Add(new MedicationAdministration
             {
                 MedicationOrderId = order.Id, ScheduledAt = request.ScheduledAt, Outcome = outcome, AdministeredAt = now,
@@ -129,6 +133,7 @@ namespace MedyxHMS.Services.Clinical
             try
             {
                 await _db.SaveChangesAsync();
+                if (turn != null) await turn.CommitAsync();
             }
             catch (DbUpdateException)
             {
@@ -137,6 +142,28 @@ namespace MedyxHMS.Services.Clinical
                 throw new ClinicalException("This dose has just been recorded by someone else. Reload the chart.");
             }
             await _store.AuditAsync("ADMINISTER", "MedicationOrder", order.Id, $"{order.MedicineName}, {outcome}{(request.ScheduledAt.HasValue ? $", due {request.ScheduledAt:yyyy-MM-dd HH:mm}" : ", as needed")}{(method == "" ? "" : ", " + method)}{(reason == "" ? "" : ", " + reason)}");
+        }
+
+        private static bool Same(string a, string b) => string.Concat(a.Where(c => !char.IsWhiteSpace(c))).Equals(string.Concat(b.Where(c => !char.IsWhiteSpace(c))), StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// As-needed doses have no due time that could be unique. The order is locked while one is recorded, and a second
+        /// record within two minutes is refused: it is the same dose, sent twice or by two nurses.
+        /// </summary>
+        private async Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction?> TakeTurnAsync(int orderId, DateTime now)
+        {
+            Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? turn = null;
+            if (_db.Database.IsRelational() && _db.Database.CurrentTransaction == null)
+            {
+                turn = await _db.Database.BeginTransactionAsync();
+                await _db.Database.ExecuteSqlAsync($"UPDATE MedicationOrders SET Status = Status WHERE Id = {orderId}");
+            }
+            if (await _db.MedicationAdministrations.AnyAsync(a => a.MedicationOrderId == orderId && a.ScheduledAt == null && a.AdministeredAt > now.AddMinutes(-2)))
+            {
+                if (turn != null) await turn.DisposeAsync();
+                throw new ClinicalException("A dose of this as-needed medicine was recorded a moment ago. Reload the chart before you record another one.");
+            }
+            return turn;
         }
 
         /// <summary>Both barcodes must match; without barcodes the nurse confirms the checks by hand.</summary>

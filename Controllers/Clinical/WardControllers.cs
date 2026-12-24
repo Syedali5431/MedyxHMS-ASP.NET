@@ -13,9 +13,11 @@ namespace MedyxHMS.Controllers
     {
         private readonly EmergencyService _emergency;
         private readonly ChartService _chart;
-        public EmergencyController(EmergencyService emergency, ChartService chart)
+        private readonly TriageScaleService _scale;
+        public EmergencyController(EmergencyService emergency, ChartService chart, TriageScaleService scale)
         {
             _emergency = emergency;
+            _scale = scale;
             _chart = chart;
         }
 
@@ -96,12 +98,20 @@ namespace MedyxHMS.Controllers
             return RedirectToAction("Patient", "Nursing", new { id = admissionId });
         }
 
-        [HttpGet, Authorize(Roles = AppRoles.Managers)]
-        public async Task<IActionResult> Categories() => View(await Db.TriageCategories.AsNoTracking().OrderBy(c => c.Level).ToListAsync());
+        [HttpGet, Authorize(Roles = AppRoles.Managers + "," + ClinicalRoles.Doctor)]
+        public async Task<IActionResult> Categories() => View(await Db.TriageScaleVersions.AsNoTracking().OrderBy(v => v.VersionNumber).ToListAsync());
 
-        [HttpPost, Authorize(Roles = AppRoles.Managers)]
-        public Task<IActionResult> SaveCategory(int id, int level, string? name, string? colour, int targetMinutes, string? description, bool isActive) =>
-            Do(() => _emergency.SaveCategoryAsync(id, level, name, colour, targetMinutes, description, isActive), "Triage category saved.");
+        [HttpPost, Authorize(Roles = AppRoles.Managers + "," + ClinicalRoles.Doctor)]
+        public Task<IActionResult> ProposeScale(List<TriageLevel> levels, string? source, string? reason) => Do(() => _scale.ProposeAsync(levels, source, reason), "The draft was saved. A second doctor must approve it.");
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Doctor)]
+        public Task<IActionResult> ApproveScale(int id, string? authority, DateTime? reviewOn, string? note) => Do(() => _scale.ApproveAsync(id, authority, reviewOn, note), "The triage scale is approved and in use.");
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Doctor)]
+        public Task<IActionResult> RejectScale(int id, string? note) => Do(() => _scale.RejectAsync(id, note), "The draft was rejected.");
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Doctor)]
+        public Task<IActionResult> RollBackScale(int id, string? reason) => Do(() => _scale.RollBackAsync(id, reason), "The earlier triage scale is in use again.");
 
         [HttpGet, Authorize(Roles = ClinicalRoles.Ward)]
         public async Task<IActionResult> Report(DateTime? from, DateTime? to)

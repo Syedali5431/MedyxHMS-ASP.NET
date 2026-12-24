@@ -17,14 +17,14 @@
         @if (Model.IsManager)
         {
             <div class="col-sm-4">
-                <select name="staffId" class="form-select form-select-sm">
+                <select aria-label="All staff" name="staffId" class="form-select form-select-sm">
                     <option value="">All staff</option>
                     @foreach (var s in Model.Staff) { <option value="@s.Id" selected="@(Model.StaffId == s.Id)">@s.Name</option> }
                 </select>
             </div>
         }
         <div class="col-sm-3">
-            <select name="filter" class="form-select form-select-sm">
+            <select aria-label="All records" name="filter" class="form-select form-select-sm">
                 <option value="">All records</option>
                 <option value="expiring" selected="@(Model.Filter == "expiring")">Expiring within 30 days</option>
                 <option value="expired" selected="@(Model.Filter == "expired")">Expired</option>
@@ -64,7 +64,7 @@
                             {
                                 <td class="text-nowrap">
                                     <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
-                                    <form asp-action="Delete" asp-route-id="@t.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this training record?');">
+                                    <form asp-action="Delete" asp-route-id="@t.Id" method="post" class="d-inline" data-confirm="Delete this training record?">
                                         @Html.AntiForgeryToken()
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                                     </form>

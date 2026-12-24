@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The MedyxHMS app for patients and staff (.NET MAUI). Build for Android:
+      dotnet build mobile/MedyxHMS.Mobile -c Release -p:AndroidSdkDirectory=<sdk> -p:JavaSdkDirectory=<jdk>
+    For iOS add net10.0-ios to MobileTargets on a Mac: -p:MobileTargets=net10.0-ios
+    A release for a store needs the hospital's own signing key: see docs/mobile/MOBILE_ARCHITECTURE.md.
+  -->
+  <PropertyGroup>
+    <MobileTargets Condition="'$(MobileTargets)' == ''">net10.0-android</MobileTargets>
+    <TargetFrameworks>$(MobileTargets)</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MedyxHMS.Mobile</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationTitle>MedyxHMS</ApplicationTitle>
+    <ApplicationId>com.medyx.hms</ApplicationId>
+    <ApplicationDisplayVersion>2.2.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('android'))">26.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('ios'))">15.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" Color="#1a5276" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1a5276" BaseSize="128,128" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <ProjectReference Include="..\MedyxHMS.Mobile.Core\MedyxHMS.Mobile.Core.csproj" />
+  </ItemGroup>
+</Project>

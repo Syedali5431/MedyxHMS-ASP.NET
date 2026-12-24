@@ -16,8 +16,8 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 | Page | In the menu under | Roles |
 |---|---|---|
-| Patient Management | Patients > Patient List | Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, Lab Technician, Pathologist, Radiologist |
-| Add New Patient | Patients > Add Patient | Admin, Nurse, Receptionist, Accountant, Pharmacist, Lab Technician, Pathologist, Radiologist |
+| Patient Management | Patients > Patient List | All staff |
+| Add New Patient | Patients > Add Patient | SuperAdmin, Admin, Nurse, Receptionist, Accountant, Pharmacist, Lab Technician, Pathologist, Radiologist |
 | Birth Records | Birth / Death > Birth Records | All staff |
 | New Birth Record | Birth / Death > New Birth | All staff |
 | Death Records | Birth / Death > Death Records | All staff |
@@ -39,6 +39,8 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 ## 6. The main screen
 
+- Long lists come in pages of 25 or 50: use **Previous** and **Next** at the bottom.
+- Where a form asks for a patient, type a name, number or phone in the search box above the list.
 - **Patient List** has a search box for name, email, phone or patient ID.
 - Opening a patient shows the details with buttons for **Insurance**, **Records & Documents**, the discharge reports and, for clinical staff, the **Patient chart**.
 
@@ -99,12 +101,11 @@ Untick **Active Patient** to stop using a record without deleting it.
 | **Back to Patients** | Add New Patient | Goes to the list. |
 | **Create Patient** | Add New Patient | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Cancel** | Add New Patient | Leaves the page without saving. |
+| **Delete** | Patient Details | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
 | **Update Patient** | Edit Patient | Opens the entry so that you can change it, or saves the change. |
 | **All** | Records | Goes to the list. |
 | **Upload** | Records | Sends a file to the system. |
 | **Add Insurance** | Insurance | Opens the form for a new entry, or saves it when you are already on the form. |
-| **Edit** | Insurance | Opens the entry so that you can change it, or saves the change. |
-| **Delete** | Insurance | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
 | **Back to Patient** | Insurance | Goes to the list. |
 | **Save** | Add Insurance | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **New Birth Record** | Birth Records | Opens the form for a new entry, or saves it when you are already on the form. |

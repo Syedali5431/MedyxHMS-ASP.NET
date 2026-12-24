@@ -15,12 +15,16 @@ namespace MedyxHMS.BedManagement.Tests;
 public class SecurityRulesTests
 {
     // Everything here is meant for visitors without an account. A new public page must be added on purpose.
-    private static readonly string[] PublicControllers = { "AppController", "HomeController", "SiteController" };
+    // FhirController has its own sign-in for programs (tests/browser/fhir.js checks that nothing opens without a token).
+    private static readonly string[] PublicControllers = { "AppController", "HomeController", "SiteController", "FhirController" };
     private static readonly string[] PublicActions =
     {
         "AccountController.Login", "AccountController.ValidateCredentials", "AccountController.ConfirmEmail", "AccountController.CheckRoles", "AccountController.SelectRole", "AccountController.AccessDenied", "AccountController.ForgotPassword",
         "AccountController.ResetPassword", "AccountController.Register", "AccountController.VerifyMFA", "AccountController.ForceChangePassword", "AccountController.ForgotPasswordConfirmation",
         "BillingController.GatewayReturn", "BillingController.GatewayCallback", "ChatbotController.Index", "ChatbotController.Ask", "ChatbotController.AskJson", "ChatbotController.State",
+        "AccountController.SsoStart", "AccountController.SsoDone", "AccountController.SsoFailed", "AccountController.SsoConnect", "AccountController.SsoConnectWithPassword", "AccountController.SsoRequest", "AccountController.SsoSignedOut", "AccountController.SsoSignOutThere",
+        "MobileController.SignIn", "MobileController.Refresh",
+        "LanguageController.Choose",
         "SystemManagementController.ThemeStylesheet"
     };
 
@@ -96,5 +100,25 @@ public class SecurityRulesTests
         var none = new PatientPreference { AppointmentReminders = false, TestResultNotifications = false, BillNotifications = false };
         Assert.False(PatientDataService.Wants(none, "AppointmentReminder"));
         Assert.True(PatientDataService.Wants(none, "Privacy"));
+    }
+
+    private sealed class TooLargeStream : MemoryStream
+    {
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
+            throw new Microsoft.AspNetCore.Http.BadHttpRequestException("Request body too large.", 413);
+    }
+
+    [Fact]
+    public async Task ARequestThatIsTooLarge_IsRefused_WithoutAnError()
+    {
+        var context = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        context.Request.ContentType = "application/json";
+        context.Request.Body = new TooLargeStream();
+        var reached = false;
+        var check = new MedyxHMS.Extensions.InputValidationMiddleware(_ => { reached = true; return Task.CompletedTask; },
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<MedyxHMS.Extensions.InputValidationMiddleware>.Instance);
+        await check.InvokeAsync(context);
+        Assert.Equal(413, context.Response.StatusCode);
+        Assert.False(reached);
     }
 }

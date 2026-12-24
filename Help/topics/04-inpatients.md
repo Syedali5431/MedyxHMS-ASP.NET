@@ -29,7 +29,7 @@ Open **IPD > Discharge Reports**. Filter by patient, dates or status and click *
 Open **Bed Management > Bed Overview**. Every bed shows its status: available, occupied, reserved, cleaning or maintenance. Filter by block, floor, ward or room number.
 
 ## How do I move a patient to another bed?
-> url: /BedManagement | keywords: transfer bed, change bed, move patient, change ward
+> url: /BedManagement | keywords: transfer bed, change bed, move patient, change ward, change room, another ward
 1. Open **Bed Management > Bed Overview** and find the patient's bed.
 2. Choose **Transfer**.
 3. Choose the target bed. Only available beds are offered.
@@ -44,7 +44,7 @@ Open **Bed Management > Bed Overview**. Every bed shows its status: available, o
 The reserved bed can only be given to that patient. The same page shows the history of every bed. A reservation ends by itself when its time is over.
 
 ## How do I add beds or wards?
-> url: /BedManagement/Create | keywords: new bed, new ward, add bed, create ward, room
+> url: /BedManagement/Create | keywords: new bed, new ward, add bed, create ward, room, additional beds, new ward
 1. For a new ward: open **Bed Management > Bed Overview**, click **Wards**, then **Add Ward**.
 2. For beds: open **Bed Management > Add Bed**, choose the ward, enter block, floor, room number, how many beds, type and daily charges, and click **Create Beds**.
 

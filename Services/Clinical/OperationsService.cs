@@ -220,48 +220,19 @@ namespace MedyxHMS.Services.Clinical
             RequireRadiology();
             var study = await StudyAsync(resultId);
             var uid = typedUid?.Trim() ?? "";
+            var pacs = new Integration.PacsService(_store, _http);
+            var patientNumber = await _db.Patients.Where(p => p.Id == study.RadiologyResult.PatientId).Select(p => p.PatientId).FirstAsync();
             if (uid.Length == 0)
             {
-                if (!string.Equals(await _store.SettingAsync("Pacs:Enabled"), "true", StringComparison.OrdinalIgnoreCase)) throw new ClinicalException("No PACS is connected. Type the Study Instance UID, or ask an administrator to connect the PACS.");
-                var address = await _store.SettingAsync("Pacs:DicomWebUrl");
-                if (!Uri.TryCreate(address.TrimEnd('/') + "/studies?AccessionNumber=" + Uri.EscapeDataString(study.RadiologyResult.OrderNumber) + "&limit=2", UriKind.Absolute, out var query) || query.Scheme is not ("https" or "http"))
-                    throw new ClinicalException("The PACS address in the settings is not valid.");
-                uid = await FindStudyAsync(query);
+                if (!await pacs.IsOnAsync()) throw new ClinicalException("No PACS is connected. Type the Study Instance UID, or ask an administrator to connect the PACS.");
+                uid = await pacs.FindAsync(study.RadiologyResult.OrderNumber, patientNumber);
             }
-            if (!System.Text.RegularExpressions.Regex.IsMatch(uid, @"^[0-9]+(\.[0-9]+)+$") || uid.Length > 64) throw new ClinicalException("This is not a valid Study Instance UID (numbers separated by dots).");
+            if (!Integration.PacsService.IsUid(uid)) throw new ClinicalException("This is not a valid Study Instance UID (numbers separated by dots).");
+            if (typedUid?.Trim().Length > 0 && await pacs.IsOnAsync()) await pacs.CheckAsync(uid, patientNumber);
             study.StudyInstanceUid = uid;
             await _db.SaveChangesAsync();
             await _store.AuditAsync("LINK", "ImagingStudy", study.Id, uid);
             return uid;
-        }
-
-        private async Task<string> FindStudyAsync(Uri query)
-        {
-            try
-            {
-                using var client = _http.CreateClient();
-                client.Timeout = TimeSpan.FromSeconds(10);
-                using var request = new HttpRequestMessage(HttpMethod.Get, query);
-                request.Headers.Accept.ParseAdd("application/dicom+json");
-                using var response = await client.SendAsync(request);
-                if (response.StatusCode == System.Net.HttpStatusCode.NoContent) throw new ClinicalException("The PACS has no study for this order yet.");
-                response.EnsureSuccessStatusCode();
-                return ReadStudyUid(await response.Content.ReadAsStringAsync());
-            }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
-            {
-                throw new ClinicalException("The PACS did not answer. Try again later or type the Study Instance UID.");
-            }
-        }
-
-        /// <summary>Reads (0020,000D) from a QIDO-RS answer; exactly one study must match.</summary>
-        public static string ReadStudyUid(string json)
-        {
-            using var document = JsonDocument.Parse(json);
-            if (document.RootElement.ValueKind != JsonValueKind.Array || document.RootElement.GetArrayLength() == 0) throw new ClinicalException("The PACS has no study for this order yet.");
-            if (document.RootElement.GetArrayLength() > 1) throw new ClinicalException("The PACS has more than one study for this order. Type the right Study Instance UID.");
-            return document.RootElement[0].TryGetProperty("0020000D", out var tag) && tag.TryGetProperty("Value", out var value) && value.GetArrayLength() > 0
-                ? value[0].GetString() ?? "" : throw new ClinicalException("The PACS answer contains no Study Instance UID.");
         }
 
         public async Task<string?> ViewerUrlAsync(string studyUid)

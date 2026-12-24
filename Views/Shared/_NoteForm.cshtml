@@ -1,8 +1,8 @@
 @model (int PatientId, string EncounterType, int? EncounterId)
 <form method="post" asp-controller="ClinicalChart" asp-action="AddNote" class="row g-2">
     <input type="hidden" name="patientId" value="@Model.PatientId" /><input type="hidden" name="encounterType" value="@Model.EncounterType" /><input type="hidden" name="encounterId" value="@Model.EncounterId" />
-    <div class="col-md-4"><label class="form-label small">Note type</label><select name="noteType" class="form-select form-select-sm">@foreach (var t in ClinicalNote.NoteTypes) { <option selected="@(User.IsInRole("Nurse") && !User.IsInRole("Doctor") ? t == "Nursing progress note" : Model.EncounterType == "ED" ? t == "Emergency note" : t == "Progress note")">@t</option> }</select></div>
-    <div class="col-md-8"><label class="form-label small">Title</label><input name="title" required maxlength="200" class="form-control form-control-sm" /></div>
-    <div class="col-12"><label class="form-label small">Note</label><textarea name="body" required maxlength="20000" rows="4" class="form-control"></textarea></div>
+    <div class="col-md-4"><label class="form-label small" for="shared_notefor-noteType-1">Note type</label><select id="shared_notefor-noteType-1" name="noteType" class="form-select form-select-sm">@foreach (var t in ClinicalNote.NoteTypes) { <option selected="@(User.IsInRole("Nurse") && !User.IsInRole("Doctor") ? t == "Nursing progress note" : Model.EncounterType == "ED" ? t == "Emergency note" : t == "Progress note")">@t</option> }</select></div>
+    <div class="col-md-8"><label class="form-label small" for="shared_notefor-title-2">Title</label><input id="shared_notefor-title-2" name="title" required maxlength="200" class="form-control form-control-sm" /></div>
+    <div class="col-12"><label class="form-label small" for="shared_notefor-body-3">Note</label><textarea id="shared_notefor-body-3" name="body" required maxlength="20000" rows="4" class="form-control"></textarea></div>
     <div class="col-12 text-end"><button class="btn btn-primary btn-sm" type="submit"><i class="fas fa-save me-1"></i>Save note</button></div>
 </form>

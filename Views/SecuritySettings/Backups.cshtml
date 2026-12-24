@@ -12,7 +12,7 @@
         </div>
         <div class="d-flex gap-2">
             <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Security settings</a>
-            <form asp-action="BackupNow" method="post" class="d-inline" onsubmit="this.querySelector('button').disabled = true; this.querySelector('button').innerText = 'Backing up…';">
+            <form asp-action="BackupNow" method="post" class="d-inline" data-busy="Backing up…">
                 @Html.AntiForgeryToken()
                 <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save me-1"></i>Back up now</button>
             </form>
@@ -32,6 +32,22 @@
         Each backup is a full, copy-only backup (it does not disturb backups scheduled by your database administrator) and is checked with
         <em>RESTORE VERIFYONLY</em>. Copy backup files to another location (another server or offline storage) regularly.
     </div>
+
+    @if (Model.Health.IsOverdue) { <div class="alert alert-danger"><strong>There is no recent backup.</strong> The last good one is from @(Model.Health.LastGood?.ToString("dd-MMM-yyyy HH:mm") ?? "never").</div> }
+    else if (Model.Health.LastFailed) { <div class="alert alert-warning">The last backup failed. See the message in the list.</div> }
+
+    <form method="post" asp-action="SaveSchedule" class="card shadow-sm mb-3">
+        <div class="card-body row g-3 align-items-end">
+            <div class="col-12"><h5 class="mb-1">Schedule</h5><span class="small text-muted">Last good backup: <strong>@(Model.Health.LastGood?.ToString("dd-MMM-yyyy HH:mm") ?? "never")</strong> · Next: <strong>@(Model.Health.NextDue?.ToString("dd-MMM-yyyy HH:mm") ?? "not planned")</strong></span></div>
+            <div class="col-sm-4 col-lg-2"><label class="form-label" for="bRepeat">How often</label><select id="bRepeat" name="repeat" class="form-select">@foreach (var r in MedyxHMS.Services.Implementations.BackupPlan.Repeats) { <option value="@r" selected="@(r == Model.Health.Plan.Repeat)">@r</option> }</select></div>
+            <div class="col-sm-4 col-lg-2"><label class="form-label" for="bAt">Time</label><input id="bAt" name="at" type="time" required value="@Model.Health.Plan.At.ToString("hh\\:mm")" class="form-control" /></div>
+            <div class="col-sm-4 col-lg-2"><label class="form-label" for="bDay">Day (weekly)</label><select id="bDay" name="day" class="form-select">@foreach (var d in Enum.GetValues<DayOfWeek>()) { <option value="@d" selected="@(d == Model.Health.Plan.Day)">@d</option> }</select></div>
+            <div class="col-sm-4 col-lg-2"><label class="form-label" for="bKeep">Keep for days</label><input id="bKeep" name="keepDays" type="number" min="1" max="3650" required value="@Model.Health.Plan.KeepDays" class="form-control" /></div>
+            <div class="col-sm-8 col-lg-4"><label class="form-label" for="bFiles">Folder for uploaded files</label><input id="bFiles" name="filesFolder" maxlength="400" value="@Model.Health.Plan.FilesFolder" class="form-control" placeholder="Empty: files are not saved" /></div>
+            <div class="col-12 small text-muted">Older scheduled backups are deleted, but the newest three always stay, and backups made by hand are never deleted. When a backup fails or is missing, every SuperAdmin gets a notice. The folder <code>App_Data/keys</code> is not included: keep a copy of it in a separate safe place, otherwise saved passwords of connections must be entered again after a restore.</div>
+            <div class="col-12"><button type="submit" class="btn btn-primary btn-sm">Save schedule</button></div>
+        </div>
+    </form>
 
     <div class="card shadow-sm">
         <div class="card-body table-responsive">

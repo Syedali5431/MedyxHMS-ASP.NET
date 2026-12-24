@@ -17,7 +17,7 @@
                         <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
                         <div class="mb-3">
-                            <label class="form-label">Pharmacy Bill <span class="text-danger">*</span></label>
+                            <label class="form-label" for="pharmacyBillSelect">Pharmacy Bill <span class="text-danger">*</span></label>
                             <select name="Prescription.PharmacyBillId" class="form-select" id="pharmacyBillSelect">
                                 <option value="0" selected="@(Model.Prescription.PharmacyBillId <= 0)">+ New pharmacy bill for the patient below</option>
                                 @foreach (var bill in Model.PharmacyBills)
@@ -31,8 +31,8 @@
                         </div>
 
                         <div class="mb-3" id="patientBox">
-                            <label class="form-label">Patient <span class="text-danger">*</span></label>
-                            <select name="Prescription.PatientId" class="form-select">
+                            <label class="form-label" for="prescriptioncr-PrescriptionPatientId-1">Patient <span class="text-danger">*</span></label>
+                            <select data-patient-list id="prescriptioncr-PrescriptionPatientId-1" name="Prescription.PatientId" class="form-select">
                                 <option value="">-- Select Patient --</option>
                                 @foreach (var p in (ViewBag.Patients as List<MedyxHMS.Models.Patient>) ?? new List<MedyxHMS.Models.Patient>())
                                 {
@@ -44,8 +44,8 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Medicine <span class="text-danger">*</span></label>
-                            <select name="Prescription.MedicineId" class="form-select" required onchange="updateMedicinePrice()">
+                            <label class="form-label" for="prescriptioncr-PrescriptionMedicineId-2">Medicine <span class="text-danger">*</span></label>
+                            <select id="prescriptioncr-PrescriptionMedicineId-2" name="Prescription.MedicineId" class="form-select" required data-call="updateMedicinePrice" data-on="change">
                                 <option value="">-- Select Medicine --</option>
                                 @foreach (var medicine in Model.Medicines)
                                 {
@@ -58,12 +58,12 @@
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label">Dosage <span class="text-danger">*</span></label>
-                                <input type="text" name="Prescription.Dosage" class="form-control" placeholder="e.g., 500mg" required>
+                                <label class="form-label" for="prescriptioncr-PrescriptionDosage-3">Dosage <span class="text-danger">*</span></label>
+                                <input id="prescriptioncr-PrescriptionDosage-3" type="text" name="Prescription.Dosage" class="form-control" placeholder="e.g., 500mg" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Frequency <span class="text-danger">*</span></label>
-                                <select name="Prescription.Frequency" class="form-select" required>
+                                <label class="form-label" for="prescriptioncr-PrescriptionFrequency-4">Frequency <span class="text-danger">*</span></label>
+                                <select id="prescriptioncr-PrescriptionFrequency-4" name="Prescription.Frequency" class="form-select" required>
                                     <option value="">-- Select Frequency --</option>
                                     <option value="Once daily">Once daily</option>
                                     <option value="Twice daily">Twice daily</option>
@@ -79,19 +79,19 @@
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label">Duration (days) <span class="text-danger">*</span></label>
-                                <input type="number" name="Prescription.Duration" class="form-control" min="1" value="7" required>
+                                <label class="form-label" for="prescriptioncr-PrescriptionDuration-5">Duration (days) <span class="text-danger">*</span></label>
+                                <input id="prescriptioncr-PrescriptionDuration-5" type="number" name="Prescription.Duration" class="form-control" min="1" value="7" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Quantity <span class="text-danger">*</span></label>
-                                <input type="number" name="Prescription.Quantity" class="form-control" min="1" required onchange="calculateTotal()">
+                                <label class="form-label" for="prescriptioncr-PrescriptionQuantity-6">Quantity <span class="text-danger">*</span></label>
+                                <input id="prescriptioncr-PrescriptionQuantity-6" type="number" name="Prescription.Quantity" class="form-control" min="1" required data-call="calculateTotal" data-on="change">
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Unit Price <span class="text-danger">*</span></label>
+                            <label class="form-label" for="unitPrice">Unit Price <span class="text-danger">*</span></label>
                             <input type="number" name="Prescription.UnitPrice" id="unitPrice" class="form-control" 
-                                   step="0.01" required onchange="calculateTotal()">
+                                   step="0.01" required data-call="calculateTotal" data-on="change">
                         </div>
 
                         <div class="alert alert-info">
@@ -99,8 +99,8 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Instructions</label>
-                            <textarea name="Prescription.Instructions" class="form-control" rows="3" 
+                            <label class="form-label" for="prescriptioncr-PrescriptionInstructions-7">Instructions</label>
+                            <textarea id="prescriptioncr-PrescriptionInstructions-7" name="Prescription.Instructions" class="form-control" rows="3" 
                                       placeholder="Special instructions for patient..."></textarea>
                         </div>
 

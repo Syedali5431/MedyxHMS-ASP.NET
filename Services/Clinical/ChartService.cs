@@ -13,6 +13,9 @@ namespace MedyxHMS.Services.Clinical
         public PatientRestriction? Restriction { get; init; }
         public EmergencyAccessGrant? Grant { get; init; }
         public List<PatientAllergy> Allergies { get; init; } = new();
+        /// <summary>Verification of the allergies by their id.</summary>
+        public Dictionary<int, PatientAllergyReview> AllergyReviews { get; init; } = new();
+        public List<PatientAllergyEvent> AllergyEvents { get; init; } = new();
         public List<PatientProblem> Problems { get; init; } = new();
         public List<PatientHistoryEntry> History { get; init; } = new();
         public List<Immunization> Immunizations { get; init; } = new();
@@ -152,6 +155,8 @@ namespace MedyxHMS.Services.Clinical
                 Restriction = await _db.PatientRestrictions.AsNoTracking().FirstOrDefaultAsync(r => r.PatientId == patientId && r.IsActive),
                 Grant = await ActiveGrantAsync(patientId),
                 Allergies = await _db.PatientAllergies.AsNoTracking().Where(a => a.PatientId == patientId).OrderBy(a => a.Status).ThenBy(a => a.Substance).ToListAsync(),
+                AllergyReviews = await _db.PatientAllergyReviews.AsNoTracking().Where(r => r.PatientId == patientId).ToDictionaryAsync(r => r.PatientAllergyId),
+                AllergyEvents = await _db.PatientAllergyEvents.AsNoTracking().Where(e => e.PatientAllergy.PatientId == patientId).OrderByDescending(e => e.Id).Take(200).ToListAsync(),
                 Problems = await _db.PatientProblems.AsNoTracking().Where(a => a.PatientId == patientId).OrderBy(a => a.Status).ThenByDescending(a => a.RecordedAt).ToListAsync(),
                 History = await _db.PatientHistoryEntries.AsNoTracking().Where(a => a.PatientId == patientId).OrderByDescending(a => a.RecordedAt).ToListAsync(),
                 Immunizations = await _db.Immunizations.AsNoTracking().Where(a => a.PatientId == patientId).OrderByDescending(a => a.GivenOn).ToListAsync(),
@@ -175,13 +180,39 @@ namespace MedyxHMS.Services.Clinical
         private static string First(params string?[] values) => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "";
 
         // ── Allergies, problems, history, immunisations ──────────
-        public async Task AddAllergyAsync(int patientId, string? substance, string? type, string? reaction, string? severity)
+        /// <summary>"Penicillin " and "penicillin." are the same substance.</summary>
+        public static string SubstanceKey(string substance) => System.Text.RegularExpressions.Regex.Replace(substance.ToLowerInvariant(), @"[^\p{L}\p{N}]+", " ").Trim();
+
+        /// <summary>Allergies recorded before the verification existed count as unverified; nothing is marked as verified without a person.</summary>
+        public static async Task AddFirstAllergyReviewsAsync(Data.ApplicationDbContext db)
+        {
+            var old = await db.PatientAllergies.AsNoTracking().Where(a => !db.PatientAllergyReviews.Any(r => r.PatientAllergyId == a.Id)).OrderBy(a => a.Id).ToListAsync();
+            if (old.Count == 0) return;
+            var used = (await db.PatientAllergyReviews.Where(r => r.IsActive).Select(r => new { r.PatientId, r.SubstanceKey }).ToListAsync()).Select(r => (r.PatientId, r.SubstanceKey)).ToHashSet();
+            foreach (var a in old)
+            {
+                var active = a.Status == "Active";
+                var key = SubstanceKey(a.Substance);
+                if (active && !used.Add((a.PatientId, key))) key += " #" + a.Id;
+                db.PatientAllergyReviews.Add(new PatientAllergyReview { PatientAllergyId = a.Id, PatientId = a.PatientId, SubstanceKey = key, IsActive = active });
+            }
+            await db.SaveChangesAsync();
+        }
+
+        private void RecordAllergy(PatientAllergy allergy, string action, string details) =>
+            _db.PatientAllergyEvents.Add(new PatientAllergyEvent { PatientAllergy = allergy, Action = action, Details = ClinicalStore.Cut(details, 1000), UserName = User.Name });
+
+        /// <param name="fromRegistration">The clinician takes over an entry of the registration form; it stays unverified.</param>
+        public async Task AddAllergyAsync(int patientId, string? substance, string? type, string? reaction, string? severity, string? responsible = null, bool fromRegistration = false)
         {
             User.RequireClinician();
             await RequireAccessAsync(patientId);
             var name = ClinicalStore.Required(substance, "Substance", 200);
-            if (await _db.PatientAllergies.AnyAsync(a => a.PatientId == patientId && a.Status == "Active" && a.Substance == name))
-                throw new ClinicalException($"An active allergy to {name} is already recorded.");
+            var key = SubstanceKey(name);
+            if (key.Length < 2) throw new ClinicalException("Enter the name of the substance.");
+            var already = $"An active allergy to {name} is already recorded.";
+            if (await _db.PatientAllergyReviews.AnyAsync(r => r.PatientId == patientId && r.IsActive && r.SubstanceKey == key)
+                || await _db.PatientAllergies.AnyAsync(a => a.PatientId == patientId && a.Status == "Active" && a.Substance == name)) throw new ClinicalException(already);
             var allergy = new PatientAllergy
             {
                 PatientId = patientId,
@@ -192,23 +223,81 @@ namespace MedyxHMS.Services.Clinical
                 RecordedBy = User.Name
             };
             _db.PatientAllergies.Add(allergy);
-            await _db.SaveChangesAsync();
+            _db.PatientAllergyReviews.Add(new PatientAllergyReview { PatientAllergy = allergy, PatientId = patientId, SubstanceKey = key, ResponsibleClinician = string.IsNullOrWhiteSpace(responsible) ? User.Name : ClinicalStore.Cut(responsible, 256) });
+            RecordAllergy(allergy, "Recorded", $"{name}, {allergy.Severity}{(allergy.Reaction == "" ? "" : ", " + allergy.Reaction)}{(fromRegistration ? ". Taken over from the registration form" : "")}");
+            await SaveAllergyAsync(already);
             await _store.AuditAsync("CREATE", "PatientAllergy", allergy.Id, $"Patient {patientId}: {name} ({allergy.Severity})");
             // A newly known allergy may concern a medicine the patient already receives.
             await _support.RecheckActiveMedicinesAsync(patientId);
         }
 
+        private async Task SaveAllergyAsync(string clash)
+        {
+            try { await _db.SaveChangesAsync(); }
+            catch (DbUpdateException)
+            {
+                // Two people recorded the same substance at the same moment: the unique index keeps the first one.
+                _db.ChangeTracker.Clear();
+                throw new ClinicalException(clash);
+            }
+        }
+
+        private async Task<(PatientAllergy, PatientAllergyReview)> AllergyAsync(int id)
+        {
+            var allergy = await _db.PatientAllergies.FindAsync(id) ?? throw new ClinicalException("The allergy was not found.");
+            await RequireAccessAsync(allergy.PatientId);
+            var review = await _db.PatientAllergyReviews.FirstOrDefaultAsync(r => r.PatientAllergyId == id);
+            if (review == null) _db.PatientAllergyReviews.Add(review = new PatientAllergyReview { PatientAllergyId = id, PatientId = allergy.PatientId, SubstanceKey = SubstanceKey(allergy.Substance), IsActive = allergy.Status == "Active" });
+            return (allergy, review);
+        }
+
         public async Task SetAllergyStatusAsync(int id, string? status, string? reason)
         {
             User.RequireClinician();
-            var allergy = await _db.PatientAllergies.FindAsync(id) ?? throw new ClinicalException("The allergy was not found.");
-            await RequireAccessAsync(allergy.PatientId);
+            var (allergy, review) = await AllergyAsync(id);
+            var before = allergy.Status;
             allergy.Status = ClinicalStore.OneOf(status, "Status", "Active", "Inactive", "Entered in error");
             allergy.StatusReason = ClinicalStore.Required(reason, "A reason", 500);
             allergy.UpdatedBy = User.Name;
             allergy.UpdatedAt = DateTime.Now;
-            await _db.SaveChangesAsync();
+            review.IsActive = allergy.Status == "Active";
+            RecordAllergy(allergy, "Status", $"{before} to {allergy.Status}: {allergy.StatusReason}");
+            await SaveAllergyAsync($"An active allergy to {allergy.Substance} is already recorded.");
             await _store.AuditAsync("UPDATE", "PatientAllergy", id, $"{allergy.Status}: {allergy.StatusReason}");
+            if (review.IsActive) await _support.RecheckActiveMedicinesAsync(allergy.PatientId);
+        }
+
+        /// <summary>New knowledge about the reaction. The substance itself is not changed: that would be another allergy.</summary>
+        public async Task UpdateAllergyAsync(int id, string? reaction, string? severity)
+        {
+            User.RequireClinician();
+            var (allergy, review) = await AllergyAsync(id);
+            if (allergy.Status != "Active") throw new ClinicalException("Only an active allergy can be changed.");
+            var before = $"{allergy.Severity}, {(allergy.Reaction == "" ? "no reaction recorded" : allergy.Reaction)}";
+            allergy.Reaction = ClinicalStore.Cut(reaction, 300);
+            allergy.Severity = ClinicalStore.OneOf(severity, "Severity", "Mild", "Moderate", "Severe", "Unknown");
+            allergy.UpdatedBy = User.Name;
+            allergy.UpdatedAt = DateTime.Now;
+            // What was verified has changed, so it must be verified again.
+            review.VerificationStatus = PatientAllergyReview.Unverified;
+            review.VerifiedBy = ""; review.VerifiedAt = null; review.Basis = "";
+            RecordAllergy(allergy, "Changed", $"Before: {before}. Now: {allergy.Severity}, {allergy.Reaction}");
+            await _db.SaveChangesAsync();
+            await _store.AuditAsync("UPDATE", "PatientAllergy", id, $"Before: {before}. Now: {allergy.Severity}, {allergy.Reaction}");
+        }
+
+        public async Task VerifyAllergyAsync(int id, string? status, string? basis)
+        {
+            if (!User.IsDoctor && !User.IsInRole("Pharmacist")) throw new ClinicalException("Only a doctor or a pharmacist can verify an allergy.");
+            var (allergy, review) = await AllergyAsync(id);
+            if (allergy.Status != "Active") throw new ClinicalException("Only an active allergy can be verified.");
+            review.VerificationStatus = ClinicalStore.OneOf(status, "Verification", PatientAllergyReview.Verified, PatientAllergyReview.Refuted);
+            review.Basis = ClinicalStore.Required(basis, "What the verification is based on", 500);
+            review.VerifiedBy = User.Name;
+            review.VerifiedAt = DateTime.Now;
+            RecordAllergy(allergy, review.VerificationStatus, review.Basis);
+            await _db.SaveChangesAsync();
+            await _store.AuditAsync("VERIFY", "PatientAllergy", id, $"{review.VerificationStatus}: {review.Basis}");
         }
 
         public async Task AddProblemAsync(int patientId, string? description, string? code, string? codeSystem, DateTime? onset, string? notes)

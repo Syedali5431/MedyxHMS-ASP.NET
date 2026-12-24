@@ -21,6 +21,9 @@ namespace MedyxHMS.Data
 
         // Emergency department
         public DbSet<TriageCategory> TriageCategories { get; set; }
+        public DbSet<TriageScaleVersion> TriageScaleVersions { get; set; }
+        public DbSet<UserLanguage> UserLanguages { get; set; }
+        public DbSet<TranslationApproval> TranslationApprovals { get; set; }
         public DbSet<EmergencyVisit> EmergencyVisits { get; set; }
 
         // Orders, medication administration, decision support, results
@@ -31,6 +34,31 @@ namespace MedyxHMS.Data
         public DbSet<ClinicalRule> ClinicalRules { get; set; }
         public DbSet<ClinicalAlert> ClinicalAlerts { get; set; }
         public DbSet<ResultReview> ResultReviews { get; set; }
+
+        // Governance of medicine safety
+        public DbSet<ClinicalRuleVersion> ClinicalRuleVersions { get; set; }
+        public DbSet<ClinicalRuleTest> ClinicalRuleTests { get; set; }
+        public DbSet<ClinicalRuleEvent> ClinicalRuleEvents { get; set; }
+        public DbSet<MedicineReferenceSet> MedicineReferenceSets { get; set; }
+        public DbSet<MedicineReferenceItem> MedicineReferenceItems { get; set; }
+        public DbSet<MedicineReferenceFact> MedicineReferenceFacts { get; set; }
+        public DbSet<MedicineLink> MedicineLinks { get; set; }
+        public DbSet<PatientAllergyReview> PatientAllergyReviews { get; set; }
+        public DbSet<PatientAllergyEvent> PatientAllergyEvents { get; set; }
+
+        // Connections to other programs
+        public DbSet<FhirClient> FhirClients { get; set; }
+        public DbSet<MobileSession> MobileSessions { get; set; }
+        public DbSet<VideoVisit> VideoVisits { get; set; }
+        public DbSet<PaymentOrder> PaymentOrders { get; set; }
+        public DbSet<ClaimProfile> ClaimProfiles { get; set; }
+        public DbSet<ClaimBatch> ClaimBatches { get; set; }
+        public DbSet<ClaimBatchLine> ClaimBatchLines { get; set; }
+        public DbSet<ClaimResponse> ClaimResponses { get; set; }
+        public DbSet<LabDevice> LabDevices { get; set; }
+        public DbSet<LabDeviceTest> LabDeviceTests { get; set; }
+        public DbSet<LabDeviceMessage> LabDeviceMessages { get; set; }
+        public DbSet<LabDeviceResult> LabDeviceResults { get; set; }
 
         // Nursing
         public DbSet<NurseAssignment> NurseAssignments { get; set; }
@@ -66,13 +94,17 @@ namespace MedyxHMS.Data
         {
             typeof(PatientAllergy), typeof(PatientProblem), typeof(PatientHistoryEntry), typeof(Immunization), typeof(VitalSign),
             typeof(ClinicalNote), typeof(ClinicalFormEntry), typeof(PatientConsent), typeof(PatientRestriction), typeof(EmergencyAccessGrant),
-            typeof(TriageCategory), typeof(EmergencyVisit), typeof(ClinicalOrder), typeof(ClinicalOrderEvent), typeof(MedicationOrder),
+            typeof(TriageCategory), typeof(TriageScaleVersion), typeof(UserLanguage), typeof(TranslationApproval), typeof(EmergencyVisit), typeof(ClinicalOrder), typeof(ClinicalOrderEvent), typeof(MedicationOrder),
             typeof(MedicationAdministration), typeof(ClinicalRule), typeof(ClinicalAlert), typeof(ResultReview), typeof(NurseAssignment),
             typeof(CareTask), typeof(NursingCarePlan), typeof(FluidRecord), typeof(ShiftHandover), typeof(BedReservation), typeof(BedEvent),
             typeof(SurgicalTeamMember), typeof(LabQcRun), typeof(ImagingStudy), typeof(TpaClaimEvent), typeof(PurchaseRequest),
             typeof(PurchaseRequestItem), typeof(PurchaseOrder), typeof(PurchaseOrderItem), typeof(StockTransfer), typeof(RosterShift),
             typeof(RosterEntry), typeof(InfectionCase), typeof(SpecialtyCase),
-            typeof(PatientPreference), typeof(PrivacyRequest), typeof(DataBreach)
+            typeof(PatientPreference), typeof(PrivacyRequest), typeof(DataBreach),
+            typeof(ClinicalRuleVersion), typeof(ClinicalRuleTest), typeof(ClinicalRuleEvent), typeof(MedicineReferenceSet), typeof(MedicineReferenceItem),
+            typeof(MedicineReferenceFact), typeof(MedicineLink), typeof(PatientAllergyReview), typeof(PatientAllergyEvent), typeof(FhirClient), typeof(MobileSession),
+            typeof(LabDevice), typeof(LabDeviceTest), typeof(LabDeviceMessage), typeof(LabDeviceResult), typeof(VideoVisit), typeof(PaymentOrder),
+            typeof(ClaimProfile), typeof(ClaimBatch), typeof(ClaimBatchLine), typeof(ClaimResponse)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -130,6 +162,32 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<EmergencyVisit>().HasIndex(v => v.PatientId).IsUnique()
                 .HasFilter("[DispositionAt] IS NULL").HasDatabaseName("UX_EmergencyVisits_OpenPatient");
 
+            modelBuilder.Entity<ClinicalRuleVersion>().HasIndex(v => new { v.ClinicalRuleId, v.VersionNumber }).IsUnique();
+            modelBuilder.Entity<MedicineReferenceSet>().HasIndex(s => s.Name).IsUnique().HasFilter("[Status] = N'Active'").HasDatabaseName("UX_MedicineReferenceSets_OneActive");
+            modelBuilder.Entity<MedicineReferenceItem>().HasIndex(i => new { i.MedicineReferenceSetId, i.CodeSystem, i.Code }).IsUnique();
+            modelBuilder.Entity<MedicineReferenceFact>().HasIndex(f => new { f.MedicineReferenceSetId, f.SubjectA });
+            modelBuilder.Entity<MedicineReferenceFact>().HasIndex(f => new { f.MedicineReferenceSetId, f.SubjectB });
+            modelBuilder.Entity<MedicineLink>().HasIndex(l => l.MedicineId).IsUnique();
+            modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => r.PatientAllergyId).IsUnique();
+            modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => new { r.PatientId, r.SubstanceKey }).IsUnique().HasFilter("[IsActive] = 1");
+
+            modelBuilder.Entity<FhirClient>().HasIndex(c => c.ClientId).IsUnique();
+            modelBuilder.Entity<UserLanguage>().HasIndex(u => u.UserId).IsUnique();
+            modelBuilder.Entity<TriageScaleVersion>().HasIndex(v => v.VersionNumber).IsUnique();
+            modelBuilder.Entity<MobileSession>().HasIndex(s => s.RefreshHash).IsUnique();
+            modelBuilder.Entity<MobileSession>().HasIndex(s => s.PreviousHash);
+            modelBuilder.Entity<MobileSession>().HasIndex(s => s.UserId);
+            modelBuilder.Entity<ClaimProfile>().HasIndex(p => p.TpaProviderId).IsUnique();
+            modelBuilder.Entity<ClaimBatch>().HasIndex(b => b.BatchNumber);
+            modelBuilder.Entity<ClaimResponse>().HasIndex(r => new { r.TpaProviderId, r.HospitalId, r.ContentHash }).IsUnique();
+            modelBuilder.Entity<PaymentOrder>().HasIndex(o => o.Reference).IsUnique();
+            modelBuilder.Entity<PaymentOrder>().HasIndex(o => new { o.Gateway, o.TransactionId }).IsUnique().HasFilter("[TransactionId] <> ''");
+            modelBuilder.Entity<PaymentOrder>().HasIndex(o => new { o.Status, o.NextCheckAt });
+            modelBuilder.Entity<VideoVisit>().HasIndex(v => v.LiveConsultationSessionId).IsUnique();
+            modelBuilder.Entity<LabDeviceTest>().HasIndex(t => new { t.LabDeviceId, t.DeviceCode }).IsUnique();
+            modelBuilder.Entity<LabDeviceMessage>().HasIndex(m => new { m.LabDeviceId, m.ContentHash }).IsUnique();
+            modelBuilder.Entity<LabDeviceMessage>().HasIndex(m => new { m.Status, m.NextAttemptAt });
+
             // Work lists
             modelBuilder.Entity<VitalSign>().HasIndex(v => new { v.PatientId, v.RecordedAt });
             modelBuilder.Entity<ClinicalNote>().HasIndex(n => new { n.PatientId, n.IsCurrent, n.WrittenAt });
@@ -151,6 +209,15 @@ namespace MedyxHMS.Data
             ApplyHospitalFilter<ResultReview>(modelBuilder);
             ApplyHospitalFilter<CareTask>(modelBuilder);
             ApplyHospitalFilter<LabQcRun>(modelBuilder);
+            ApplyHospitalFilter<LabDevice>(modelBuilder);
+            ApplyHospitalFilter<PaymentOrder>(modelBuilder);
+            ApplyHospitalFilter<ClaimBatch>(modelBuilder);
+            ApplyHospitalFilter<ClaimResponse>(modelBuilder);
+            modelBuilder.Entity<ClaimBatchLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.ClaimBatch.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<VideoVisit>().HasQueryFilter(v => !HospitalFilterEnabled || v.Session.HospitalId == HospitalFilterId);
+            ApplyHospitalFilter<LabDeviceMessage>(modelBuilder);
+            modelBuilder.Entity<LabDeviceTest>().HasQueryFilter(t => !HospitalFilterEnabled || t.LabDevice.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<LabDeviceResult>().HasQueryFilter(r => !HospitalFilterEnabled || r.LabDeviceMessage.HospitalId == HospitalFilterId);
             ApplyHospitalFilter<ImagingStudy>(modelBuilder);
             ApplyHospitalFilter<PurchaseRequest>(modelBuilder);
             ApplyHospitalFilter<PurchaseOrder>(modelBuilder);
@@ -188,7 +255,7 @@ namespace MedyxHMS.Data
                 foreach (var property in entity.GetProperties().Where(p => p.ClrType == typeof(decimal) || p.ClrType == typeof(decimal?)))
                 {
                     property.SetPrecision(18);
-                    property.SetScale(type == typeof(LabQcRun) || type == typeof(ClinicalRule) ? 4 : 2);
+                    property.SetScale(type == typeof(LabQcRun) || type == typeof(ClinicalRule) || type == typeof(ClinicalRuleVersion) || type == typeof(ClinicalRuleTest) ? 4 : 2);
                 }
             }
         }

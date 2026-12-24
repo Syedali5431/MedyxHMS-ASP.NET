@@ -16,9 +16,9 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 | Page | In the menu under | Roles |
 |---|---|---|
-| Appointment Management | Appointments > All Appointments | Admin, Doctor, Nurse, Receptionist |
-| Schedule Appointment | Appointments > Schedule New | Admin, Doctor, Receptionist |
-| Appointment Calendar | Appointments > Calendar | Admin, Doctor, Nurse, Receptionist |
+| Appointment Management | Appointments > All Appointments | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
+| Schedule Appointment | Appointments > Schedule New | SuperAdmin, Admin, Doctor, Receptionist |
+| Appointment Calendar | Appointments > Calendar | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 
 ## 4. Required permissions
 
@@ -71,11 +71,11 @@ Open the appointment with **View Details** and click **Print Slip**.
 | **View Details** | Appointment Management | Opens the entry. |
 | **Update Status** | Appointment Management | Opens the entry so that you can change it, or saves the change. |
 | **Edit Appointment** | Appointment Management | Opens the entry so that you can change it, or saves the change. |
+| **Close** | Appointment Management | Leaves the page without saving. |
 | **Cancel** | Appointment Management | Leaves the page without saving. |
 | **Back to Appointments** | Schedule Appointment | Goes to the list. |
 | **Search** | Schedule Appointment | Shows only the rows that match your choice. Nothing is changed. |
 | **View All Appointments** | Schedule Appointment | Opens the entry. |
-| **Close** | Appointment Calendar | Leaves the page without saving. |
 | **Edit Details** | Appointment Details | Opens the entry so that you can change it, or saves the change. |
 | **Print Slip** | Appointment Details | Opens a version for the printer. |
 | **View Patient** | Appointment Details | Opens the entry. |
@@ -93,7 +93,7 @@ Open the appointment with **View Details** and click **Print Slip**.
 | Appointment Type | Yes | choose from a list |
 | Appointment Date | Yes | date |
 | Appointment Time | Yes | time |
-| Enter patient name or ID... | No | text |
+| Search Patient | No | text |
 | Symptoms | No | text |
 | Notes | No | text |
 
@@ -107,6 +107,13 @@ Open the appointment with **View Details** and click **Print Slip**.
 | Appointment Time | Yes | time |
 | Symptoms | No | text |
 | Notes | No | text |
+
+**Update Appointment Status**
+
+| Field | Required | Kind |
+|---|---|---|
+| Status Update Notes | Yes | text |
+| Select New Status | No | choose from a list |
 
 ## 10. Example
 

@@ -12,12 +12,12 @@
                 <div asp-validation-summary="All" class="text-danger mb-3"></div>
                 <div class="row g-3 mb-3">
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Patient Name <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold" asp-for="PatientName">Patient Name <span class="text-danger">*</span></label>
                         <input asp-for="PatientName" class="form-control" />
                         <span asp-validation-for="PatientName" class="text-danger small"></span>
                     </div>
                     <div class="col-3">
-                        <label class="form-label fw-semibold">Gender</label>
+                        <label class="form-label fw-semibold" asp-for="Gender">Gender</label>
                         <select asp-for="Gender" class="form-select">
                             <option>Male</option>
                             <option>Female</option>
@@ -27,31 +27,31 @@
                 </div>
                 <div class="row g-3 mb-3">
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Date of Death <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold" asp-for="DateOfDeath">Date of Death <span class="text-danger">*</span></label>
                         <input asp-for="DateOfDeath" type="date" class="form-control" />
                         <span asp-validation-for="DateOfDeath" class="text-danger small"></span>
                     </div>
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Time of Death</label>
+                        <label class="form-label fw-semibold" asp-for="TimeOfDeath">Time of Death</label>
                         <input asp-for="TimeOfDeath" type="time" class="form-control" />
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Cause of Death <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold" asp-for="CauseOfDeath">Cause of Death <span class="text-danger">*</span></label>
                     <input asp-for="CauseOfDeath" class="form-control" />
                     <span asp-validation-for="CauseOfDeath" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Attending Doctor</label>
+                    <label class="form-label fw-semibold" asp-for="AttendingDoctorName">Attending Doctor</label>
                     <input asp-for="AttendingDoctorName" class="form-control" />
                 </div>
                 <div class="row g-3 mb-3">
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Next of Kin Name</label>
+                        <label class="form-label fw-semibold" asp-for="NextOfKinName">Next of Kin Name</label>
                         <input asp-for="NextOfKinName" class="form-control" />
                     </div>
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Next of Kin Contact</label>
+                        <label class="form-label fw-semibold" asp-for="NextOfKinContact">Next of Kin Contact</label>
                         <input asp-for="NextOfKinContact" class="form-control" />
                     </div>
                 </div>
@@ -63,7 +63,7 @@
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Notes</label>
+                    <label class="form-label fw-semibold" asp-for="Notes">Notes</label>
                     <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
                 </div>
                 <div class="d-flex gap-2">

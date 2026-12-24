@@ -66,7 +66,7 @@
                                         <form asp-action="ResolveEscalation" method="post" class="d-flex gap-2">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@item.Id" />
-                                            <input type="text" name="targetContact" class="form-control form-control-sm" value="@(item.TargetContact ?? "support@hospital.com")" />
+                                            <input aria-label="Target contact" type="text" name="targetContact" class="form-control form-control-sm" value="@(item.TargetContact ?? "support@hospital.com")" />
                                             <button type="submit" class="btn btn-sm btn-success">Resolve</button>
                                         </form>
                                     }

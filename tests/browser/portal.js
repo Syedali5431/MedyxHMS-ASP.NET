@@ -1,6 +1,6 @@
 // The patient portal: every page and link, booking, moving and cancelling an appointment, profile, documents.
 const { base, open, signIn, attempt, check, finish, visit, sql, root } = require('./common');
-const pages = require('../../Help/pages.json').map(p => p.url).filter(u => /^\/PatientPortal/.test(u) && !/\/(Details|Pay|Reschedule)$/.test(u));
+const pages = require('../../Help/pages.json').map(p => p.url).filter(u => /^\/PatientPortal/.test(u) && !/\/(Details|Pay|Payment|Reschedule)$/.test(u));
 (async () => {
   const browser = await open(), page = await signIn(browser, 'patient'), tag = 'Synthetic ' + Date.now();
   page.on('response', r => { if (r.status() === 404) console.log('      404 ' + r.url()); });
@@ -39,7 +39,9 @@ const pages = require('../../Help/pages.json').map(p => p.url).filter(u => /^\/P
     await Promise.all([page.waitForNavigation(), page.getByRole('button', { name: 'Reschedule' }).click()]); if (last()[2].startsWith('2020')) throw new Error('moved to the past');
   });
   await attempt('cancels it', async () => {
-    await visit(page, '/PatientPortal/Appointments'); await page.locator(`[data-bs-target="#cancelModal"][onclick*="'${id}'"]`).first().click(); await page.waitForTimeout(700);
+    const button = page.locator(`[data-bs-target="#cancelModal"][data-args="${id}"]`); // may be on a later page of the list
+    for (let n = 1; n < 20; n++) { await visit(page, '/PatientPortal/Appointments?page=' + n); if (await button.count()) break; }
+    await button.first().click(); await page.waitForTimeout(700);
     await Promise.all([page.waitForNavigation(), page.locator('#cancelModal button[type=submit]').click()]); if (last()[1] !== 'Cancelled') throw new Error(last()[1]);
   });
   await attempt('changes the profile', async () => {

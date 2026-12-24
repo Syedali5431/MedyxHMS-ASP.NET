@@ -28,7 +28,7 @@
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="CmsPageId" class="form-label fw-semibold"></label>
+                            <label for="pageSelect" asp-for="CmsPageId" class="form-label fw-semibold"></label>
                             <select asp-for="CmsPageId" class="form-select" id="pageSelect">
                                 <option value="">-- None (enter URL below) --</option>
                                 @foreach (var p in Model.AvailablePages)
@@ -40,7 +40,7 @@
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="Url" class="form-label fw-semibold">
+                            <label for="urlInput" asp-for="Url" class="form-label fw-semibold">
                                 URL
                                 <small class="text-muted fw-normal">(override or custom external link)</small>
                             </label>

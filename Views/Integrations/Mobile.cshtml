@@ -1,0 +1,22 @@
+@model List<MedyxHMS.Services.Mobile.MobileDeviceLine>
+@{ ViewData["Title"] = "Mobile App"; }
+<div class="container-fluid mt-3">
+    <h1 class="h4">Mobile app</h1>
+    <partial name="_Tabs" model="@("Mobile")" />
+    <div class="alert alert-info">Patients see their appointments, released results, prescriptions and bills. Staff see their appointments, tasks, patients, shifts and messages. The rules of the website apply: roles, hospitals, two-step sign-in, modules and licence. Phones must reach this address over https.</div>
+    <form method="post" asp-action="SaveMobile" class="card shadow-sm mb-3"><div class="card-body">
+        <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="mo" name="enabled" value="true" checked="@((bool)ViewBag.Enabled)" /><label class="form-check-label" for="mo">The mobile app may be used</label></div>
+        <button class="btn btn-primary" type="submit">Save</button></div></form>
+    <div class="card shadow-sm"><div class="card-body table-responsive"><h2 class="h6">Signed-in devices (@Model.Count)</h2>
+        @if (Model.Count == 0) { <p class="text-muted mb-0">No device is signed in.</p> }
+        else
+        {
+            <table class="table table-sm align-middle mb-0"><thead><tr><th>Account</th><th>Device</th><th>Signed in</th><th>Last used</th><th><span class="visually-hidden">Action</span></th></tr></thead><tbody>
+                @foreach (var d in Model)
+                {
+                    <tr><td>@d.UserName</td><td>@d.Device <span class="text-muted small">@d.Platform</span></td><td>@d.Since.ToString("dd-MMM-yyyy HH:mm")</td><td>@d.LastUsed.ToString("dd-MMM-yyyy HH:mm")</td>
+                        <td class="text-end"><form method="post" asp-action="EndDevice"><input type="hidden" name="id" value="@d.Id" /><button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Sign out @d.Device of @d.UserName">Sign out</button></form></td></tr>
+                }
+            </tbody></table>
+        }</div></div>
+</div>

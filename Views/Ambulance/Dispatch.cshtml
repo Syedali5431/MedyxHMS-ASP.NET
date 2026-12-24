@@ -10,7 +10,7 @@
             <form asp-action="Dispatch" method="post">
                 @Html.AntiForgeryToken()
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Vehicle <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold" asp-for="AmbulanceVehicleId">Vehicle <span class="text-danger">*</span></label>
                     <select asp-for="AmbulanceVehicleId" class="form-select">
                         <option value="">-- Select available vehicle --</option>
                         @foreach (var v in (IEnumerable<MedyxHMS.Models.AmbulanceVehicle>)ViewBag.Vehicles)
@@ -21,8 +21,8 @@
                     <span asp-validation-for="AmbulanceVehicleId" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Patient (optional)</label>
-                    <select asp-for="PatientId" class="form-select">
+                    <label class="form-label fw-semibold" asp-for="PatientId">Patient (optional)</label>
+                    <select data-patient-list asp-for="PatientId" class="form-select">
                         <option value="">-- External / Walk-in --</option>
                         @foreach (var p in (IEnumerable<MedyxHMS.Models.Patient>)ViewBag.Patients)
                         {
@@ -31,22 +31,22 @@
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Patient Name (if external)</label>
+                    <label class="form-label fw-semibold" asp-for="PatientName">Patient Name (if external)</label>
                     <input asp-for="PatientName" class="form-control" placeholder="Leave blank if registered patient selected" />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Contact Number <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold" asp-for="ContactNumber">Contact Number <span class="text-danger">*</span></label>
                     <input asp-for="ContactNumber" class="form-control" />
                     <span asp-validation-for="ContactNumber" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Pickup Address <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold" asp-for="PickupAddress">Pickup Address <span class="text-danger">*</span></label>
                     <textarea asp-for="PickupAddress" class="form-control" rows="2"></textarea>
                     <span asp-validation-for="PickupAddress" class="text-danger small"></span>
                 </div>
                 <div class="row g-3 mb-3">
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Purpose</label>
+                        <label class="form-label fw-semibold" asp-for="Purpose">Purpose</label>
                         <select asp-for="Purpose" class="form-select">
                             <option>Emergency</option>
                             <option>Transfer</option>
@@ -55,12 +55,12 @@
                         </select>
                     </div>
                     <div class="col-6">
-                        <label class="form-label fw-semibold">Charges (optional)</label>
+                        <label class="form-label fw-semibold" asp-for="Charges">Charges (optional)</label>
                         <input asp-for="Charges" type="number" step="0.01" class="form-control" />
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Notes</label>
+                    <label class="form-label fw-semibold" asp-for="Notes">Notes</label>
                     <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
                 </div>
                 <div class="d-flex gap-2">

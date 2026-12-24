@@ -118,14 +118,28 @@ namespace MedyxHMS.Controllers
 
         // ── Database backups ─────────────────────────────────────
 
-        public async Task<IActionResult> Backups()
+        public async Task<IActionResult> Backups([FromServices] BackupScheduleService schedule)
         {
             return View(new BackupsViewModel
             {
+                Health = await schedule.HealthAsync(DateTime.Now),
                 History = await _backups.GetHistoryAsync(),
                 EffectiveFolder = await _backups.GetEffectiveFolderAsync(),
                 DatabaseName = _backups.DatabaseName
             });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveSchedule(string? repeat, string? at, string? day, int keepDays, string? filesFolder, [FromServices] BackupScheduleService schedule)
+        {
+            try
+            {
+                await schedule.SaveAsync(repeat, at, day, keepDays, filesFolder);
+                await _audit.LogActivityAsync(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, "UPDATE", "BackupSchedule", "settings", null, $"{repeat} {at} {day}, keep {keepDays} days, files: {filesFolder}");
+                TempData["SuccessMessage"] = "The schedule was saved.";
+            }
+            catch (MedyxHMS.Services.Clinical.ClinicalException ex) { TempData["ErrorMessage"] = ex.Message; }
+            return RedirectToAction(nameof(Backups));
         }
 
         [HttpPost, ValidateAntiForgeryToken]

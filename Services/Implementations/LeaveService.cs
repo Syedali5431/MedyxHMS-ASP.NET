@@ -111,6 +111,17 @@ namespace MedyxHMS.Services.Implementations
             if (leaveRequest.StartDate.Date > leaveRequest.EndDate.Date)
                 throw new InvalidOperationException("Start date cannot be after end date.");
 
+            if (leaveRequest.StartDate.Year < 2000 || leaveRequest.EndDate > DateTime.Today.AddYears(2))
+                throw new InvalidOperationException("Enter a start and an end within the next two years.");
+            if (leaveRequest.StartDate.Year != leaveRequest.EndDate.Year)
+                throw new InvalidOperationException("Leave is counted per year. Send one request for each year.");
+            if (string.IsNullOrWhiteSpace(leaveRequest.Reason))
+                throw new InvalidOperationException("Enter a reason.");
+            if (leaveRequest.Reason.Length > 1000)
+                throw new InvalidOperationException("The reason can have up to 1000 characters.");
+            if (!await _context.Staff.AnyAsync(s => s.Id == leaveRequest.StaffId))
+                throw new InvalidOperationException("Choose a staff member from the list.");
+
             leaveRequest.StartDate = leaveRequest.StartDate.Date;
             leaveRequest.EndDate = leaveRequest.EndDate.Date;
             leaveRequest.TotalDays = (leaveRequest.EndDate - leaveRequest.StartDate).Days + 1;
@@ -121,8 +132,13 @@ namespace MedyxHMS.Services.Implementations
             if (balance.RemainingDays < leaveRequest.TotalDays)
                 throw new InvalidOperationException("Requested leave exceeds available balance.");
 
+            // The same days twice would also be taken from the balance twice. The lock makes two clicks at once wait for each other.
+            await using var step = await LockAsync(leaveRequest.StaffId);
+            if (await _context.LeaveRequests.AnyAsync(x => x.StaffId == leaveRequest.StaffId && (x.Status == "Pending" || x.Status == "Approved") && x.StartDate <= leaveRequest.EndDate && x.EndDate >= leaveRequest.StartDate))
+                throw new InvalidOperationException("There is already a request for some of these days.");
             _context.LeaveRequests.Add(leaveRequest);
             await _context.SaveChangesAsync();
+            if (step != null) await step.CommitAsync();
             return leaveRequest;
         }
 
@@ -131,6 +147,8 @@ namespace MedyxHMS.Services.Implementations
             var request = await _context.LeaveRequests.FindAsync(requestId);
             if (request == null)
                 return false;
+            await using var step = await LockAsync(request.StaffId);
+            await _context.Entry(request).ReloadAsync();
 
             var normalizedStatus = status?.Trim();
             if (normalizedStatus != "Approved" && normalizedStatus != "Rejected" && normalizedStatus != "Cancelled")
@@ -139,8 +157,8 @@ namespace MedyxHMS.Services.Implementations
             if (request.Status == normalizedStatus)
                 return true;
 
-            if (request.Status == "Approved" && normalizedStatus != "Approved")
-                throw new InvalidOperationException("Changing an approved request is not supported.");
+            if (request.Status != "Pending")
+                throw new InvalidOperationException("This request was already decided.");
 
             if (normalizedStatus == "Approved")
             {
@@ -162,7 +180,18 @@ namespace MedyxHMS.Services.Implementations
 
             _context.LeaveRequests.Update(request);
             await _context.SaveChangesAsync();
+            if (step != null) await step.CommitAsync();
             return true;
+        }
+
+        /// <summary>One change at a time for the leave of a person. The lock ends with the transaction.</summary>
+        private async Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction?> LockAsync(string staffId)
+        {
+            if (!_context.Database.IsSqlServer()) return null; // tests in memory
+            var step = await _context.Database.BeginTransactionAsync();
+            var name = "leave:" + staffId;
+            await _context.Database.ExecuteSqlInterpolatedAsync($"EXEC sp_getapplock @Resource = {name}, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 15000");
+            return step;
         }
 
         public async Task<IEnumerable<LeaveBalance>> GetLeaveBalancesAsync(string? staffId = null, int? year = null)

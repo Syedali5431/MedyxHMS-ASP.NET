@@ -1,0 +1,35 @@
+@model MedyxHMS.Controllers.SsoConnectViewModel
+@using MedyxHMS.Services.Security
+@{ ViewData["Title"] = "Connect your account"; }
+<div class="row justify-content-center mt-4"><div class="col-lg-8 col-xl-6">
+    <h1 class="h4">Connect your account</h1>
+    <p>You signed in with @Model.Settings.ButtonText as <strong>@Model.Person.DisplayName</strong>@(Model.Person.Email.Length > 0 ? $" ({Model.Person.Email})" : "").</p>
+    @if (Model.SignedInAs != null)
+    {
+        <div class="card shadow-sm"><div class="card-body">
+            <p>Connect it with your MedyxHMS account <strong>@Model.SignedInAs</strong>? You can then sign in either way. Connect only an account that belongs to you.</p>
+            <form method="post" asp-action="SsoConnectMine" class="d-inline"><button class="btn btn-primary" type="submit">Connect</button></form>
+            <a class="btn btn-outline-secondary" href="/Account/Profile">Cancel</a></div></div>
+    }
+    else
+    {
+        <div class="card shadow-sm mb-3"><div class="card-body">
+            <h2 class="h5">I have a MedyxHMS account</h2>
+            <p class="small text-muted">Enter its password once. From then on you sign in with @Model.Settings.ButtonText.</p>
+            <form method="post" asp-action="SsoConnectWithPassword">
+                <div class="mb-3"><label class="form-label" for="se">E-mail, user name or employee ID</label><input id="se" name="email" class="form-control" required maxlength="256" autocomplete="username" /></div>
+                <div class="mb-3"><label class="form-label" for="sp">Password</label><input id="sp" name="password" type="password" class="form-control" required maxlength="200" autocomplete="current-password" /></div>
+                <button class="btn btn-primary" type="submit">Connect and sign in</button></form></div></div>
+        @if (Model.Settings.AllowRequests)
+        {
+            <div class="card shadow-sm"><div class="card-body">
+                <h2 class="h5">I am new here</h2>
+                <p class="small text-muted">Ask for an account. An administrator checks and approves it before you can sign in.</p>
+                <form method="post" asp-action="SsoRequest">
+                    <div class="mb-3"><label class="form-label" for="si">Employee ID</label><input id="si" name="employeeId" class="form-control" required maxlength="50" /></div>
+                    <div class="mb-3"><label class="form-label" for="sr">Role</label><select id="sr" name="requestedRole" class="form-select">@foreach (var r in SsoService.MappableRoles) { <option value="@r" selected="@(r == Model.ProposedRole)">@r</option> }</select></div>
+                    <button class="btn btn-outline-primary" type="submit">Ask for an account</button></form></div></div>
+        }
+        <p class="mt-3"><a href="/Account/Login">Back to the sign-in page</a></p>
+    }
+</div></div>

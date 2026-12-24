@@ -17,6 +17,8 @@ namespace MedyxHMS.Services.Assistant
         /// <summary>"Patient": for the patient portal only. Empty: for staff.</summary>
         public string Audience { get; init; } = "";
         public IReadOnlyList<string> Buttons { get; init; } = Array.Empty<string>();
+        /// <summary>How people ask for this in their own words (Help/examples.txt).</summary>
+        public IReadOnlyList<string> Examples { get; init; } = Array.Empty<string>();
         /// <summary>Belongs to no page: anyone may read it.</summary>
         public bool IsGeneral => Url == "/";
     }
@@ -29,7 +31,7 @@ namespace MedyxHMS.Services.Assistant
 
     public sealed class HelpIndex
     {
-        private sealed record Entry(HelpSection Section, Dictionary<string, double> Terms, HashSet<string> Strong, double Length);
+        private sealed record Entry(HelpSection Section, Dictionary<string, double> Terms, HashSet<string> Strong, double Length, string[] Phrases);
         private sealed record Data(List<HelpSection> Sections, List<HelpPage> Pages, List<Entry> Entries, Dictionary<string, double> Idf, double AverageLength, DateTime Stamp, List<string> Problems);
 
         private readonly string _folder;
@@ -66,7 +68,7 @@ namespace MedyxHMS.Services.Assistant
         }
 
         private IEnumerable<string> Files() => Directory.Exists(_folder)
-            ? Directory.EnumerateFiles(_folder, "*.*", SearchOption.AllDirectories).Where(f => f.EndsWith(".md", StringComparison.OrdinalIgnoreCase) || f.EndsWith("pages.json", StringComparison.OrdinalIgnoreCase)).OrderBy(f => f, StringComparer.Ordinal)
+            ? Directory.EnumerateFiles(_folder, "*.*", SearchOption.AllDirectories).Where(f => f.EndsWith(".md", StringComparison.OrdinalIgnoreCase) || f.EndsWith("pages.json", StringComparison.OrdinalIgnoreCase) || f.EndsWith("examples.txt", StringComparison.OrdinalIgnoreCase)).OrderBy(f => f, StringComparer.Ordinal)
             : Enumerable.Empty<string>();
 
         private DateTime Stamp() => Files().Select(File.GetLastWriteTimeUtc).DefaultIfEmpty(DateTime.MinValue).Max();
@@ -76,11 +78,13 @@ namespace MedyxHMS.Services.Assistant
             var sections = new List<HelpSection>();
             var pages = new List<HelpPage>();
             var problems = new List<string>();
+            var examples = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
             foreach (var file in Files())
             {
                 try
                 {
                     if (file.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) sections.AddRange(Parse(File.ReadAllText(file)));
+                    else if (file.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)) foreach (var parts in File.ReadLines(file).Select(l => l.Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)).Where(p => p.Length > 1)) examples[parts[0]] = parts[1..];
                     else pages = JsonSerializer.Deserialize<List<HelpPage>>(File.ReadAllText(file), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? pages;
                 }
                 catch (Exception ex) when (ex is IOException or JsonException or FormatException)
@@ -89,6 +93,8 @@ namespace MedyxHMS.Services.Assistant
                     _logger?.LogWarning(ex, "Help file {File} could not be read", file);
                 }
             }
+            sections = sections.Select(s => examples.TryGetValue(s.Title, out var own) ? s with { Examples = own } : s).ToList();
+            foreach (var title in examples.Keys.Where(t => !sections.Any(s => s.Title.Equals(t, StringComparison.OrdinalIgnoreCase)))) problems.Add($"examples.txt: there is no topic \"{title}\".");
             if (sections.Count == 0) problems.Add($"No help topics were found in {_folder}.");
 
             var entries = sections.Select(s =>
@@ -107,7 +113,9 @@ namespace MedyxHMS.Services.Assistant
                 Add(s.Keywords, 2, true);
                 Add(s.Module, 1, true);
                 Add(s.Body, 0.6, false);
-                return new Entry(s, terms, strong, terms.Values.Sum());
+                foreach (var example in s.Examples) Add(example, 1, true);
+                var phrases = s.Keywords.Split(',').Select(k => Plain(k)).Where(k => k.Count(c => c == ' ') >= 4).ToArray(); // three words or more
+                return new Entry(s, terms, strong, terms.Values.Sum(), phrases);
             }).ToList();
 
             var idf = entries.SelectMany(e => e.Terms.Keys).GroupBy(t => t)
@@ -158,6 +166,7 @@ namespace MedyxHMS.Services.Assistant
             var unknown = data.Idf.Count == 0 ? 1 : data.Idf.Values.Max();
             var total = query.Sum(t => data.Idf.GetValueOrDefault(t, unknown));
             var hits = new List<HelpHit>();
+            var asked = Plain(question);
             foreach (var entry in data.Entries)
             {
                 if (filter != null && !filter(entry.Section)) continue;
@@ -173,7 +182,9 @@ namespace MedyxHMS.Services.Assistant
                 // Words of the title that are in the question: "register a patient" beats "register an emergency patient".
                 var title = Terms(entry.Section.Title).Distinct().ToList();
                 var fit = title.Count == 0 ? 0 : (double)title.Count(query.Contains) / title.Count;
-                hits.Add(new HelpHit(entry.Section, score * (1 + 0.35 * fit), covered / total));
+                // A whole phrase the topic lists itself ("fell out of bed") says more than single words.
+                var phrase = entry.Phrases.Any(asked.Contains);
+                hits.Add(new HelpHit(entry.Section, score * (1 + 0.35 * fit) * (phrase ? 1.6 : 1), phrase ? Math.Max(0.9, covered / total) : covered / total));
             }
             return hits.OrderByDescending(h => h.Score).Take(take).ToList();
         }
@@ -211,6 +222,9 @@ namespace MedyxHMS.Services.Assistant
             ["print"] = "print", ["request"] = "order", ["see"] = "view", ["check"] = "view", ["look"] = "view", ["find"] = "view", ["show"] = "view", ["search"] = "view", ["record"] = "record", ["generate"] = "add", ["produce"] = "add", ["test"] = "test",
         };
 
+        /// <summary>Small letters, one blank between the words and around them, so that whole words are compared.</summary>
+        private static string Plain(string text) => " " + string.Join(' ', Regex.Matches(text.ToLowerInvariant(), @"[\p{L}\p{Nd}]+").Select(m => m.Value)) + " ";
+
         /// <summary>The meaningful words of a text in a simple common form.</summary>
         public static IEnumerable<string> Terms(string text)
         {
@@ -240,7 +254,7 @@ namespace MedyxHMS.Services.Assistant
         /// <summary>A known word that differs by one typing mistake, or the word itself.</summary>
         private static string Nearest(string term, IEnumerable<string> known)
         {
-            if (term.Length < 5) return term;
+            if (term.Length < 6) return term; // short words are too alike: "smart" is not "start"
             return known.Where(k => Math.Abs(k.Length - term.Length) <= 1 && k[0] == term[0] && OneMistake(k, term)).OrderBy(k => k, StringComparer.Ordinal).FirstOrDefault() ?? term;
         }
 

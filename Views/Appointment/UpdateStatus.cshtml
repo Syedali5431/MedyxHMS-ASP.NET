@@ -133,7 +133,7 @@
 
                         <div class="form-group">
                             <label asp-for="NewStatus" class="form-label">Select New Status</label>
-                            <select asp-for="NewStatus" class="form-control" onchange="updateStatusDescription()">
+                            <select asp-for="NewStatus" class="form-control" data-call="updateStatusDescription" data-on="change">
                                 <option value="">Select Status</option>
                                 @foreach (var status in Model.AvailableStatuses)
                                 {
@@ -314,6 +314,7 @@
     }
 
     .status-label {
+        color: #212529;
         font-weight: 500;
     }
 

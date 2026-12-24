@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 // Purpose: Contains application code for AccountController and its related runtime behavior.
 namespace MedyxHMS.Controllers
 {
-    public class AccountController : Controller
+    public partial class AccountController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
@@ -315,6 +315,7 @@ namespace MedyxHMS.Controllers
             session.SetString("MFA_Hospital", model.SelectedHospital ?? "");
             session.Remove("MFA_UserId");
             session.Remove("ForcePwd_UserId");
+            session.Remove(MedyxHMS.Services.Security.SsoService.SessionMark);
 
             switch (await guard.CheckPasswordAsync(user, model.Password, page.HttpContext.Connection.RemoteIpAddress))
             {
@@ -362,8 +363,8 @@ namespace MedyxHMS.Controllers
             foreach (var key in new[] { "MFA_UserId", "MFA_RememberMe", "MFA_ReturnUrl", "MFA_Attempts", "MFA_Role", "MFA_Hospital", "ForcePwd_UserId" }) HttpContext.Session.Remove(key);
             await _signInManager.SignInAsync(user, rememberMe);
             await _auditService.LogActivityAsync(user.Id, auditAction, "User", user.Id);
-            user.LastLoginDate = DateTime.Now;
-            await _userManager.UpdateAsync(user);
+            // Written directly: saving the whole account collided when the same person signed in on two devices at once.
+            await _context.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(s => s.SetProperty(u => u.LastLoginDate, DateTime.Now));
             // The admin two-step check caches the MFA status: read it fresh for the new session.
             HttpContext.RequestServices.GetRequiredService<ISecurityPolicyService>().ForgetMfaStatus(user.Id);
 
@@ -387,8 +388,10 @@ namespace MedyxHMS.Controllers
 
             await _concurrentSessionService.EndSessionAsync(HttpContext.Session.Id);
             HttpContext.Session.Remove("ActiveRole");
+            var viaProvider = HttpContext.Session.GetString(MedyxHMS.Services.Security.SsoService.SessionMark) != null;
+            HttpContext.Session.Remove(MedyxHMS.Services.Security.SsoService.SessionMark);
             await _signInManager.SignOutAsync();
-            return LocalRedirect("/Account/Login");
+            return LocalRedirect(viaProvider ? "/Account/SsoSignedOut" : "/Account/Login");
         }
 
         [HttpGet]

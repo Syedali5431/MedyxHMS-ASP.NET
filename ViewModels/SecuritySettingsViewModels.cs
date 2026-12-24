@@ -70,6 +70,7 @@ namespace MedyxHMS.ViewModels
     public class BackupsViewModel
     {
         public List<DatabaseBackup> History { get; set; } = new();
+        public MedyxHMS.Services.Implementations.BackupHealth Health { get; set; } = null!;
         public string EffectiveFolder { get; set; } = string.Empty;
         public string DatabaseName { get; set; } = string.Empty;
     }

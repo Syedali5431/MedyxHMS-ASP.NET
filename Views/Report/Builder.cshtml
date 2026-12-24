@@ -18,13 +18,13 @@
                 @Html.AntiForgeryToken()
                 <div class="row g-2">
                     <div class="col-md-3">
-                        <input type="text" name="name" class="form-control" placeholder="Template name" required />
+                        <input aria-label="Template name" type="text" name="name" class="form-control" placeholder="Template name" required />
                     </div>
                     <div class="col-md-3">
-                        <input type="text" name="reportType" class="form-control" placeholder="Report type" required />
+                        <input aria-label="Report type" type="text" name="reportType" class="form-control" placeholder="Report type" required />
                     </div>
                     <div class="col-md-4">
-                        <input type="text" name="description" class="form-control" placeholder="Description" />
+                        <input aria-label="Description" type="text" name="description" class="form-control" placeholder="Description" />
                     </div>
                     <div class="col-md-2">
                         <button type="submit" class="btn btn-primary w-100">Create</button>
@@ -38,7 +38,7 @@
         <div class="card-header d-flex justify-content-between align-items-center">
             <span>Existing Templates</span>
             <form method="get" class="d-flex gap-2">
-                <select class="form-select form-select-sm" name="reportType">
+                <select aria-label="All types" class="form-select form-select-sm" name="reportType">
                     <option value="">All types</option>
                     @foreach (var type in availableTypes)
                     {
@@ -96,7 +96,7 @@
                                         <input type="text" name="newName" class="form-control form-control-sm" style="min-width:7rem" placeholder="Clone name" aria-label="Clone name" />
                                         <button type="submit" class="btn btn-sm btn-outline-dark text-nowrap">Clone</button>
                                     </form>
-                                    <form asp-action="DeleteTemplate" method="post" onsubmit="return confirm('Delete this template?');">
+                                    <form asp-action="DeleteTemplate" method="post" data-confirm="Delete this template?">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@template.Id" />
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
