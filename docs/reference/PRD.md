@@ -80,7 +80,7 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 
 ## 6. Database architecture
 
-- 183 tables. The older part comes from `scripts/New-Database.sql`. The clinical and integration tables are created by the program at start (`Services/Clinical/ClinicalSchema.cs`). It only adds missing tables and never changes or deletes data.
+- 183 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
 - There are no EF Core migrations; version 1.0 said so wrongly.
 - Records that belong to a hospital carry its number. A filter in `ApplicationDbContext` limits every query to the hospital of the person. Patients are shared by the group.
 - Signed notes and clinical forms are not overwritten; a change makes a new version. Order, claim, bed and sample histories are separate tables.
@@ -347,7 +347,7 @@ Everything marked **I** in section 11, with guides and pictures in [user-guides]
 9. Designed for one application server.
 10. Existing patient text fields for allergies are shown, but should be entered again as structured allergies.
 11. Not tested: Firefox, Safari, real phones, barcode scanners, receipt printers, screen readers.
-12. The figures of the reports and of payroll were not all compared with a calculation by hand.
+12. The main figures of all 44 reports and the sums of payroll were compared with a second calculation from the database, by script. The single rows of the tables and the charts were not, and nobody from accounting has checked them.
 13. The assistant found the right topic for 95.5% of a frozen set of 178 questions with the local model, and for 71.9% without it. Harder sets gave less ([evaluation](../ai/CHATBOT_IMPROVEMENT_REPORT.md)).
 14. The translations were made by a computer and nobody has reviewed them. Only English is on after the installation.
 

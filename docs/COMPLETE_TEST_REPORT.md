@@ -1,5 +1,29 @@
 # MedyxHMS test report
 
+# Version 2.2 with repairs, 25 December 2026
+
+Branch `fix/portal-own-record`. A **new database made from the scripts**, with invented patients; the live system was not tested.
+
+**553 rule tests, 955 browser checks and 23 checks on the emulated phone passed, 0 failed at the end.**
+
+| Check | Result |
+|---|---|
+| New database from `New-Database.sql` | 183 tables; the program starts on it, the licence is accepted. No difference to a database completed by the program itself |
+| Every page, button and form per role | 11 roles, 2,795 page visits, 372 buttons pressed, 589 forms sent: no fault. At most 500 pages per role; the administrator and SuperAdmin reached this limit |
+| Main figures of all 44 reports against a second calculation | They agree, after two repairs (V31, V33) |
+| Speed with 40,000 patients | 228 pages, none above one second; the first opening of the audit log after a start took 1.1 s. 100 people at once: 77 pages a second, no error |
+| Android app on the emulated phone | 23 checks; run in two parts, because the first run was cut off by a time limit |
+| All suites with numbers | [Regression](testing/REGRESSION_TEST_REPORT.md) |
+
+Faults found: three (V31 to V33), all repaired ([register](testing/DEFECT_REGISTER.md)).
+
+**What was repeated after the repairs:** all rule tests, reports, records, portal, narrow screen, themes, record pages, expired licence, sign-in, speed and phone. The run through every page was made before the repairs of V32 and V33; ten of the eleven roles also before V31. These repairs change figures of two reports and the wrapping of buttons on three portal pages.
+
+**Failures on the way that were not faults of the program:** the test administrator of a new database had no staff record and therefore no single rights; the test helper took the page with recovery codes for a refused code; it did not wait when the program said "too many requests"; one administrator was used by two runs at once. The tools were corrected.
+
+**Not tested:** the same as below.
+
+
 # Version 2.2, 24 December 2026
 
 Branch `feature/v2.2-completion`. Test copies with invented patients; the live system was not tested.

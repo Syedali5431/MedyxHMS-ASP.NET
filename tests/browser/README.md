@@ -6,11 +6,14 @@ They open the running program in Chrome or Edge, sign in as each role and work l
 
 ```
 npm install --no-save playwright        (in a folder outside the repository, then set NODE_PATH to its node_modules)
-sqlcmd ... RESTORE DATABASE [MedyxHMS_Upgrade] ...   (a copy made with BACKUP ... WITH COPY_ONLY)
-scripts\Start-TestCopy.ps1              (starts the program on http://localhost:5600)
+scripts\Create-Database.ps1 -Database MedyxHMS_Test -DemoData     (a new database with invented patients)
+scripts\Start-TestCopy.ps1 -Database MedyxHMS_Test                (starts the program on http://localhost:5600)
+$env:MEDYX_DB = 'MedyxHMS_Test'                                   (the tests also read the database)
 ```
 
 The test accounts are the ones of `Seeding:UatAccounts`. Administrators need two-step sign-in: the tests set it up and keep the key in `results/`, which is not in git. `superadmin-account.sql` adds a test SuperAdmin to the copy.
+
+Two runs at the same time need two databases, two ports (`MEDYX_URL`) and two folders for the results (`MEDYX_RESULTS`). More than two at once overload one computer, and tests fail for lack of time.
 
 ## Suites
 
@@ -30,6 +33,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `attack.js` | Tries to break in: every page without an account and as a patient, SQL, scripts in names, guessed codes, copied cookies, forged fields and pictures |
 | `roles.js` | Asks for every page and every saving action of the program as eleven roles and as a visitor, and compares the answer with the roles in the code. Needs `results/inventory.json` (below). Run it alone |
 | `workflows.js` | Registration to payment, double payment, audit trail, a complete operation |
+| `trial.js` | Every step of the trial checklists with one patient, from sign-up to discharge and bill. The sheets are made by `guides/trial.js` |
 | `records.js` | Pages of single records, exports, all 44 reports as PDF, sign-up to first work |
 | `permissions.js` | An account that is switched off, or loses a right, is stopped at once. Run it alone |
 | `sso.js` | Single sign-on with a simulated identity provider |
@@ -39,6 +43,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `triage-scale.js` | Draft, approval by a second doctor, way back |
 | `languages.js` | Offer, choice, right to left, approval of clinical words |
 | `figures.js` | Totals of money reports, salaries and bills against the database |
+| `figures-reports.js` | Every figure at the top of all other reports, worked out a second time from the database. `ONLY=R43` checks one report |
 | `payments.js`, `claims.js` | See the end of this page |
 | `keyboard.js`, `accessibility.js`, `performance.js` | Use without a mouse; axe-core on every page; speed with the large copy |
 | `everything.js` | Opens every page a role can reach, presses every button and sends every form once. `ROLES=doctor` for one role, `PAGES=700` for the limit, `AXE=1` checks each page with axe-core too. Changes many records of the copy |

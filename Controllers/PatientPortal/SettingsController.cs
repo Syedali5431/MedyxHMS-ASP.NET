@@ -37,7 +37,7 @@ namespace MedyxHMS.Controllers.PatientPortal
         [HttpGet, HttpGet("/PatientPortal/Settings")]
         public async Task<IActionResult> Index()
         {
-            var patient = await _patientPortalService.GetPatientByIdAsync(UserId);
+            var patient = await _patientPortalService.GetPatientByUserIdAsync(UserId);
             if (patient == null) return NotFound();
             return View(new PatientPortalSettingsViewModel
             {
@@ -51,7 +51,7 @@ namespace MedyxHMS.Controllers.PatientPortal
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Update(PatientPortalSettingsViewModel viewModel)
         {
-            var patient = await _patientPortalService.GetPatientByIdAsync(UserId);
+            var patient = await _patientPortalService.GetPatientByUserIdAsync(UserId);
             if (patient == null) return NotFound();
             try
             {

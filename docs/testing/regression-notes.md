@@ -1,6 +1,6 @@
 ## Faults found in version 2.2
 
-26 faults, V1 to V26, all repaired: [DEFECT_REGISTER.md](DEFECT_REGISTER.md) and [BUG_FIX_REPORT.md](BUG_FIX_REPORT.md).
+33 faults, V1 to V33, all repaired: [DEFECT_REGISTER.md](DEFECT_REGISTER.md) and [BUG_FIX_REPORT.md](BUG_FIX_REPORT.md).
 
 ## Faults found in version 2.1
 

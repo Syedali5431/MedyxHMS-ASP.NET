@@ -277,7 +277,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             if (string.IsNullOrWhiteSpace(userId))
                 return null;
 
-            var patient = await _patientPortalService.GetPatientByIdAsync(userId);
+            var patient = await _patientPortalService.GetPatientByUserIdAsync(userId);
             return patient?.Id;
         }
     }

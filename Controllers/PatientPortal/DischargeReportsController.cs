@@ -59,7 +59,7 @@ namespace MedyxHMS.Controllers.PatientPortal
         private async Task<int?> ResolveCurrentPatientIdAsync()
         {
             if (string.IsNullOrWhiteSpace(UserId)) return null;
-            var patient = await _patientPortalService.GetPatientByIdAsync(UserId);
+            var patient = await _patientPortalService.GetPatientByUserIdAsync(UserId);
             return patient?.Id;
         }
     }

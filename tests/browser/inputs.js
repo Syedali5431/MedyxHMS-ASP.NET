@@ -1,5 +1,6 @@
 // Every form that adds something: sent empty, with far too long text, with values of the wrong kind, and twice.
 // The answer must be a page with a message, never an error page. Leaves strange records: use a copy made for this test.
+const { resultsDir } = require('./common');
 const { base, open, signIn, attempt, check, finish, visit, sql } = require('./common');
 const roles = (process.env.ROLES || 'admin,doctor,nurse,receptionist,accountant,pharmacist,lab,radiologist').split(',');
 const fs = require('fs'), path = require('path');
@@ -29,7 +30,7 @@ const ADDS = /\/(Create|Add|New|Form|Book|Register|Generate|Request|Order|Record
     }
     await page.context().close(); console.log(role + ': ' + seen.size + ' pages, ' + done.size + ' forms so far');
   }
-  fs.writeFileSync(path.join(__dirname, 'results', 'inputs-forms.txt'), list.join('\n'));
+  fs.writeFileSync(path.join(resultsDir, 'inputs-forms.txt'), list.join('\n'));
   check(`${done.size} forms answer empty, too long, wrong and negative values without an error page`, done.size > 20 && !bad.length, bad.join(' ; ')); bad.forEach(b => console.log('  ' + b));
 
   await attempt('a double click on a form without a guard of its own sends it once', async () => {

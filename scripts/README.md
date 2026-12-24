@@ -2,10 +2,9 @@
 
 This folder contains the database scripts and the test / automation scripts for MedyxHMS.
 
-The database scripts match the current application: the tables of the version before December 2026 (117; at its first start the application adds the 39 tables of the
-clinical modules, the 3 privacy tables `PatientPreferences`, `PrivacyRequests` and `DataBreaches`, the 20 tables of version 2.1 and the 4 of version 2.2, 183 in all), 132 foreign keys, the report
-procedures and the reporting indexes (October 2026: discharge reports `DischargeSummaries` and the My Profile
-columns of `AspNetUsers` – gender, date of birth, address, city, emergency contact, about). All of them are **safe to run more than once** and print a
+The database scripts create the complete database of version 2.2: 183 tables, 230 foreign keys, the report
+procedures and the reporting indexes. An older database gets what is missing, from these scripts or from the
+program at its first start; both lead to the same structure. All of them are **safe to run more than once** and print a
 `Note:` line (instead of stopping) for anything an existing database prevents.
 
 The `.sql` files are saved as UTF-8 with a byte-order mark, so `sqlcmd` and SSMS read names with
@@ -107,8 +106,10 @@ either. To replace the vendor key: generate a new pair with `MedyxHMS-Lic` (opti
 key to `LicenseTrust.cs` (and remove the old one), put the new public key in `MedyxHMS-Lic\current`, sign new
 licences (option 2) and place `MedyxHMS.lic` in each installation's folder before starting the new version.
 
-**Another database name:** in `New-Database.sql` / `New-Database-Empty.sql` replace `[MedyxHMS]` and
-`N'MedyxHMS'` at the top of the file. Scripts 2–4 and `MFA-Migration.sql` run in the database given with
+**Another database name:** `.\Create-Database.ps1 -Database MedyxHMS_Test -DemoData` runs scripts 1 to 4 under that name and never
+touches an existing database. By hand: change the name only in the two statements `CREATE DATABASE` and `USE` and in the line
+`IF DB_ID` at the top. Do **not** replace it in the whole file: the product name of the licence is the same word, and the
+licence would be refused. Scripts 2–4 and `MFA-Migration.sql` run in the database given with
 `-d` (or selected in SSMS), so they work with any name; they refuse to run in `master`.
 
 ---
@@ -139,6 +140,8 @@ backup from 4 October 2026 (44 tables/columns added) and a database created by t
 | # | Script | What It Does |
 |---|--------|--------------|
 | 5 | `Validate-DatabaseDeployment.ps1` | Deploys `New-Database.sql` (`-Full`) or `New-Database-Empty.sql` (`-Empty`) to a temporary database, runs it a second time (must change nothing), optionally runs the other scripts twice (`-AllScripts`), checks tables, foreign keys (all trusted), procedures and the baseline rows, then drops the temporary database. Fails on any SQL error or note. `-SqlServer` (default `.\SQLEXPRESS`), `-Keep` keeps the database. Trusts the server's own certificate (`sqlcmd -C`), so it also works with ODBC driver 18. |
+| – | `Update-DatabaseScripts.ps1` | For developers: adds new tables of the program to `New-Database.sql` and `New-Database-Empty.sql`; with `-Compare` lists the differences between two databases. Steps are at the top of the file |
+| – | `Start-TestCopy.ps1` | Starts the program on another database than the live one, on port 5600. `-Database` names it |
 | 6 | `Run-RoleModuleSmoke.ps1` | Signs in as each test account (UAT accounts, `tester` and the demo hospital accounts) and opens every staff page of the sidebar (including Discharge Reports), My Profile and the AI Assistant, or the patient-portal pages (including My Profile and Discharge Reports). Hospital accounts also check the hospital choice at sign-in (number of hospitals offered, the chosen hospital shown afterwards). Accounts that must use two-step login are reported as such. A page passes when it opens or is refused because the role may not open it; being sent back to the sign-in page, or an error, is a fault. Exit code 1 on any fault. Default URL `http://localhost:5000` (`-BaseUrl`): run it only against a test copy with the UAT accounts, never against a live system. Writes a JSON report to `temp_build_output\uat-role-run-current.json`. |
 | 7 | `Invoke-UatSmoke.ps1` | Orchestrates UAT smoke testing — builds the web app and licence tool, runs every test project under `tests\`, generates a licence, checks the main URLs. Driven by `UAT-Smoke.config.template.json` |
 | 8 | `UAT-Smoke.config.template.json` | Configuration template for `Invoke-UatSmoke.ps1` — base URL, license settings, tenant, modules |

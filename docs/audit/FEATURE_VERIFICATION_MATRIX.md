@@ -6,9 +6,9 @@
 
 | State | 2.1 | 2.2 |
 |---|---:|---:|
-| VERIFIED COMPLETE | 42 | 50 |
+| VERIFIED COMPLETE | 42 | 51 |
 | IMPLEMENTED BUT BROKEN | 5 | 0 |
-| IMPLEMENTED, NOT FULLY TESTED | 4 | 5 |
+| IMPLEMENTED, NOT FULLY TESTED | 4 | 4 |
 | PARTIALLY IMPLEMENTED | 2 | 1 |
 | BLOCKED BY EXTERNAL DEPENDENCY | 5 | 6 |
 | REQUIRES CLINICAL VALIDATION | 5 | 6 |
@@ -33,7 +33,7 @@
 | MD15 | Payroll | IMPLEMENTED BUT BROKEN: negative salary and second payment possible | VERIFIED COMPLETE | Totals compared with the database; tax rules are not part of the program |
 | MD16 | Certificates and identity cards | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
 | MD17 | Referrals | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
-| MD18 | Reports, own templates, schedule | IMPLEMENTED, NOT FULLY TESTED: figures not compared | IMPLEMENTED, NOT FULLY TESTED | All 44 reports are made as PDF; the totals of the money reports were compared with the database, the others not |
+| MD18 | Reports, own templates, schedule | IMPLEMENTED, NOT FULLY TESTED: figures not compared | VERIFIED COMPLETE | All 44 reports are made as PDF; the main figures of each were worked out a second time from the database. The rows of the tables were not compared one by one |
 | MD19 | Patient portal | IMPLEMENTED BUT BROKEN: unsigned results visible to patients | VERIFIED COMPLETE |  |
 | MD20 | Start-up data for mobile apps | PARTIALLY IMPLEMENTED: start-up data only | VERIFIED COMPLETE | Replaced by MD62 |
 | MD21 | Help assistant | VERIFIED COMPLETE | VERIFIED COMPLETE | 95.5% of a frozen set of questions with the local model, 71.9% without |

@@ -1,5 +1,6 @@
 // The help assistant in the browser: the window, the terms, context of the page, permissions and the questions of
 // tests/assistant/questions.json with the real roles and, when it is running, the local model.
+const { resultsDir } = require('./common');
 const fs = require('fs'), path = require('path');
 const { base, open, signIn, check, attempt, finish, visit, has, root } = require('./common');
 const questions = JSON.parse(fs.readFileSync(path.join(root, 'tests/assistant/questions.json'), 'utf8'));
@@ -116,7 +117,7 @@ const direct = (page, item, session) => page.evaluate(async ([item, session]) =>
   }
   const timed = answers.filter(a => a.seconds), model = timed.filter(a => a.answeredBy?.includes(':'));
   console.log(`answers ${timed.length}, worded by the model ${model.length}, slowest ${Math.max(...timed.map(a => a.seconds))} s`);
-  fs.writeFileSync(path.join(__dirname, 'results', 'assistant-answers.json'), JSON.stringify(answers, null, 1));
+  fs.writeFileSync(path.join(resultsDir, 'assistant-answers.json'), JSON.stringify(answers, null, 1));
 
   await attempt('administrator: settings show the model and the help text; unanswered questions are listed', async () => {
     const page = people.Admin; await visit(page, '/ChatbotAdmin/Settings'); has(await page.locator('main').innerText(), 'topics and the fields of');

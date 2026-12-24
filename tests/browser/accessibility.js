@@ -1,5 +1,6 @@
 // Every page with axe-core (WCAG 2.0 to 2.2, A and AA) and on a narrow screen (320 px: no sideways scrolling of the page).
 //   node accessibility.js            all roles      ROLES=admin SHARD=1/3   a part      ONLY=/Billing  some pages
+const { resultsDir } = require('./common');
 const fs = require('fs'), path = require('path');
 const { base, open, signIn, finish, check, sql, visit } = require('./common');
 const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -70,7 +71,7 @@ const routeOf = u => new URL(u, base).pathname.replace(/\/\d+$/, '').replace(/\/
   }
   await browser.close();
   const list = [...found.values()].map(f => ({ ...f, pages: [...f.pages] })).sort((a, b) => b.pages.length - a.pages.length);
-  fs.writeFileSync(path.join(__dirname, 'results', `accessibility-${roles.join('_')}-${part}.json`), JSON.stringify({ seen, list, wide }, null, 1));
+  fs.writeFileSync(path.join(resultsDir, `accessibility-${roles.join('_')}-${part}.json`), JSON.stringify({ seen, list, wide }, null, 1));
   console.log(`${seen.length} pages`); for (const f of list) console.log(`${f.rule} (${f.impact}): ${f.pages.length} pages`);
   check(`no WCAG A/AA violation on ${seen.length} pages`, !list.length, list.map(f => f.rule).join(', ')); check('no page scrolls sideways at 320 px', !wide.length, `${wide.length} pages`); finish('accessibility-' + roles[0] + part);
 })().catch(e => { console.error(e); process.exit(1); });

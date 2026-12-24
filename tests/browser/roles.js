@@ -1,12 +1,13 @@
 // Asks for every page (GET) of the program with every role and without signing in, and compares the answer with the roles
 // written at the page. The list comes from the program itself: MEDYX_INVENTORY=... dotnet test --filter PageInventory
+const { resultsDir } = require('./common');
 const fs = require('fs'), path = require('path');
 const { base, open, signIn, check, finish, sql } = require('./common');
 const ROLES = { superadmin: 'SuperAdmin', admin: 'Admin', doctor: 'Doctor', nurse: 'Nurse', receptionist: 'Receptionist', accountant: 'Accountant', pharmacist: 'Pharmacist', lab: 'LabTechnician', pathologist: 'Pathologist', radiologist: 'Radiologist', patient: 'Patient' };
 const skip = /Logout|Export|\/Download|Center\/Download|\/Backup|\/api\/|\/fhir|Gateway|VideoRoom|ThemeStylesheet|\/App\/|Backups\/|ForceChange|MFA|\/Notifications\/Open|SyncNow/i;
-const listed = /^\/DownloadCenter\/(Index|Upload)$/, inventory = JSON.parse(fs.readFileSync(path.join(__dirname, 'results/inventory.json'), 'utf8')).filter(e => e.Method === 'GET' && !/[{]/.test(e.Route) && (listed.test(e.Route) || !skip.test(e.Route)));
+const listed = /^\/DownloadCenter\/(Index|Upload)$/, inventory = JSON.parse(fs.readFileSync(path.join(resultsDir, 'inventory.json'), 'utf8')).filter(e => e.Method === 'GET' && !/[{]/.test(e.Route) && (listed.test(e.Route) || !skip.test(e.Route)));
 // Saving actions are sent without the token of a form. So nothing is saved: whoever may use the action gets "400", all others are sent away.
-const posts = JSON.parse(fs.readFileSync(path.join(__dirname, 'results/inventory.json'), 'utf8')).filter(e => e.Method === 'POST' && !/[{]/.test(e.Route) && !/\/api\/|\/fhir|Gateway|\/App\/|Logout/i.test(e.Route));
+const posts = JSON.parse(fs.readFileSync(path.join(resultsDir, 'inventory.json'), 'utf8')).filter(e => e.Method === 'POST' && !/[{]/.test(e.Route) && !/\/api\/|\/fhir|Gateway|\/App\/|Logout/i.test(e.Route));
 const table = { Patient: 'Patients', IPD: 'IPDAdmissions', OPD: 'OPDVisits', Billing: 'Bills', Appointment: 'Appointments', Lab: 'LabResults', Radiology: 'RadiologyResults', Staff: 'Staff', Inventory: 'InventoryItems', BloodBank: 'BloodIssues', OperationTheatre: 'OTSchedules', Referral: 'Referrals', Claims: 'TpaClaims', Emergency: 'EmergencyVisits', Equipment: 'Equipment', Vendors: 'Vendors', Ambulance: 'AmbulanceVehicles', Discharge: 'IPDAdmissions', Emar: 'IPDAdmissions', Nursing: 'IPDAdmissions', ClinicalChart: 'Patients', Orders: 'ClinicalOrders' };
 (async () => {
   const browser = await open(), result = {}, wrong = [], errors = [];
@@ -40,7 +41,7 @@ const table = { Patient: 'Patients', IPD: 'IPDAdmissions', OPD: 'OPDVisits', Bil
     }
     await page.context().close();
   }));
-  await browser.close(); fs.writeFileSync(path.join(__dirname, 'results/roles-matrix.json'), JSON.stringify(result, null, 1));
+  await browser.close(); fs.writeFileSync(path.join(resultsDir, 'roles-matrix.json'), JSON.stringify(result, null, 1));
   console.log('pages without a role that a patient can open:', (result.patientOpen || []).join(' '));
   console.log('saving actions without a role that a patient can send:', (result.patientMaySend || []).join(' '));
   for (const x of wrong) console.log('  ' + x); for (const x of errors) console.log('  ' + x);

@@ -453,13 +453,13 @@ namespace MedyxHMS.Services.Implementations
             var bills = await _db.Bills.AsNoTracking().Where(b => b.BillDate >= from && b.BillDate <= to)
                 .Select(b => new { b.BillDate, b.TotalAmount, b.PaidAmount }).ToListAsync();
             var pharmacyBills = await _db.PharmacyBills.AsNoTracking().Where(b => b.BillDate >= from && b.BillDate <= to)
-                .Select(b => new { b.BillDate, b.TotalAmount }).ToListAsync();
+                .Select(b => new { b.BillDate, b.TotalAmount, b.PaidAmount }).ToListAsync();
             var income = (await MoneyInAsync(from, to)).Where(r => !string.Equals(r.Status, "Failed", StringComparison.OrdinalIgnoreCase)).ToList();
             var expenses = await ExpensesAsync(from, to);
 
             var billed = bills.Sum(b => b.TotalAmount) + pharmacyBills.Sum(b => b.TotalAmount);
             var collected = income.Sum(r => r.Amount);
-            var outstanding = bills.Sum(b => b.TotalAmount - b.PaidAmount);
+            var outstanding = bills.Sum(b => b.TotalAmount - b.PaidAmount) + pharmacyBills.Sum(b => b.TotalAmount - b.PaidAmount);
             var spent = expenses.Sum(e => e.Amount);
             var net = collected - spent;
 
@@ -1091,7 +1091,9 @@ namespace MedyxHMS.Services.Implementations
             if (totalBeds > 0)
             {
                 var days = Enumerable.Range(0, 30).Select(i => windowStart.AddDays(i)).ToList();
-                average = (decimal)days.Average(d => stays.Count(s => OccupiedOn(d, s.AdmissionDate, s.DischargeDate)) * 100.0 / totalBeds);
+                // A bed that one patient leaves and the next one takes on the same day is one occupied bed.
+                var bedIds = beds.Select(b => b.Id).ToHashSet();
+                average = (decimal)days.Average(d => stays.Where(s => bedIds.Contains(s.BedId) && OccupiedOn(d, s.AdmissionDate, s.DischargeDate)).Select(s => s.BedId).Distinct().Count() * 100.0 / totalBeds);
             }
 
             doc.Metrics.Add(new ReportMetric("Beds", totalBeds));

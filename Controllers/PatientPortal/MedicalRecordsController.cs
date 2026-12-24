@@ -297,13 +297,7 @@ namespace MedyxHMS.Controllers.PatientPortal
                 return null;
             }
 
-            var patient = await _patientPortalService.GetPatientByIdAsync(userId);
-            if (patient != null)
-            {
-                return patient.Id;
-            }
-
-            return int.TryParse(userId, out var parsedPatientId) ? parsedPatientId : null;
+            return (await _patientPortalService.GetPatientByUserIdAsync(userId))?.Id;
         }
 
         [HttpGet]

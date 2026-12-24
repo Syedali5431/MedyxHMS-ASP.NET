@@ -80,7 +80,8 @@ namespace MedyxHMS.Controllers
                 ModelState.AddModelError(nameof(form.DischargeDate), "The discharge cannot be in the future.");
             }
             var admitted = (await _discharge.NewFormAsync(form.AdmissionId))?.AdmissionDate;
-            if (admitted.HasValue && form.DischargeDate < admitted.Value)
+            // The field has no seconds: a stay that began in this minute may end in it.
+            if (admitted.HasValue && form.DischargeDate.AddMinutes(1) <= admitted.Value)
             {
                 ModelState.AddModelError(nameof(form.DischargeDate), $"The discharge cannot be before the admission ({admitted.Value:dd-MMM-yyyy hh:mm tt}).");
             }

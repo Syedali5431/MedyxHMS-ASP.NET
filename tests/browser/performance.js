@@ -1,6 +1,7 @@
 // Answer times of the server on a large synthetic database (never on the live system).
 //   MEDYX_URL=http://localhost:5601 node performance.js scan        every page once; the slow ones are listed
 //   ... node performance.js                                        the main pages ten times, then many people at the same time
+const { resultsDir } = require('./common');
 const fs = require('fs'), path = require('path');
 const { base, open, signIn, finish, check, attempt, sql, password } = require('./common');
 const MAIN = { admin: { dashboard: '/Home/Index', 'patient list': '/Patient', 'patient search': '/Patient?searchTerm=Lena', 'patient search in forms': '/PatientLookup?q=PF123', appointments: '/Appointment', calendar: '/Appointment/Calendar', 'bills': '/Billing', 'laboratory results': '/Lab/Results', 'audit log': '/Audit', 'audit file': '/Audit?export=csv', 'reports': '/Report', inventory: '/Inventory' }, patient: { 'patient portal': '/PatientPortal/Dashboard' } };
@@ -45,5 +46,5 @@ const LIMIT = 1000, mode = process.argv[2] || 'main', quantile = (a, q) => a.sor
     });
     const slow = out.rows.filter(r => r.name && r.median >= LIMIT); check(`the main pages answer within ${LIMIT} ms`, !slow.length, slow.map(r => r.name).join(', '));
   }
-  fs.writeFileSync(path.join(__dirname, 'results', `performance-${mode}${process.env.TAG || ''}.json`), JSON.stringify(out, null, 1)); await browser.close(); finish('performance');
+  fs.writeFileSync(path.join(resultsDir, `performance-${mode}${process.env.TAG || ''}.json`), JSON.stringify(out, null, 1)); await browser.close(); finish('performance');
 })().catch(e => { console.error(e); process.exit(1); });

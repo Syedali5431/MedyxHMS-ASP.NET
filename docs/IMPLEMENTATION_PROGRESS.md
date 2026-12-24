@@ -1,6 +1,6 @@
 # Progress of version 2.2
 
-Branch `feature/v2.2-completion`, 24 December 2026. Not pushed and not installed.
+Branch `feature/v2.2-completion`, 24 December 2026. Merged into `main` on the same day.
 
 | Stage | State | Work | Tests | Open |
 |---|---|---|---|---|
@@ -103,6 +103,21 @@ Branch `feature/v2.1-remaining-features`. Updated after each stage.
 
 - **Done:** clean build, rule tests, all browser suites, every page with every theme, large database, database scripts, new installation in an empty database (179 tables, 37 modules, no error in the log).
 - **Report:** [FINAL_IMPLEMENTATION_REPORT_V2_1.md](FINAL_IMPLEMENTATION_REPORT_V2_1.md).
+
+## After the release: checklists for the trial (25 December 2026)
+
+- **Done:** one printable page per role for a trial with invented patients. Every step was walked in the program; this found four faults (V27 to V30), all repaired.
+- **Files:** `docs/testing/trial`, `tests/browser/trial.js`, `tests/browser/guides/trial.js`, `PatientPortalService`, portal controllers, `StaffController`, `DischargeController`.
+- **Tests:** rule tests 399; trial 35, portal 26, clinical 55, operations 47, staff 14, permissions 4.
+- **Database:** no change.
+
+## Database scripts and complete test run (25 December 2026)
+
+- **Done:** the scripts create the complete database (183 tables, 230 foreign keys); before, 66 tables were added by the program at its first start. A new test database was made with them, and all tests were run on it.
+- **Files:** `scripts/New-Database.sql`, `New-Database-Empty.sql`, `Create-Database.ps1` (new database under any name), `Update-DatabaseScripts.ps1` (keeps the scripts equal to the program), `Validate-DatabaseDeployment.ps1`; `ReportEngine`, three portal pages; `tests/browser/figures-reports.js`, `ReportFiguresTests`.
+- **Found and repaired:** V31 to V33.
+- **Tests:** rule tests 553, browser checks 955, phone 23 ([report](COMPLETE_TEST_REPORT.md)).
+- **Database:** no change of the structure.
 
 ## Next
 
