@@ -145,6 +145,8 @@ builder.Services.AddScoped<INetworkPrintService, NetworkPrintService>();
 builder.Services.AddScoped<ISecurityPolicyService, SecurityPolicyService>();
 builder.Services.AddScoped<IDatabaseBackupService, DatabaseBackupService>();
 builder.Services.AddHostedService<AuditRetentionHostedService>();
+builder.Services.AddScoped<BackupScheduleService>();
+builder.Services.AddHostedService<BackupHostedService>();
 builder.Services.AddHostedService<MedyxHMS.Services.Privacy.AppointmentReminderHostedService>();
 builder.Services.AddScoped<MedyxHMS.Services.Privacy.PatientDataService>();
 builder.Services.AddHostedService<LicenseReminderHostedService>();

@@ -41,6 +41,7 @@ namespace MedyxHMS.Controllers
                 "EmergencyAccess" => "/ClinicalChart/AccessReview",
                 "EmergencyVisit" => "/Emergency/Details/" + id,
                 "PurchaseRequest" => "/Procurement",
+                "DatabaseBackup" => "/SecuritySettings/Backups",
                 "Appointment" => "/Appointment/Details/" + id,
                 "LabResult" => "/Lab/ResultDetails/" + id,
                 "RadiologyResult" => "/Radiology/ResultDetails/" + id,
