@@ -75,6 +75,8 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddSignInManager<MedyxHMS.Services.Security.MedyxSignInManager>();
 builder.Services.AddScoped<MedyxHMS.Services.Security.SignInGuard>();
 builder.Services.AddSso();
+builder.Services.AddScoped<MedyxHMS.Services.Mobile.MobileAccess>();
+builder.Services.AddScoped<MedyxHMS.Services.Privacy.ReleasedResults>();
 
 // A changed password or a switched-off account ends running sessions within a minute (the default is 30 minutes).
 builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));
@@ -399,6 +401,8 @@ app.UseSession();
 
 // Authentication must run before license/module checks so policies can inspect user roles/claims.
 app.UseAuthentication();
+// The mobile app is signed in with its token, never with the cookie of a browser.
+app.UseMiddleware<MobileSignInMiddleware>();
 // Multi-hospital: select the hospital this staff request works in (used by query filters and the switcher).
 app.UseMiddleware<HospitalContextMiddleware>();
 // Money is shown in the hospital's currency (Print Settings → currency symbol) on every page.

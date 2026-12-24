@@ -45,6 +45,7 @@ namespace MedyxHMS.Data
 
         // Connections to other programs
         public DbSet<FhirClient> FhirClients { get; set; }
+        public DbSet<MobileSession> MobileSessions { get; set; }
         public DbSet<VideoVisit> VideoVisits { get; set; }
         public DbSet<PaymentOrder> PaymentOrders { get; set; }
         public DbSet<ClaimProfile> ClaimProfiles { get; set; }
@@ -98,7 +99,7 @@ namespace MedyxHMS.Data
             typeof(RosterEntry), typeof(InfectionCase), typeof(SpecialtyCase),
             typeof(PatientPreference), typeof(PrivacyRequest), typeof(DataBreach),
             typeof(ClinicalRuleVersion), typeof(ClinicalRuleTest), typeof(ClinicalRuleEvent), typeof(MedicineReferenceSet), typeof(MedicineReferenceItem),
-            typeof(MedicineReferenceFact), typeof(MedicineLink), typeof(PatientAllergyReview), typeof(PatientAllergyEvent), typeof(FhirClient),
+            typeof(MedicineReferenceFact), typeof(MedicineLink), typeof(PatientAllergyReview), typeof(PatientAllergyEvent), typeof(FhirClient), typeof(MobileSession),
             typeof(LabDevice), typeof(LabDeviceTest), typeof(LabDeviceMessage), typeof(LabDeviceResult), typeof(VideoVisit), typeof(PaymentOrder),
             typeof(ClaimProfile), typeof(ClaimBatch), typeof(ClaimBatchLine), typeof(ClaimResponse)
         };
@@ -168,6 +169,9 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => new { r.PatientId, r.SubstanceKey }).IsUnique().HasFilter("[IsActive] = 1");
 
             modelBuilder.Entity<FhirClient>().HasIndex(c => c.ClientId).IsUnique();
+            modelBuilder.Entity<MobileSession>().HasIndex(s => s.RefreshHash).IsUnique();
+            modelBuilder.Entity<MobileSession>().HasIndex(s => s.PreviousHash);
+            modelBuilder.Entity<MobileSession>().HasIndex(s => s.UserId);
             modelBuilder.Entity<ClaimProfile>().HasIndex(p => p.TpaProviderId).IsUnique();
             modelBuilder.Entity<ClaimBatch>().HasIndex(b => b.BatchNumber);
             modelBuilder.Entity<ClaimResponse>().HasIndex(r => new { r.TpaProviderId, r.HospitalId, r.ContentHash }).IsUnique();

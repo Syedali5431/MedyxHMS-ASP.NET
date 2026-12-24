@@ -91,6 +91,7 @@ namespace MedyxHMS.Extensions
         /// <summary>The hospital the user chose last on this browser ("all", a hospital id or null).</summary>
         public static string? ReadSelection(HttpRequest request, string userId)
         {
+            if (request.HttpContext.Items[MobileSignInMiddleware.SessionItem] is MedyxHMS.Models.MobileSession device) return device.HospitalId?.ToString();
             // Cookie format: "<userId>|<hospitalId or all>" so a shared browser does not carry one user's choice to another.
             if (!request.Cookies.TryGetValue(CookieName, out var raw) || string.IsNullOrEmpty(raw))
             {

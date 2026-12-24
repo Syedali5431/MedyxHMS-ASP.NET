@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\MedyxHMS.csproj" />
+    <ProjectReference Include="..\..\mobile\MedyxHMS.Mobile.Core\MedyxHMS.Mobile.Core.csproj" />
   </ItemGroup>
 
 </Project>

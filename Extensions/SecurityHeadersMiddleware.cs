@@ -165,6 +165,9 @@ namespace MedyxHMS.Extensions
             await _next(context);
         }
 
+        /// <summary>The two addresses of the mobile app that work without an access token.</summary>
+        public static bool IsMobileSignIn(PathString path) => path.Equals(MobileSignInMiddleware.Base + "/v1/sign-in", StringComparison.OrdinalIgnoreCase) || path.Equals(MobileSignInMiddleware.Base + "/v1/refresh", StringComparison.OrdinalIgnoreCase);
+
         /// <summary>
         /// Signed-in users get their own budget, so many staff behind one hospital NAT/proxy do not
         /// share (and exhaust) a single per-IP limit. Anonymous requests and static files stay per IP.
@@ -172,6 +175,9 @@ namespace MedyxHMS.Extensions
         private static async Task<string> ResolveClientAsync(HttpContext context)
         {
             var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            // Phones in one building share an address. Each token has its own budget; signing in still counts for the address.
+            if (context.Request.Path.StartsWithSegments(MobileSignInMiddleware.Base) && !IsMobileSignIn(context.Request.Path) && context.Request.Headers.Authorization.ToString() is { Length: > 20 } token)
+                return "token:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token)));
             if (context.Request.Cookies.Count == 0 || Path.HasExtension(context.Request.Path.Value))
                 return "ip:" + ip;
 
@@ -300,7 +306,7 @@ namespace MedyxHMS.Extensions
                 }
 
                 // Check for required API key or bearer token
-                if (!context.Request.Headers.ContainsKey("Authorization") && !HasAppAuthCookie(context))
+                if (!context.Request.Headers.ContainsKey("Authorization") && !HasAppAuthCookie(context) && !RateLimitingMiddleware.IsMobileSignIn(context.Request.Path))
                 {
                     context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                     await context.Response.WriteAsync("Authorization header required");

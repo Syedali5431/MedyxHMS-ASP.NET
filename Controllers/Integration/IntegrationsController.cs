@@ -113,6 +113,29 @@ namespace MedyxHMS.Controllers.Integration
             if (!await sso.AnswersAsync(HttpContext.RequestAborted)) throw new ClinicalException("The identity provider did not answer as expected. Check the address, and that this server can reach it.");
         }, "The identity provider answered. Its addresses and keys were read.");
 
+        // ── Mobile app ───────────────────────────────────────────
+        [HttpGet]
+        public async Task<IActionResult> Mobile([FromServices] MedyxHMS.Services.Mobile.MobileAccess access)
+        {
+            ViewBag.Enabled = await access.IsEnabledAsync();
+            return View(await access.AllDevicesAsync());
+        }
+
+        [HttpPost]
+        public Task<IActionResult> SaveMobile(bool enabled) => Do(async () =>
+        {
+            var row = await Db.Settings.FirstAsync(s => s.Key == MedyxHMS.Services.Mobile.MobileAccess.EnabledSetting);
+            row.Value = enabled ? "true" : "false";
+            await Db.SaveChangesAsync();
+            await _store.AuditAsync("UPDATE", "MobileApp", "settings", enabled ? "on" : "off");
+        }, enabled ? "The mobile app can be used." : "The mobile app is switched off. Signed-in devices get no more data.");
+
+        [HttpPost]
+        public Task<IActionResult> EndDevice(int id, [FromServices] MedyxHMS.Services.Mobile.MobileAccess access) => Do(async () =>
+        {
+            if (!await access.SignOutDeviceAsync(id, null, Me.Id)) throw new ClinicalException("The device was not found.");
+        }, "The device was signed out.");
+
         // ── Image archive ────────────────────────────────────────
         private static readonly string[] PacsKeys = { "Pacs:Enabled", "Pacs:DicomWebUrl", "Pacs:ViewerUrlTemplate", "Pacs:SignIn", "Pacs:Username", "Pacs:Password" };
 

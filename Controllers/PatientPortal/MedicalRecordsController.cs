@@ -17,21 +17,16 @@ namespace MedyxHMS.Controllers.PatientPortal
     {
         private readonly IPatientPortalService _patientPortalService;
         private readonly IPrescriptionService _prescriptionService;
-        private readonly ILabService _labService;
-        private readonly IRadiologyService _radiologyService;
         private readonly IExportService _exportService;
+        private MedyxHMS.Services.Privacy.ReleasedResults Released => HttpContext.RequestServices.GetRequiredService<MedyxHMS.Services.Privacy.ReleasedResults>();
 
         public MedicalRecordsController(
             IPatientPortalService patientPortalService,
             IPrescriptionService prescriptionService,
-            ILabService labService,
-            IRadiologyService radiologyService,
             IExportService exportService)
         {
             _patientPortalService = patientPortalService;
             _prescriptionService = prescriptionService;
-            _labService = labService;
-            _radiologyService = radiologyService;
             _exportService = exportService;
         }
 
@@ -187,7 +182,7 @@ namespace MedyxHMS.Controllers.PatientPortal
 
             try
             {
-                var results = await _labService.GetLabResultsByPatientAsync(patientId.Value);
+                var results = (IEnumerable<MedyxHMS.Models.LabResult>)await Released.LabsAsync(patientId.Value);
 
                 if (startDate.HasValue)
                 {
@@ -219,7 +214,7 @@ namespace MedyxHMS.Controllers.PatientPortal
                             Result = r.ResultValue,
                             Units = r.Unit,
                             ReferenceRange = r.NormalRange,
-                            Status = r.Interpretation ?? r.Status,
+                            Status = string.IsNullOrWhiteSpace(r.Interpretation) ? r.Status : r.Interpretation,
                             Notes = r.Notes,
                             ReportPath = string.Empty
                         })
@@ -246,7 +241,7 @@ namespace MedyxHMS.Controllers.PatientPortal
 
             try
             {
-                var results = await _radiologyService.GetRadiologyResultsByPatientAsync(patientId.Value);
+                var results = (IEnumerable<MedyxHMS.Models.RadiologyResult>)await Released.ImagingAsync(patientId.Value);
 
                 if (startDate.HasValue)
                 {
@@ -377,7 +372,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             if (!patientId.HasValue)
                 return LocalRedirect("/PatientPortal/Account/Login");
 
-            var results = await _labService.GetLabResultsByPatientAsync(patientId.Value);
+            var results = (IEnumerable<MedyxHMS.Models.LabResult>)await Released.LabsAsync(patientId.Value);
             if (startDate.HasValue)
                 results = results.Where(r => (r.ResultDate ?? r.OrderDate) >= startDate.Value).ToList();
             if (endDate.HasValue)
@@ -391,7 +386,7 @@ namespace MedyxHMS.Controllers.PatientPortal
                 r.ResultValue ?? string.Empty,
                 r.Unit ?? string.Empty,
                 r.NormalRange ?? string.Empty,
-                r.Interpretation ?? r.Status ?? string.Empty
+                (string.IsNullOrWhiteSpace(r.Interpretation) ? r.Status : r.Interpretation) ?? string.Empty
             }).ToList();
 
             var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
@@ -411,7 +406,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             if (!patientId.HasValue)
                 return LocalRedirect("/PatientPortal/Account/Login");
 
-            var results = await _radiologyService.GetRadiologyResultsByPatientAsync(patientId.Value);
+            var results = (IEnumerable<MedyxHMS.Models.RadiologyResult>)await Released.ImagingAsync(patientId.Value);
             if (startDate.HasValue)
                 results = results.Where(r => (r.ResultDate ?? r.OrderDate) >= startDate.Value).ToList();
             if (endDate.HasValue)
