@@ -50,7 +50,8 @@ public class PageInventoryTests
     private static readonly string[] Expected =
     {
         "Account.AccessDenied", "Account.ForceChangePassword", "Account.Login", "Account.Logout", "Account.Register", "Account.ValidateCredentials",
-        "Account.VerifyMFA", "App.Config", "App.Index", "Billing.GatewayCallback", "Billing.GatewayReturn", "Chatbot.AskJson", "Chatbot.Index",
+        "Account.SsoConnect", "Account.SsoConnectWithPassword", "Account.SsoDone", "Account.SsoFailed", "Account.SsoRequest", "Account.SsoSignedOut",
+        "Account.SsoSignOutThere", "Account.SsoStart", "Language.Choose", "Mobile.Refresh", "Mobile.SignIn", "Account.VerifyMFA", "App.Config", "App.Index", "Billing.GatewayCallback", "Billing.GatewayReturn", "Chatbot.AskJson", "Chatbot.Index",
         "Chatbot.State", "Fhir.Change", "Fhir.Metadata", "Fhir.Read", "Fhir.Search", "Fhir.Token", "Home.Error", "Home.HttpStatus",
         "Home.Index", "Home.Privacy", "Home.Terms", "PatientPortal/Account.AccessDenied", "PatientPortal/Account.ConfirmEmail", "PatientPortal/Account.ForgotPassword",
         "PatientPortal/Account.Login", "PatientPortal/Account.Register", "PatientPortal/Account.ResetPassword", "Site.BookAppointment",
