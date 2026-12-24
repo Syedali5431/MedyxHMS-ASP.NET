@@ -33,9 +33,9 @@ const routeOf = u => new URL(u, base).pathname.replace(/\/\d+$/, '').replace(/\/
     // Each part has its own person, so the parts can run side by side.
     const [a, b] = process.env.THEMES.split('/').map(Number), role = ['admin', 'doctor', 'nurse', 'receptionist'][a - 1], page = await signIn(browser, role); await page.emulateMedia({ reducedMotion: 'reduce' });
     const row = "UserId = (SELECT Id FROM AspNetUsers WHERE Email = '" + role + ".uat@hospital.com')", before = sql('SELECT ThemeId FROM UserThemePreferences WHERE ' + row).trim();
-    if (!before) throw new Error('choose a theme once as ' + role);
+    if (!before) sql(`INSERT INTO UserThemePreferences (UserId, ThemeId, PreferenceSince, IsDefault) SELECT Id, 'default', GETDATE(), 0 FROM AspNetUsers WHERE Email = '${role}.uat@hospital.com'`);
     try { for (const theme of themes.filter((t, i) => i % b === a - 1)) { sql(`UPDATE UserThemePreferences SET ThemeId = '${theme}' WHERE ${row}`); for (const url of LOOK) { const r = await page.goto(base + url, { waitUntil: 'load' }).catch(() => page.goto(base + url, { waitUntil: 'load' })); if (r.status() !== 200 || /AccessDenied/.test(page.url())) continue; seen.push(theme + ' ' + url); await page.waitForTimeout(100); await scan(page, url + ' [' + theme + ']'); } } }
-    finally { sql(`UPDATE UserThemePreferences SET ThemeId = '${before}' WHERE ${row}`); }
+    finally { sql(before ? `UPDATE UserThemePreferences SET ThemeId = '${before}' WHERE ${row}` : `DELETE FROM UserThemePreferences WHERE ${row}`); }
     roles.length = 0; roles.push('themes' + a); 
   }
   else {

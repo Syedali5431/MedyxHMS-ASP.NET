@@ -53,15 +53,6 @@
         if (wanted && window.bootstrap) bootstrap.Tab.getOrCreateInstance(wanted).show();
     });
 
-    // A second click never sends the same form twice.
-    document.addEventListener('submit', function (e) {
-        var form = e.target; if (form.method !== 'post' || e.defaultPrevented) return;
-        if (form.dataset.sent) { e.preventDefault(); return; }
-        form.dataset.sent = '1';
-        form.querySelectorAll('button[type=submit], button:not([type])').forEach(function (b) { b.classList.add('disabled'); });
-        setTimeout(function () { delete form.dataset.sent; form.querySelectorAll('.disabled').forEach(function (b) { b.classList.remove('disabled'); }); }, 8000);
-    });
-
     // Sections that belong to one choice: <select data-shows="x"> with <div data-when-x="A|B">.
     document.querySelectorAll('[data-shows]').forEach(function (select) {
         var name = 'data-when-' + select.dataset.shows;

@@ -28,6 +28,7 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add<MedyxHMS.Services.Filters.ConfidentialChartFilter>();
     // Every form post needs the token of its own page. Exceptions are marked at the action (mobile API, payment gateways).
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
+    options.Filters.Add(new MedyxHMS.Extensions.RefusedInput());
     options.Filters.Add(new MedyxHMS.Extensions.RecordViewAudit());
     options.Filters.Add(new MedyxHMS.Extensions.SaveAudit());
     options.Filters.Add(new MedyxHMS.Services.Localization.TranslatePages());

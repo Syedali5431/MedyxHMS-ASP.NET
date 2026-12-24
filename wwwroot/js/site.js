@@ -1,6 +1,6 @@
 // What buttons do, without script inside the HTML: the security policy refuses scripts that are not part of the page.
 //   data-confirm="Sure?"            asks first (on a button, link or form)
-//   data-do="print|close|reload|submit|click"   (click: data-target="#id")
+//   data-do="print|close|reload|back|submit|click"   (click: data-target="#id")
 //   data-set="#field" data-value="x"  fills a field before the form is sent
 //   data-busy="Working…"            switches the button of a form off while it is sent
 //   data-call="name" data-args="a|$id|$value"   calls a function of the page; $id reads data-id, $value the value
@@ -23,6 +23,7 @@
             case 'print': window.print(); break;
             case 'close': window.close(); break;
             case 'reload': window.location.reload(); break;
+            case 'back': window.history.back(); break;
             case 'submit': el.form && el.form.submit(); break;
             case 'click': document.querySelector(el.dataset.target)?.click(); break;
         }
@@ -36,6 +37,18 @@
         if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) return stop(e);
         if (form.dataset.busy) { const button = form.querySelector('button'); if (button) { button.disabled = true; button.innerText = form.dataset.busy; } }
     }, true);
+
+    // A second click never sends the same form twice. Listens on the window, so that checks of the page that stop the form come first.
+    const free = form => { delete form.dataset.sent; form.querySelectorAll('[data-waits]').forEach(b => { b.classList.remove('disabled'); delete b.dataset.waits; }); };
+    window.addEventListener('submit', e => {
+        const form = e.target;
+        if (form.method !== 'post' || e.defaultPrevented) return;
+        if (form.dataset.sent) return e.preventDefault();
+        form.dataset.sent = '1';
+        form.querySelectorAll('button[type=submit]:not(.disabled), button:not([type]):not(.disabled)').forEach(b => { b.classList.add('disabled'); b.dataset.waits = '1'; });
+        setTimeout(() => free(form), 8000);
+    });
+    window.addEventListener('pageshow', e => { if (e.persisted) document.querySelectorAll('form[data-sent]').forEach(free); });
 
     // Wide tables that scroll can also be reached and scrolled with the keyboard.
     function reachable() {

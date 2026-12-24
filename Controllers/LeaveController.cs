@@ -26,8 +26,10 @@ namespace MedyxHMS.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(DateTime? startDate = null, DateTime? endDate = null, string staffId = null, string status = null)
         {
+            // Without this task people see their own records only, whatever the address says.
+            if (!User.ManagesStaff()) staffId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var requests = await _leaveService.GetLeaveRequestsAsync(staffId, status, startDate, endDate);
-            var staff = (await _staffService.GetAllStaffAsync()).OrderBy(s => s.FirstName).ThenBy(s => s.LastName).ToList();
+            var staff = (await _staffService.GetAllStaffAsync()).Where(s => User.ManagesStaff() || s.Id == User.FindFirstValue(ClaimTypes.NameIdentifier)).OrderBy(s => s.FirstName).ThenBy(s => s.LastName).ToList();
 
             var viewModel = new LeaveIndexViewModel
             {
@@ -45,7 +47,7 @@ namespace MedyxHMS.Controllers
         [HttpGet]
         public async Task<IActionResult> CreateRequest()
         {
-            var staff = (await _staffService.GetAllStaffAsync()).OrderBy(s => s.FirstName).ThenBy(s => s.LastName).ToList();
+            var staff = (await _staffService.GetAllStaffAsync()).Where(s => User.ManagesStaff() || s.Id == User.FindFirstValue(ClaimTypes.NameIdentifier)).OrderBy(s => s.FirstName).ThenBy(s => s.LastName).ToList();
             var leaveTypes = (await _leaveService.GetLeaveTypesAsync(activeOnly: true)).ToList();
 
             var viewModel = new LeaveRequestCreateViewModel
@@ -69,10 +71,14 @@ namespace MedyxHMS.Controllers
 
             try
             {
-                if (string.IsNullOrWhiteSpace(model.LeaveRequest.StaffId))
+                if (!User.ManagesStaff() || string.IsNullOrWhiteSpace(model.LeaveRequest.StaffId))
                 {
                     model.LeaveRequest.StaffId = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 }
+
+                // An empty or impossible date must not silently become today.
+                if (new[] { "StartDate", "EndDate", "LeaveTypeId" }.Any(f => ModelState.TryGetValue("LeaveRequest." + f, out var field) && field.Errors.Count > 0))
+                    throw new InvalidOperationException("Enter the leave type, the start date and the end date.");
 
                 var created = await _leaveService.CreateLeaveRequestAsync(model.LeaveRequest);
                 await _auditService.LogActivityAsync(
@@ -89,7 +95,7 @@ namespace MedyxHMS.Controllers
             catch (Exception ex)
             {
                 TempData["ErrorMessage"] = ex.ForUser();
-                model.StaffOptions = (await _staffService.GetAllStaffAsync()).OrderBy(s => s.FirstName).ThenBy(s => s.LastName).ToList();
+                model.StaffOptions = (await _staffService.GetAllStaffAsync()).Where(s => User.ManagesStaff() || s.Id == User.FindFirstValue(ClaimTypes.NameIdentifier)).OrderBy(s => s.FirstName).ThenBy(s => s.LastName).ToList();
                 model.LeaveTypes = (await _leaveService.GetLeaveTypesAsync(activeOnly: true)).ToList();
                 return View(model);
             }
@@ -165,8 +171,10 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> Balances(int year = 0, string staffId = null)
         {
             var selectedYear = year == 0 ? DateTime.Today.Year : year;
+            // Without this task people see their own records only, whatever the address says.
+            if (!User.ManagesStaff()) staffId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var balances = await _leaveService.GetLeaveBalancesAsync(staffId, selectedYear);
-            var staff = (await _staffService.GetAllStaffAsync()).OrderBy(s => s.FirstName).ThenBy(s => s.LastName).ToList();
+            var staff = (await _staffService.GetAllStaffAsync()).Where(s => User.ManagesStaff() || s.Id == User.FindFirstValue(ClaimTypes.NameIdentifier)).OrderBy(s => s.FirstName).ThenBy(s => s.LastName).ToList();
 
             var viewModel = new LeaveBalanceViewModel
             {

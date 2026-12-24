@@ -48,7 +48,7 @@ Open **Staff Roster > My Shifts**.
 
 ## How do I record attendance?
 > url: /Attendance | keywords: check in, check out, attendance, present, absent, clock in
-Staff click **Self Check-In** and **Self Check-Out** under **Human Resource > Attendance**. Administrators can enter attendance for others there and click **Save Attendance**.
+Staff click **Self Check-In** and **Self Check-Out** under **Human Resource > Attendance**. Administrators can enter attendance for others there and click **Save Attendance**. You check in and out for today only; an administrator corrects another day. Everybody else sees the own attendance only.
 
 ## How do I ask for leave?
 > url: /Leave/CreateRequest | open: /Leave | keywords: leave request, apply, vacation, holiday, sick leave, time off, annual leave
@@ -69,4 +69,4 @@ Staff click **Self Check-In** and **Self Check-Out** under **Human Resource > At
 2. Choose **Payroll Month Report** or **Payroll Report**.
 3. Choose the period and generate the report. Save it as PDF or Excel, or print it.
 
-The list of payroll records itself is under **Human Resource > Payroll**.
+The list of payroll records itself is under **Human Resource > Payroll**. Administrators and accountants see all salaries, other staff only their own.

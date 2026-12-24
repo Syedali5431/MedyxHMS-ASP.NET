@@ -30,7 +30,9 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> Index(DateTime? date = null, string staffId = null)
         {
             var selectedDate = (date ?? DateTime.Today).Date;
-            var staff = (await _staffService.GetAllStaffAsync()).OrderBy(s => s.FirstName).ThenBy(s => s.LastName).ToList();
+            var staff = (await _staffService.GetAllStaffAsync()).Where(s => User.ManagesStaff() || s.Id == User.FindFirstValue(ClaimTypes.NameIdentifier)).OrderBy(s => s.FirstName).ThenBy(s => s.LastName).ToList();
+            // Without this task people see their own records only, whatever the address says.
+            if (!User.ManagesStaff()) staffId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var records = await _attendanceService.GetAttendanceAsync(selectedDate, staffId);
             var summary = await _attendanceService.GetAttendanceSummaryAsync(selectedDate, selectedDate);
 
@@ -53,6 +55,7 @@ namespace MedyxHMS.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> MarkAttendance(AttendanceIndexViewModel model)
         {
             try
@@ -97,10 +100,7 @@ namespace MedyxHMS.Controllers
             try
             {
                 var checkInTime = DateTime.Now;
-                if (date.HasValue)
-                {
-                    checkInTime = date.Value.Date.Add(checkInTime.TimeOfDay);
-                }
+                if (date.HasValue && date.Value.Date != checkInTime.Date) throw new InvalidOperationException("You can check in for today only. An administrator can correct another day.");
 
                 await _attendanceService.CheckInAsync(staffId, checkInTime, "Self check-in");
                 TempData["SuccessMessage"] = "Check-in recorded successfully.";
@@ -126,10 +126,7 @@ namespace MedyxHMS.Controllers
             try
             {
                 var checkOutTime = DateTime.Now;
-                if (date.HasValue)
-                {
-                    checkOutTime = date.Value.Date.Add(checkOutTime.TimeOfDay);
-                }
+                if (date.HasValue && date.Value.Date != checkOutTime.Date) throw new InvalidOperationException("You can check out for today only. An administrator can correct another day.");
 
                 await _attendanceService.CheckOutAsync(staffId, checkOutTime, "Self check-out");
                 TempData["SuccessMessage"] = "Check-out recorded successfully.";

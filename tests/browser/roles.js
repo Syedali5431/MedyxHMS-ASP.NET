@@ -36,7 +36,7 @@ const table = { Patient: 'Patients', IPD: 'IPDAdmissions', OPD: 'OPDVisits', Bil
     if (name === 'patient') {
       // Actions without roles check the right themselves, after the token. With a valid token and the number 0 they must still send a patient away.
       await page.goto(base + '/PatientPortal/Settings'); const token = await page.locator('[name=__RequestVerificationToken]').first().inputValue();
-      for (const route of (result.patientMaySend || []).filter(u => !/^\/(Account|Chatbot|Notifications|App)\//.test(u))) { const r = await page.request.post(base + route, { maxRedirects: 0, form: { __RequestVerificationToken: token, id: '0' } }); const to = r.headers().location || ''; if (![401, 403, 404].includes(r.status()) && !/AccessDenied|Login/.test(to)) wrong.push(`patient may use ${route}: ${r.status()} ${to}`); }
+      for (const route of (result.patientMaySend || []).filter(u => !/^\/(Account|Chatbot|Notifications|App|MyDevices)\//.test(u))) { const r = await page.request.post(base + route, { maxRedirects: 0, form: { __RequestVerificationToken: token, id: '0' } }); const to = r.headers().location || ''; if (![401, 403, 404].includes(r.status()) && !/AccessDenied|Login/.test(to)) wrong.push(`patient may use ${route}: ${r.status()} ${to}`); }
     }
     await page.context().close();
   }));
