@@ -18,13 +18,13 @@ const rows = [
   ['MD12', 'Front office, births and deaths, ambulance', 'FrontOffice BirthDeath Ambulance', 'FrontOfficeService', 'VisitorLogs ComplaintRecords BirthRecords DeathRecords AmbulanceDispatches', 'everything pages', 'patients', V],
   ['MD13', 'Attendance', 'Attendance', 'AttendanceService', 'StaffAttendances', 'everything', 'staff-roster', V],
   ['MD14', 'Leave', 'Leave', 'LeaveService', 'LeaveRequests LeaveBalances', 'everything', 'staff-roster', V],
-  ['MD15', 'Payroll', 'Payroll', 'PayrollService', 'PayrollRecords', 'everything', 'payroll', N, 'Figures were not compared with a payroll made by hand'],
+  ['MD15', 'Payroll', 'Payroll', 'PayrollService', 'PayrollRecords', 'everything figures MoneyRulesTests', 'payroll', V, 'Totals compared with the database; tax rules are not part of the program'],
   ['MD16', 'Certificates and identity cards', 'Certificate', 'CertificateService', 'CertificateRecords IdCardRecords', 'everything', 'administration', V],
   ['MD17', 'Referrals', 'Referral', 'ReferralService', 'Referrals', 'everything', 'outpatients', V],
-  ['MD18', 'Reports, own templates, schedule', 'Report SystemManagement', 'ReportEngine ReportService ScheduledReportRunner', 'ReportTemplates ReportDesigns ReportSchedules GeneratedReports', 'reports records ScheduledReportTests', 'reports', N, 'All 44 reports are made as PDF; their figures were not all calculated by hand'],
+  ['MD18', 'Reports, own templates, schedule', 'Report SystemManagement', 'ReportEngine ReportService ScheduledReportRunner', 'ReportTemplates ReportDesigns ReportSchedules GeneratedReports', 'reports records figures ScheduledReportTests', 'reports', N, 'All 44 reports are made as PDF; the totals of the money reports were compared with the database, the others not'],
   ['MD19', 'Patient portal', 'Appointments Bills MedicalRecords Documents DischargeReports Settings', 'PatientPortalService', 'PatientPreferences', 'portal PatientPortalRouteContractTests', 'patient-portal', V],
-  ['MD20', 'Start-up data for mobile apps', 'App', '', '', 'MedyxHMS.MobileApi.Tests', null, P, 'There is no mobile app and no interface for clinical data'],
-  ['MD21', 'Help assistant', 'Chatbot ChatbotAdmin', 'ChatbotService AssistantBrain HelpIndex', 'ChatSessions ChatMessages ChatFeedback', 'assistant assistant-offline MedyxHMS.Chatbot.Security.Tests', 'assistant', V, 'About two thirds of loosely worded questions find the right topic at once'],
+  ['MD20', 'Start-up data for mobile apps', 'App', '', '', 'MedyxHMS.MobileApi.Tests', null, V, 'Replaced by MD62'],
+  ['MD21', 'Help assistant', 'Chatbot ChatbotAdmin', 'ChatbotService AssistantBrain HelpIndex', 'ChatSessions ChatMessages ChatFeedback', 'assistant assistant-offline MedyxHMS.Chatbot.Security.Tests', 'assistant', V, '95.5% of a frozen set of questions with the local model, 72.5% without'],
   ['MD22', 'Website and its content', 'Site Cms PublicSiteAdmin', '', 'CmsPages CmsNotices CmsMenuItems', 'attack records', 'administration', V],
   ['MD23', 'Signed licence', 'License', 'LicenseService LicenseFileService', 'LicenseRecords LicenseAuditLogs', 'licence-expired LicenseTrustTests', 'administration', V],
   ['MD24', 'Messages, mail and SMS', 'Messaging Notifications', 'SystemNotificationService', 'InternalMessages SystemNotifications NotificationDeliveryLogs', 'DeliveryLogTests everything', 'reports', B, 'Works inside the program; mail and SMS need the accounts of the hospital'],
@@ -36,7 +36,7 @@ const rows = [
   ['MD30', 'Orders with history', 'Orders', 'OrderService', 'ClinicalOrders ClinicalOrderEvents', 'clinical operations', 'orders-results', V],
   ['MD31', 'Result review and escalation', 'Results', 'ResultReviewService', 'ResultReviews', 'operations', 'orders-results', V],
   ['MD32', 'Clinical alerts', 'DecisionSupport', 'DecisionSupportService RuleGovernanceService', 'ClinicalRules ClinicalRuleVersions ClinicalAlerts', 'clinical medication-safety MedicationSafetyTests', 'orders-results', C, 'The program ships no rules. Each rule needs tests and the approval of a second doctor'],
-  ['MD33', 'Emergency department', 'Emergency', 'EmergencyService', 'EmergencyVisits TriageCategories', 'clinical', 'emergency', C, 'The triage scale must be approved by the hospital'],
+  ['MD33', 'Emergency department', 'Emergency', 'EmergencyService', 'EmergencyVisits TriageCategories TriageScaleVersions', 'clinical triage-scale', 'emergency', C, 'The triage scale must be approved by the hospital'],
   ['MD34', 'Nursing', 'Nursing', 'NursingService', 'NurseAssignments CareTasks NursingCarePlans FluidRecords ShiftHandovers', 'clinical', 'nursing', V],
   ['MD35', 'Medicine rounds', 'Emar', 'MedicationAdministrationService', 'MedicationOrders MedicationAdministrations', 'clinical medication-safety', 'medication-chart', V, 'Real wristband scanners were not available'],
   ['MD36', 'Beds: plan, reservation, cleaning', 'BedManagement BedFlow', 'BedService WardService', 'Beds Wards BedEvents BedReservations', 'clinical operations BedServiceTests', 'inpatients', V],
@@ -56,17 +56,21 @@ const rows = [
   ['MD50', 'Medicine reference: import with licence, approval by a second person, link to own medicines', 'MedicineReference', 'MedicineReferenceService', 'MedicineReferenceSets MedicineReferenceItems MedicineReferenceFacts MedicineLinks', 'medication-safety MedicationSafetyTests', 'pharmacy', C, 'No medical content is supplied: a licensed source and approval are needed'],
   ['MD51', 'Versions, tests, approval and way back for alert rules', 'DecisionSupport', 'RuleGovernanceService', 'ClinicalRuleVersions ClinicalRuleTests ClinicalRuleEvents', 'medication-safety clinical', 'orders-results', V],
   ['MD52', 'Verification and history of allergies', 'ClinicalChart', 'ChartService', 'PatientAllergyEvents PatientAllergyReviews', 'medication-safety', 'patient-chart', V],
-  ['MD53', 'FHIR R4 interface for reading', 'Fhir Integrations', 'FhirService FhirMapper', 'FhirClients', 'fhir FhirTests', 'administration', N, 'Checked with the official .NET model; not against the HL7 validator or a real partner'],
+  ['MD53', 'FHIR R4 interface for reading', 'Fhir Integrations', 'FhirService FhirMapper', 'FhirClients', 'fhir FhirTests', 'administration', N, 'R4 checked with the Firely validator, no error; no AU Core claim, no real partner'],
   ['MD54', 'Analysers over HL7 v2 and ASTM', 'LabDevices', 'LabDeviceService LabDeviceListener', 'LabDevices LabDeviceTests LabDeviceMessages LabDeviceResults', 'diagnostics DiagnosticIntegrationTests', 'laboratory', B, 'Works with simulated analysers; no real device was available'],
   ['MD55', 'Image archive over DICOMweb', 'Imaging Integrations', 'PacsService', 'ImagingStudies', 'diagnostics DiagnosticIntegrationTests', 'radiology', B, 'Works with a simulated archive; no real one was available'],
   ['MD56', 'Online payments with proof, refunds and statement comparison', 'Billing Bills', 'OnlinePaymentService PaymentGatewayService', 'PaymentOrders', 'payments PaymentGatewayTests', 'billing', B, 'Works with a simulated provider; needs the merchant account of the hospital'],
   ['MD57', 'Claim files and answers of insurers', 'Claims', 'ClaimExchangeService', 'ClaimProfiles ClaimBatches ClaimBatchLines ClaimResponses', 'claims ClaimExchangeTests', 'insurance', B, 'Needs the file layout and agreement of each insurer'],
   ['MD58', 'Assistant: topic search with the local model, page help, rating', 'Chatbot', 'AssistantModel', 'ChatFeedback', 'assistant MedyxHMS.Chatbot.Security.Tests', 'assistant', V],
   ['MD59', 'Posted records limited to the fields of the form', '', '', '', 'PostedRecordRulesTests attack', null, V, 'Extensions/PostedRecordRules.cs'],
-  ['MD60', 'Lists paged in the database, patient search in forms', 'PatientLookup', 'ListIndexes', '', 'performance', 'patients', V, 'Measured with 40,000 patients on one computer; not with many people at once over a network'],
+  ['MD60', 'Lists paged in the database, patient search in forms', 'PatientLookup', 'ListIndexes', '', 'performance', 'patients', V, 'Measured with 40,000 patients on one computer; 100 simulated people at once, not over a network'],
   ['MD61', 'Accessibility: labels, colours of all themes, keyboard', '', '', '', 'accessibility keyboard ThemePaletteTests', 'getting-started', N, 'No WCAG A or AA fault found by axe-core; not tested by people with a screen reader'],
-  ['MD62', 'Mobile app for staff or patients', '', '', '', '', null, X, 'Outside of this version'],
-  ['MD63', 'Single sign-on (SAML, OpenID Connect, Active Directory)', '', '', '', '', null, X, 'Outside of this version'],
+  ['MD62', 'Mobile interface and Android app for patients and staff', 'Mobile MyDevices', 'MobileAccess', 'MobileSessions', 'mobile-api android MedyxHMS.MobileApi.Tests', 'patient-portal', N, 'Emulated Android phone; no real phone, no iOS, no push messages'],
+  ['MD63', 'Single sign-on with OpenID Connect', 'Account Integrations', 'SsoService', '', 'sso SsoTests', 'administration', B, 'Works with a simulated provider; needs the provider of the hospital'],
+  ['MD64', 'Backups on a schedule with check, retention, notice and restore test', 'SecuritySettings', 'BackupScheduleService DatabaseBackupService', 'DatabaseBackups', 'backups BackupScheduleTests', 'administration', V, 'A copy on another machine is the task of the hospital'],
+  ['MD65', 'Triage scale with versions and approval by a second doctor', 'Emergency', 'TriageScaleService', 'TriageScaleVersions', 'triage-scale TriageScaleTests', 'emergency', C, 'No official scale is supplied'],
+  ['MD66', 'Results reach patients only after signature', 'MedicalRecords', 'ReleasedResults', '', 'mobile-api ReleasedResultsTests', 'patient-portal', V, 'Setting for hospitals that do not sign results'],
+  ['MD67', 'Interface in Spanish, French and Arabic', 'Languages Language', 'LanguageService InterfaceTexts', 'UserLanguages TranslationApprovals', 'languages LanguageTests', 'administration', P, 'Portal and main pages; translations not reviewed, clinical words closed until a doctor approves them'],
 ];
 const all = dir => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? (/^(bin|obj|node_modules|results)$/.test(e.name) ? [] : all(dir + '/' + e.name)) : [dir + '/' + e.name]);
 const code = [...all('Controllers'), ...all('Services'), ...all('Extensions')].filter(f => f.endsWith('.cs')).map(f => [f, fs.readFileSync(path.join(root, f), 'utf8')]), tests = all('tests').filter(f => /\.(cs|js|csproj)$/.test(f));
@@ -88,5 +92,23 @@ ${[V, N, P, C, B, X].map(s => `| ${s} | ${count[s] || 0} |`).join('\n')}
 | ID | Requirement | Controllers | Services | Tables | Tests | Guide | State | Note |
 |---|---|---|---|---|---|---|---|---|
 ${rows.map(line).join('\n')}
+`);
+// The same list with the words of the audit, and what the audit found in version 2.1.
+const K = 'IMPLEMENTED BUT BROKEN', word = { [V]: 'VERIFIED COMPLETE', [N]: 'IMPLEMENTED, NOT FULLY TESTED' };
+const before = { MD5: [K, 'Bill of a stay left out charges added by hand'], MD6: [K, 'Part-paid bill of a stay shown as unpaid'], MD15: [K, 'Negative salary and second payment possible'], MD18: [N, 'Figures not compared'], MD19: [K, 'Unsigned results visible to patients'], MD20: [P, 'Start-up data only'], MD33: [C, 'Scale changeable by one person'], MD53: [N, 'Checked with the data model only'], MD62: [X, ''], MD63: [X, ''], MD64: [P, 'By hand only'], MD65: [X, ''], MD66: [X, ''], MD67: [X, ''] };
+const say = s => word[s] || s, tally = {}; for (const r of rows) { const b = say((before[r[0]] || [r[7]])[0]); tally[b] = tally[b] || [0, 0]; tally[b][0]++; const a = say(r[7]); tally[a] = tally[a] || [0, 0]; tally[a][1]++; }
+fs.writeFileSync(path.join(root, 'docs/audit/FEATURE_VERIFICATION_MATRIX.md'), `# State of every requirement
+
+> Written by \`node tests/browser/guides/traceability.js\`. Code, tables and tests of each line: [TRACEABILITY_MATRIX.md](../reference/TRACEABILITY_MATRIX.md).
+
+"2.1" is the state the audit found, "2.2" the state now. **Verified complete** means: works in the running program and is covered by a test that was run. It does not mean approved for patients. "Implemented, not fully tested" was added to the words of the order, for functions whose tests leave something out.
+
+| State | 2.1 | 2.2 |
+|---|---:|---:|
+${Object.entries(tally).map(([s, [a, b]]) => `| ${s} | ${a} | ${b} |`).join('\n')}
+
+| ID | Requirement | 2.1 | 2.2 | Remark |
+|---|---|---|---|---|
+${rows.map(r => `| ${r[0]} | ${r[1]} | ${say((before[r[0]] || [r[7]])[0])}${before[r[0]]?.[1] ? ': ' + before[r[0]][1].toLowerCase() : ''} | ${say(r[7])} | ${r[8] || ''} |`).join('\n')}
 `);
 console.log(`${rows.length} requirements:`, JSON.stringify(count)); if (problems.length) { console.log([...new Set(problems)].map(x => 'PROBLEM missing ' + x).join('\n')); process.exit(1); }

@@ -688,5 +688,65 @@
   "caption": "Settings for video consultations",
   "page": "/Integrations/Telemedicine",
   "role": "admin"
+ },
+ "mobile-sign-in": {
+  "caption": "Signing in to the app",
+  "page": "Mobile app",
+  "role": "patient"
+ },
+ "mobile-patient-home": {
+  "caption": "App: start page of a patient",
+  "page": "Mobile app",
+  "role": "patient"
+ },
+ "mobile-appointments": {
+  "caption": "App: appointments",
+  "page": "Mobile app",
+  "role": "patient"
+ },
+ "mobile-results": {
+  "caption": "App: test results",
+  "page": "Mobile app",
+  "role": "patient"
+ },
+ "mobile-bills": {
+  "caption": "App: bills",
+  "page": "Mobile app",
+  "role": "patient"
+ },
+ "mobile-booking": {
+  "caption": "App: asking for an appointment",
+  "page": "Mobile app",
+  "role": "patient"
+ },
+ "mobile-devices": {
+  "caption": "App: signed-in devices",
+  "page": "Mobile app",
+  "role": "patient"
+ },
+ "mobile-staff-home": {
+  "caption": "App: start page of a nurse",
+  "page": "Mobile app",
+  "role": "nurse"
+ },
+ "mobile-staff-patient": {
+  "caption": "App: short view of a patient",
+  "page": "Mobile app",
+  "role": "nurse"
+ },
+ "mobile-staff-task": {
+  "caption": "App: finishing a nursing task",
+  "page": "Mobile app",
+  "role": "nurse"
+ },
+ "mobile-staff-search": {
+  "caption": "App: finding a patient",
+  "page": "Mobile app",
+  "role": "nurse"
+ },
+ "mobile-staff-message": {
+  "caption": "App: writing to a colleague",
+  "page": "Mobile app",
+  "role": "nurse"
  }
 }

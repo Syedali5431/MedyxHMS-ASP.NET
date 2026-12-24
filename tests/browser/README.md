@@ -32,6 +32,13 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `workflows.js` | Registration to payment, double payment, audit trail, a complete operation |
 | `records.js` | Pages of single records, exports, all 44 reports as PDF, sign-up to first work |
 | `permissions.js` | An account that is switched off, or loses a right, is stopped at once. Run it alone |
+| `sso.js` | Single sign-on with a simulated identity provider |
+| `backups.js` | Schedule, retention, failure and a real restore under a new name |
+| `mobile-api.js` | The interface of the mobile app, compared with the database |
+| `../mobile/android.js` | The built app on an emulated phone (`adb` and a started emulator needed) |
+| `triage-scale.js` | Draft, approval by a second doctor, way back |
+| `languages.js` | Offer, choice, right to left, approval of clinical words |
+| `figures.js` | Totals of money reports, salaries and bills against the database |
 | `payments.js`, `claims.js` | See the end of this page |
 | `keyboard.js`, `accessibility.js`, `performance.js` | Use without a mouse; axe-core on every page; speed with the large copy |
 | `everything.js` | Opens every page a role can reach, presses every button and sends every form once. `ROLES=doctor` for one role, `PAGES=700` for the limit, `AXE=1` checks each page with axe-core too. Changes many records of the copy |
@@ -51,6 +58,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `guides/build.js` | `docs/user-guides` |
 | `guides/reference.js` | Function list, menu and page directory |
 | `guides/traceability.js` | `docs/reference/TRACEABILITY_MATRIX.md`; stops when a named file, table or test does not exist |
+| `translation-coverage.js` | A list of texts that are still English |
 | `matrices.js` | The four reports in `docs/testing` from `results/`. Notes written by people are in `docs/testing/regression-notes.md` |
 
 The list of all addresses: `MEDYX_INVENTORY=<path>/results/inventory.json dotnet test tests/MedyxHMS.BedManagement.Tests --filter PageInventoryTests`.

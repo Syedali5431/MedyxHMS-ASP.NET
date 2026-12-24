@@ -1,6 +1,6 @@
 # Application architecture
 
-> Version 2.1, 24 December 2026. Requirements: [PRD](../reference/PRD.md). Code of each requirement: [TRACEABILITY_MATRIX.md](../reference/TRACEABILITY_MATRIX.md).
+> Version 2.2, 24 December 2026. Requirements: [PRD](../reference/PRD.md). Code of each requirement: [TRACEABILITY_MATRIX.md](../reference/TRACEABILITY_MATRIX.md).
 
 One web application (ASP.NET Core 8 MVC) with one SQL Server database. No separate services, no message broker.
 
@@ -8,6 +8,7 @@ One web application (ASP.NET Core 8 MVC) with one SQL Server database. No separa
 flowchart LR
   P[Browser] -->|HTTPS| M[Middleware]
   F[Programs of partners] -->|FHIR, read only| M
+  H[Mobile app] -->|/api/mobile/v1| M
   M --> C[Controllers and views] --> S[Services: the rules] --> E[EF Core] --> D[(SQL Server)]
   A[Analysers] -->|HL7, ASTM, files| L[Listener] --> S
   J[Background jobs] --> S
@@ -29,6 +30,8 @@ The order is set in `Program.cs`:
 8. Licence, then module switches
 9. Rights of the page. A page without a mark needs a signed-in person
 
+When a person chose another language, a last filter puts the translations into the finished page (`TranslatePages`). Requests of the app are signed in by their token (`MobileSignInMiddleware`), never by a cookie.
+
 Three filters run for every page: confidential charts, record of opened patient records (`RecordViewAudit`), and record of saved changes (`SaveAudit`).
 
 ## Folders
@@ -40,12 +43,15 @@ Three filters run for every page: confidential charts, record of opened patient 
 | `Services/Clinical` | Chart, orders, results, alerts, nursing, medicine, operations |
 | `Services/Integration` | FHIR, analysers, image archive, video, payments, claim files |
 | `Services/Assistant` | Help assistant |
+| `Services/Mobile`, `Controllers/Mobile` | Interface of the app |
+| `Services/Localization`, `Resources/Languages` | Languages |
+| `mobile` | The app itself |
 | `Services/Security`, `Services/Privacy` | Passwords, encryption, sign-in checks; reminders |
 | `Extensions` | Middleware and filters |
 
 ## Background jobs
 
-Clean-up of the audit log, appointment reminders, licence reminder, clean-up of assistant conversations, scheduled reports, listener for analysers. They run inside the application. When it is stopped, they stop.
+Clean-up of the audit log, appointment reminders, licence reminder, clean-up of assistant conversations, scheduled reports, scheduled backups, listener for analysers. They run inside the application. When it is stopped, they stop.
 
 ## Limits
 

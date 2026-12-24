@@ -10,6 +10,7 @@ Every link is off until the hospital sets it up. Tests used simulated partners; 
 | Payment providers | both | Page of the provider, answer checked by the server | `OnlinePaymentService`, `PaymentGatewayService` | [Payments](../finance/PATIENT_PORTAL_PAYMENTS.md) |
 | Insurers | both | Files (CSV, XML) sent and read by staff | `ClaimExchangeService` | [Claims](../finance/INSURANCE_INTEGRATION.md) |
 | Video | browser to browser | WebRTC; the program passes on the connection data | `TelemedicineService` | [Telemedicine](../telemedicine/TELEMEDICINE_GUIDE.md) |
+| Identity provider | both | OpenID Connect | `SsoService` | [Single sign-on](../security/SSO_ARCHITECTURE.md) |
 | Mail, SMS | out | SMTP, Twilio, Africa's Talking | `Services/Implementations` | [Runbook](../reference/DEPLOYMENT-RUNBOOK.md) |
 
 ## Common rules

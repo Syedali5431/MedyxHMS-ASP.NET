@@ -1,6 +1,6 @@
 # Database architecture
 
-> Version 2.1: 179 tables, SQL Server 2017 or later.
+> Version 2.2: 183 tables, SQL Server 2017 or later.
 
 ## How the tables come into being
 

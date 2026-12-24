@@ -36,6 +36,7 @@ const shots = [
   ['emergency-board', 'nurse', '/Emergency', 'Live emergency board'],
   ['emergency-registration', 'receptionist', '/Emergency/Register', 'Registering an arrival', null, 'full'],
   ['emergency-visit', 'doctor', `/Emergency/Details/${latest('EmergencyVisits')}`, 'An emergency visit with triage, treatment and decision', null, 'full'],
+  ['triage-scale', 'doctor', '/Emergency/Categories', 'The triage scale with its versions and approval', null, 'full'],
   ['emergency-report', 'admin', '/Emergency/Report', 'Emergency visits and waiting times'],
   ['nursing-dashboard', 'nurse', '/Nursing', 'Ward nursing: patients with tasks and doses'],
   ['nursing-patient', 'nurse', `/Nursing/Patient/${latest('IPDAdmissions', "Status='Admitted'")}`, 'Nursing page of one patient', tab('Observations')],
@@ -135,6 +136,14 @@ const shots = [
   ['website-cms', 'admin', '/Cms', 'Pages of the public website'],
   ['connections-fhir', 'admin', '/Integrations/Fhir', 'Programs that may read data with FHIR'],
   ['connections-pacs', 'admin', '/Integrations/Pacs', 'Connection to the image archive'],
+  ['connections-single-sign-on', 'superadmin', '/Integrations/SignOn', 'Settings for single sign-on', null, 'full'],
+  ['connections-mobile', 'admin', '/Integrations/Mobile', 'Settings for the mobile app and signed-in devices'],
+  ['my-devices', 'patient', '/MyDevices', 'Own phones signed in with the app'],
+  ['languages', 'admin', '/Languages', 'Which languages the hospital offers', null, 'full'],
+  ['language-words', 'doctor', '/Languages/Words/es', 'The words of a language and their approval'],
+  ['sign-in-single-sign-on', null, '/Account/Login', 'The sign-in page with the button of the organisation', undefined, undefined, 'sso'],
+  ['patient-portal-arabic', 'patient', '/PatientPortal/Dashboard', 'The patient portal in Arabic', p => speak(p, 'ar'), undefined, 'ar'],
+  ['dashboard-spanish', 'nurse', '/Dashboard', 'The dashboard of a nurse in Spanish', p => speak(p, 'es'), undefined, 'es'],
   ['connections-video', 'admin', '/Integrations/Telemedicine', 'Settings for video consultations'],
   ['patient-portal-dashboard', 'patient', '/PatientPortal/Dashboard', 'Patient portal: start page'],
   ['patient-portal-booking', 'patient', '/PatientPortal/Appointments/Book', 'Booking in the patient portal', null, 'full'],
@@ -151,6 +160,10 @@ const shots = [
   ['ai-chatbot-analytics', 'admin', '/ChatbotAdmin/Analytics', 'Use of the assistant and questions without an answer'],
 ];
 
+const speak = async (p, code) => { await Promise.all([p.waitForNavigation(), p.locator('#languageForm select').selectOption(code)]); await p.waitForTimeout(700); };
+// Some pictures need a setting for a moment. It is put back at once.
+const setting = (key, value) => sql(`UPDATE Settings SET Value = N'${value.replace(/'/g, "''")}' WHERE [Key] = '${key}'`), valueOf = key => one(`SELECT Value FROM Settings WHERE [Key] = '${key}'`);
+async function offer(admin, codes) { await visit(admin, '/Languages'); for (const c of ['es', 'fr', 'ar']) await admin.locator(`[name=enabled][value=${c}]`).setChecked(codes.includes(c)); await Promise.all([admin.waitForNavigation(), admin.locator('form[action="/Languages/Save"] button').click()]); }
 async function chat(page, ...questions) {
   if (await page.locator('#medyxAssistantOpen').isVisible()) await page.click('#medyxAssistantOpen');
   await page.locator('.ma-start, .ma-message').first().waitFor();
@@ -170,7 +183,7 @@ async function chat(page, ...questions) {
   const browser = await open(), pages = {}, access = {}, failed = [];
   const index = fs.existsSync(path.join(out, 'index.json')) ? JSON.parse(fs.readFileSync(path.join(out, 'index.json'))) : {};
   const staff = ['superadmin', 'admin', 'doctor', 'nurse', 'receptionist', 'accountant', 'pharmacist', 'lab', 'pathologist', 'radiologist'];
-  for (const role of staff.concat('patient')) if (!only.length || shots.some(s => s[1] === role && only.includes(s[0]))) {
+  for (const role of staff.concat('patient')) if (!only.length || shots.some(s => (s[1] === role || role === 'admin' && /^(ar|es)$/.test(s[6])) && only.includes(s[0]))) {
     const page = pages[role] = await signIn(browser, role);
     await page.setViewportSize({ width: 1440, height: 900 });
     if (role !== 'patient') access[role] = await page.evaluate(() => [...document.querySelectorAll('.staff-sidebar-sublink, a.staff-sidebar-link[href^="/"]')].map(a => {
@@ -180,9 +193,11 @@ async function chat(page, ...questions) {
   }
   if (!only.length) fs.writeFileSync(path.join(__dirname, 'guides/access.json'), JSON.stringify(access, null, 1) + '\n');
   if (process.env.MENUS === '1') { await browser.close(); return; } // only the menus, no pictures
-  for (const [name, role, url, caption, before, size] of shots) {
+  for (const [name, role, url, caption, before, size, needs] of shots) {
     if (only.length && !only.includes(name)) continue;
-    let page = pages[role], own;
+    let page = pages[role], own, undo = async () => {};
+    if (needs === 'sso') { const keys = { Enabled: 'true', Name: 'Harbour Health account', Authority: 'https://login.example', ClientId: 'medyx' }, old = Object.keys(keys).map(k => [k, valueOf('Sso:' + k)]); for (const k in keys) setting('Sso:' + k, keys[k]); undo = async () => old.forEach(([k, v]) => setting('Sso:' + k, v)); }
+    if (/^(ar|es)$/.test(needs)) { const old = valueOf('Languages:Enabled').split(','); await offer(pages.admin, ['es', 'fr', 'ar']); undo = async () => { await speak(page, 'en').catch(() => {}); await offer(pages.admin, old); }; }
     try {
       if (!role) { own = await browser.newContext({ viewport: { width: 1440, height: 900 } }); page = await own.newPage(); page.problems = []; }
       const r = await visit(page, url); await page.waitForTimeout(900);
@@ -194,7 +209,7 @@ async function chat(page, ...questions) {
       index[name] = { caption, page: url.replace(/(\/|=)[0-9a-f-]{8,}/gi, '$1{id}').replace(/(\/|Id=)\d+/g, '$1{id}'), role: role || 'visitor' };
       console.log('ok   ' + name);
     } catch (e) { failed.push(name); console.log(`FAIL ${name} (${url}): ${e.message.split('\n')[0]}`); }
-    if (own) await own.close();
+    await undo(); if (own) await own.close();
   }
   fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify(index, null, 1) + '\n');
   await browser.close(); console.log(`${failed.length} failed of ${only.length || shots.length}`); process.exitCode = failed.length ? 1 : 0;

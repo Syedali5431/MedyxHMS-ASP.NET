@@ -33,6 +33,10 @@ Order of strength: environment variables, then `appsettings.{Environment}.json`,
 
 **Way back:** put the old files back. New tables stay and are ignored.
 
+## Backup and emergency
+
+Schedule and restore test: [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md). Plan for a failure, and why only one application server is supported: [DISASTER_RECOVERY_PLAN.md](../operations/DISASTER_RECOVERY_PLAN.md).
+
 ## Watching
 
 `/health` answers when the program runs. It does not check the database; watch that separately. Logs are files per day. Failed messages of analysers, payments to review and undelivered mails have their own lists in the program.

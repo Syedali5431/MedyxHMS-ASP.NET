@@ -1,3 +1,27 @@
+# Progress of version 2.2
+
+Branch `feature/v2.2-completion`, 24 December 2026. Not pushed and not installed.
+
+| Stage | State | Work | Tests | Open |
+|---|---|---|---|---|
+| 1 Audit | Done | [Audit](audit/COMPLETE_SYSTEM_AUDIT.md), [matrix](audit/FEATURE_VERIFICATION_MATRIX.md), [baseline](audit/BASELINE_TEST_RESULTS.md) | 431 unit, 611 browser on 2.1 | – |
+| 2 Defects | Done | [Register](testing/DEFECT_REGISTER.md), [repairs](testing/BUG_FIX_REPORT.md) | Each with a test | – |
+| 3 Clinical safety | Technical part done | Triage scale with versions, release of results | [Report](testing/CLINICAL_SAFETY_TEST_REPORT.md) | **Blocked:** licensed medicine data, [clinical approval](clinical/CLINICAL_APPROVAL_CHECKLIST.md) |
+| 4 Interfaces | Technical part done | FHIR checked with the R4 definitions; acceptance steps | [FHIR](integrations/FHIR_CONFORMANCE_REPORT.md), [analysers](integrations/LAB_INTEGRATION_VERIFICATION.md), [archive](integrations/PACS_INTEGRATION_VERIFICATION.md) | **Blocked:** real devices and partners; AU Core |
+| 5 Payments, insurance | Technical part done | Bills, salaries and reports corrected and compared | [Payments](finance/PAYMENT_VERIFICATION_REPORT.md), [insurance](finance/INSURANCE_VERIFICATION_REPORT.md) | **Blocked:** accounts and agreements |
+| 6 Single sign-on | Done | OpenID Connect | [Report](testing/SSO_TEST_REPORT.md) | Test with a real provider |
+| 7 Mobile | Android done | Interface and app | [Report](testing/MOBILE_TEST_REPORT.md) | Real phones; **blocked:** iOS (Mac, account) |
+| 8 Assistant | Done | Better choice of the topic | [Report](ai/CHATBOT_IMPROVEMENT_REPORT.md) | Measure with real questions |
+| 9 Languages | Technical part done | Spanish, French, Arabic for portal and main pages | [Status](localization/TRANSLATION_STATUS.md) | **Blocked:** review by speakers and doctors |
+| 10 Backups | Done | Schedule, retention, notice, restore | [Report](testing/RESTORE_TEST_REPORT.md) | Practice by the hospital |
+| 11 Security, load, accessibility | Done | – | [Security](security/SECURITY_TEST_REPORT.md), [load](performance/LOAD_TEST_REPORT.md), [accessibility](accessibility/ACCESSIBILITY_VERIFICATION.md) | Independent test; screen readers |
+| 12 Every page and role | Done | – | [Regression](testing/REGRESSION_TEST_REPORT.md), [pages](testing/PAGE_TEST_MATRIX.md), [roles](testing/ROLE_PERMISSION_TESTS.md) | – |
+| 13 Pictures | Done | [Screenshots](screenshots) of the running program | – | – |
+| 14 Guides, PRD | Done | MD62 to MD67 | Links checked | – |
+| 15 Final check | Done | [Report](FINAL_IMPLEMENTATION_REPORT_V2_2.md) | – | – |
+
+**Database:** 4 new tables (`MobileSessions`, `TriageScaleVersions`, `UserLanguages`, `TranslationApprovals`) and new settings; no existing table changed.
+
 # Progress of version 2.1
 
 Branch `feature/v2.1-remaining-features`. Updated after each stage.

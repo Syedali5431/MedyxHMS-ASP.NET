@@ -1,6 +1,6 @@
 # Help assistant: knowledge base
 
-173 topics written by people (`Help/topics`) and the facts of 296 pages (`Help/pages.json`: title, fields, buttons, columns). It holds no patient data, no passwords and no live settings.
+185 topics written by people (`Help/topics`) and the facts of 305 pages (`Help/pages.json`: title, fields, buttons, columns). It holds no patient data, no passwords and no live settings.
 
 | File | Subject | Topics |
 |---|---|---|

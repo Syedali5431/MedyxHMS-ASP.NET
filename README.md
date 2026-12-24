@@ -2,7 +2,7 @@
 
 Hospital management system for one hospital or a group: patient chart, emergency, wards, nursing, laboratory, imaging, pharmacy, theatre, billing, stock, staff, quality, patient portal, website, and a help assistant that runs on your own server.
 
-Version 2.1 · ASP.NET Core 8 MVC · SQL Server · Bootstrap 5
+Version 2.2 · ASP.NET Core 8 MVC · SQL Server · Bootstrap 5
 
 > **Before use with patients**, qualified clinical staff must approve triage categories, alert rules, the medicine reference and forms. The program contains no medical rules of its own. See [known limitations](docs/reference/PRD.md#30-known-limitations).
 
@@ -39,6 +39,8 @@ Browser tests: [tests/browser/README.md](tests/browser/README.md).
 | `Models`, `Data` | Tables and database access |
 | `Extensions` | Middleware: security, hospital, licence, modules |
 | `Help` | What the help assistant knows |
+| `mobile` | Android app and its client ([how it is built](docs/mobile/MOBILE_ARCHITECTURE.md)) |
+| `Resources/Languages` | Spanish, French and Arabic texts |
 | `MedyxHMS-Lic` | Tool of the vendor for licences |
 | `scripts` | Database and test scripts |
 | `tests` | Automatic tests |

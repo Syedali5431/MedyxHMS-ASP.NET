@@ -1,6 +1,6 @@
 # Security architecture
 
-> What was tested and found: [SECURITY_AUDIT_REPORT.md](../security/SECURITY_AUDIT_REPORT.md). Australian requirements: [SECURITY-AND-PRIVACY-AUSTRALIA.md](../SECURITY-AND-PRIVACY-AUSTRALIA.md).
+> What was tested and found: [SECURITY_TEST_REPORT.md](../security/SECURITY_TEST_REPORT.md). Australian requirements: [SECURITY-AND-PRIVACY-AUSTRALIA.md](../SECURITY-AND-PRIVACY-AUSTRALIA.md).
 
 ## Layers
 
@@ -10,6 +10,8 @@
 | Browser | Scripts run only with a one-time mark, no code from other servers, no framing | `SecurityHeadersMiddleware`, `ScriptNonceTagHelper` |
 | Limits | Requests per person and address, size of a request | `RateLimitingMiddleware` |
 | Sign-in | 12 characters, lock after 5 mistakes, two-step codes, sessions end when the account changes | `Services/Security`, `ConcurrentSessionService` |
+| Single sign-on | OpenID Connect; proves who somebody is, never what the person may do | `SsoService` |
+| App | Access for 15 minutes, key renewed at each use, devices can be signed out | `MobileAccess` |
 | Page | Closed unless marked open; role, module, licence | `Program.cs`, `ModuleEntitlementMiddleware` |
 | Action | Single rights | `AuthorizationService` |
 | Record | Hospital, own records of a patient, confidential chart | `ApplicationDbContext`, `ConfidentialChartFilter` |

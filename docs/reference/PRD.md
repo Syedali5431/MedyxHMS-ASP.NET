@@ -1,8 +1,8 @@
 # MedyxHMS: product requirements
 
-**Version:** 2.1 · **Date:** 2026-12-24 · **Platform:** ASP.NET Core 8 MVC, SQL Server
+**Version:** 2.2 · **Date:** 2026-12-24 · **Platform:** ASP.NET Core 8 MVC, SQL Server
 
-This document says what MedyxHMS must do and what it does today. A requirement counts as implemented only when it works in the running program and was tested ([COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md)). The codes MD1 to MD27 are those of version 1, MD28 to MD49 came with 2.0, MD50 to MD63 with 2.1. Code, tables, tests and guide of each requirement: [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md).0; MD28 onwards are new.
+This document says what MedyxHMS must do and what it does today. A requirement counts as implemented only when it works in the running program and was tested ([COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md)). The codes MD1 to MD27 are those of version 1, MD28 to MD49 came with 2.0, MD50 to MD61 with 2.1, MD62 to MD67 with 2.2. Code, tables, tests and guide of each requirement: [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md).0; MD28 onwards are new.
 
 ## 1. Product overview
 
@@ -13,7 +13,8 @@ MedyxHMS is a hospital management system for one hospital or a group. Staff use 
 | Staff application | `/` | All staff |
 | Patient portal | `/PatientPortal` | Patients |
 | Public website | `/Site` | Everybody |
-| Mobile start-up data | `/api/v1/app`, `/api/v2/app/config` | Mobile apps (off by default) |
+| Mobile app (Android) | `/api/mobile/v1` | Patients and staff (off by default) |
+| Mobile start-up data | `/api/v1/app`, `/api/v2/app/config` | Older start-up address (off by default) |
 
 ## 2. Business objectives
 
@@ -47,11 +48,12 @@ One web application in layers:
 Browser ── HTTPS ── ASP.NET Core 8 MVC
                       Middleware: security headers, request limits, protected files, sign-in,
                                   hospital of the person, two-step rule, licence, module switches
-                      Controllers (85) ── Services ── EF Core ── SQL Server
-                      Background jobs: audit clean-up, licence reminder, assistant clean-up, scheduled reports
+                      Controllers (89) ── Services ── EF Core ── SQL Server
+                      Background jobs: audit clean-up, licence reminder, assistant clean-up, scheduled reports,
+                                       scheduled backups
                       Listener for laboratory analysers (HL7, ASTM), off until a device is set up
                       Local only: Ollama (language model, optional)
-                      Optional outside services: mail, SMS, payment provider, video service, image archive
+                      Optional outside services: mail, SMS, payment provider, video service, image archive, identity provider
 ```
 
 - Controllers handle pages, services hold the rules. Clinical rules are in `Services/Clinical`, the assistant in `Services/Assistant`.
@@ -67,6 +69,8 @@ Browser ── HTTPS ── ASP.NET Core 8 MVC
 | Sign-in | ASP.NET Core Identity, authenticator app codes (TOTP) |
 | Screens | Bootstrap 5, jQuery, Chart.js, Font Awesome, all served by the program itself |
 | PDF / Excel | QuestPDF, ClosedXML |
+| Mobile app | .NET MAUI (Android built; iOS prepared, not built) |
+| Single sign-on | OpenID Connect of ASP.NET Core |
 | Log | Serilog, files per day |
 | Language model | Ollama with `qwen2.5:7b` on the hospital's server, optional |
 | Tests | xUnit, Playwright with Chrome and Edge, axe-core |
@@ -76,7 +80,7 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 
 ## 6. Database architecture
 
-- 179 tables. The older part comes from `scripts/New-Database.sql`. The clinical and integration tables are created by the program at start (`Services/Clinical/ClinicalSchema.cs`). It only adds missing tables and never changes or deletes data.
+- 183 tables. The older part comes from `scripts/New-Database.sql`. The clinical and integration tables are created by the program at start (`Services/Clinical/ClinicalSchema.cs`). It only adds missing tables and never changes or deletes data.
 - There are no EF Core migrations; version 1.0 said so wrongly.
 - Records that belong to a hospital carry its number. A filter in `ApplicationDbContext` limits every query to the hospital of the person. Patients are shared by the group.
 - Signed notes and clinical forms are not overwritten; a change makes a new version. Order, claim, bed and sample histories are separate tables.
@@ -98,7 +102,8 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 | Sign-out after inactivity (30 minutes by default, can be changed) | Implemented |
 | New staff and portal accounts need approval | Implemented |
 | Reset link by e-mail in the patient portal | Implemented, needs a mail server |
-| Single sign-on (SAML, OpenID Connect, Active Directory) | Not implemented |
+| Single sign-on with OpenID Connect (MD63) | Implemented, tested with a simulated provider. SAML and direct Active Directory are not included; both can be connected through a provider such as AD FS or Keycloak |
+| Mobile app: 15-minute access, key renewed at each use, list of devices, sign-out of one device (MD62) | Implemented |
 
 ## 8. Authorization
 
@@ -115,7 +120,7 @@ SuperAdmin, Admin, Doctor, Nurse, Staff, Accountant, Receptionist, Pharmacist, L
 
 ## 10. Complete module inventory
 
-37 modules: [Modules.md](Modules.md). All 296 pages: [COMPLETE-PAGE-DIRECTORY.md](../COMPLETE-PAGE-DIRECTORY.md). All functions: [Function_List.md](Function_List.md).
+37 modules: [Modules.md](Modules.md). All 305 pages: [COMPLETE-PAGE-DIRECTORY.md](../COMPLETE-PAGE-DIRECTORY.md). All functions: [Function_List.md](Function_List.md).
 
 ## 11. Functional requirements
 
@@ -140,7 +145,7 @@ State: **I** implemented, **P** partly (see section 29), **E** implemented, but 
 | MD17 | Referrals | I |
 | MD18 | Reports, own templates, schedule, archive | I |
 | MD19 | Patient portal: appointments, records, bills, prescriptions, settings | I |
-| MD20 | Mobile start-up interface | P |
+| MD20 | Mobile start-up interface | I, replaced by MD62 |
 | MD21 | Help assistant | I |
 | MD22 | Website and its content, message templates, delivery log | I |
 | MD23 | Licence: signed file, status, entitlements, reminder | I |
@@ -182,8 +187,12 @@ State: **I** implemented, **P** partly (see section 29), **E** implemented, but 
 | MD59 | A form can change only the fields it shows | I |
 | MD60 | Long lists come in pages from the database; forms find a patient by name, number or phone | I |
 | MD61 | Labels, readable colours in all 22 themes, use by keyboard | I; no test by people with a screen reader |
-| MD62 | Mobile app for staff or patients | – |
-| MD63 | Single sign-on | – |
+| MD62 | Mobile interface and Android app for patients and staff | I; iOS not built, not tried on a real phone |
+| MD63 | Single sign-on for staff with OpenID Connect; an administrator approves new accounts, and roles never come from the provider | I; E |
+| MD64 | Backups on a schedule: database and files, checked, kept for a set time, notice after a failure, restore test | I |
+| MD65 | Triage scale with versions, source, approval by a second doctor and way back | I; content C |
+| MD66 | Patients see laboratory and imaging results only after signature | I |
+| MD67 | Interface in Spanish, French and Arabic; clinical words only after approval by a doctor | P: main pages; translations not reviewed (C) |
 
 ## 12. Nonfunctional requirements
 
@@ -191,17 +200,17 @@ State: **I** implemented, **P** partly (see section 29), **E** implemented, but 
 |---|---|---|
 | Availability | Health address `/health`; care pages stay open when the licence or the model fails | Checked |
 | Speed | Pages in under 2 seconds on a hospital network | Measured with 40,000 patients: no page above one second on one computer |
-| Growth | Several hospitals in one database | Implemented. 50 simulated people at once were tried on one computer |
+| Growth | Several hospitals in one database | Implemented. 100 simulated people at once were tried on one computer |
 | Traceability | Who did what and when, for every saving action | Implemented |
-| Language | English screens; assistant can answer in other languages with the model | Partly |
-| Devices | Current Chrome, Edge, Firefox, Safari; phone layout | Tested with Chrome and Edge |
+| Language | English; Spanish, French and Arabic for the portal and main pages, off until reviewed; assistant in other languages with the model | Partly |
+| Devices | Current Chrome, Edge, Firefox, Safari; phone layout; Android 8 or later for the app | Tested with Chrome and Edge, and an emulated Android phone |
 | Maintenance | Rules in services, automatic tests, generated reference lists | Implemented |
 
 ## 13. Clinical workflows
 
-1. **Emergency:** arrival → triage → treatment and observation → orders → result → bed and admission, or discharge.
+1. **Emergency:** arrival → triage with the approved scale → treatment and observation → orders → result → bed and admission, or discharge.
 2. **Ward:** admission → nurse assigned → orders → medicine rounds, vital signs, fluids, tasks → handover → discharge report.
-3. **Order to result:** doctor orders → sample with number → result → pathologist signs → doctor answers. An unanswered critical result goes to more people.
+3. **Order to result:** doctor orders → sample with number → result → pathologist signs → doctor answers; the patient sees it after the signature. An unanswered critical result goes to more people.
 4. **Medicine:** order with allergy and duplicate check → authorisation → dose due → wristband and label → given, or not given with reason.
 5. **Operation:** booking without conflicts → team → safety checks → operation → recovery.
 6. **Specialist programme:** case opened → forms → review date → closed with summary.
@@ -230,7 +239,7 @@ The assistant explains the program. It cannot read or change patient records and
 
 ## 18. RAG knowledge architecture
 
-- **Sources:** help topics written by people (`Help/topics`, 173 topics) and a description of every page recorded from the running program (`Help/pages.json`, 296 pages). No patient data.
+- **Sources:** help topics written by people (`Help/topics`, 185 topics) and a description of every page recorded from the running program (`Help/pages.json`, 305 pages). No patient data.
 - **Finding:** word matching with synonyms and the current page. When the words are not clear, the local model chooses one title from the topics **this person may read**; anything else it says is ignored. No vector database is needed for this amount of text.
 - **Access:** the rights are checked before the search and before the answer.
 - **Improving:** ratings and questions without an answer are listed under **Analytics**; add or correct a topic. The model is not trained.
@@ -298,7 +307,7 @@ Windows Server with IIS, or any system with .NET 8; SQL Server. Publish with `do
 
 ## 25. Backup and recovery
 
-**Security & Backups** makes a checked copy of the database on demand. A daily plan, a copy on another machine and a practised restore are the task of the hospital. `App_Data` and `wwwroot/uploads` belong to the backup. Keep `App_Data/keys` apart from the database copies: together they open the encrypted secrets.
+**Security & Backups** makes checked copies of the database and the uploaded files, on demand or on a schedule. Old ones are deleted after a set time, three always stay, and a failed or missing backup is reported. `scripts/Test-Restore.ps1` proves that a backup can be restored. A copy on another machine and a practised recovery are the task of the hospital: [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md), [DISASTER_RECOVERY_PLAN.md](../operations/DISASTER_RECOVERY_PLAN.md). Keep `App_Data/keys` apart from the database copies: together they open the encrypted secrets.
 
 ## 26. Performance
 
@@ -310,18 +319,19 @@ Labels on fields, link to the content, use by keyboard, readable colours in all 
 
 ## 28. Implemented features
 
-Everything marked **I** in section 11, with guides and pictures in [user-guides](../user-guides/INDEX.md). New in 2.1: MD50 to MD61, and MD19, MD38 to MD40 and MD45 were completed. Repairs: [FINAL_IMPLEMENTATION_REPORT_V2_1.md](../FINAL_IMPLEMENTATION_REPORT_V2_1.md).
+Everything marked **I** in section 11, with guides and pictures in [user-guides](../user-guides/INDEX.md). New in 2.2: MD62 to MD67; the assistant (MD58) was improved and faults in billing and payroll repaired: [FINAL_IMPLEMENTATION_REPORT_V2_2.md](../FINAL_IMPLEMENTATION_REPORT_V2_2.md). New in 2.1: MD50 to MD61: [report](../FINAL_IMPLEMENTATION_REPORT_V2_1.md).
 
 ## 29. Partially implemented
 
 | Feature | Works | Missing |
 |---|---|---|
 | Interaction alerts | Import, approval and use of a reference; own rules with versions | Licensed medicine data and its clinical approval |
-| Triage | Own categories with target times | The official scale must be entered and approved by the hospital |
+| Triage | Own scale with versions and approval | The official scale must be entered and approved by the hospital |
 | Analysers, image archive, payment providers, insurers | Tested with simulated partners | A test with the real device, account or partner |
 | Video over the internet | Video room, settings for a TURN server | The TURN server of the hospital |
-| Mobile interface | Start-up data | Interface for clinical or patient data |
-| Languages | Assistant | Screens |
+| Mobile app | Android app for patients and staff | iOS, push messages, work without a connection, real phones, publishing |
+| Single sign-on | OpenID Connect with a simulated provider | Test with the provider of the hospital |
+| Languages | Portal and main staff pages in Spanish, French, Arabic | Review by speakers and doctors; other pages, help, mails, app |
 
 ## 30. Known limitations
 
@@ -329,15 +339,16 @@ Everything marked **I** in section 11, with guides and pictures in [user-guides]
 2. No interaction, dose or allergy database is supplied. Without a licensed and approved reference allergies are compared by name only.
 3. Outside services (mail, SMS, payment, insurers, image archive, analysers) were tested with simulated partners only.
 4. No test with many people over a real network, no outside security test, no certification as a medical device or under a health record standard.
-5. The FHIR interface follows AU Core but is not conformant with it, and was not checked with the HL7 validator.
-6. Backups are not scheduled by the program.
+5. The FHIR resources are valid R4 by the Firely validator. Conformance with AU Core is not claimed ([report](../integrations/FHIR_CONFORMANCE_REPORT.md)).
+6. Backups are not encrypted by the program and stay on the chosen disk. Copying them elsewhere is the task of the hospital.
 7. Website content written by administrators is cleaned of scripts, but can still change how pages look. Give that right only to trusted people.
 8. Passwords of mail, SMS and payment providers and two-step keys are encrypted with the keys in `App_Data/keys`. If that folder is lost, they must be entered or set up again.
 9. Designed for one application server.
 10. Existing patient text fields for allergies are shown, but should be entered again as structured allergies.
 11. Not tested: Firefox, Safari, real phones, barcode scanners, receipt printers, screen readers.
 12. The figures of the reports and of payroll were not all compared with a calculation by hand.
-13. The assistant finds the right topic for about two thirds of loosely worded questions at the first try.
+13. The assistant found the right topic for 95.5% of a frozen set of 178 questions with the local model, and for 72.5% without it. Harder sets gave less ([evaluation](../ai/CHATBOT_IMPROVEMENT_REPORT.md)).
+14. The translations were made by a computer and nobody has reviewed them. Only English is on after the installation.
 
 ## 31. Future roadmap
 
@@ -347,11 +358,11 @@ Proposals, not promises, in this order:
 2. Licensed medicine data.
 3. Tests with the real partners: one payment provider, one analyser, the image archive, one insurer.
 4. Outside security test, test with many people, check with screen readers.
-5. HL7 validator and a first FHIR partner; conformance with AU Core where the hospital needs it.
-6. Single sign-on.
-7. Screens in further languages.
-8. Mobile app.
+5. A first FHIR partner; conformance with AU Core where the hospital needs it.
+6. Single sign-on with the provider of the hospital.
+7. Review of the translations.
+8. Mobile app on real phones, for iOS, with push messages.
 
 ## Related documents
 
-[All documents](INDEX.md) · [Gap analysis](../MEDYX_EPIC_GAP_ANALYSIS.md) · [Test report](../COMPLETE_TEST_REPORT.md) · [Final report](../FINAL_IMPLEMENTATION_REPORT.md)
+[All documents](INDEX.md) · [Gap analysis](../MEDYX_EPIC_GAP_ANALYSIS.md) · [Test report](../COMPLETE_TEST_REPORT.md) · [Final report](../FINAL_IMPLEMENTATION_REPORT_V2_2.md)
