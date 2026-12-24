@@ -67,9 +67,11 @@ public abstract class MedyxPage : ContentPage
 public sealed class SignInPage : MedyxPage
 {
     private readonly Entry _server = Look.Field("Address of the hospital", keyboard: Keyboard.Url), _user = Look.Field("User name or e-mail", keyboard: Keyboard.Email), _password = Look.Field("Password", secret: true), _code = Look.Field("Code from your authenticator app");
-    public SignInPage(MedyxClient client) : base(client, "MedyxHMS")
+    /// <param name="notice">Why the person sees this page although they were signed in.</param>
+    public SignInPage(MedyxClient client, string? notice = null) : base(client, "MedyxHMS")
     {
         _code.IsVisible = false;
+        if (notice != null) Body.Add(Look.Say(notice, 15, Look.Alert));
         _password.Completed += async (_, _) => await SignInAsync();
         foreach (var v in new View[] { Look.Say("Sign in", 24, bold: true), _server, _user, _password, _code, Look.Press("Sign in", SignInAsync), Look.Say("Use the account of the website. Your data stays at the hospital; this phone keeps only a key for this device.", 13, Look.Quiet) }) Body.Add(v);
     }

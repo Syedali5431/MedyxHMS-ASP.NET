@@ -36,7 +36,7 @@ public class App : Application
     public App(MedyxClient client)
     {
         _client = client;
-        _client.Ended += () => MainThread.BeginInvokeOnMainThread(() => Show(new SignInPage(_client)));
+        _client.Ended += () => MainThread.BeginInvokeOnMainThread(() => Show(new SignInPage(_client, "Please sign in again. Your sign-in on this phone has ended.")));
     }
 
     protected override Window CreateWindow(IActivationState? state)
