@@ -5,7 +5,7 @@ Branch `feature/v2.2-completion`, 24 December 2026. Not pushed and not installed
 | Stage | State | Work | Tests | Open |
 |---|---|---|---|---|
 | 1 Audit | Done | [Audit](audit/COMPLETE_SYSTEM_AUDIT.md), [matrix](audit/FEATURE_VERIFICATION_MATRIX.md), [baseline](audit/BASELINE_TEST_RESULTS.md) | 431 unit, 611 browser on 2.1 | – |
-| 2 Defects | Done | [Register](testing/DEFECT_REGISTER.md), [repairs](testing/BUG_FIX_REPORT.md) | Each with a test | – |
+| 2 Defects | Done | [Register](testing/DEFECT_REGISTER.md), [repairs](testing/BUG_FIX_REPORT.md) | With a test where practical, see the register | – |
 | 3 Clinical safety | Technical part done | Triage scale with versions, release of results | [Report](testing/CLINICAL_SAFETY_TEST_REPORT.md) | **Blocked:** licensed medicine data, [clinical approval](clinical/CLINICAL_APPROVAL_CHECKLIST.md) |
 | 4 Interfaces | Technical part done | FHIR checked with the R4 definitions; acceptance steps | [FHIR](integrations/FHIR_CONFORMANCE_REPORT.md), [analysers](integrations/LAB_INTEGRATION_VERIFICATION.md), [archive](integrations/PACS_INTEGRATION_VERIFICATION.md) | **Blocked:** real devices and partners; AU Core |
 | 5 Payments, insurance | Technical part done | Bills, salaries and reports corrected and compared | [Payments](finance/PAYMENT_VERIFICATION_REPORT.md), [insurance](finance/INSURANCE_VERIFICATION_REPORT.md) | **Blocked:** accounts and agreements |

@@ -208,6 +208,10 @@ All pictures come from the running application with invented patients.
 
 *The sign-in page. Page `/Account/Login`, signed in as visitor.*
 
+![Signing in to the app](../screenshots/mobile-sign-in.png)
+
+*Signing in to the app. Page `Mobile app`, signed in as patient.*
+
 ![The dashboard of a nurse in Spanish](../screenshots/dashboard-spanish.png)
 
 *The dashboard of a nurse in Spanish. Page `/Dashboard`, signed in as Nurse.*

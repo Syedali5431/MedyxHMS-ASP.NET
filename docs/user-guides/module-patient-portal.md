@@ -253,18 +253,6 @@ All pictures come from the running application with invented patients.
 
 *The patient portal in Arabic. Page `/PatientPortal/Dashboard`, signed in as patient.*
 
-![App: start page of a patient](../screenshots/mobile-patient-home.png)
-
-*App: start page of a patient. Page `Mobile app`, signed in as patient.*
-
-![App: test results](../screenshots/mobile-results.png)
-
-*App: test results. Page `Mobile app`, signed in as patient.*
-
-![App: asking for an appointment](../screenshots/mobile-booking.png)
-
-*App: asking for an appointment. Page `Mobile app`, signed in as patient.*
-
 ## 12. Common errors
 
 | Message or problem | What to do |
