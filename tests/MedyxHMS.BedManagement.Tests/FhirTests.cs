@@ -91,6 +91,54 @@ namespace MedyxHMS.BedManagement.Tests
             }
         }
 
+        private static readonly Lazy<Firely.Fhir.Validation.Validator> Profiles = new(() =>
+        {
+            var definitions = new Hl7.Fhir.Specification.Source.CachedResolver(Hl7.Fhir.Specification.Source.ZipSource.CreateValidationSource());
+            return new(definitions, new Hl7.Fhir.Specification.Terminology.LocalTerminologyService(definitions));
+        });
+
+        /// <summary>
+        /// The profile validator of Firely against the published R4 definitions: cardinality, invariants, references and
+        /// required code sets, the vital signs profiles included. Code systems that HL7 does not publish cannot be checked here.
+        /// </summary>
+        [Fact]
+        public async Task EveryResource_PassesTheOfficialR4Definitions()
+        {
+            var report = new List<string>();
+            var counted = 0;
+            foreach (var type in FhirService.Supported.Keys)
+                foreach (var item in (await Find(type, type switch { "Patient" => ("name", "Alpha"), "Practitioner" or "Organization" => ("_count", "50"), _ => ("patient", "1") })).Items)
+                {
+                    var resource = JsonSerializer.Deserialize<Resource>(item.ToJsonString(), Strict)!;
+                    counted++;
+                    foreach (var issue in Profiles.Value.Validate(resource).Issue)
+                        report.Add($"{issue.Severity}|{type}/{resource.Id}|{issue.Code}|{string.Join(",", issue.Expression)}|{issue.Details?.Text ?? issue.Diagnostics}");
+                }
+            if (Environment.GetEnvironmentVariable("MEDYX_FHIR_REPORT") is { Length: > 0 } file) await File.WriteAllLinesAsync(file, report.Prepend($"{counted} resources of {FhirService.Supported.Count} types"));
+            Assert.True(counted >= FhirService.Supported.Count);
+            Assert.DoesNotContain(report, r => r.StartsWith("Error") || r.StartsWith("Fatal"));
+        }
+
+        [Theory]
+        [InlineData("500 mg", "500", "mg")]
+        [InlineData("2.5mL", "2.5", "mL")]
+        [InlineData("1 tablet", "1", "tablet")]
+        [InlineData("1,000 mg", null, null)]
+        [InlineData("1-2 tablets", null, null)]
+        [InlineData("half a tablet", null, null)]
+        [InlineData("10", null, null)]
+        [InlineData("", null, null)]
+        public void ADose_IsNeverGuessed(string text, string? value, string? unit) =>
+            Assert.Equal(value == null ? null : (decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture), unit!), FhirMapper.Dose(text));
+
+        [Fact]
+        public void TheValidator_FindsABrokenVitalSign()
+        {
+            // Proof that the check above can fail: a heart rate needs its unit, its code and its patient.
+            var broken = new Observation { Id = "x", Status = ObservationStatus.Final, Meta = new() { Profile = new[] { "http://hl7.org/fhir/StructureDefinition/heartrate" } }, Code = new("http://loinc.org", "8867-4"), Value = new FhirString("fast") };
+            Assert.False(Profiles.Value.Validate(broken).Success);
+        }
+
         // ── Who is visible ──
         [Fact]
         public async Task Patients_OfOtherHospitals_WithoutRecords_OrConfidential_AreNotFound()

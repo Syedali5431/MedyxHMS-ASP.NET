@@ -30,6 +30,14 @@ A doctor does this on the emergency visit:
 > url: /Emergency | keywords: live board, waiting, overdue, emergency list, board
 Every open emergency visit of your hospital: category, waiting time, problem, doctor and status. The most urgent patients come first. Patients who wait longer than their category allows are marked. The board refreshes by itself.
 
-## How do I change the triage categories?
-> url: /Emergency/Categories | keywords: triage scale, colours, waiting time, levels
-An administrator opens **Emergency > Triage Categories**, changes name, colour, level and the time within which a patient must be seen, and clicks **Save**. The hospital must confirm that the categories match its own triage policy.
+## How do I change the triage scale?
+> url: /Emergency/Categories | keywords: triage scale, triage categories, colours, waiting time, target time, levels, approve triage
+1. An administrator or a doctor opens **Emergency > Triage Scale** and then **Propose a change**.
+2. Enter the levels with name, colour and the time within which a patient must be seen, the source of the scale and the reason, and click **Save the draft**. Nothing changes yet.
+3. A doctor who did not write the draft enters the approving authority and the date of the next review and clicks **Approve**, or rejects it with a reason.
+
+The new scale is used from that moment. Patients triaged before keep their category and target time. Under **History** a doctor can use an earlier approved version again.
+
+## Why does the emergency board say that the triage scale has not been approved?
+> url: /Emergency/Categories | keywords: triage warning, not approved, review due, starting values
+The scale delivered with MedyxHMS consists of starting values. The warning stays until a doctor of the hospital has approved a scale. It also appears when the date of the next review has passed. Triage keeps working in the meantime.

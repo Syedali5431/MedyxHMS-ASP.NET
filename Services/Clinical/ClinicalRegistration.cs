@@ -27,6 +27,7 @@ namespace MedyxHMS.Services.Clinical
             services.AddScoped<MedicationAdministrationService>();
             services.AddScoped<ResultReviewService>();
             services.AddScoped<EmergencyService>();
+            services.AddScoped<TriageScaleService>();
             services.AddScoped<NursingService>();
             services.AddScoped<OperationsService>();
             services.AddScoped<SupplyService>();

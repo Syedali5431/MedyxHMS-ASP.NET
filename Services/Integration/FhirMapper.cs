@@ -127,6 +127,14 @@ namespace MedyxHMS.Services.Integration
                     v.DiastolicBp.HasValue ? Obj(("code", Concept("Diastolic blood pressure", Coding(Loinc, "8462-4"))), ("valueQuantity", Quantity(v.DiastolicBp.Value, "mmHg", "mm[Hg]"))) : null));
         }
 
+        /// <summary>
+        /// "500 mg" as number and unit. FHIR allows a dosage only with a quantity. Anything that could be read in two ways
+        /// ("1,000 mg", "1-2 tablets") is not guessed: it is sent as a note in the words of the nurse.
+        /// </summary>
+        public static (decimal Value, string Unit)? Dose(string? text) =>
+            System.Text.RegularExpressions.Regex.Match(text?.Trim() ?? "", @"^(\d{1,7}(?:\.\d{1,4})?)\s*([\p{L}µ%][\p{L}µ%/ ]{0,40})$") is { Success: true } m
+                ? (decimal.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), m.Groups[2].Value.Trim()) : null;
+
         private static JsonObject Quantity(decimal value, string unit, string? ucum) => ucum == null ? Obj(("value", value), ("unit", unit)) : Obj(("value", value), ("unit", unit), ("system", Ucum), ("code", ucum));
 
         /// <summary>Not signed by a pathologist: preliminary.</summary>
@@ -197,9 +205,11 @@ namespace MedyxHMS.Services.Integration
         public static FhirEntry Administration(MedicationAdministration a, MedicationOrder o, MedicineLink? link)
         {
             var status = a.Outcome == "Given" ? "completed" : "not-done";
+            var dose = Dose(a.DoseGiven);
             return new(New("MedicationAdministration", a.Id, ("status", status), ("statusReason", status == "completed" ? null : Arr(Concept($"{a.Outcome}: {a.Reason}".TrimEnd(':', ' ')))), ("medicationCodeableConcept", MedicineConcept(o, link)),
                 ("subject", Ref("Patient", o.PatientId)), ("context", EncounterRef(o.EncounterType, o.EncounterId)), ("effectiveDateTime", Time(a.AdministeredAt)), ("performer", string.IsNullOrWhiteSpace(a.NurseName) ? null : Arr(Obj(("actor", Name(a.NurseName))))),
-                ("request", Ref("MedicationRequest", o.Id)), ("note", status == "completed" ? Note(a.Reason) : null), ("dosage", status == "completed" ? Obj(("text", a.DoseGiven), ("route", Concept(o.Route))) : null)), a.AdministeredAt, status);
+                ("request", Ref("MedicationRequest", o.Id)), ("note", status == "completed" ? Note(string.Join(". ", new[] { dose == null ? $"Dose given: {a.DoseGiven}, route: {o.Route}" : "", a.Reason }.Where(t => !string.IsNullOrWhiteSpace(t)))) : null),
+                ("dosage", status == "completed" && dose is { } d ? Obj(("text", a.DoseGiven), ("route", Concept(o.Route)), ("dose", Quantity(d.Value, d.Unit, null))) : null)), a.AdministeredAt, status);
         }
 
         public static FhirEntry ServiceRequest(ClinicalOrder o)

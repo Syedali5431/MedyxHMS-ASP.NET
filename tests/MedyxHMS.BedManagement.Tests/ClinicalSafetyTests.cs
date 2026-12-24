@@ -49,6 +49,7 @@ public class ClinicalSafetyTests
         public OrderService Orders { get; private set; } = null!;
         public MedicationAdministrationService Doses { get; private set; } = null!;
         public OperationsService Operations { get; private set; } = null!;
+        public TriageScaleService Triage { get; private set; } = null!;
 
         public World(string role)
         {
@@ -64,6 +65,7 @@ public class ClinicalSafetyTests
             var store = new ClinicalStore(Db, new Person(role, name), Silent.Of<IAuditService>(), Silent.Of<ISystemNotificationService>());
             Support = new DecisionSupportService(store);
             Rules = new RuleGovernanceService(store);
+            Triage = new TriageScaleService(store);
             Reference = new MedicineReferenceService(store);
             Chart = new ChartService(store, Support);
             Orders = new OrderService(store, Chart, Support, Silent.Of<ILabService>(), Silent.Of<IRadiologyService>());

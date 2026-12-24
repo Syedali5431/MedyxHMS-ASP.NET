@@ -35,7 +35,7 @@ public abstract class MedyxPage : ContentPage
 {
     protected readonly MedyxClient Client;
     protected readonly VerticalStackLayout Body = new() { Spacing = 12, Padding = 16 };
-    private readonly ActivityIndicator _busy = new() { Color = Look.Dark, IsVisible = false, HeightRequest = 32 };
+    private readonly ActivityIndicator _busy = new() { Color = Look.Dark, IsVisible = false, HeightRequest = 40, WidthRequest = 40, VerticalOptions = LayoutOptions.Start, HorizontalOptions = LayoutOptions.Center, Margin = new Thickness(0, 6) };
     protected readonly Label Problem = Look.Say("", 15, Look.Alert);
 
     protected MedyxPage(MedyxClient client, string title)
@@ -44,9 +44,10 @@ public abstract class MedyxPage : ContentPage
         Title = title;
         BackgroundColor = Look.Soft;
         Problem.IsVisible = false;
-        var refresh = new RefreshView { Content = new ScrollView { Content = new VerticalStackLayout { Children = { _busy, new ContentView { Content = Problem, Padding = new Thickness(16, 8, 16, 0) }, Body } } } };
+        Problem.Padding = new Thickness(16, 12, 16, 0);
+        var refresh = new RefreshView { Content = new ScrollView { Content = new VerticalStackLayout { Children = { Problem, Body } } } };
         refresh.Refreshing += async (_, _) => { await ReloadAsync(); refresh.IsRefreshing = false; };
-        Content = refresh;
+        Content = new Grid { Children = { refresh, _busy } };
     }
 
     protected override async void OnAppearing() { base.OnAppearing(); await ReloadAsync(); }

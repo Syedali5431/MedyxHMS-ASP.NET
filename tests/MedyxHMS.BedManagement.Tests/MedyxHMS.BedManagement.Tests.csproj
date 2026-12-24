@@ -9,7 +9,9 @@
 
   <ItemGroup>
     <!-- Tests only: the official .NET FHIR model checks what the interface sends (BSD-3-Clause). -->
-    <PackageReference Include="Hl7.Fhir.R4" Version="5.13.1" />
+    <PackageReference Include="Hl7.Fhir.R4" Version="5.13.3" />
+    <PackageReference Include="Hl7.Fhir.Specification.Data.R4" Version="5.13.3" />
+    <PackageReference Include="Firely.Fhir.Validation.R4" Version="2.7.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />

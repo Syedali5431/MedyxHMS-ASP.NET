@@ -1,4 +1,6 @@
+@using MedyxHMS.Services.Clinical
 @model List<EmergencyVisit>
+@inject TriageScaleService Scale
 @{ ViewData["Title"] = "Emergency Department"; }
 <div class="container-fluid mt-3">
     <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
@@ -6,9 +8,10 @@
         <div class="d-flex gap-2 align-items-start">
             <a class="btn btn-danger" href="/Emergency/Register"><i class="fas fa-plus me-1"></i>Register arrival</a>
             @if (User.IsInRole("Doctor") || User.IsInRole("Nurse") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin")) { <a class="btn btn-outline-secondary" href="/Emergency/Report">Visits and report</a> }
-            @if (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")) { <a class="btn btn-outline-secondary" href="/Emergency/Categories">Triage categories</a> }
+            @if (User.IsInRole("Doctor") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin")) { <a class="btn btn-outline-secondary" href="/Emergency/Categories">Triage scale</a> }
         </div>
     </div>
+    @if (await Scale.WarningAsync() is { } warning) { <div class="alert alert-warning py-2">@warning</div> }
     <div id="edBoard" aria-live="polite"><partial name="_Board" model="Model" /></div>
 </div>
 @section Scripts {

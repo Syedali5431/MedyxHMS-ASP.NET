@@ -21,6 +21,7 @@ namespace MedyxHMS.Data
 
         // Emergency department
         public DbSet<TriageCategory> TriageCategories { get; set; }
+        public DbSet<TriageScaleVersion> TriageScaleVersions { get; set; }
         public DbSet<EmergencyVisit> EmergencyVisits { get; set; }
 
         // Orders, medication administration, decision support, results
@@ -91,7 +92,7 @@ namespace MedyxHMS.Data
         {
             typeof(PatientAllergy), typeof(PatientProblem), typeof(PatientHistoryEntry), typeof(Immunization), typeof(VitalSign),
             typeof(ClinicalNote), typeof(ClinicalFormEntry), typeof(PatientConsent), typeof(PatientRestriction), typeof(EmergencyAccessGrant),
-            typeof(TriageCategory), typeof(EmergencyVisit), typeof(ClinicalOrder), typeof(ClinicalOrderEvent), typeof(MedicationOrder),
+            typeof(TriageCategory), typeof(TriageScaleVersion), typeof(EmergencyVisit), typeof(ClinicalOrder), typeof(ClinicalOrderEvent), typeof(MedicationOrder),
             typeof(MedicationAdministration), typeof(ClinicalRule), typeof(ClinicalAlert), typeof(ResultReview), typeof(NurseAssignment),
             typeof(CareTask), typeof(NursingCarePlan), typeof(FluidRecord), typeof(ShiftHandover), typeof(BedReservation), typeof(BedEvent),
             typeof(SurgicalTeamMember), typeof(LabQcRun), typeof(ImagingStudy), typeof(TpaClaimEvent), typeof(PurchaseRequest),
@@ -169,6 +170,7 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => new { r.PatientId, r.SubstanceKey }).IsUnique().HasFilter("[IsActive] = 1");
 
             modelBuilder.Entity<FhirClient>().HasIndex(c => c.ClientId).IsUnique();
+            modelBuilder.Entity<TriageScaleVersion>().HasIndex(v => v.VersionNumber).IsUnique();
             modelBuilder.Entity<MobileSession>().HasIndex(s => s.RefreshHash).IsUnique();
             modelBuilder.Entity<MobileSession>().HasIndex(s => s.PreviousHash);
             modelBuilder.Entity<MobileSession>().HasIndex(s => s.UserId);

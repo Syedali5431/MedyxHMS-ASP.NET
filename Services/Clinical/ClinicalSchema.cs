@@ -57,6 +57,8 @@ namespace MedyxHMS.Services.Clinical
                     new TriageCategory { Level = 5, Name = "Non-urgent", Colour = "#2471a3", TargetMinutes = 240, Description = note });
             }
 
+            await TriageScaleService.AddFirstVersionAsync(db);
+
             if (!await db.RosterShifts.AnyAsync())
             {
                 db.RosterShifts.AddRange(
