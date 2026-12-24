@@ -84,7 +84,13 @@ namespace MedyxHMS.Controllers
         [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> MarkPaid(int id, DateTime? paymentDate = null, string notes = null)
         {
-            var paid = await _payrollService.MarkPayrollAsPaidAsync(id, paymentDate ?? DateTime.Now, notes);
+            bool paid;
+            try { paid = await _payrollService.MarkPayrollAsPaidAsync(id, paymentDate ?? DateTime.Now, notes); }
+            catch (InvalidOperationException problem)
+            {
+                TempData["ErrorMessage"] = problem.Message;
+                return RedirectToAction(nameof(Index));
+            }
             if (!paid)
             {
                 TempData["ErrorMessage"] = "Payroll record not found.";

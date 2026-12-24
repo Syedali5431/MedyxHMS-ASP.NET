@@ -127,7 +127,7 @@ namespace MedyxHMS.Controllers.Integration
             return Result(new JsonObject
             {
                 ["resourceType"] = "CapabilityStatement", ["status"] = "active", ["date"] = "2026-12-24", ["kind"] = "instance", ["fhirVersion"] = "4.0.1", ["format"] = new JsonArray("json"),
-                ["software"] = new JsonObject { ["name"] = "MedyxHMS", ["version"] = "2.1" }, ["implementation"] = new JsonObject { ["description"] = "Read-only access to one hospital", ["url"] = Base() },
+                ["software"] = new JsonObject { ["name"] = "MedyxHMS", ["version"] = "2.2" }, ["implementation"] = new JsonObject { ["description"] = "Read-only access to one hospital", ["url"] = Base() },
                 ["rest"] = new JsonArray(new JsonObject
                 {
                     ["mode"] = "server",
