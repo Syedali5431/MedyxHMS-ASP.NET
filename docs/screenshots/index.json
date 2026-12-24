@@ -748,5 +748,50 @@
   "caption": "App: writing to a colleague",
   "page": "Mobile app",
   "role": "nurse"
+ },
+ "triage-scale": {
+  "caption": "The triage scale with its versions and approval",
+  "page": "/Emergency/Categories",
+  "role": "doctor"
+ },
+ "connections-single-sign-on": {
+  "caption": "Settings for single sign-on",
+  "page": "/Integrations/SignOn",
+  "role": "superadmin"
+ },
+ "connections-mobile": {
+  "caption": "Settings for the mobile app and signed-in devices",
+  "page": "/Integrations/Mobile",
+  "role": "admin"
+ },
+ "my-devices": {
+  "caption": "Own phones signed in with the app",
+  "page": "/MyDevices",
+  "role": "patient"
+ },
+ "languages": {
+  "caption": "Which languages the hospital offers",
+  "page": "/Languages",
+  "role": "admin"
+ },
+ "language-words": {
+  "caption": "The words of a language and their approval",
+  "page": "/Languages/Words/es",
+  "role": "doctor"
+ },
+ "sign-in-single-sign-on": {
+  "caption": "The sign-in page with the button of the organisation",
+  "page": "/Account/Login",
+  "role": "visitor"
+ },
+ "patient-portal-arabic": {
+  "caption": "The patient portal in Arabic",
+  "page": "/PatientPortal/Dashboard",
+  "role": "patient"
+ },
+ "dashboard-spanish": {
+  "caption": "The dashboard of a nurse in Spanish",
+  "page": "/Dashboard",
+  "role": "nurse"
  }
 }

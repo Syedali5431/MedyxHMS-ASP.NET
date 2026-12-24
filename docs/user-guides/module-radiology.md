@@ -65,9 +65,12 @@ Open **Imaging Workflow**, open the examination and click **Open images**. The v
 | **New Test** | Radiology Test Catalog | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Order Test** | Radiology Test Catalog | Opens the form for a new entry, or saves it when you are already on the form. |
 | **View Results** | Radiology Test Catalog | Opens the entry. |
+| **Edit** | Radiology Test Catalog | Opens the entry so that you can change it, or saves the change. |
+| **Delete** | Radiology Test Catalog | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
 | **Back to Results** | Order Radiology Test | Goes to the list. |
 | **Cancel** | Order Radiology Test | Leaves the page without saving. |
 | **Completed** | Radiology Results | Saves this step with your name and the time. |
+| **View** | Radiology Results | Opens the entry. |
 | **Edit Result** | Radiology Result Details | Opens the entry so that you can change it, or saves the change. |
 | **Save** | Edit Radiology Result | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **Back to Tests** | Create Radiology Test | Goes to the list. |
@@ -82,7 +85,7 @@ Open **Imaging Workflow**, open the examination and click **Open images**. The v
 
 | Field | Required | Kind |
 |---|---|---|
-| Patient | Yes | choose from a list |
+| Patient | Yes | text |
 | Radiology Test | Yes | choose from a list |
 | Preparation Time | No | text |
 | Contrast Required | No | text |

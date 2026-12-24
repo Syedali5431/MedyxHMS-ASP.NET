@@ -125,10 +125,13 @@ If there is no message at all, check the connection of the analyser.
 | **View Results** | Lab Test Catalog | Opens the entry. |
 | **Search** | Lab Test Catalog | Shows only the rows that match your choice. Nothing is changed. |
 | **Clear** | Lab Test Catalog | Removes the filters and shows everything again. |
+| **Edit** | Lab Test Catalog | Opens the entry so that you can change it, or saves the change. |
+| **Delete** | Lab Test Catalog | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
 | **Back to Results** | Order Lab Test | Goes to the list. |
 | **Cancel** | Order Lab Test | Leaves the page without saving. |
 | **Print label** | Specimen Tracking | Opens a version for the printer. |
 | **Completed** | Lab Results | Saves this step with your name and the time. |
+| **View** | Lab Results | Opens the entry. |
 | **Save** | Edit Lab Result | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **Edit Result** | Lab Result Details | Opens the entry so that you can change it, or saves the change. |
 | **Sign off result** | Lab Result Details | It finishes the document in your name and locks it. Later corrections need a new version, a reopening or a reason, depending on the page. |
@@ -146,7 +149,7 @@ If there is no message at all, check the connection of the analyser.
 
 | Field | Required | Kind |
 |---|---|---|
-| Patient | Yes | choose from a list |
+| Patient | Yes | text |
 | Lab Test | Yes | choose from a list |
 | Preparation Time | No | text |
 | Normal Range | No | text |
@@ -184,7 +187,9 @@ If there is no message at all, check the connection of the analyser.
 
 | Field | Required | Kind |
 |---|---|---|
+| File in the format of this analyser | Yes | file |
 | Name | Yes | text |
+| Analyser | No | choose from a list |
 | Manufacturer and model | No | text |
 | Serial number | No | text |
 | Message format | No | choose from a list |

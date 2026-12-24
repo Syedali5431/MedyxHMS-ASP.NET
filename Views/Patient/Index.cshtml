@@ -212,6 +212,12 @@
                                         @patient.CreatedDate.ToString("MMM dd, yyyy")
                                     </td>
                                     <td>
+                                        @if (((HashSet<int>)ViewBag.Closed).Contains(patient.Id))
+                                        {
+                                            <span class="badge bg-secondary" title="Only the treating staff can open it"><i class="fas fa-lock" aria-hidden="true"></i> Confidential</span>
+                                        }
+                                        else
+                                        {
                                         <div class="btn-group" role="group">
                                             @if (await Nav.CanAccessAsync("/Patient/Details"))
                                             {
@@ -235,6 +241,7 @@
                                                 </a>
                                             }
                                         </div>
+                                        }
                                     </td>
                                 </tr>
                             }

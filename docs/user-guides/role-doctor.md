@@ -102,8 +102,8 @@ These pages are open to Doctor. Fewer pages appear when a module is switched off
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Notifications |
-| Patient Charts | Charts, Orders, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference |
-| Emergency | Emergency Board, Register Arrival, Visits and Report |
+| Patient Charts | Charts, Orders, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Languages |
+| Emergency | Emergency Board, Register Arrival, Visits and Report, Triage Scale |
 | Nursing | Ward Nursing, Medicine Round |
 | Specialist Services | Specialist Services |
 | Bed Flow | Reservations and History |

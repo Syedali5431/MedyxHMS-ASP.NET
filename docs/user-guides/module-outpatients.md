@@ -84,7 +84,7 @@ Open **OPD > OPD Visits** and find the visit. **Edit** changes diagnosis, treatm
 
 | Field | Required | Kind |
 |---|---|---|
-| Patient | Yes | choose from a list |
+| Patient | Yes | text |
 | Doctor | Yes | choose from a list |
 | Visit Date | Yes | date and time |
 | Consultation Fee | Yes | number |
@@ -99,9 +99,9 @@ Open **OPD > OPD Visits** and find the visit. **Edit** changes diagnosis, treatm
 
 | Field | Required | Kind |
 |---|---|---|
-| Patient | Yes | choose from a list |
 | Referred to | Yes | text |
 | Referral date | Yes | date |
+| Patient | No | text |
 | Referral type | No | choose from a list |
 | TPA provider | No | text |
 | TPA policy number | No | text |

@@ -33,6 +33,10 @@
    "url": "/ClinicalChart/AccessReview"
   },
   {
+   "menu": "Patient Charts > Languages",
+   "url": "/Languages"
+  },
+  {
    "menu": "Emergency > Emergency Board",
    "url": "/Emergency"
   },
@@ -45,7 +49,7 @@
    "url": "/Emergency/Report"
   },
   {
-   "menu": "Emergency > Triage Categories",
+   "menu": "Emergency > Triage Scale",
    "url": "/Emergency/Categories"
   },
   {
@@ -693,6 +697,10 @@
    "url": "/Integrations"
   },
   {
+   "menu": "Setup / Settings > Languages",
+   "url": "/Languages"
+  },
+  {
    "menu": "Setup / Settings > Accounts Approval",
    "url": "/AccountsApproval"
   },
@@ -803,6 +811,10 @@
    "url": "/ClinicalChart/AccessReview"
   },
   {
+   "menu": "Patient Charts > Languages",
+   "url": "/Languages"
+  },
+  {
    "menu": "Emergency > Emergency Board",
    "url": "/Emergency"
   },
@@ -815,7 +827,7 @@
    "url": "/Emergency/Report"
   },
   {
-   "menu": "Emergency > Triage Categories",
+   "menu": "Emergency > Triage Scale",
    "url": "/Emergency/Categories"
   },
   {
@@ -1455,6 +1467,10 @@
    "url": "/Integrations"
   },
   {
+   "menu": "Setup / Settings > Languages",
+   "url": "/Languages"
+  },
+  {
    "menu": "Setup / Settings > Accounts Approval",
    "url": "/AccountsApproval"
   },
@@ -1549,6 +1565,10 @@
    "url": "/MedicineReference"
   },
   {
+   "menu": "Patient Charts > Languages",
+   "url": "/Languages"
+  },
+  {
    "menu": "Emergency > Emergency Board",
    "url": "/Emergency"
   },
@@ -1559,6 +1579,10 @@
   {
    "menu": "Emergency > Visits and Report",
    "url": "/Emergency/Report"
+  },
+  {
+   "menu": "Emergency > Triage Scale",
+   "url": "/Emergency/Categories"
   },
   {
    "menu": "Nursing > Ward Nursing",
@@ -2555,18 +2579,6 @@
    "url": "/Report?reportKey=R5"
   },
   {
-   "menu": "Reports > R8 - OPD Discharged Patient Report",
-   "url": "/Report?reportKey=R8"
-  },
-  {
-   "menu": "Reports > R9 - IPD Discharged Patient Report",
-   "url": "/Report?reportKey=R9"
-  },
-  {
-   "menu": "Reports > R14 - Operation Theatre (OT) Report",
-   "url": "/Report?reportKey=R14"
-  },
-  {
    "menu": "Reports > R18 - Live Consultation Report",
    "url": "/Report?reportKey=R18"
   },
@@ -2581,14 +2593,6 @@
   {
    "menu": "Reports > R40 - Referral Report",
    "url": "/Report?reportKey=R40"
-  },
-  {
-   "menu": "Reports > R12 - Pathology Patient Report",
-   "url": "/Report?reportKey=R12"
-  },
-  {
-   "menu": "Reports > R13 - Radiology Patient Report",
-   "url": "/Report?reportKey=R13"
   },
   {
    "menu": "Reports > R10 - Pharmacy Balance Report",
@@ -2649,18 +2653,6 @@
   {
    "menu": "Reports > R25 - Ambulance Report",
    "url": "/Report?reportKey=R25"
-  },
-  {
-   "menu": "Reports > R31 - User Log Report",
-   "url": "/Report?reportKey=R31"
-  },
-  {
-   "menu": "Reports > R32 - Patient Login Credential Report",
-   "url": "/Report?reportKey=R32"
-  },
-  {
-   "menu": "Reports > R33 - Email / SMS Log Report",
-   "url": "/Report?reportKey=R33"
   },
   {
    "menu": "Reports > R37 - Audit Trail Report",

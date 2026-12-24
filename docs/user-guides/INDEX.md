@@ -55,12 +55,16 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | I want to know … | Guide |
 |---|---|
 | How do I sign in? | [Getting started](module-getting-started.md) |
+| How do I sign in with the account of my organisation? | [Getting started](module-getting-started.md) |
+| How do I use MedyxHMS on my phone? | [Getting started](module-getting-started.md) |
+| I lost my phone. How do I sign it out? | [Getting started](module-getting-started.md) |
 | How do I sign out? | [Getting started](module-getting-started.md) |
 | How do I get a new account? | [Getting started](module-getting-started.md) |
 | I forgot my password. What do I do? | [Getting started](module-getting-started.md) |
 | How do I set up two-step sign-in (MFA)? | [Getting started](module-getting-started.md) |
 | How do I change my profile or picture? | [Getting started](module-getting-started.md) |
 | How do I change the colours of the pages? | [Getting started](module-getting-started.md) |
+| How do I change the language? | [Getting started](module-getting-started.md) |
 | How do I find my way around? | [Getting started](module-getting-started.md) |
 | How do I switch to another hospital? | [Getting started](module-getting-started.md) |
 | Where do I see my notifications? | [Getting started](module-getting-started.md) |
@@ -91,7 +95,8 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I triage an emergency patient? | [Emergency department](module-emergency.md) |
 | How do I admit, discharge or transfer an emergency patient? | [Emergency department](module-emergency.md) |
 | What does the emergency board show? | [Emergency department](module-emergency.md) |
-| How do I change the triage categories? | [Emergency department](module-emergency.md) |
+| How do I change the triage scale? | [Emergency department](module-emergency.md) |
+| Why does the emergency board say that the triage scale has not been approved? | [Emergency department](module-emergency.md) |
 | How do I assign a nurse to a patient? | [Nursing](module-nursing.md) |
 | How do I record vital signs? | [Nursing](module-nursing.md) |
 | How do I add and finish nursing tasks? | [Nursing](module-nursing.md) |
@@ -170,6 +175,9 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I change the hospital settings? | [Administration](module-administration.md) |
 | How do I add a hospital or branch? | [Administration](module-administration.md) |
 | How do I make a backup? | [Administration](module-administration.md) |
+| How do I make backups automatically? | [Administration](module-administration.md) |
+| How do I set up single sign-on? | [Administration](module-administration.md) |
+| How do I switch on the mobile app? | [Administration](module-administration.md) |
 | How do I make two-step sign-in compulsory for all staff? | [Administration](module-administration.md) |
 | How do I answer a privacy request or record a data breach? | [Administration](module-administration.md) |
 | How do I see who changed what (audit log)? | [Administration](module-administration.md) |
@@ -177,6 +185,8 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | What happens when the licence expires? | [Administration](module-administration.md) |
 | How do I change the public website? | [Administration](module-administration.md) |
 | How do I see what people ask the assistant? | [Administration](module-administration.md) |
+| How do I offer the pages in other languages? | [Administration](module-administration.md) |
+| How do I approve the clinical words of a language? | [Administration](module-administration.md) |
 | How do I report an incident? | [Quality, safety and infection control](module-quality-safety.md) |
 | How do I investigate an incident and follow up actions? | [Quality, safety and infection control](module-quality-safety.md) |
 | How do I report an infection? | [Quality, safety and infection control](module-quality-safety.md) |
@@ -202,6 +212,8 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I get a copy of my information or ask for a correction? | [Patient portal](module-patient-portal.md) |
 | How do I send a document to the hospital? | [Patient portal](module-patient-portal.md) |
 | Where do I see if my online payment arrived? | [Patient portal](module-patient-portal.md) |
+| How do I read the portal in another language? | [Patient portal](module-patient-portal.md) |
+| How do I use the app on my phone? | [Patient portal](module-patient-portal.md) |
 | How do I join my video visit? | [Patient portal](module-patient-portal.md) |
 | Why is this form not saving? | [Getting started](module-getting-started.md) |
 | Why can't I open a page? | [Getting started](module-getting-started.md) |

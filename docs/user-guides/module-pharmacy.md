@@ -108,12 +108,15 @@ Doctors and pharmacists can verify. To remove a wrong allergy choose **Entered i
 | **New Prescription** | Prescriptions | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Search** | Prescriptions | Shows only the rows that match your choice. Nothing is changed. |
 | **Clear** | Prescriptions | Removes the filters and shows everything again. |
+| **View** | Prescriptions | Opens the entry. |
+| **Delete** | Prescriptions | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
 | **Cancel** | Create Prescription | Leaves the page without saving. |
 | **Create Prescription** | Create Prescription | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Print** | Prescription | Opens a version for the printer. |
 | **Pharmacy Bill Receipt** | Prescription | Opens a version for the printer. |
 | **Add Medicine** | Medicines | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Reset** | Medicines | Removes the filters and shows everything again. |
+| **Edit** | Medicines | Opens the entry so that you can change it, or saves the change. |
 | **Back to Medicines** | Add Medicine | Goes to the list. |
 | **Save Changes** | Edit Medicine | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **Open chart** | Medicine Round | Opens the entry. |
@@ -127,7 +130,7 @@ Doctors and pharmacists can verify. To remove a wrong allergy choose **Entered i
 | Field | Required | Kind |
 |---|---|---|
 | Pharmacy Bill | Yes | choose from a list |
-| Patient | Yes | choose from a list |
+| Patient | Yes | text |
 | Medicine | Yes | choose from a list |
 | Dosage | Yes | text |
 | Frequency | Yes | choose from a list |

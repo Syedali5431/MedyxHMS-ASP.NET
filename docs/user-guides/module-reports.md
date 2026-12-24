@@ -123,6 +123,7 @@ The report covers the last completed day, week, month, quarter or year of your h
 | Template name | Yes | text |
 | Report type | Yes | text |
 | Description | No | text |
+| All types | No | choose from a list |
 | Clone name | No | text |
 
 **Compose Message**
@@ -151,6 +152,7 @@ The report covers the last completed day, week, month, quarter or year of your h
 | Subject | Yes | text |
 | Phone | No | text |
 | Description | No | text |
+| Open | No | choose from a list |
 | Resolution notes | No | text |
 
 ## 10. Example

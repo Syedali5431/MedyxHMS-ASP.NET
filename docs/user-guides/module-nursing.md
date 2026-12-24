@@ -146,6 +146,22 @@ All pictures come from the running application with invented patients.
 
 *Nursing page of one patient. Page `/Nursing/Patient/{id}`, signed in as Nurse.*
 
+![App: finding a patient](../screenshots/mobile-staff-search.png)
+
+*App: finding a patient. Page `Mobile app`, signed in as Nurse.*
+
+![App: short view of a patient](../screenshots/mobile-staff-patient.png)
+
+*App: short view of a patient. Page `Mobile app`, signed in as Nurse.*
+
+![App: finishing a nursing task](../screenshots/mobile-staff-task.png)
+
+*App: finishing a nursing task. Page `Mobile app`, signed in as Nurse.*
+
+![App: writing to a colleague](../screenshots/mobile-staff-message.png)
+
+*App: writing to a colleague. Page `Mobile app`, signed in as Nurse.*
+
 ## 12. Common errors
 
 | Message or problem | What to do |

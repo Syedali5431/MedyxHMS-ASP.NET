@@ -36,7 +36,7 @@
 | MD18 | Reports, own templates, schedule | IMPLEMENTED, NOT FULLY TESTED: figures not compared | IMPLEMENTED, NOT FULLY TESTED | All 44 reports are made as PDF; the totals of the money reports were compared with the database, the others not |
 | MD19 | Patient portal | IMPLEMENTED BUT BROKEN: unsigned results visible to patients | VERIFIED COMPLETE |  |
 | MD20 | Start-up data for mobile apps | PARTIALLY IMPLEMENTED: start-up data only | VERIFIED COMPLETE | Replaced by MD62 |
-| MD21 | Help assistant | VERIFIED COMPLETE | VERIFIED COMPLETE | 95.5% of a frozen set of questions with the local model, 72.5% without |
+| MD21 | Help assistant | VERIFIED COMPLETE | VERIFIED COMPLETE | 95.5% of a frozen set of questions with the local model, 71.9% without |
 | MD22 | Website and its content | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
 | MD23 | Signed licence | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
 | MD24 | Messages, mail and SMS | BLOCKED BY EXTERNAL DEPENDENCY | BLOCKED BY EXTERNAL DEPENDENCY | Works inside the program; mail and SMS need the accounts of the hospital |

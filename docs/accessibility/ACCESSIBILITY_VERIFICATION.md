@@ -4,13 +4,13 @@
 
 | Check | Extent | Result |
 |---|---|---|
-| Staff pages | 226 pages, with the new ones for sign-on, app and languages | No violation |
-| Portal and public pages | 27 pages | No violation |
-| Pages of single records and of the SuperAdmin | {{axe-records}} | No violation |
-| All 22 colour themes | {{axe-themes}} | No violation |
+| Staff pages | 231 pages, with the new ones for sign-on, app and languages | No violation |
+| Portal and public pages | 28 pages | No violation |
+| Pages of single records and of the SuperAdmin | 38 pages | No violation |
+| All 22 colour themes | 208 page views as four roles | No violation |
 | Narrow screen, 320 px | All pages above | No page scrolls sideways |
-| Keyboard | Staff pages, portal, sign-in, dialog | {{keyboard}} |
-| Arabic, from right to left | {{axe-arabic}} | No violation |
+| Keyboard | Staff pages, portal, sign-in, dialog | 6 passed, 0 failed |
+| Arabic, from right to left | 128 pages for patients and nurses | No violation |
 
 | Browser or device | State |
 |---|---|

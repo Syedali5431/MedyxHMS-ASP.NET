@@ -57,6 +57,10 @@ namespace MedyxHMS.Controllers
             var inactive = await matching.CountAsync(p => !p.IsActive);
 
             ViewBag.Pager = info;
+            // The details of a confidential chart are closed to people who cannot ask for emergency access: no buttons that lead nowhere.
+            var shown = rows.Select(p => p.Id).ToList();
+            ViewBag.Closed = User.IsInRole("Doctor") || User.IsInRole("Nurse") ? new HashSet<int>()
+                : (await _context.PatientRestrictions.Where(r => r.IsActive && shown.Contains(r.PatientId) && r.SetBy != User.Identity!.Name).Select(r => r.PatientId).ToListAsync()).ToHashSet();
             var viewModel = new PatientIndexViewModel
             {
                 Patients = rows.Select(MapToDto).ToList(),

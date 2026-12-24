@@ -97,8 +97,10 @@ Open **Billing > Online Payments**. Under **Compare with the statement of the pr
 | **Export CSV** | Billing Overview | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
 | **Export PDF** | Billing Overview | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
 | **Apply Filter** | Billing Overview | Shows only the rows that match your choice. Nothing is changed. |
+| **View** | Billing Overview | Opens the entry. |
 | **Thermal receipt** | Billing Overview | Opens a version for the printer. |
 | **Download Receipt PDF** | Billing Overview | Opens a version for the printer. |
+| **Pay** | Billing Overview | Saves this step with your name and the time. |
 | **Add Item** | Create Bill | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Download Invoice** | Bill Details | Opens a version for the printer. |
 | **Pay online** | Bill Details | Saves this step with your name and the time. |
@@ -117,8 +119,8 @@ Open **Billing > Online Payments**. Under **Compare with the statement of the pr
 
 | Field | Required | Kind |
 |---|---|---|
-| Patient | Yes | choose from a list |
 | Bill date | Yes | date |
+| Patient | No | text |
 | Due date | No | date |
 | Appointment ID | No | number |
 | Notes | No | text |

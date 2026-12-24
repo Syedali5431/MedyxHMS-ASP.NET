@@ -4,53 +4,73 @@
 
 | Test | Passed | Failed | Finished |
 |---|---|---|---|
-| `MedyxHMS.BedManagement.Tests` (xUnit) | 300 | 0 | 2026-12-24 09:11 |
-| `MedyxHMS.Chatbot.Security.Tests` (xUnit) | 128 | 0 | 2026-12-24 09:11 |
-| `MedyxHMS.MobileApi.Tests` (xUnit) | 3 | 0 | 2026-12-24 09:11 |
-| `accessibility-admin1` | 2 | 0 | 2026-12-24 08:03 |
-| `accessibility-admin2` | 2 | 0 | 2026-12-24 08:04 |
-| `accessibility-admin3` | 2 | 0 | 2026-12-24 08:04 |
+| `MedyxHMS.BedManagement.Tests` (xUnit) | 397 | 0 | 2026-12-24 18:04 |
+| `MedyxHMS.Chatbot.Security.Tests` (xUnit) | 131 | 0 | 2026-12-24 18:04 |
+| `MedyxHMS.MobileApi.Tests` (xUnit) | 21 | 0 | 2026-12-24 18:04 |
+| `accessibility-admin1` | 2 | 0 | 2026-12-24 17:58 |
+| `accessibility-admin2` | 2 | 0 | 2026-12-24 16:01 |
+| `accessibility-admin3` | 2 | 0 | 2026-12-24 16:01 |
 | `accessibility-admin4` | 2 | 0 | 2026-12-24 08:04 |
-| `accessibility-patient1` | 2 | 0 | 2026-12-24 08:02 |
-| `accessibility-records1` | 2 | 0 | 2026-12-24 08:06 |
-| `accessibility-themes11` | 2 | 0 | 2026-12-24 08:05 |
-| `accessibility-themes21` | 2 | 0 | 2026-12-24 08:03 |
-| `accessibility-themes31` | 2 | 0 | 2026-12-24 08:02 |
-| `accessibility-themes41` | 2 | 0 | 2026-12-24 08:02 |
-| `assistant` | 123 | 0 | 2026-12-24 08:19 |
-| `assistant-languages` | 8 | 0 | 2026-12-24 07:02 |
-| `assistant-offline` | 4 | 0 | 2026-12-24 07:03 |
-| `attack` | 18 | 0 | 2026-12-24 07:41 |
-| `claims` | 10 | 0 | 2026-12-24 07:31 |
-| `clinical` | 55 | 0 | 2026-12-24 08:59 |
-| `diagnostics` | 22 | 0 | 2026-12-24 07:30 |
-| `everything-admin` | 1 | 0 | 2026-12-24 08:49 |
-| `everything-doctor_nurse` | 2 | 0 | 2026-12-24 07:56 |
-| `everything-pharmacist_lab_pathologist_radiologist` | 4 | 0 | 2026-12-24 07:55 |
-| `everything-receptionist_accountant_patient` | 3 | 0 | 2026-12-24 07:53 |
-| `everything-superadmin` | 1 | 0 | 2026-12-24 08:57 |
-| `fhir` | 24 | 0 | 2026-12-24 07:30 |
-| `keyboard` | 6 | 0 | 2026-12-24 08:16 |
-| `licence-expired` | 43 | 0 | 2026-12-24 07:04 |
-| `medication-safety` | 23 | 0 | 2026-12-24 07:28 |
-| `operations` | 47 | 0 | 2026-12-24 09:00 |
-| `pages` | 9 | 0 | 2026-12-24 09:11 |
-| `payments` | 21 | 0 | 2026-12-24 07:29 |
-| `performance` | 3 | 0 | 2026-12-24 09:07 |
-| `permissions` | 3 | 0 | 2026-12-24 07:37 |
-| `portal` | 26 | 0 | 2026-12-24 08:21 |
-| `records` | 76 | 0 | 2026-12-24 09:09 |
-| `reports` | 10 | 0 | 2026-12-24 07:26 |
-| `roles` | 2 | 0 | 2026-12-24 07:37 |
-| `security` | 74 | 0 | 2026-12-24 08:21 |
-| `sign-in-together` | 4 | 0 | 2026-12-24 07:38 |
-| `superadmin` | 13 | 0 | 2026-12-24 07:29 |
-| `telemedicine` | 27 | 0 | 2026-12-24 07:28 |
-| `workflows` | 24 | 0 | 2026-12-24 09:01 |
+| `accessibility-language-ar1` | 2 | 0 | 2026-12-24 17:56 |
+| `accessibility-patient1` | 2 | 0 | 2026-12-24 17:57 |
+| `accessibility-records1` | 2 | 0 | 2026-12-24 18:04 |
+| `accessibility-themes11` | 2 | 0 | 2026-12-24 18:04 |
+| `accessibility-themes21` | 2 | 0 | 2026-12-24 18:04 |
+| `accessibility-themes31` | 2 | 0 | 2026-12-24 18:05 |
+| `accessibility-themes41` | 2 | 0 | 2026-12-24 18:05 |
+| `assistant` | 123 | 0 | 2026-12-24 17:35 |
+| `assistant-languages` | 8 | 0 | 2026-12-24 17:26 |
+| `assistant-offline` | 4 | 0 | 2026-12-24 17:44 |
+| `attack` | 18 | 0 | 2026-12-24 16:46 |
+| `backups` | 11 | 0 | 2026-12-24 17:00 |
+| `claims` | 10 | 0 | 2026-12-24 16:54 |
+| `clinical` | 55 | 0 | 2026-12-24 17:49 |
+| `diagnostics` | 22 | 0 | 2026-12-24 16:50 |
+| `everything-accountant` | 1 | 0 | 2026-12-24 17:37 |
+| `everything-admin` | 1 | 0 | 2026-12-24 17:33 |
+| `everything-doctor` | 1 | 0 | 2026-12-24 17:36 |
+| `everything-lab` | 1 | 0 | 2026-12-24 17:38 |
+| `everything-nurse` | 1 | 0 | 2026-12-24 17:46 |
+| `everything-pathologist` | 1 | 0 | 2026-12-24 17:40 |
+| `everything-patient` | 1 | 0 | 2026-12-24 17:48 |
+| `everything-pharmacist` | 1 | 0 | 2026-12-24 17:39 |
+| `everything-radiologist` | 1 | 0 | 2026-12-24 17:40 |
+| `everything-receptionist` | 1 | 0 | 2026-12-24 17:47 |
+| `everything-superadmin` | 1 | 0 | 2026-12-24 17:33 |
+| `fhir` | 24 | 0 | 2026-12-24 16:48 |
+| `figures` | 18 | 0 | 2026-12-24 16:52 |
+| `inputs` | 3 | 0 | 2026-12-24 17:44 |
+| `keyboard` | 6 | 0 | 2026-12-24 18:04 |
+| `languages` | 16 | 0 | 2026-12-24 17:01 |
+| `licence-expired` | 43 | 0 | 2026-12-24 17:45 |
+| `medication-safety` | 23 | 0 | 2026-12-24 16:48 |
+| `mobile-api` | 34 | 0 | 2026-12-24 16:52 |
+| `mobile-app` | 8 | 0 | 2026-12-24 15:53 |
+| `operations` | 47 | 0 | 2026-12-24 17:50 |
+| `pages` | 9 | 0 | 2026-12-24 17:51 |
+| `payments` | 21 | 0 | 2026-12-24 16:54 |
+| `performance` | 3 | 0 | 2026-12-24 16:04 |
+| `permissions` | 4 | 0 | 2026-12-24 17:48 |
+| `portal` | 26 | 0 | 2026-12-24 17:49 |
+| `records` | 76 | 0 | 2026-12-24 17:52 |
+| `reports` | 10 | 0 | 2026-12-24 16:51 |
+| `roles` | 2 | 0 | 2026-12-24 17:25 |
+| `security` | 74 | 0 | 2026-12-24 16:55 |
+| `sign-in-together` | 4 | 0 | 2026-12-24 17:01 |
+| `sso` | 40 | 0 | 2026-12-24 16:58 |
+| `staff` | 14 | 0 | 2026-12-24 16:55 |
+| `superadmin` | 13 | 0 | 2026-12-24 16:54 |
+| `telemedicine` | 27 | 0 | 2026-12-24 16:51 |
+| `triage-scale` | 8 | 0 | 2026-12-24 16:50 |
+| `workflows` | 24 | 0 | 2026-12-24 16:51 |
 
-Together: 431 rule tests and 706 browser checks passed, 0 failed.
+Together: 549 rule tests and 861 browser checks passed, 0 failed.
 
-## Faults found in stage 9
+## Faults found in version 2.2
+
+26 faults, V1 to V26, all repaired: [DEFECT_REGISTER.md](DEFECT_REGISTER.md) and [BUG_FIX_REPORT.md](BUG_FIX_REPORT.md).
+
+## Faults found in version 2.1
 
 Each fault was seen in the running program, repaired, and tested again.
 
@@ -75,9 +95,9 @@ Each fault was seen in the running program, repaired, and tested again.
 
 ## Not tested
 
-- Real partners: payment providers, insurers, analysers, image archive, mail and SMS accounts. Simulated ones were used.
+- Real partners: identity providers, payment providers, insurers, analysers, image archive, mail and SMS accounts. Simulated ones were used.
 - Receipt, label and wristband printers; barcode scanners.
-- Firefox, Safari, real phones, screen readers.
+- Firefox, Safari, screen readers. The Android app ran on an emulator only, not on a real phone; there is no iPhone version.
 - The correctness of every figure in the 44 reports and in payroll. The reports were opened and made as PDF; only some figures were compared.
 - Many people over a real network; years of data.
 - The clinical content of forms, categories and rules. That is the task of qualified staff.

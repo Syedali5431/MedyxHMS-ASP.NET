@@ -4,13 +4,13 @@
 
 Branch `feature/v2.2-completion`. Test copies with invented patients; the live system was not tested.
 
-**{{total-unit}} rule tests and {{total-browser}} browser checks passed, 0 failed.** After the last change of the program each suite that touches it was run again.
+**549 rule tests and 853 browser checks passed, 0 failed.** After the last change of the program each suite that touches it was run again.
 
 | Check | Result | Report |
 |---|---|---|
 | All suites with numbers | 0 failed | [Regression](testing/REGRESSION_TEST_REPORT.md) |
-| Every page, button and form per role | {{everything}} | [Pages](testing/PAGE_TEST_MATRIX.md), [modules](testing/MODULE_TEST_MATRIX.md) |
-| Empty, too long, wrong and negative values | {{inputs}} | `inputs.js` |
+| Every page, button and form per role | 11 roles, 3,083 page visits, 343 buttons pressed, 637 forms sent: no fault in the last run. At most 500 pages per role; the administrator and SuperAdmin reached this limit | [Pages](testing/PAGE_TEST_MATRIX.md), [modules](testing/MODULE_TEST_MATRIX.md) |
+| Empty, too long, wrong and negative values | 69 forms as every staff role: no error page, no double record | `inputs.js` |
 | Rights | No difference | [Roles](testing/ROLE_PERMISSION_TESTS.md), [security](security/SECURITY_TEST_REPORT.md) |
 | Clinical safety | Passed; approval open | [Report](testing/CLINICAL_SAFETY_TEST_REPORT.md) |
 | Sign-on, app, assistant | Passed | [Sign-on](testing/SSO_TEST_REPORT.md), [app](testing/MOBILE_TEST_REPORT.md), [assistant](testing/CHATBOT_TEST_REPORT.md) |
@@ -18,7 +18,7 @@ Branch `feature/v2.2-completion`. Test copies with invented patients; the live s
 | Restore | Passed | [Report](testing/RESTORE_TEST_REPORT.md) |
 | Load, accessibility | No error, no violation found | [Load](performance/LOAD_TEST_REPORT.md), [accessibility](accessibility/ACCESSIBILITY_VERIFICATION.md) |
 
-Faults found: 24, all repaired ([register](testing/DEFECT_REGISTER.md)).
+Faults found: 26, all repaired ([register](testing/DEFECT_REGISTER.md)).
 
 **Not tested:** real devices and partners, iOS and real phones, Firefox, Safari, screen readers, printers and scanners, many people over a real network, every report figure by hand. The acceptance tests by users ([UAT](testing/UAT.md), [SAT](testing/SAT.md)) were not carried out.
 

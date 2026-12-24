@@ -159,7 +159,7 @@ Open **Inventory > Vendors** and click **Add Vendor**. Enter name, category and 
 | Item | Yes | choose from a list |
 | Quantity | Yes | number |
 | Department / ward | Yes | text |
-| Patient (optional) | No | choose from a list |
+| Patient (optional) | No | text |
 | Charge to the patient's bill | No | tick box |
 | Price per unit (if charged) | No | number |
 | Notes | No | text |

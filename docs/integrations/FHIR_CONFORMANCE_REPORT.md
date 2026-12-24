@@ -18,7 +18,7 @@
 | Firely .NET SDK, strict parser | Names, types, required parts, codes | All 14 types |
 | Firely validator with the published R4 definitions (`Hl7.Fhir.Specification.Data.R4`), including the profiles for vital signs | Cardinality, rules (invariants), references, value sets | 31 resources of 14 types: **0 errors, 1 note** (the list of MIME types cannot be looked up without a terminology server) |
 | Counter-check | A vital sign damaged on purpose is found | Passed |
-| `fhir.js` over HTTP | Access, search, paging, limits, audit | {{fhir}} |
+| `fhir.js` over HTTP | Access, search, paging, limits, audit | 24 passed, 0 failed |
 
 The checks run with the unit tests (`FhirTests`), so a later change that breaks a resource is noticed.
 

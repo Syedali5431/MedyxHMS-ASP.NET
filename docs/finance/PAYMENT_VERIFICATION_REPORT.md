@@ -4,10 +4,10 @@
 
 | Suite | Result |
 |---|---|
-| `payments.js` | {{payments}} |
-| `workflows.js` (payments at the desk, two cashiers at once) | {{workflows}} |
-| `figures.js` (payments against bills, reports against the database) | {{figures}} |
-| `MoneyRulesTests`, `PaymentGatewayTests` | part of the unit tests, {{unit-main}} |
+| `payments.js` | 21 passed, 0 failed |
+| `workflows.js` (payments at the desk, two cashiers at once) | 24 passed, 0 failed |
+| `figures.js` (payments against bills, reports against the database) | 18 passed, 0 failed |
+| `MoneyRulesTests`, `PaymentGatewayTests` | part of the unit tests, 397 passed, 0 failed |
 
 | Required check | Result |
 |---|---|

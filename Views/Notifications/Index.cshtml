@@ -37,7 +37,8 @@
         <div class="list-group">
             @foreach (var n in Model)
             {
-                var link = MedyxHMS.Controllers.NotificationsController.LinkFor(n, User.IsInRole("Patient"));
+                var gone = n.RelatedEntityType == "Appointment" && ((HashSet<string>)ViewBag.Gone).Contains(n.RelatedEntityId ?? "");
+                var link = gone ? null : MedyxHMS.Controllers.NotificationsController.LinkFor(n, User.IsInRole("Patient"));
                 if (link != null && !await Nav.CanAccessAsync(link)) { link = null; }
                 var rowCss = n.IsRead ? "list-group-item list-group-item-action" : "list-group-item list-group-item-action list-group-item-primary";
                 <div class="@rowCss">

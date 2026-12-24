@@ -13,9 +13,9 @@
 | Damaged backup file | Recognised and refused |
 | Copy removed afterwards | Yes |
 
-{{restore}}
+183 tables with 35,014 rows restored in 1 second, whole test 3 seconds. This is a small database: a hospital with years of records needs longer.
 
-Suites: `backups.js` {{backups}}, `BackupScheduleTests` 7 passed.
+Suites: `backups.js` 11 passed, 0 failed, `BackupScheduleTests` 7 passed.
 
 Repeat: `scripts\Test-Restore.ps1`, see [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md).
 

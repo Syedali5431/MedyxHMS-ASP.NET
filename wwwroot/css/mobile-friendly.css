@@ -371,3 +371,7 @@ ul, ol {
         border: 1px solid #dee2e6;
     }
 }
+
+/* The padding above makes check boxes 26 pixels wide, good for fingers. Bootstrap leaves 24, so the label would touch the box. */
+.form-check:not(.form-switch) { padding-inline-start: 2.25rem; }
+.form-check:not(.form-switch) .form-check-input { margin-inline-start: -2.25rem; margin-top: 0; }

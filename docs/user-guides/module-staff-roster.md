@@ -30,6 +30,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 - The module is switched on for the hospital and for you, and is part of the licence.
 - Access to the hospital whose records you want to see.
 - Planning shifts, approving leave and changing staff: Admin or SuperAdmin.
+- Everybody else sees the own leave, balances and attendance only.
 
 ## 5. How to open it
 
@@ -83,7 +84,7 @@ Open **Staff Roster > My Shifts**.
 
 ### How do I record attendance?
 
-Staff click **Self Check-In** and **Self Check-Out** under **Human Resource > Attendance**. Administrators can enter attendance for others there and click **Save Attendance**.
+Staff click **Self Check-In** and **Self Check-Out** under **Human Resource > Attendance**. Administrators can enter attendance for others there and click **Save Attendance**. You check in and out for today only; an administrator corrects another day. Everybody else sees the own attendance only.
 
 ### How do I ask for leave?
 
@@ -102,6 +103,7 @@ Staff click **Self Check-In** and **Self Check-Out** under **Human Resource > At
 | **Change Password** | Staff Management | Opens the entry so that you can change it, or saves the change. |
 | **Deactivate Staff** | Staff Management | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
 | **Delete Staff** | Staff Management | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
+| **Close** | Staff Management | Leaves the page without saving. |
 | **Cancel** | Staff Management | Leaves the page without saving. |
 | **Back to Staff List** | Add Staff Member | Goes to the list. |
 | **Create Staff Member** | Add Staff Member | Opens the form for a new entry, or saves it when you are already on the form. |
@@ -116,7 +118,6 @@ Staff click **Self Check-In** and **Self Check-Out** under **Human Resource > At
 | **Save Attendance** | Staff Attendance | Saves this step with your name and the time. |
 | **New Leave Request** | Leave Management | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Approve** | Leave Management | Records your decision with your name and the time. |
-| **Reject** | Leave Management | Stops the entry. A reason is usually required. |
 
 ## 9. Important form fields
 
@@ -239,6 +240,7 @@ All pictures come from the running application with invented patients.
 |---|---|
 | "already on the … shift" | The person already works at that time. |
 | "on approved leave" | Choose somebody else. |
+| "There is already a request for some of these days" | Change the dates, or ask the administrator to reject the earlier request. |
 | "Only a SuperAdmin can assign the Admin or SuperAdmin role" | Ask a SuperAdmin. |
 
 ## 13. Troubleshooting

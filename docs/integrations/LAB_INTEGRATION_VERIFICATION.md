@@ -6,8 +6,8 @@
 
 | Test | Result |
 |---|---|
-| `diagnostics.js` (analysers and image archive) | {{diagnostics}} |
-| `DiagnosticIntegrationTests` | part of the unit tests, {{unit-main}} |
+| `diagnostics.js` (analysers and image archive) | 22 passed, 0 failed |
+| `DiagnosticIntegrationTests` | part of the unit tests, 397 passed, 0 failed |
 
 Covered: HL7 v2 over the network, ASTM and CSV as files; wrong patient, wrong unit, unknown code, repeated message, connection cut half-way, late sample, unreadable message, quality control rejected, access rights. A result is never completed or signed by the program.
 

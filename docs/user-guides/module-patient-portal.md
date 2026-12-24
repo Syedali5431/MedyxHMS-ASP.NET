@@ -73,6 +73,20 @@ Open **My Documents**, choose a category, enter a title, choose the file (PDF, J
 
 Open **Bills & Payments** and then **My online payments**. **Open** shows the state and the **Receipt (PDF)**. If a payment is not confirmed yet, click **Check again** and do not pay a second time. If it stays open, contact the billing desk.
 
+### How do I read the portal in another language?
+
+1. Open the language list at the top of the page.
+2. Choose your language. The portal keeps it for your next visit.
+
+You see the list only when the hospital offers more than one language. Some medical words may stay in English, and what your doctor has written is not translated. Ask the hospital for an interpreter when something is not clear.
+
+### How do I use the app on my phone?
+
+1. Ask your hospital for the MedyxHMS app and whether it is switched on.
+2. Open the app, enter the address of the hospital and sign in as on this website.
+
+You see your appointments, released results, prescriptions, bills and notices, and you can ask for an appointment. Under **My devices** you see all signed-in phones. If you lose a phone, sign it out there. A new password signs out all of them.
+
 ### How do I join my video visit?
 
 1. Open **Video Visits** and open your visit.
@@ -89,6 +103,7 @@ The doctor's summary is on the same page afterwards. In an emergency do not wait
 | **CSV** | Patient Dashboard | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
 | **Excel** | Patient Dashboard | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
 | **PDF** | Patient Dashboard | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
+| **View** | Patient Dashboard | Opens the entry. |
 | **View All Appointments** | Patient Dashboard | Opens the entry. |
 | **View All Bills** | Patient Dashboard | Opens the entry. |
 | **Book Appointment** | Patient Dashboard | Opens the form for a new entry, or saves it when you are already on the form. |
@@ -98,7 +113,6 @@ The doctor's summary is on the same page afterwards. In an emergency do not wait
 | **Book New Appointment** | My Appointments | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Filter** | My Appointments | Shows only the rows that match your choice. Nothing is changed. |
 | **View Details** | My Appointments | Opens the entry. |
-| **Cancel** | My Appointments | Leaves the page without saving. |
 | **Close** | My Appointments | Leaves the page without saving. |
 | **Cancel Appointment** | My Appointments | Stops the entry. A reason is usually required. |
 | **Back** | Book Appointment | Leaves the page without saving. |
@@ -179,6 +193,30 @@ The form has 1 more optional or less used fields.
 
 All pictures come from the running application with invented patients.
 
+![App: start page of a patient](../screenshots/mobile-patient-home.png)
+
+*App: start page of a patient. Page `Mobile app`, signed in as patient.*
+
+![App: appointments](../screenshots/mobile-appointments.png)
+
+*App: appointments. Page `Mobile app`, signed in as patient.*
+
+![App: asking for an appointment](../screenshots/mobile-booking.png)
+
+*App: asking for an appointment. Page `Mobile app`, signed in as patient.*
+
+![App: test results](../screenshots/mobile-results.png)
+
+*App: test results. Page `Mobile app`, signed in as patient.*
+
+![App: bills](../screenshots/mobile-bills.png)
+
+*App: bills. Page `Mobile app`, signed in as patient.*
+
+![App: signed-in devices](../screenshots/mobile-devices.png)
+
+*App: signed-in devices. Page `Mobile app`, signed in as patient.*
+
 ![Patient portal: start page](../screenshots/patient-portal-dashboard.png)
 
 *Patient portal: start page. Page `/PatientPortal/Dashboard`, signed in as patient.*
@@ -207,6 +245,26 @@ All pictures come from the running application with invented patients.
 
 *A copy of one's own information and privacy requests. Page `/PatientPortal/Settings/Privacy`, signed in as patient.*
 
+![Own phones signed in with the app](../screenshots/my-devices.png)
+
+*Own phones signed in with the app. Page `/MyDevices`, signed in as patient.*
+
+![The patient portal in Arabic](../screenshots/patient-portal-arabic.png)
+
+*The patient portal in Arabic. Page `/PatientPortal/Dashboard`, signed in as patient.*
+
+![App: start page of a patient](../screenshots/mobile-patient-home.png)
+
+*App: start page of a patient. Page `Mobile app`, signed in as patient.*
+
+![App: test results](../screenshots/mobile-results.png)
+
+*App: test results. Page `Mobile app`, signed in as patient.*
+
+![App: asking for an appointment](../screenshots/mobile-booking.png)
+
+*App: asking for an appointment. Page `Mobile app`, signed in as patient.*
+
 ## 12. Common errors
 
 | Message or problem | What to do |
@@ -223,6 +281,18 @@ All pictures come from the running application with invented patients.
 - Still stuck: click the round **Help** button and ask the assistant (see [Help assistant (AI chatbot)](module-assistant.md)).
 
 ## 14. Frequently asked questions
+
+**Why does a result say it is not released?**
+
+The hospital has not signed it yet. You see the value after that.
+
+**Is there an app?**
+
+Yes, if your hospital offers it. See [the guide of the app](../mobile/MOBILE_USER_GUIDE.md).
+
+**Can I read the portal in another language?**
+
+Yes, if there is a language list at the top.
 
 **Can I see the record of my child?**
 

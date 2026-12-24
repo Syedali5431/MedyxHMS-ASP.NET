@@ -9,7 +9,7 @@
 | Level | What reached it |
 |---|---|
 | **Technically implemented** | 68 requirements in the PRD; exceptions and limits stand there with each one |
-| **Automatically tested** | {{total-unit}} rule tests and {{total-browser}} browser checks, every page as eleven roles |
+| **Automatically tested** | 549 rule tests and 853 browser checks, every page as eleven roles |
 | **Manually verified** | By the developer only: pictures of the pages and of the app looked at, faults reproduced. **No user has tried it** |
 | **Externally validated** | FHIR R4 format only, with the published definitions and the Firely validator. **No partner, device or provider** |
 | **Clinically approved** | **Nothing** |
@@ -40,7 +40,7 @@ Version 2.1 built without errors and passed 431 rule tests and 611 browser check
 
 ## 4. Bugs discovered
 
-24 (V1 to V24): 19 in version 2.1, 5 in new parts before release. The most important:
+26 (V1 to V26): 21 in version 2.1, 5 in new parts before release. The most important:
 
 | Fault | Danger |
 |---|---|
@@ -53,7 +53,7 @@ All: [DEFECT_REGISTER.md](testing/DEFECT_REGISTER.md).
 
 ## 5. Bugs fixed
 
-All 24. Cause, repair and guarding test: [BUG_FIX_REPORT.md](testing/BUG_FIX_REPORT.md). No test was removed. One expectation of the assistant test was widened: for a doctor's request for a laboratory test it now also accepts the topic about orders, which is the right way for doctors.
+All 26. Cause, repair and guarding test: [BUG_FIX_REPORT.md](testing/BUG_FIX_REPORT.md). No test was removed. One expectation of the assistant test was widened: for a doctor's request for a laboratory test it now also accepts the topic about orders, which is the right way for doctors.
 
 ## 6. Database changes
 
@@ -88,12 +88,12 @@ Every page and saving action was asked for as eleven roles and as a visitor; att
 
 | Check | Result |
 |---|---|
-| Rule tests (xUnit) | {{total-unit}} passed |
-| Browser suites | {{total-browser}} checks passed |
-| Every page, button and form per role | {{everything}} |
-| Adding forms with empty, too long, wrong and negative values | {{inputs}} |
+| Rule tests (xUnit) | 549 passed |
+| Browser suites | 853 checks passed |
+| Every page, button and form per role | 11 roles, 3,083 page visits, 343 buttons pressed, 637 forms sent: no fault in the last run. At most 500 pages per role; the administrator and SuperAdmin reached this limit. Eight roles were run before the last repair (three links, spacing of check boxes), the three roles concerned after it |
+| Adding forms with empty, too long, wrong and negative values | 69 forms as every staff role: no error page, no double record |
 | Android app by tapping | 24 passed (before the last repairs of the website; the app itself did not change) |
-| Accessibility with axe-core, WCAG 2.2 A and AA | 226 pages for staff, 27 for patients and visitors, 22 themes, Arabic: no violation found. The automatic check sees only a part of the rules |
+| Accessibility with axe-core, WCAG 2.2 A and AA | 231 pages for staff, 28 for patients and visitors, 22 themes, Arabic: no violation found. The automatic check sees only a part of the rules |
 
 Work flows from start to end: outpatient, hospital stay, laboratory, surgery, money, staff. Lists: [regression](testing/REGRESSION_TEST_REPORT.md), [pages](testing/PAGE_TEST_MATRIX.md), [modules](testing/MODULE_TEST_MATRIX.md), [roles](testing/ROLE_PERMISSION_TESTS.md).
 
@@ -103,7 +103,7 @@ All in the table above, in the last run after the last change of the program tha
 
 ## 13. Test cases failed
 
-None at the end. On the way, tests failed because of V11, V12, V14, V15 to V17, V19, V20, V23 and V24; these faults were repaired. Other failures came from the test tools and were corrected there.
+None at the end. On the way, tests failed because of V11, V12, V14, V15 to V17, V19, V20 and V23 to V25; these faults were repaired. Other failures came from the test tools and were corrected there.
 
 ## 14. Test cases blocked
 
@@ -118,7 +118,7 @@ None at the end. On the way, tests failed because of V11, V12, V14, V15 to V17, 
 
 ## 15. Screenshots
 
-{{pictures}} pictures of the running program and the app with invented people: [docs/screenshots](screenshots).
+159 pictures of the running program and the app with invented people: [docs/screenshots](screenshots).
 
 ## 16. User guides
 

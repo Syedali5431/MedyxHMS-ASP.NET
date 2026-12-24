@@ -6,12 +6,12 @@ A saving action counts as used when a browser test or the crawler sent it, as fa
 
 | Module | Pages opened | Saving actions used | Suites that work with it |
 |---|---|---|---|
-| Account | 4 of 8 | 4 of 14 | attack, keyboard, licence-expired, payments, records, security |
-| Accounts Approval | 3 of 3 | 2 of 3 | records |
-| Ambulance | 5 of 5 | 3 of 4 | superadmin |
-| App | 0 of 1 | 1 of 1 | attack, keyboard, licence-expired, portal, records, security, workflows |
-| Appointment | 10 of 10 | 4 of 4 | attack, keyboard, licence-expired, portal, records, security, workflows |
-| Attendance | 1 of 1 | 3 of 3 | crawler and role test only |
+| Account | 6 of 14 | 8 of 18 | attack, keyboard, languages, licence-expired, payments, records, security, sso |
+| Accounts Approval | 3 of 3 | 2 of 3 | records, sso |
+| Ambulance | 5 of 5 | 4 of 4 | inputs, superadmin |
+| App | 0 of 1 | 1 of 1 | attack, keyboard, languages, licence-expired, permissions, portal, records, security, sso, workflows |
+| Appointment | 10 of 10 | 4 of 4 | attack, keyboard, languages, licence-expired, permissions, portal, records, security, workflows |
+| Attendance | 1 of 1 | 3 of 3 | staff |
 | Audit | 3 of 3 | 0 of 0 | records, security |
 | Bed Flow | 1 of 1 | 1 of 2 | clinical, operations |
 | Bed Management | 7 of 7 | 4 of 13 | attack, licence-expired, security |
@@ -20,74 +20,80 @@ A saving action counts as used when a browser test or the crawler sent it, as fa
 | Blood Bank | 2 of 2 | 2 of 2 | crawler and role test only |
 | Certificate | 5 of 5 | 4 of 4 | crawler and role test only |
 | Chatbot | 4 of 4 | 1 of 5 | assistant, security |
-| Chatbot Admin | 3 of 3 | 2 of 3 | assistant, security |
+| Chatbot Admin | 3 of 3 | 3 of 3 | assistant, security |
 | Claims | 4 of 4 | 6 of 6 | claims, licence-expired, operations, records, security |
-| Clinical Chart | 7 of 7 | 17 of 18 | clinical, licence-expired, medication-safety, operations, security, workflows |
+| Clinical Chart | 7 of 7 | 16 of 18 | clinical, licence-expired, medication-safety, operations, security, workflows |
 | Cms | 18 of 18 | 9 of 14 | records |
-| Dashboard | 5 of 5 | 0 of 0 | assistant, attack, licence-expired, portal, records, security |
+| Dashboard | 5 of 5 | 0 of 0 | assistant, attack, inputs, languages, licence-expired, portal, records, security |
 | Decision Support | 3 of 3 | 5 of 8 | clinical |
 | Discharge | 6 of 6 | 2 of 3 | licence-expired, operations, records |
 | Download Center | 2 of 3 | 1 of 2 | crawler and role test only |
 | Emar | 3 of 3 | 3 of 3 | clinical, licence-expired, medication-safety, security |
-| Emergency | 6 of 6 | 7 of 10 | attack, clinical, licence-expired, security |
+| Emergency | 6 of 6 | 8 of 13 | attack, clinical, licence-expired, security, triage-scale |
 | Equipment | 4 of 4 | 2 of 4 | records |
 | Fhir | 3 of 4 | 0 of 1 | fhir |
 | Front Office | 4 of 4 | 5 of 5 | crawler and role test only |
 | Home | 5 of 5 | 0 of 0 | crawler and role test only |
 | Hospital | 5 of 5 | 3 of 5 | records |
-| IPD | 7 of 7 | 3 of 3 | attack, licence-expired, security |
+| IPD | 7 of 7 | 3 of 3 | attack, licence-expired, security, sso |
 | Imaging | 3 of 4 | 4 of 4 | diagnostics, operations, records |
 | Infection Control | 2 of 2 | 2 of 2 | operations |
-| Integrations | 4 of 4 | 4 of 5 | diagnostics, fhir, telemedicine |
-| Internal Audit | 3 of 3 | 1 of 4 | crawler and role test only |
+| Integrations | 6 of 6 | 7 of 10 | diagnostics, fhir, mobile-api, sso, telemedicine |
+| Internal Audit | 3 of 3 | 0 of 4 | crawler and role test only |
 | Inventory | 8 of 8 | 3 of 4 | licence-expired |
-| Lab | 14 of 14 | 5 of 13 | clinical, diagnostics, licence-expired, operations, security |
+| Lab | 14 of 14 | 5 of 13 | clinical, diagnostics, licence-expired, mobile-api, operations, security |
 | Lab Devices | 4 of 4 | 6 of 6 | diagnostics |
 | Lab Quality | 1 of 1 | 2 of 2 | licence-expired, operations |
-| Leave | 4 of 4 | 3 of 3 | crawler and role test only |
+| Language | 0 of 0 | 0 of 1 | languages |
+| Languages | 2 of 2 | 3 of 3 | languages |
+| Leave | 4 of 4 | 3 of 3 | staff |
 | License | 3 of 4 | 0 of 5 | licence-expired, records, superadmin |
 | Live Consultation | 5 of 5 | 5 of 8 | telemedicine |
 | Medicine Reference | 4 of 4 | 6 of 6 | medication-safety |
 | Messaging | 6 of 6 | 3 of 3 | crawler and role test only |
+| Mobile | 0 of 3 | 0 of 7 | mobile-api |
+| Mobile Patient | 0 of 9 | 0 of 2 | crawler and role test only |
+| Mobile Staff | 0 of 10 | 0 of 2 | crawler and role test only |
 | Module Management | 3 of 3 | 0 of 2 | records, superadmin |
-| Notifications | 2 of 2 | 3 of 3 | licence-expired |
-| Nursing | 2 of 2 | 7 of 9 | assistant-offline, attack, clinical, licence-expired, security |
+| My Devices | 1 of 1 | 1 of 1 | mobile-api |
+| Notifications | 2 of 2 | 3 of 3 | licence-expired, permissions, sso |
+| Nursing | 2 of 2 | 8 of 9 | assistant-offline, attack, clinical, licence-expired, security |
 | OPD | 8 of 8 | 2 of 3 | attack, licence-expired, security, workflows |
 | Operation Theatre | 9 of 9 | 3 of 8 | assistant, operations, workflows |
 | Orders | 3 of 3 | 3 of 5 | clinical, licence-expired, medication-safety, operations, security |
-| Patient | 9 of 9 | 5 of 6 | assistant, attack, clinical, fhir, keyboard, licence-expired, operations, payments, permissions, portal, records, security, telemedicine, workflows |
+| Patient | 9 of 9 | 4 of 6 | assistant, attack, clinical, fhir, inputs, keyboard, languages, licence-expired, mobile-api, operations, payments, permissions, portal, records, security, telemedicine, workflows |
 | Patient Lookup | 1 of 1 | 0 of 0 | clinical |
 | Patient Records | 1 of 2 | 2 of 3 | clinical, portal, records |
 | Patient portal: Account | 5 of 6 | 4 of 5 | crawler and role test only |
-| Patient portal: Appointments | 5 of 5 | 3 of 3 | keyboard, portal, records, security |
-| Patient portal: Bills | 7 of 7 | 0 of 1 | payments, records, security |
-| Patient portal: Dashboard | 4 of 4 | 3 of 4 | assistant, licence-expired, portal, records |
+| Patient portal: Appointments | 5 of 5 | 3 of 3 | keyboard, languages, portal, records, security |
+| Patient portal: Bills | 7 of 7 | 0 of 1 | languages, payments, records, security |
+| Patient portal: Dashboard | 4 of 4 | 3 of 4 | assistant, languages, licence-expired, portal, records |
 | Patient portal: Discharge Reports | 1 of 2 | 0 of 0 | crawler and role test only |
 | Patient portal: Documents | 2 of 2 | 2 of 2 | portal, security |
-| Patient portal: Medical Records | 9 of 9 | 0 of 0 | records |
-| Patient portal: Settings | 3 of 3 | 5 of 6 | attack |
+| Patient portal: Medical Records | 9 of 9 | 0 of 0 | languages, mobile-api, records |
+| Patient portal: Settings | 3 of 3 | 5 of 6 | attack, mobile-api |
 | Patient portal: Video Visits | 4 of 4 | 4 of 6 | telemedicine |
-| Payroll | 2 of 2 | 2 of 2 | assistant, records, security |
+| Payroll | 2 of 2 | 2 of 2 | assistant, records, security, sso, staff |
 | Prescription | 10 of 10 | 4 of 4 | attack, licence-expired, records |
 | Print Settings | 3 of 3 | 1 of 5 | crawler and role test only |
 | Printing | 0 of 0 | 0 of 1 | crawler and role test only |
-| Privacy | 2 of 2 | 4 of 4 | attack, records |
+| Privacy | 2 of 2 | 4 of 4 | attack, mobile-api, records |
 | Procurement | 5 of 5 | 6 of 6 | clinical, operations, security |
 | Public Site Admin | 1 of 1 | 1 of 1 | crawler and role test only |
 | Purchase Bills | 3 of 3 | 1 of 8 | operations, records, security |
-| Quality | 5 of 5 | 3 of 6 | licence-expired, security |
-| Quality Documents | 2 of 4 | 1 of 5 | crawler and role test only |
+| Quality | 5 of 5 | 2 of 6 | licence-expired, security |
+| Quality Documents | 2 of 4 | 0 of 5 | crawler and role test only |
 | Radiology | 11 of 11 | 3 of 8 | operations, security |
 | Referral | 2 of 2 | 2 of 2 | crawler and role test only |
-| Report | 20 of 20 | 5 of 12 | licence-expired, operations, records, reports, security |
+| Report | 20 of 20 | 5 of 12 | figures, licence-expired, operations, records, reports, security, staff |
 | Results | 1 of 1 | 1 of 1 | licence-expired, operations, security |
 | Roster | 2 of 2 | 3 of 3 | licence-expired, operations |
-| Security Settings | 2 of 2 | 0 of 3 | security, superadmin |
+| Security Settings | 2 of 2 | 1 of 4 | backups, security, superadmin |
 | Site | 11 of 11 | 1 of 1 | assistant, attack, records |
-| Specialty | 2 of 2 | 2 of 3 | operations, security |
+| Specialty | 2 of 2 | 2 of 3 | operations, permissions, security |
 | Staff | 9 of 9 | 5 of 7 | attack, licence-expired, records, security |
 | System Management | 8 of 10 | 7 of 9 | attack, records, security |
 | Theatre Records | 2 of 2 | 1 of 2 | operations, workflows |
 | Tpa | 5 of 5 | 2 of 4 | claims, operations |
-| Training | 3 of 3 | 1 of 3 | crawler and role test only |
+| Training | 3 of 3 | 0 of 3 | crawler and role test only |
 | Vendors | 4 of 4 | 1 of 3 | crawler and role test only |

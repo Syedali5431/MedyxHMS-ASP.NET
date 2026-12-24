@@ -4,10 +4,10 @@
 
 | Suite | Result |
 |---|---|
-| `MedyxHMS.Chatbot.Security.Tests` | {{unit-chatbot}} |
-| `assistant.js` in the browser | {{assistant}} |
-| `assistant-offline.js` without a model | {{assistant-offline}} |
-| Spanish and French | {{assistant-languages}} |
+| `MedyxHMS.Chatbot.Security.Tests` | 131 passed, 0 failed |
+| `assistant.js` in the browser | 123 passed, 0 failed |
+| `assistant-offline.js` without a model | 4 passed, 0 failed |
+| Spanish and French | 8 passed, 0 failed |
 | Right topic on the frozen questions | 170 of 178 (95.5%), see [report](../ai/CHATBOT_IMPROVEMENT_REPORT.md) |
 
 | Required test | What is checked | Result |

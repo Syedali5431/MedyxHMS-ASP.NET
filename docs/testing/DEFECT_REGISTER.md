@@ -30,5 +30,7 @@ Severity: **high** = danger for patients, money or privacy; **medium** = wrong o
 | V22 | The error page showed instructions for developers | Reading the code | 2.1 | Low | Fixed | – |
 | V23 | Assistant: "patient fell out of bed" led to the steps for vital signs instead of the incident report | `assistant-offline.js` with the model | new part | Medium | Fixed before release | `ParaphraseTests` |
 | V24 | An ambulance could be saved without a number | Every-button run | 2.1 | Low | Fixed | `inputs.js` |
+| V25 | Three links led nowhere: a confidential patient in the list of the front desk, "Book an appointment" for nurses, notices about deleted appointments | Every-button run | 2.1 | Low | Fixed | `permissions.js` |
+| V26 | Check boxes touched their labels | Looking at the pictures | 2.1 | Low | Fixed | – |
 
 Open defects known to the developer: **none**. Known limits are not defects and are listed in the [PRD](../reference/PRD.md#30-known-limitations).

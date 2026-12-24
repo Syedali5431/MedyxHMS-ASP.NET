@@ -26,5 +26,7 @@ Numbers as in the [defect register](DEFECT_REGISTER.md). Each was first reproduc
 | V22 | Text of the project template | A plain text with the number of the error | – |
 | V23 | The model could overrule a phrase that the topic itself lists | Such a phrase of three words or more decides, the model is not asked | – |
 | V24 | The number was compared with others only when there was one, and not when changing | `AmbulanceController.CheckNumberAsync` for both | Entries without a number: add it on the page |
+| V25 | The links did not ask whether the page is open | They do now | – |
+| V26 | One rule made the boxes wider than the space for them | `mobile-friendly.css` | – |
 
 No test was removed or made weaker. One test of the page list was extended by 11 addresses that are open on purpose (sign-on, language, app sign-in).

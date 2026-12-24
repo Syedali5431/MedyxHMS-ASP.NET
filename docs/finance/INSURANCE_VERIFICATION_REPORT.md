@@ -4,9 +4,9 @@
 
 | Suite | Result |
 |---|---|
-| `claims.js` | {{claims}} |
-| `operations.js` (claims by hand) | {{operations}} |
-| `ClaimExchangeTests` | part of the unit tests, {{unit-main}} |
+| `claims.js` | 10 passed, 0 failed |
+| `operations.js` (claims by hand) | 47 passed, 0 failed |
+| `ClaimExchangeTests` | part of the unit tests, 397 passed, 0 failed |
 
 | Required check | Result |
 |---|---|

@@ -4,14 +4,14 @@
 
 | Suite | Result |
 |---|---|
-| `security.js` | {{security}} |
-| `attack.js` | {{attack}} |
-| `permissions.js` | {{permissions}} |
-| `roles.js` (every page and saving action as eleven roles and a visitor) | {{roles}} |
-| `sso.js` | {{sso}} |
-| `mobile-api.js` | {{mobile-api}} |
-| `sign-in-together.js` | {{sign-in-together}} |
-| Unit tests | {{unit-main}} |
+| `security.js` | 74 passed, 0 failed |
+| `attack.js` | 18 passed, 0 failed |
+| `permissions.js` | 4 passed, 0 failed |
+| `roles.js` (every page and saving action as eleven roles and a visitor) | 2 passed, 0 failed |
+| `sso.js` | 40 passed, 0 failed |
+| `mobile-api.js` | 34 passed, 0 failed |
+| `sign-in-together.js` | 4 passed, 0 failed |
+| Unit tests | 397 passed, 0 failed |
 | Packages with a known weakness | None on this day |
 
 | Subject | What was tried | Result |

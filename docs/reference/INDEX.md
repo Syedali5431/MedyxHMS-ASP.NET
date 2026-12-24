@@ -23,7 +23,7 @@
 | Document | Purpose |
 |---|---|
 | [user-guides](../user-guides/INDEX.md) | 11 guides by role, 27 by module, with pictures |
-| [screenshots](../screenshots) | {{pictures}} pictures of the running program (invented records) |
+| [screenshots](../screenshots) | 159 pictures of the running program (invented records) |
 | [MOBILE_USER_GUIDE.md](../mobile/MOBILE_USER_GUIDE.md) | The app for patients and staff |
 | [ADMIN-GUIDE.md](ADMIN-GUIDE.md) | Checklist for administrators |
 | [LICENCE-TOOL.md](LICENCE-TOOL.md), [LICENCE-GUIDE.md](../design/LICENCE-GUIDE.md) | Making and loading a licence |

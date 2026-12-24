@@ -87,9 +87,7 @@ A settled claim is not put on the bill by itself: click **Put on the bill** unde
 | **Submit Claim** | New TPA Claim | Saves this step with your name and the time. |
 | **Cancel** | New TPA Claim | Leaves the page without saving. |
 | **Save** | Add TPA Provider | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
-| **All claims** | Claim C187538D | Goes to the list. |
-| **Submitted** | Claim C187538D | Saves this step with your name and the time. |
-| **Cancelled** | Claim C187538D | Stops the entry. A reason is usually required. |
+| **All claims** | Claim C707529D | Goes to the list. |
 | **Show** | Files for Insurers | Shows only the rows that match your choice. Nothing is changed. |
 | **Download** | Files for Insurers | Saves the data as a file on your computer. |
 
@@ -100,11 +98,10 @@ A settled claim is not put on the bill by itself: click **Put on the bill** unde
 | Field | Required | Kind |
 |---|---|---|
 | TPA Provider | Yes | choose from a list |
-| Patient | Yes | choose from a list |
+| Patient | Yes | text |
 | Claim Date | Yes | date |
 | Claimed Amount | Yes | number |
 | Bill | No | choose from a list |
-| Initial Status | No | choose from a list |
 | Remarks | No | text |
 
 **Add TPA Provider**
@@ -120,13 +117,6 @@ A settled claim is not put on the bill by itself: click **Put on the bill** unde
 | Address | No | text |
 | Active | No | tick box |
 | Notes | No | text |
-
-**Claim C187538D**
-
-| Field | Required | Kind |
-|---|---|---|
-| Reason | Yes | text |
-| Reference or note | No | text |
 
 ## 10. Example
 

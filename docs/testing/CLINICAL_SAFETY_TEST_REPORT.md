@@ -4,11 +4,11 @@
 
 | Suite | Result |
 |---|---|
-| `clinical.js` | {{clinical}} |
-| `medication-safety.js` | {{medication-safety}} |
-| `triage-scale.js` | {{triage-scale}} |
-| `operations.js` | {{operations}} |
-| Unit tests (`ClinicalSafetyTests`, `MedicationSafetyTests`, `TriageScaleTests`, `ReleasedResultsTests` and others) | {{unit-main}} |
+| `clinical.js` | 55 passed, 0 failed |
+| `medication-safety.js` | 23 passed, 0 failed |
+| `triage-scale.js` | 8 passed, 0 failed |
+| `operations.js` | 47 passed, 0 failed |
+| Unit tests (`ClinicalSafetyTests`, `MedicationSafetyTests`, `TriageScaleTests`, `ReleasedResultsTests` and others) | 397 passed, 0 failed |
 
 | Required test | Result | How |
 |---|---|---|

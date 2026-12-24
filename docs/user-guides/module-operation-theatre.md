@@ -82,7 +82,7 @@ Open **Operation Theatre > OT Schedule** and open the booking. Use **Reschedule 
 
 | Field | Required | Kind |
 |---|---|---|
-| Patient | Yes | choose from a list |
+| Patient | Yes | text |
 | Procedure | Yes | text |
 | Surgeon | Yes | choose from a list |
 | Theatre | Yes | choose from a list |

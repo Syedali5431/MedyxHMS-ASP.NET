@@ -112,8 +112,8 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Finance, Notifications, Audit Logs |
-| Patient Charts | Charts, Orders, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Emergency Access Review |
-| Emergency | Emergency Board, Register Arrival, Visits and Report, Triage Categories |
+| Patient Charts | Charts, Orders, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Emergency Access Review, Languages |
+| Emergency | Emergency Board, Register Arrival, Visits and Report, Triage Scale |
 | Nursing | Ward Nursing, Medicine Round |
 | Specialist Services | Specialist Services |
 | Bed Flow | Reservations and History |
@@ -149,7 +149,7 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Bed Management | Bed Overview, Add Bed |
 | Website CMS | Pages, Notices, Menu, Booking Requests, Notification Settings, Site Settings, View Public Site |
 | Chatbot Admin | Settings, Analytics, Escalations |
-| Setup / Settings | App Config, Hospitals / Branches, Printers, Privacy, Connections, Accounts Approval, Password Mgmt |
+| Setup / Settings | App Config, Hospitals / Branches, Printers, Privacy, Connections, Languages, Accounts Approval, Password Mgmt |
 | Quality & Compliance | Quality Dashboard, Report Incident, Incidents, Corrective Actions, Controlled Documents, Internal Audits, Training Records, Equipment Register |
 | System Management | Report List, Create Report, Edit Report, Download Report, User Management, Theme Management |
 

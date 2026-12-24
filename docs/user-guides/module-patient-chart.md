@@ -82,6 +82,7 @@ A doctor or administrator opens the patient's chart, opens **Confidentiality**, 
 
 | Button | On the page | What it does |
 |---|---|---|
+| **Open to all clinical staff** | Chart | Opens the entry. |
 | **New order** | Chart | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Add to the list** | Chart | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Add** | Chart | Opens the form for a new entry, or saves it when you are already on the form. |
@@ -96,9 +97,7 @@ A doctor or administrator opens the patient's chart, opens **Confidentiality**, 
 
 | Field | Required | Kind |
 |---|---|---|
-| Why should only the treating team see this chart? | Yes | text |
 | Substance | Yes | text |
-| Problem | Yes | text |
 | Description | Yes | text |
 | Vaccine | Yes | text |
 | Given on | Yes | date |
@@ -109,9 +108,11 @@ A doctor or administrator opens the patient's chart, opens **Confidentiality**, 
 | Reaction | No | text |
 | Responsible clinician | No | text |
 | Severity | No | choose from a list |
-| Code system | No | text |
+| Category | No | choose from a list |
+| When | No | text |
+| Dose | No | text |
 
-The form has 26 more optional or less used fields.
+The form has 21 more optional or less used fields.
 
 **Clinical Note**
 

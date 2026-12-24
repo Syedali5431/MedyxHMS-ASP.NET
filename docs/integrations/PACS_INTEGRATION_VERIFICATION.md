@@ -6,8 +6,8 @@
 
 | Test | Result |
 |---|---|
-| `diagnostics.js` (analysers and image archive) | {{diagnostics}} |
-| `operations.js` (imaging worklist by hand) | {{operations}} |
+| `diagnostics.js` (analysers and image archive) | 22 passed, 0 failed |
+| `operations.js` (imaging worklist by hand) | 47 passed, 0 failed |
 
 Covered: finding a study by the order number, refusing images of another patient, series and preview, sign-in for the preview, silent archive, encrypted password, no password over plain http.
 

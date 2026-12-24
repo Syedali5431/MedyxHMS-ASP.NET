@@ -1,6 +1,8 @@
-﻿using MedyxHMS.Services.Interfaces;
+﻿using MedyxHMS.Data;
+using MedyxHMS.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 // Purpose: Contains application code for NotificationsController and its related runtime behavior.
@@ -11,8 +13,11 @@ namespace MedyxHMS.Controllers
     {
         private readonly ISystemNotificationService _notificationService;
 
-        public NotificationsController(ISystemNotificationService notificationService)
+        private readonly ApplicationDbContext _context;
+
+        public NotificationsController(ISystemNotificationService notificationService, ApplicationDbContext context)
         {
+            _context = context;
             _notificationService = notificationService;
         }
 
@@ -24,6 +29,10 @@ namespace MedyxHMS.Controllers
                 return RedirectToAction("Login", "Account");
 
             var notifications = await _notificationService.GetUserNotificationsAsync(userId);
+            // An appointment that was deleted meanwhile has no page any more.
+            var asked = notifications.Where(n => n.RelatedEntityType == "Appointment").Select(n => int.TryParse(n.RelatedEntityId, out var id) ? id : 0).Distinct().ToList();
+            var there = await _context.Appointments.Where(a => asked.Contains(a.Id)).Select(a => a.Id).ToListAsync();
+            ViewBag.Gone = asked.Except(there).Select(id => id.ToString()).ToHashSet();
             return View(notifications);
         }
 

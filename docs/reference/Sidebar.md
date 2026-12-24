@@ -25,6 +25,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Alert Rules | `/DecisionSupport/Rules` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Medicine Reference | `/MedicineReference` | SuperAdmin, Admin, Doctor, Pharmacist |
 | Emergency Access Review | `/ClinicalChart/AccessReview` | SuperAdmin, Admin |
+| Languages | `/Languages` | SuperAdmin, Admin, Doctor |
 
 ## Emergency
 
@@ -33,7 +34,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Emergency Board | `/Emergency` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 | Register Arrival | `/Emergency/Register` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 | Visits and Report | `/Emergency/Report` | SuperAdmin, Admin, Doctor, Nurse |
-| Triage Categories | `/Emergency/Categories` | SuperAdmin, Admin |
+| Triage Scale | `/Emergency/Categories` | SuperAdmin, Admin, Doctor |
 
 ## Nursing
 
@@ -254,16 +255,16 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | R3 - Appointment Report | `/Report?reportKey=R3` | SuperAdmin, Admin, Accountant |
 | R4 - OPD Report | `/Report?reportKey=R4` | SuperAdmin, Admin, Accountant |
 | R5 - IPD Report | `/Report?reportKey=R5` | SuperAdmin, Admin, Accountant |
-| R8 - OPD Discharged Patient Report | `/Report?reportKey=R8` | SuperAdmin, Admin, Accountant |
-| R9 - IPD Discharged Patient Report | `/Report?reportKey=R9` | SuperAdmin, Admin, Accountant |
-| R14 - Operation Theatre (OT) Report | `/Report?reportKey=R14` | SuperAdmin, Admin, Accountant |
+| R8 - OPD Discharged Patient Report | `/Report?reportKey=R8` | SuperAdmin, Admin |
+| R9 - IPD Discharged Patient Report | `/Report?reportKey=R9` | SuperAdmin, Admin |
+| R14 - Operation Theatre (OT) Report | `/Report?reportKey=R14` | SuperAdmin, Admin |
 | R18 - Live Consultation Report | `/Report?reportKey=R18` | SuperAdmin, Admin, Accountant |
 | R19 - Live Meeting Report | `/Report?reportKey=R19` | SuperAdmin, Admin, Accountant |
 | R38 - Patient Visit Report | `/Report?reportKey=R38` | SuperAdmin, Admin, Accountant |
 | R40 - Referral Report | `/Report?reportKey=R40` | SuperAdmin, Admin, Accountant |
 | R50 - Discharge Summary Report | `/Report?reportKey=R50` | SuperAdmin, Admin, Doctor, Nurse |
-| R12 - Pathology Patient Report | `/Report?reportKey=R12` | SuperAdmin, Admin, Accountant |
-| R13 - Radiology Patient Report | `/Report?reportKey=R13` | SuperAdmin, Admin, Accountant |
+| R12 - Pathology Patient Report | `/Report?reportKey=R12` | SuperAdmin, Admin |
+| R13 - Radiology Patient Report | `/Report?reportKey=R13` | SuperAdmin, Admin |
 | R10 - Pharmacy Balance Report | `/Report?reportKey=R10` | SuperAdmin, Admin, Accountant |
 | R11 - Expiry Medicine Report | `/Report?reportKey=R11` | SuperAdmin, Admin, Accountant |
 | R15 - Blood Issue Report | `/Report?reportKey=R15` | SuperAdmin, Admin, Accountant |
@@ -279,9 +280,9 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | R26 - Birth Report | `/Report?reportKey=R26` | SuperAdmin, Admin, Accountant |
 | R27 - Death Report | `/Report?reportKey=R27` | SuperAdmin, Admin, Accountant |
 | R25 - Ambulance Report | `/Report?reportKey=R25` | SuperAdmin, Admin, Accountant |
-| R31 - User Log Report | `/Report?reportKey=R31` | SuperAdmin, Admin, Accountant |
-| R32 - Patient Login Credential Report | `/Report?reportKey=R32` | SuperAdmin, Admin, Accountant |
-| R33 - Email / SMS Log Report | `/Report?reportKey=R33` | SuperAdmin, Admin, Accountant |
+| R31 - User Log Report | `/Report?reportKey=R31` | SuperAdmin, Admin |
+| R32 - Patient Login Credential Report | `/Report?reportKey=R32` | SuperAdmin, Admin |
+| R33 - Email / SMS Log Report | `/Report?reportKey=R33` | SuperAdmin, Admin |
 | R37 - Audit Trail Report | `/Report?reportKey=R37` | SuperAdmin, Admin, Accountant |
 | R45 - Report Builder / Template | `/Report?reportKey=R45` | SuperAdmin, Admin |
 | R46 - Report Scheduler | `/Report?reportKey=R46` | SuperAdmin, Admin |
@@ -371,6 +372,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Security & Backups | `/SecuritySettings` | SuperAdmin |
 | Privacy | `/Privacy` | SuperAdmin, Admin |
 | Connections | `/Integrations` | SuperAdmin, Admin |
+| Languages | `/Languages` | SuperAdmin, Admin |
 | Accounts Approval | `/AccountsApproval` | SuperAdmin, Admin |
 | Password Mgmt | `/AccountsApproval/Passwords` | SuperAdmin, Admin |
 | Module Management | `/ModuleManagement` | SuperAdmin |

@@ -35,6 +35,23 @@ A page address is `/Controller/Action`. Addresses of the patient portal start wi
 | `ForceChangePassword` | GET | without signing in | Show forced password change page |
 | `ForceChangePassword` | POST | without signing in | Change password and complete login |
 
+### AccountController
+
+**File:** `Controllers/AccountController.Sso.cs`
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `SsoStart` | GET | without signing in | Hands over to the identity provider. |
+| `SsoFailed` | GET | without signing in | Shows: sso failed |
+| `SsoDone` | GET | without signing in | Back from the provider: sign in, or offer to connect an account. |
+| `SsoConnect` | GET | without signing in | The account of the organisation is known, but not yet connected with an account of MedyxHMS. |
+| `SsoConnectMine` | POST | – | Connects the account the person is signed in with. |
+| `SsoConnectWithPassword` | POST | without signing in | Connects an account after its password was entered, then goes on like every sign-in, with the two-step code. |
+| `SsoRequest` | POST | without signing in | Asks for a new account. |
+| `SsoDisconnect` | POST | – | Saves: sso disconnect |
+| `SsoSignedOut` | GET | without signing in | Shown after signing out of a session that began at the provider: its own session may still be open. |
+| `SsoSignOutThere` | GET | without signing in | Ends the session at the provider too. |
+
 ### AccountsApprovalController
 
 **File:** `Controllers/AccountsApprovalController.cs` · **Roles:** Admin, SuperAdmin
@@ -103,7 +120,7 @@ Staff only: the patient-portal role must not reach this staff area (it exposes o
 | Action | Kind | Roles, if different | Purpose |
 |---|---|---|---|
 | `Index` | GET | – | View attendance records |
-| `MarkAttendance` | POST | – | Manually mark attendance |
+| `MarkAttendance` | POST | Admin, SuperAdmin | Manually mark attendance |
 | `CheckIn` | POST | – | Self-service check-in |
 | `CheckOut` | POST | – | Self-service check-out |
 
@@ -447,6 +464,30 @@ Search used by the patient pickers: name, patient number or phone, at most 15 ma
 | `Update` | POST | Doctor, Nurse | Saves: update |
 | `Indicators` | GET | SuperAdmin, Admin, Doctor | Indicators calculated from the records of a period. |
 
+### LanguagesController
+
+**File:** `Controllers/Clinical/LanguagesController.cs` · **Roles:** SuperAdmin, Admin, Doctor
+
+Languages of the interface: offer, choice of each person, approval of the clinical words.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Words` | GET | – | Shows: words |
+| `Save` | POST | – | Saves: save |
+| `Approve` | POST | – | Saves: approve |
+| `Withdraw` | POST | – | Saves: withdraw |
+
+### LanguageController
+
+**File:** `Controllers/Clinical/LanguagesController.cs`
+
+The language list at the top of every page. Also works before the sign-in.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Choose` | POST | – | Saves: choose |
+
 ### EmergencyController
 
 **File:** `Controllers/Clinical/WardControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Staff
@@ -466,8 +507,11 @@ Search used by the patient pickers: name, patient number or phone, at most 15 ma
 | `Transfer` | POST | ClinicalRoles.Doctor | Saves: transfer |
 | `Left` | POST | – | Saves: left |
 | `Admit` | POST | ClinicalRoles.Doctor | Saves: admit |
-| `Categories` | GET | SuperAdmin, Admin | Shows: categories |
-| `SaveCategory` | POST | SuperAdmin, Admin | Saves: save category |
+| `Categories` | GET | SuperAdmin, Admin, ClinicalRoles.Doctor | Shows: categories |
+| `ProposeScale` | POST | SuperAdmin, Admin, ClinicalRoles.Doctor | Saves: propose scale |
+| `ApproveScale` | POST | ClinicalRoles.Doctor | Saves: approve scale |
+| `RejectScale` | POST | ClinicalRoles.Doctor | Saves: reject scale |
+| `RollBackScale` | POST | ClinicalRoles.Doctor | Saves: roll back scale |
 | `Report` | GET | SuperAdmin, Admin, Doctor, Nurse | Shows: report |
 
 ### NursingController
@@ -694,6 +738,13 @@ Multi-hospital (branches of one group): hospital list, staff access and the hosp
 | `Index` | GET | – | Main page of this area |
 | `Fhir` | GET | – | Shows: fhir |
 | `AddFhirClient` | POST | – | Saves: add fhir client |
+| `SignOn` | GET | SuperAdmin | ── Single sign-on ─────────────────────────────────────── |
+| `SaveSignOn` | POST | SuperAdmin | Saves: save sign on |
+| `DisconnectSignOn` | POST | SuperAdmin | Saves: disconnect sign on |
+| `TestSignOn` | POST | SuperAdmin | Saves: test sign on |
+| `Mobile` | GET | – | ── Mobile app ─────────────────────────────────────────── |
+| `SaveMobile` | POST | – | Saves: save mobile |
+| `EndDevice` | POST | – | Saves: end device |
 | `Pacs` | GET | – | Shows: pacs |
 | `SavePacs` | POST | – | Saves: save pacs |
 | `TestPacs` | POST | – | Saves: test pacs |
@@ -875,6 +926,66 @@ Staff only: the patient-portal role must not reach this staff area (it exposes o
 | `Broadcast` | POST | Admin, SuperAdmin | Send broadcast |
 | `UnreadCount` | GET | – | Shows: unread count |
 
+### MobileController
+
+**File:** `Controllers/Mobile/MobileController.cs`
+
+Sign-in, devices, notifications: for patients and staff.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `SignIn` | POST | without signing in | Saves: sign in |
+| `Refresh` | POST | without signing in | Saves: refresh |
+| `SignOutHere` | POST | – | Saves: sign out here |
+| `Me` | GET | – | Shows: me |
+| `Hospital` | POST | – | Saves: hospital |
+| `Devices` | GET | – | Shows: devices |
+| `SignOutDevice` | POST | – | Saves: sign out device |
+| `Notifications` | GET | – | Shows: notifications |
+| `Read` | POST | – | Saves: read |
+| `ReadAll` | POST | – | Saves: read all |
+
+### MobilePatientController
+
+**File:** `Controllers/Mobile/MobileController.cs` · **Roles:** Patient
+
+The own record of a patient. Every query starts from the patient of the token.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Home` | GET | – | Shows: home |
+| `Profile` | GET | – | Shows: profile |
+| `Appointments` | GET | – | Shows: appointments |
+| `Booking` | GET | – | Shows: booking |
+| `Book` | POST | – | Saves: book |
+| `Cancel` | POST | – | Saves: cancel |
+| `Records` | GET | – | Shows: records |
+| `Prescriptions` | GET | – | Shows: prescriptions |
+| `Results` | GET | – | Shows: results |
+| `Bills` | GET | – | Shows: bills |
+| `Payments` | GET | – | Shows: payments |
+
+### MobileStaffController
+
+**File:** `Controllers/Mobile/MobileController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Radiologist, Pathologist, Staff
+
+Daily work of staff: appointments, patients, tasks, assignments, shifts and messages.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Home` | GET | – | Shows: home |
+| `Appointments` | GET | – | Shows: appointments |
+| `Patients` | GET | – | Shows: patients |
+| `Patient` | GET | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist | What matters at the bedside. |
+| `Tasks` | GET | SuperAdmin, Admin, Doctor, Nurse | Shows: tasks |
+| `Finish` | POST | Doctor, Nurse | Saves: finish |
+| `Assignments` | GET | SuperAdmin, Admin, Doctor, Nurse | Shows: assignments |
+| `Shifts` | GET | – | Shows: shifts |
+| `Messages` | GET | – | Shows: messages |
+| `Message` | GET | – | Shows: message |
+| `Colleagues` | GET | – | Shows: colleagues |
+| `Send` | POST | – | Saves: send |
+
 ### ModuleManagementController
 
 **File:** `Controllers/ModuleManagementController.cs`
@@ -886,6 +997,17 @@ Staff only: the patient-portal role must not reach this staff area (it exposes o
 | `Users` | GET | SuperAdmin | View user module access |
 | `UserAccess` | GET | SuperAdmin | Shows the module access grid for a specific user. |
 | `SetUserAccess` | POST | SuperAdmin | SuperAdmin AJAX: set per-user module access. |
+
+### MyDevicesController
+
+**File:** `Controllers/MyDevicesController.cs`
+
+Everybody can see on the website which phones are signed in with the own account, and sign out a lost one.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Remove` | POST | – | Saves: remove |
 
 ### NotificationsController
 
@@ -1336,6 +1458,7 @@ Security &amp; Backups (ISO 27001-style controls): two-step login policy, sign-i
 | `Index` | POST | – | Main page of this area |
 | `PurgeAuditLogs` | POST | – | Saves: purge audit logs |
 | `Backups` | GET | – | Shows: backups |
+| `SaveSchedule` | POST | – | Saves: save schedule |
 | `BackupNow` | POST | – | Saves: backup now |
 
 ### SiteController
@@ -1493,6 +1616,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `RuleGovernanceService` | – | `Services/Clinical/RuleGovernanceService.cs` | The life of a decision-support rule: draft, tests, approval by a second doctor for a named authority, effective and review dates, new versions, return to an earlier version, switching off and on. |
 | `SupplyService` | – | `Services/Clinical/SupplyAndRosterService.cs` | Purchase requests and orders, stock transfers between hospitals, and the staff roster. |
 | `RosterService` | – | `Services/Clinical/SupplyAndRosterService.cs` | Purchase requests and orders, stock transfers between hospitals, and the staff roster. |
+| `TriageScaleService` | – | `Services/Clinical/TriageScaleService.cs` | The life of the triage scale: draft with its source, approval by a second doctor, review date, return to an earlier version. |
 | `ConfidentialChartFilter` | IAsyncActionFilter | `Services/Filters/ConfidentialChartFilter.cs` | A confidential chart stays confidential on the pages that existed before the chart did: the patient's details and documents, outpatient visits, ward stays, discharge reports and test results. |
 | `LicenseExpiryFilter` | IAsyncActionFilter | `Services/Filters/LicenseExpiryFilter.cs` | Global action filter that enforces license-expiry access rules: - Admin: can only access Account/LicenseExpired, Account/RequestLicenseFile, Account/Logout - Staff who treat patients: keep the care pages (LicenseContinuity); other pages explain why they are closed - Other non-privileged roles: are signed out with a message - SuperAdmin and Patient: always allowed through |
 | `AfricaTalkingSmsNotificationProvider` | – | `Services/Implementations/AfricaTalkingSmsNotificationProvider.cs` | africa talking sms notification provider |
@@ -1502,6 +1626,8 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `AuditRetentionHostedService` | background job | `Services/Implementations/AuditRetentionHostedService.cs` | Once a day, deletes audit and user-action logs older than the configured retention period. |
 | `AuditService` | IAuditService | `Services/Implementations/AuditService.cs` | Activity logging, audit queries |
 | `AuthorizationService` | – | `Services/Implementations/AuthorizationService.cs` | Permission checks, role management |
+| `BackupScheduleService` | – | `Services/Implementations/BackupScheduleService.cs` | Backups on a schedule: the database and the uploaded files, how long they are kept, and a message when one fails or is missing. |
+| `BackupHostedService` | background job | `Services/Implementations/BackupScheduleService.cs` | Backups on a schedule: the database and the uploaded files, how long they are kept, and a message when one fails or is missing. |
 | `BedService` | IBedService | `Services/Implementations/BedService.cs` | Bed CRUD, assign/release/transfer |
 | `BillingService` | IBillingService | `Services/Implementations/BillingService.cs` | Bill CRUD, payments, revenue |
 | `BloodBankService` | IBloodBankService | `Services/Implementations/BloodBankService.cs` | Blood inventory, issuing |
@@ -1595,14 +1721,25 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `Notification` | – | `Services/Interfaces/IServices.cs` | notification |
 | `BedManagementSummary` | – | `Services/Interfaces/IServices.cs` | bed management summary |
 | `UserModuleAccessRow` | – | `Services/Interfaces/IServices.cs` | Flat projection used in the module-management UI. |
+| `InterfaceTexts` | – | `Services/Localization/InterfaceTexts.cs` | the texts of the interface in other languages. |
+| `InterfaceTextsLocalizer` | IStringLocalizer | `Services/Localization/InterfaceTexts.cs` | Lets ASP.NET Core (labels, validation messages, IStringLocalizer in code) read the same texts. |
+| `PageTranslator` | – | `Services/Localization/InterfaceTexts.cs` | Puts the translations into a finished page. |
+| `LanguageService` | – | `Services/Localization/LanguageService.cs` | Which languages the hospital offers, what each person chose and which clinical translations a doctor approved. |
+| `ChosenLanguageProvider` | – | `Services/Localization/LanguageService.cs` | Tells ASP.NET Core the language of the reader. |
+| `TranslatePages` | IAsyncResultFilter | `Services/Localization/LanguageService.cs` | Puts the translations into the pages of readers who chose another language. |
+| `TranslatableMessages` | IValidationMetadataProvider | `Services/Localization/LanguageService.cs` | Gives the standard validation messages a text of their own, so that they can be translated. |
+| `MobileAccess` | – | `Services/Mobile/MobileAccess.cs` | Sign-in of the mobile app. |
 | `PatientDataService` | – | `Services/Privacy/PatientDataService.cs` | A patient's own choices and a copy of the information the hospital holds about a patient. |
 | `AppointmentReminderHostedService` | background job | `Services/Privacy/PatientDataService.cs` | Puts a reminder in the portal (and, when wanted, an e-mail) the day before an appointment. |
+| `ReleasedResults` | – | `Services/Privacy/ReleasedResults.cs` | The one rule for which test results a patient may see: laboratory results after a pathologist has signed them, imaging reports after the radiologist has authorised them. |
 | `PasswordRules` | – | `Services/Security/PasswordRules.cs` | Which passwords may be used. |
 | `StrongPasswordValidator` | IPasswordValidator<ApplicationUser> | `Services/Security/PasswordRules.cs` | Applies the rules when a person sets a password. |
 | `SecretProtector` | – | `Services/Security/SecretProtector.cs` | Encrypts the secrets the application stores in the database (two-step login keys, passwords and keys of the payment, SMS and e-mail providers), so a copy of the database or a backup does not give them away. |
 | `MedyxSignInManager` | – | `Services/Security/SignInSecurity.cs` | A switched-off account loses its running sessions at the next check (every minute). |
 | `SessionRevocation` | – | `Services/Security/SignInSecurity.cs` | Remembers signed-out sessions, so a copied sign-in cookie is worthless after signing out. |
 | `SignInGuard` | – | `Services/Security/SignInSecurity.cs` | Signed-in sessions end when the person signs out or the account is switched off, and wrong two-step codes are counted. |
+| `SsoService` | – | `Services/Security/SsoService.cs` | Sign-in with the account of the organisation (OpenID Connect: Microsoft Entra ID, AD FS, Keycloak, Okta and others). |
+| `SsoRegistration` | – | `Services/Security/SsoService.cs` | Sign-in with the account of the organisation (OpenID Connect: Microsoft Entra ID, AD FS, Keycloak, Okta and others). |
 | `AdminMfaEnforcementMiddleware` | – | `Extensions/AdminMfaEnforcementMiddleware.cs` | Security policy "Require two-step login for Admin and SuperAdmin": a signed-in admin who has not set up two-step login can only open the set-up page (and sign out) until it is done. |
 | `PermissionRequirement` | IAuthorizationRequirement | `Extensions/AuthorizationExtensions.cs` | permission requirement |
 | `PermissionAuthorizationHandler` | – | `Extensions/AuthorizationExtensions.cs` | permission authorization handler |
@@ -1621,6 +1758,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `LicenseContinuity` | – | `Extensions/LicenseContinuity.cs` | What stays available when a licence lapses. |
 | `LicenseEnforcementMiddleware` | – | `Extensions/LicenseEnforcementMiddleware.cs` | license enforcement middleware |
 | `MinutePrecisionInputTagHelper` | – | `Extensions/MinutePrecisionInputTagHelper.cs` | Date-time and time fields are filled in to the minute. |
+| `MobileSignInMiddleware` | – | `Extensions/MobileSignInMiddleware.cs` | Requests of the mobile app are signed in with their token only. |
 | `ModuleEntitlementMiddleware` | – | `Extensions/ModuleEntitlementMiddleware.cs` | module entitlement middleware |
 | `Paging` | – | `Extensions/Paging.cs` | Long lists are cut into pages by the database, and forms offer the newest patients plus a search, so that a page stays as fast with 40,000 patients as with 40. |
 | `PatientChoices` | – | `Extensions/Paging.cs` | Long lists are cut into pages by the database, and forms offer the newest patients plus a search, so that a page stays as fast with 40,000 patients as with 40. |
@@ -1635,11 +1773,12 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `ApiSecurityMiddleware` | – | `Extensions/SecurityHeadersMiddleware.cs` | Middleware for validating and enforcing API security policies. |
 | `SecurityMiddlewareExtensions` | – | `Extensions/SecurityHeadersMiddleware.cs` | Extension methods to register security middleware. |
 | `ScriptNonceExtensions` | – | `Extensions/SecurityHeadersMiddleware.cs` | script nonce extensions |
+| `StaffRights` | – | `Extensions/StaffRights.cs` | Who looks after the records of other staff (leave, attendance, salary). |
 
 ## Summary
 
 | What | Count |
 |---|---|
-| Controllers | 85 |
-| Actions | 804 |
-| Service classes | 176 |
+| Controllers | 92 |
+| Actions | 866 |
+| Service classes | 192 |
