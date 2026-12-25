@@ -36,11 +36,21 @@ namespace MedyxHMS.Services.Implementations
                 .FirstOrDefaultAsync(b => b.Id == id);
         }
 
+        private const string VisitNote = "OPD consultation bill for OPD Visit ID: ";
+
+        /// <summary>The note that connects a bill with the visit it was made for.</summary>
+        public static string NoteForVisit(int visitId) => VisitNote + visitId;
+
+        private static int? VisitOf(Bill bill) =>
+            bill.Notes != null && bill.Notes.StartsWith(VisitNote, StringComparison.Ordinal) && int.TryParse(bill.Notes.AsSpan(VisitNote.Length), out var id) ? id : null;
+
         public async Task<Bill> CreateBillAsync(Bill bill)
         {
             bill.BillNumber = GenerateBillNumber();
             bill.CreatedDate = DateTime.Now;
+            // Nothing is paid on a new bill: money is booked with ProcessPaymentAsync, so it is always in the income reports.
             bill.Status = "Unpaid";
+            bill.PaidAmount = 0;
             bill.PendingAmount = bill.TotalAmount;
 
             _context.Bills.Add(bill);
@@ -147,6 +157,10 @@ namespace MedyxHMS.Services.Implementations
                 bill.PaidAmount += payment.Amount;
                 bill.PendingAmount = bill.TotalAmount - bill.PaidAmount;
                 bill.Status = GetBillStatus(bill.PendingAmount, bill.TotalAmount);
+
+                // The visit shows what happened to the bill of its consultation.
+                if (VisitOf(bill) is { } visitId && await _context.OPDVisits.IgnoreQueryFilters().FirstOrDefaultAsync(v => v.Id == visitId && v.PatientId == bill.PatientId) is { } visit)
+                    visit.PaymentStatus = bill.Status == "Paid" ? "Paid" : "Pending";
 
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();

@@ -36,5 +36,12 @@ Numbers as in the [defect register](DEFECT_REGISTER.md). Each was first reproduc
 | V32 | The buttons beside the title could not move to a second line | They wrap, here and on the other portal pages with this row | – |
 | V33 | Only the general bills were added up | Pharmacy bills are added too | – |
 | V34 | The only menu button was part of the menu, which is moved outside the screen below 992 px | A button in the top bar opens it; the open menu shows the names; the closed menu is hidden for keyboard and screen readers; folded on a computer the names stay readable for screen readers | Earlier tests opened pages by address, so they did not notice it |
+| V35 | The figures were made from the 5,000 rows of the table | All records are counted in the database; a note says when only the latest 5,000 are listed | Test databases had fewer records |
+| V36 | The report knew only the first kinds of events | Every kind has a name; wrong codes and mobile sign-outs are listed, refusals count as failed | The second calculation used the same list |
+| V37 | Closed departments were left out of the table only | A closed department with work in the period is listed as "(closed)" | No closed department in the test data |
+| V38 | One of two spellings was not counted | Both count | The program itself writes only the other spelling |
+| V39 | The admission knows the present bed only | The bed history says where the patient lay; without history the bed of the admission is used | The second calculation used the same bed |
+| V40 | The form wrote the amount into the bill instead of booking a payment | A new bill never has paid money; "Paid" books a payment on it | Tests recorded visits as "Pending" only |
+| V41 | Visit and bill did not know of each other's state | A payment updates the visit; with a bill the status cannot be set by hand | Only the bill was checked after a payment |
 
 No test was removed or made weaker. One test of the page list was extended by 11 addresses that are open on purpose (sign-on, language, app sign-in).

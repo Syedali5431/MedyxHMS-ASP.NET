@@ -45,6 +45,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `triage-scale.js` | Draft, approval by a second doctor, way back |
 | `languages.js` | Offer, choice, right to left, approval of clinical words |
 | `figures.js` | Totals of money reports, salaries and bills against the database |
+| `figures-rows.js` | Every row and total of all 44 reports, on the page and in Excel, for one hospital, another one and all; adds records at the edges of a period. Needs the test SuperAdmin. `ONLY=R31,R43` and `HOSPITAL=1` (0 = all) shorten it; run it once with `ONLY=none` before two runs side by side |
 | `figures-reports.js` | Every figure at the top of all other reports, worked out a second time from the database. `ONLY=R43` checks one report |
 | `payments.js`, `claims.js` | See the end of this page |
 | `keyboard.js`, `accessibility.js`, `performance.js` | Use without a mouse; axe-core on every page; speed with the large copy |

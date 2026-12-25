@@ -347,7 +347,7 @@ Everything marked **I** in section 11, with guides and pictures in [user-guides]
 9. Designed for one application server.
 10. Existing patient text fields for allergies are shown, but should be entered again as structured allergies.
 11. Not tested: Firefox, Safari, real phones, barcode scanners, receipt printers, screen readers.
-12. The main figures of all 44 reports and the sums of payroll were compared with a second calculation from the database, by script. The single rows of the tables and the charts were not, and nobody from accounting has checked them.
+12. The main figures of all 44 reports and the sums of payroll were compared with a second calculation from the database, by script. Every row of the tables was compared too, on the page and in the Excel file. The charts, the text of the PDF files and own templates were not, and nobody from accounting has checked them. A payment for a pharmacy bill cannot be recorded yet, so these bills stay open.
 13. The assistant found the right topic for 95.5% of a frozen set of 178 questions with the local model, and for 71.9% without it. Harder sets gave less ([evaluation](../ai/CHATBOT_IMPROVEMENT_REPORT.md)).
 14. The translations were made by a computer and nobody has reviewed them. Only English is on after the installation.
 

@@ -40,7 +40,14 @@ Severity: **high** = danger for patients, money or privacy; **medium** = wrong o
 | V32 | Patient portal: the page of a bill with a long number scrolled sideways on a narrow phone | `accessibility.js` with the new database | 2.1 | Low | Fixed | `accessibility.js` |
 | V33 | Financial report: "Outstanding" left out unpaid pharmacy bills, although "Billed" contains them | Comparing the report figures with the database | 2.0 | Medium | Fixed | `ReportFiguresTests`, `figures-reports.js` |
 | V34 | On a phone or narrow window staff could not open the menu: its button waited outside the screen together with the menu. Opened by other means it would have shown icons without names, and its hidden links took the keyboard focus | Accessibility check of the new pages at 320 px | before 2.0 | High | Fixed | `menu.js` |
+| V35 | User log: with more than 5,000 records in the period, the numbers of sign-ins, failed sign-ins and users counted only the latest 5,000, without a word about it. The e-mail and SMS log had the same limit | Comparing every row of the reports with the database | before 2.0 | High | Fixed | `ReportFiguresTests`, `figures-rows.js` |
+| V36 | User log: wrong two-step codes and sign-outs of the mobile app were missing, refused sign-ins did not count as failed, and some events showed internal codes | Comparing every row of the reports with the database | 2.1 | Medium | Fixed | `ReportFiguresTests`, `figures-rows.js` |
+| V37 | Department report: the work of a closed department was in the figures above the table but not in the table, so the table did not add up | Comparing every row of the reports with the database | before 2.0 | Medium | Fixed | `ReportFiguresTests`, `figures-rows.js` |
+| V38 | Staff attendance report: the attendance rate above the table left out half days that are stored as "Half Day" | Comparing every row of the reports with the database | before 2.0 | Low | Fixed | `ReportFiguresTests`, `figures-rows.js` |
+| V39 | Occupancy report for a past day: after a transfer the patient was shown in the new ward instead of the ward they lay in on that day | Comparing every row of the reports with the database | before 2.0 | Medium | Fixed | `ReportFiguresTests`, `figures-rows.js` |
+| V40 | A consultation marked as paid when it was recorded made a bill that said "Unpaid" with the whole fee both paid and owed; no payment was booked, so the income reports missed the money | Following the figures of the reports back to the forms | before 2.0 | High | Fixed | `workflows.js` 6a, `BillingVisitTests` |
+| V41 | After the bill of a consultation was paid, the visit still said "Pending", so the OPD report showed too many open fees; the status could also be set to "Paid" without a payment | Following the figures of the reports back to the forms | before 2.0 | Medium | Fixed | `workflows.js` 6a, `BillingVisitTests` |
 
-V27 to V34 were found on 25 December 2026, after the release of 2.2.
+V27 to V41 were found on 25 December 2026, after the release of 2.2.
 
 Open defects known to the developer: **none**. Known limits are not defects and are listed in the [PRD](../reference/PRD.md#30-known-limitations).

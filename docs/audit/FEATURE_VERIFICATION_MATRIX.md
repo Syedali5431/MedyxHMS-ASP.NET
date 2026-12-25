@@ -33,7 +33,7 @@
 | MD15 | Payroll | IMPLEMENTED BUT BROKEN: negative salary and second payment possible | VERIFIED COMPLETE | Totals compared with the database; tax rules are not part of the program |
 | MD16 | Certificates and identity cards | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
 | MD17 | Referrals | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
-| MD18 | Reports, own templates, schedule | IMPLEMENTED, NOT FULLY TESTED: figures not compared | VERIFIED COMPLETE | All 44 reports are made as PDF; the main figures of each were worked out a second time from the database. The rows of the tables were not compared one by one |
+| MD18 | Reports, own templates, schedule | IMPLEMENTED, NOT FULLY TESTED: figures not compared | VERIFIED COMPLETE | All 44 reports are made as PDF; every figure, row and total was worked out a second time from the database and compared with the page and the Excel file. Not checked: charts, text of the PDF files, own templates, a check by accounting |
 | MD19 | Patient portal | IMPLEMENTED BUT BROKEN: unsigned results visible to patients | VERIFIED COMPLETE |  |
 | MD20 | Start-up data for mobile apps | PARTIALLY IMPLEMENTED: start-up data only | VERIFIED COMPLETE | Replaced by MD62 |
 | MD21 | Help assistant | VERIFIED COMPLETE | VERIFIED COMPLETE | 95.5% of a frozen set of questions with the local model, 71.9% without |

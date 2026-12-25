@@ -139,9 +139,10 @@ const has = (text, part) => { if (!text.includes(part)) throw new Error(`expecte
 
 // Looks up or prepares rows in the test copy. Never in the real database.
 const database = process.env.MEDYX_DB || 'MedyxHMS_Upgrade';
-function sql(query) {
+// With whole = true a single long value (JSON) comes back uncut and in UTF-8.
+function sql(query, whole) {
   if (database.toLowerCase() === 'medyxhms') throw new Error('MEDYX_DB must name a test copy.');
-  return require('child_process').execFileSync('sqlcmd', ['-S', process.env.MEDYX_SQL || '.\\SQLEXPRESS', '-E', '-C', '-I', '-d', database, '-h', '-1', '-w', '65535', '-W', '-b', '-Q', 'SET NOCOUNT ON; ' + query], { encoding: 'utf8' }).trim();
+  return require('child_process').execFileSync('sqlcmd', ['-S', process.env.MEDYX_SQL || '.\\SQLEXPRESS', '-E', '-C', '-I', '-d', database, ...(whole ? ['-y', '0', '-f', 'o:65001'] : ['-h', '-1', '-w', '65535', '-W']), '-b', '-Q', 'SET NOCOUNT ON; ' + query], { encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
 }
 
 const open = (browser) => { freeBeds(); return chromium.launch({ channel: process.env.MEDYX_BROWSER || 'chrome', headless: true }); };

@@ -23,10 +23,15 @@ public class ReportFiguresTests
 
     private static ApplicationDbContext NewDb() => new(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
 
+    private static async Task<ReportDocument> ReportAsync(ApplicationDbContext db, string key, ReportParameters parameters) =>
+        (await new ReportEngine(db, DispatchProxy.Create<IExportService, NoHospital>(), DispatchProxy.Create<IHospitalContext, NoHospital>()).BuildAsync(key, parameters))!;
+
+    private static decimal Figure(ReportDocument report, string label) => Convert.ToDecimal(report.Metrics.Single(m => m.Label == label).Value);
+
     private static async Task<Func<string, decimal>> FiguresAsync(ApplicationDbContext db, string key, ReportParameters parameters)
     {
-        var report = await new ReportEngine(db, DispatchProxy.Create<IExportService, NoHospital>(), DispatchProxy.Create<IHospitalContext, NoHospital>()).BuildAsync(key, parameters);
-        return label => Convert.ToDecimal(report!.Metrics.Single(m => m.Label == label).Value);
+        var report = await ReportAsync(db, key, parameters);
+        return label => Figure(report, label);
     }
 
     [Fact]
@@ -60,5 +65,83 @@ public class ReportFiguresTests
         Assert.Equal(1, Figure("Beds"));
         Assert.Equal(1, Figure("Occupied"));
         Assert.Equal(100, Figure("30-day average"));
+    }
+
+    [Fact]
+    public async Task A_long_sign_in_log_counts_every_record_and_says_that_it_lists_the_latest_only()
+    {
+        await using var db = NewDb();
+        var day = DateTime.Today.AddDays(-3);
+        for (var i = 0; i < 5010; i++) db.AuditLogs.Add(new AuditLog { Action = "LOGIN_SUCCESS", Timestamp = day.AddSeconds(i) });
+        foreach (var action in new[] { "MFA_LOGIN_FAILED", "LOGIN_REFUSED_INACTIVE", "LOGOUT_MOBILE" }) db.AuditLogs.Add(new AuditLog { Action = action, Timestamp = day.AddHours(20) });
+        await db.SaveChangesAsync();
+
+        var report = await ReportAsync(db, "R31", new ReportParameters { StartDate = day, EndDate = day });
+        Assert.Equal(5010, Figure(report, "Sign-ins"));
+        Assert.Equal(2, Figure(report, "Failed sign-ins"));
+        Assert.Equal(5000, report.Sections[0].Rows.Count);
+        Assert.Contains(report.Notes, n => n.Contains("latest 5,000 of 5,013"));
+        Assert.DoesNotContain(report.Sections[0].Rows, r => ((string)r[3]!).Contains('_'));
+    }
+
+    [Fact]
+    public async Task A_long_message_log_counts_every_message()
+    {
+        await using var db = NewDb();
+        var day = DateTime.Today.AddDays(-3);
+        for (var i = 0; i < 5001; i++) db.NotificationDeliveryLogs.Add(new NotificationDeliveryLog { Channel = "Email", Status = i == 0 ? "Failed" : "Sent", CreatedAt = day.AddSeconds(i) });
+        await db.SaveChangesAsync();
+
+        var report = await ReportAsync(db, "R33", new ReportParameters { StartDate = day, EndDate = day });
+        Assert.Equal(5001, Figure(report, "Messages"));
+        Assert.Equal(1, Figure(report, "Failed"));
+        Assert.Contains(report.Notes, n => n.Contains("latest 5,000 of 5,001"));
+    }
+
+    [Fact]
+    public async Task Both_spellings_of_half_a_day_count_in_the_attendance_rate()
+    {
+        await using var db = NewDb();
+        var day = DateTime.Today.AddDays(-3);
+        db.Staff.Add(new Staff { Id = "s1", EmployeeId = "E1", FirstName = "Synthetic", LastName = "Person" });
+        db.StaffAttendances.AddRange(new StaffAttendance { StaffId = "s1", AttendanceDate = day, Status = "HalfDay" }, new StaffAttendance { StaffId = "s1", AttendanceDate = day.AddDays(1), Status = "Half Day" });
+        await db.SaveChangesAsync();
+
+        var report = await ReportAsync(db, "R30", new ReportParameters { StartDate = day, EndDate = day.AddDays(1) });
+        Assert.Equal(50, Figure(report, "Attendance rate"));
+        Assert.Equal(50m, report.Sections[0].Rows.Single()[8]);
+    }
+
+    [Fact]
+    public async Task The_work_of_a_closed_department_stays_in_the_department_report()
+    {
+        await using var db = NewDb();
+        var day = DateTime.Today.AddDays(-3);
+        db.Departments.AddRange(new Department { Id = 1, Name = "Open", IsActive = true }, new Department { Id = 2, Name = "Shut", IsActive = false }, new Department { Id = 3, Name = "Forgotten", IsActive = false });
+        db.Doctors.Add(new Doctor { Id = 1, DepartmentId = 2, IsActive = true });
+        db.OPDVisits.Add(new OPDVisit { PatientId = 1, DoctorId = 1, VisitDate = day, ConsultationFee = 70 });
+        await db.SaveChangesAsync();
+
+        var report = await ReportAsync(db, "R41", new ReportParameters { StartDate = day, EndDate = day });
+        Assert.Equal(new[] { "Open", "Shut (closed)" }, report.Sections[0].Rows.Select(r => (string)r[0]!));
+        Assert.Equal(Figure(report, "Consultation fees"), report.Sections[0].TotalFor(6));
+        Assert.Equal(1, Figure(report, "Departments"));
+    }
+
+    [Fact]
+    public async Task A_past_day_shows_the_ward_a_patient_lay_in_before_the_transfer()
+    {
+        await using var db = NewDb();
+        var day = DateTime.Today.AddDays(-10);
+        db.Wards.AddRange(new Ward { Id = 1, Name = "A" }, new Ward { Id = 2, Name = "B" });
+        db.Beds.AddRange(new Bed { Id = 1, WardId = 1, BedNumber = "1", IsActive = true }, new Bed { Id = 2, WardId = 2, BedNumber = "2", IsActive = true });
+        db.IPDAdmissions.Add(new IPDAdmission { PatientId = 1, DoctorId = 1, BedId = 2, AdmissionDate = day.AddHours(9), DischargeDate = day.AddDays(2).AddHours(9), Status = "Discharged" });
+        db.BedEvents.AddRange(new BedEvent { BedId = 1, PatientId = 1, EventType = "Occupied", OccurredAt = day.AddHours(9) }, new BedEvent { BedId = 2, PatientId = 1, EventType = "Occupied", OccurredAt = day.AddDays(1).AddHours(9) });
+        await db.SaveChangesAsync();
+
+        async Task<string> OccupiedWardAsync(DateTime on) => string.Join(",", (await ReportAsync(db, "R43", new ReportParameters { Date = on })).Sections[0].Rows.Where(r => (int)r[2]! > 0).Select(r => (string)r[0]!));
+        Assert.Equal("A", await OccupiedWardAsync(day));
+        Assert.Equal("B", await OccupiedWardAsync(day.AddDays(1)));
+        Assert.Equal("", await OccupiedWardAsync(day.AddDays(3)));
     }
 }

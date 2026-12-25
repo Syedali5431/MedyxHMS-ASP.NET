@@ -15,6 +15,8 @@ Branch `fix/portal-own-record`. A **new database made from the scripts**, with i
 | Android app on the emulated phone | 23 checks; run in two parts, because the first run was cut off by a time limit |
 | All suites with numbers | [Regression](testing/REGRESSION_TEST_REPORT.md) |
 
+**Added later on the same day:** every row and total of the 44 reports, on the page and in Excel, against a second calculation: 302 comparisons, about 27,000 rows, no difference after the repair of V35 to V39 (`figures-rows.js`). Following the figures back to the forms showed V40 and V41, repaired too.
+
 Faults found: three (V31 to V33), all repaired ([register](testing/DEFECT_REGISTER.md)).
 
 **What was repeated after the repairs:** all rule tests, reports, records, portal, narrow screen, themes, record pages, expired licence, sign-in, speed and phone. The run through every page was made before the repairs of V32 and V33; ten of the eleven roles also before V31. These repairs change figures of two reports and the wrapping of buttons on three portal pages.
