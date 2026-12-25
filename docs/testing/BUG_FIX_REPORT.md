@@ -35,5 +35,6 @@ Numbers as in the [defect register](DEFECT_REGISTER.md). Each was first reproduc
 | V31 | The average counted stays, not beds | It counts each open bed once a day | – |
 | V32 | The buttons beside the title could not move to a second line | They wrap, here and on the other portal pages with this row | – |
 | V33 | Only the general bills were added up | Pharmacy bills are added too | – |
+| V34 | The only menu button was part of the menu, which is moved outside the screen below 992 px | A button in the top bar opens it; the open menu shows the names; the closed menu is hidden for keyboard and screen readers; folded on a computer the names stay readable for screen readers | Earlier tests opened pages by address, so they did not notice it |
 
 No test was removed or made weaker. One test of the page list was extended by 11 addresses that are open on purpose (sign-on, language, app sign-in).

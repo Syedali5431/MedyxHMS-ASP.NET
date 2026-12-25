@@ -6819,6 +6819,69 @@ EXEC #EnsureForeignKey N'TpaClaimEvents', N'FK_TpaClaimEvents_TpaClaims_TpaClaim
 EXEC #EnsureForeignKey N'VideoVisits', N'FK_VideoVisits_LiveConsultationSessions_LiveConsultationSessionId', N'LiveConsultationSessionId', N'LiveConsultationSessions', N'Id', N'FOREIGN KEY ([LiveConsultationSessionId]) REFERENCES [dbo].[LiveConsultationSessions] ([Id])';
 EXEC #EnsureForeignKey N'VitalSigns', N'FK_VitalSigns_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
 GO
+IF OBJECT_ID(N'[dbo].[DoctorNationalNumbers]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[DoctorNationalNumbers] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [DoctorId] int NOT NULL,
+        [HpiI] nvarchar(16) NOT NULL,
+        [UpdatedBy] nvarchar(256) NOT NULL,
+        [UpdatedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_DoctorNationalNumbers] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table DoctorNationalNumbers';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[HospitalNationalNumbers]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[HospitalNationalNumbers] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NOT NULL,
+        [HpiO] nvarchar(16) NOT NULL,
+        [Abn] nvarchar(11) NOT NULL,
+        [UpdatedBy] nvarchar(256) NOT NULL,
+        [UpdatedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_HospitalNationalNumbers] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table HospitalNationalNumbers';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PatientNationalDetails]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PatientNationalDetails] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [Ihi] nvarchar(16) NOT NULL,
+        [MedicareNumber] nvarchar(11) NOT NULL,
+        [MedicareValidTo] datetime2 NULL,
+        [DvaNumber] nvarchar(9) NOT NULL,
+        [DvaCard] nvarchar(10) NOT NULL,
+        [IndigenousStatus] nvarchar(1) NOT NULL,
+        [SexAtBirth] nvarchar(20) NOT NULL,
+        [GenderIdentity] nvarchar(20) NOT NULL,
+        [GenderIdentityText] nvarchar(100) NOT NULL,
+        [Pronouns] nvarchar(20) NOT NULL,
+        [PronounsText] nvarchar(100) NOT NULL,
+        [UpdatedBy] nvarchar(256) NOT NULL,
+        [UpdatedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_PatientNationalDetails] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PatientNationalDetails';
+END;
+GO
+
+EXEC #EnsureIndex N'DoctorNationalNumbers', N'IX_DoctorNationalNumbers_DoctorId', N'DoctorId', N'CREATE UNIQUE INDEX [IX_DoctorNationalNumbers_DoctorId] ON [dbo].[DoctorNationalNumbers] ([DoctorId]);', 1;
+EXEC #EnsureIndex N'DoctorNationalNumbers', N'IX_DoctorNationalNumbers_HpiI', N'HpiI', N'CREATE UNIQUE INDEX [IX_DoctorNationalNumbers_HpiI] ON [dbo].[DoctorNationalNumbers] ([HpiI]) WHERE ([HpiI]<>N'''');', 1, N'([HpiI]<>N'''')';
+EXEC #EnsureIndex N'HospitalNationalNumbers', N'IX_HospitalNationalNumbers_HospitalId', N'HospitalId', N'CREATE UNIQUE INDEX [IX_HospitalNationalNumbers_HospitalId] ON [dbo].[HospitalNationalNumbers] ([HospitalId]);', 1;
+EXEC #EnsureIndex N'PatientNationalDetails', N'IX_PatientNationalDetails_Ihi', N'Ihi', N'CREATE UNIQUE INDEX [IX_PatientNationalDetails_Ihi] ON [dbo].[PatientNationalDetails] ([Ihi]) WHERE ([Ihi]<>N'''');', 1, N'([Ihi]<>N'''')';
+EXEC #EnsureIndex N'PatientNationalDetails', N'IX_PatientNationalDetails_PatientId', N'PatientId', N'CREATE UNIQUE INDEX [IX_PatientNationalDetails_PatientId] ON [dbo].[PatientNationalDetails] ([PatientId]);', 1;
+GO
+EXEC #EnsureForeignKey N'DoctorNationalNumbers', N'FK_DoctorNationalNumbers_Doctors_DoctorId', N'DoctorId', N'Doctors', N'Id', N'FOREIGN KEY ([DoctorId]) REFERENCES [dbo].[Doctors] ([Id])';
+EXEC #EnsureForeignKey N'HospitalNationalNumbers', N'FK_HospitalNationalNumbers_Hospitals_HospitalId', N'HospitalId', N'Hospitals', N'Id', N'FOREIGN KEY ([HospitalId]) REFERENCES [dbo].[Hospitals] ([Id])';
+EXEC #EnsureForeignKey N'PatientNationalDetails', N'FK_PatientNationalDetails_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+GO
 /* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]

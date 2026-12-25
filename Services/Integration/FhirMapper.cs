@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using MedyxHMS.Models;
+using MedyxHMS.Services.Clinical;
 
 // Purpose: Turns records of MedyxHMS into FHIR R4 (4.0.1) resources. Only what is recorded is sent: nothing is guessed,
 // and a value without a known code is sent as text. See docs/integrations/FHIR_RESOURCE_MAPPING.md.
@@ -60,21 +61,45 @@ namespace MedyxHMS.Services.Integration
         private static JsonObject? CodeOf(string? system, string? code) => SystemUri(system) is { } uri && !string.IsNullOrWhiteSpace(code) ? Coding(uri, code.Trim()) : null;
 
         // ── People and places ──
-        public static FhirEntry Patient(Patient p) => new(New("Patient", p.Id,
-            ("identifier", Arr(Identifier("patient-number", p.PatientId))), ("active", p.IsActive),
+        private const string HiService = "http://ns.electronichealth.net.au/id/hi/", NumberTypes = "http://terminology.hl7.org/CodeSystem/v2-0203", NumberTypesAu = "http://terminology.hl7.org.au/CodeSystem/v2-0203";
+        public const string IhiSystem = HiService + "ihi/1.0", HpiISystem = HiService + "hpii/1.0", HpiOSystem = HiService + "hpio/1.0", AbnSystem = "http://hl7.org.au/id/abn",
+            MedicareSystem = "http://ns.electronichealth.net.au/id/medicare-number", DvaSystem = "http://ns.electronichealth.net.au/id/dva";
+
+        /// <summary>A national number with the type and address that AU Base prescribes.</summary>
+        private static JsonObject? National(string system, string? value, JsonObject type, string text, JsonObject? period = null) => string.IsNullOrEmpty(value) ? null
+            : Obj(("type", Concept(text, type)), ("system", system), ("value", value), ("period", period));
+
+        /// <summary>The official code, or only the person's own words. Nothing when it was not recorded.</summary>
+        private static JsonObject? National(IReadOnlyList<NationalCode> list, string key, string own = "") => AustralianCodes.Find(list, key) is not { } c ? null
+            : Concept(own.Length > 0 ? own : c.Text, c.System.Length > 0 ? Coding(c.System, c.Code, c.Display) : null);
+
+        private static JsonObject? About(string name, JsonObject? value, params JsonObject[] more) => value == null ? null
+            : Obj(("extension", Arr(new JsonNode?[] { Obj(("url", "value"), ("valueCodeableConcept", value)) }.Concat(more).ToArray())), ("url", "http://hl7.org/fhir/StructureDefinition/" + name));
+
+        private static JsonArray? Background(PatientNationalDetail? n) => n == null ? null : Arr(
+            AustralianCodes.Find(AustralianCodes.IndigenousStatus, n.IndigenousStatus) is { } s ? Obj(("url", "http://hl7.org.au/fhir/StructureDefinition/indigenous-status"), ("valueCoding", Coding(s.System, s.Code, s.Display))) : null,
+            About("individual-genderIdentity", National(AustralianCodes.GenderIdentity, n.GenderIdentity, n.GenderIdentityText)),
+            About("individual-pronouns", National(AustralianCodes.Pronouns, n.Pronouns, n.PronounsText)),
+            About("individual-recordedSexOrGender", National(AustralianCodes.SexAtBirth, n.SexAtBirth), Obj(("url", "type"), ("valueCodeableConcept", Concept("Sex assigned at birth", Coding(Loinc, "76689-9", "Sex assigned at birth"))))));
+
+        public static FhirEntry Patient(Patient p, PatientNationalDetail? n = null) => new(New("Patient", p.Id,
+            ("extension", Background(n)),
+            ("identifier", Arr(Identifier("patient-number", p.PatientId), National(IhiSystem, n?.Ihi, Coding(NumberTypes, "NI"), "IHI"),
+                National(MedicareSystem, n?.MedicareNumber, Coding(NumberTypes, "MC"), "Medicare Number", n?.MedicareValidTo is { } until ? Obj(("end", until.ToString("yyyy-MM"))) : null),
+                AustralianCodes.Find(AustralianCodes.DvaCards, n?.DvaCard) is { } card ? National(DvaSystem, n!.DvaNumber, Coding(card.System, card.Code, card.Display), card.Text) : null)), ("active", p.IsActive),
             ("name", Arr(Obj(("use", "official"), ("family", p.LastName), ("given", string.IsNullOrWhiteSpace(p.FirstName) ? null : Arr(p.FirstName)), ("text", $"{p.FirstName} {p.LastName}".Trim())))),
             ("telecom", Arr(string.IsNullOrWhiteSpace(p.Phone) ? null : Obj(("system", "phone"), ("value", p.Phone)), string.IsNullOrWhiteSpace(p.Email) ? null : Obj(("system", "email"), ("value", p.Email)))),
             ("gender", (p.Gender ?? "").ToLowerInvariant() switch { "male" => "male", "female" => "female", "other" => "other", _ => "unknown" }),
             ("birthDate", p.DateOfBirth.Year > 1850 ? Day(p.DateOfBirth) : null),
             ("address", Arr(Obj(("line", string.IsNullOrWhiteSpace(p.Address) ? null : Arr(p.Address)), ("city", p.City), ("state", p.State), ("postalCode", p.PostalCode), ("country", p.Country))))), p.CreatedDate);
 
-        public static FhirEntry Practitioner(Doctor d) => new(New("Practitioner", d.Id,
-            ("identifier", Arr(Identifier("licence-number", d.LicenseNumber))), ("active", d.IsActive),
+        public static FhirEntry Practitioner(Doctor d, DoctorNationalNumber? n = null) => new(New("Practitioner", d.Id,
+            ("identifier", Arr(Identifier("licence-number", d.LicenseNumber), National(HpiISystem, n?.HpiI, Coding(NumberTypes, "NPI"), "HPI-I"))), ("active", d.IsActive),
             ("name", Arr(Obj(("family", d.LastName), ("given", string.IsNullOrWhiteSpace(d.FirstName) ? null : Arr(d.FirstName)), ("text", d.Name)))),
             ("qualification", string.IsNullOrWhiteSpace(d.Specialization) ? null : Arr(Obj(("code", Concept(d.Specialization)))))), d.CreatedDate);
 
-        public static FhirEntry Organization(Hospital h) => new(New("Organization", h.Id,
-            ("identifier", Arr(Identifier("hospital-code", h.Code))), ("active", h.IsActive), ("name", h.Name),
+        public static FhirEntry Organization(Hospital h, HospitalNationalNumber? n = null) => new(New("Organization", h.Id,
+            ("identifier", Arr(Identifier("hospital-code", h.Code), National(HpiOSystem, n?.HpiO, Coding(NumberTypesAu, "NOI"), "HPI-O"), National(AbnSystem, n?.Abn, Coding(NumberTypes, "XX"), "ABN"))), ("active", h.IsActive), ("name", h.Name),
             ("telecom", Arr(string.IsNullOrWhiteSpace(h.Phone) ? null : Obj(("system", "phone"), ("value", h.Phone)))),
             ("address", Arr(Obj(("text", h.Address), ("city", h.City))))), h.CreatedDate);
 

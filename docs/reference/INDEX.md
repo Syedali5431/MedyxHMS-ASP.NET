@@ -55,7 +55,7 @@
 |---|---|
 | Architecture: [application](../architecture/APPLICATION_ARCHITECTURE.md), [database](../architecture/DATABASE_ARCHITECTURE.md), [assistant](../architecture/AI_ARCHITECTURE.md), [integration](../architecture/INTEGRATION_ARCHITECTURE.md), [security](../architecture/SECURITY_ARCHITECTURE.md), [deployment](../architecture/DEPLOYMENT_ARCHITECTURE.md) | How the program is built |
 | [Medicine reference](../clinical/MEDICATION_SAFETY_DESIGN.md), [alert rules](../clinical/CLINICAL_RULE_VALIDATION.md) | Clinical content and its approval |
-| [FHIR](../integrations/FHIR_ARCHITECTURE.md), [analysers](../integrations/LAB_ANALYSER_INTEGRATION.md), [image archive](../integrations/DICOM_PACS_INTEGRATION.md), [payments](../finance/PATIENT_PORTAL_PAYMENTS.md), [claim files](../finance/INSURANCE_INTEGRATION.md), [video](../telemedicine/TELEMEDICINE_GUIDE.md) | Links to other systems |
+| [FHIR](../integrations/FHIR_ARCHITECTURE.md), [Australian data fields](../integrations/AU_CORE_DATA.md), [analysers](../integrations/LAB_ANALYSER_INTEGRATION.md), [image archive](../integrations/DICOM_PACS_INTEGRATION.md), [payments](../finance/PATIENT_PORTAL_PAYMENTS.md), [claim files](../finance/INSURANCE_INTEGRATION.md), [video](../telemedicine/TELEMEDICINE_GUIDE.md) | Links to other systems |
 | [CHATBOT_ARCHITECTURE.md](../ai/CHATBOT_ARCHITECTURE.md) | Help assistant |
 | [Single sign-on](../security/SSO_ARCHITECTURE.md), [mobile app](../mobile/MOBILE_ARCHITECTURE.md) and its [interface](../mobile/MOBILE_API_GUIDE.md), [languages](../localization/LOCALIZATION_ARCHITECTURE.md) | New in 2.2 |
 | [LICENSING-DESIGN.md](../design/LICENSING-DESIGN.md) | Licence |

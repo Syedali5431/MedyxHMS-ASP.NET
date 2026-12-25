@@ -68,7 +68,7 @@
 | MD50 | Medicine reference: import with licence, approval by a second person, link to own medicines | REQUIRES CLINICAL VALIDATION | REQUIRES CLINICAL VALIDATION | No medical content is supplied: a licensed source and approval are needed |
 | MD51 | Versions, tests, approval and way back for alert rules | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
 | MD52 | Verification and history of allergies | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
-| MD53 | FHIR R4 interface for reading | IMPLEMENTED, NOT FULLY TESTED: checked with the data model only | IMPLEMENTED, NOT FULLY TESTED | R4 checked with the Firely validator, no error; no AU Core claim, no real partner |
+| MD53 | FHIR R4 interface for reading | IMPLEMENTED, NOT FULLY TESTED: checked with the data model only | IMPLEMENTED, NOT FULLY TESTED | R4 checked with the Firely validator, no error. Australian identifiers and background details are recorded and sent; no AU Core claim before the HL7 validator was run, no real partner |
 | MD54 | Analysers over HL7 v2 and ASTM | BLOCKED BY EXTERNAL DEPENDENCY | BLOCKED BY EXTERNAL DEPENDENCY | Works with simulated analysers; no real device was available |
 | MD55 | Image archive over DICOMweb | BLOCKED BY EXTERNAL DEPENDENCY | BLOCKED BY EXTERNAL DEPENDENCY | Works with a simulated archive; no real one was available |
 | MD56 | Online payments with proof, refunds and statement comparison | BLOCKED BY EXTERNAL DEPENDENCY | BLOCKED BY EXTERNAL DEPENDENCY | Works with a simulated provider; needs the merchant account of the hospital |

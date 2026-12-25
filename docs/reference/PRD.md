@@ -80,7 +80,7 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 
 ## 6. Database architecture
 
-- 183 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
+- 186 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
 - There are no EF Core migrations; version 1.0 said so wrongly.
 - Records that belong to a hospital carry its number. A filter in `ApplicationDbContext` limits every query to the hospital of the person. Patients are shared by the group.
 - Signed notes and clinical forms are not overwritten; a change makes a new version. Order, claim, bed and sample histories are separate tables.
@@ -178,7 +178,7 @@ State: **I** implemented, **P** partly (see section 29), **E** implemented, but 
 | MD50 | Medicine reference: import of a licensed edition, check by a second person, links to the medicines of the hospital, interaction and class alerts from it | I; content C and E |
 | MD51 | Alert rules with versions, tests, approving authority, effective and review dates, and a way back | I |
 | MD52 | Allergies with verification and history | I |
-| MD53 | FHIR R4 interface for other programs: reading only, own access per program, hospital boundary, confidential charts closed | I; not checked with a real partner |
+| MD53 | FHIR R4 interface for other programs: reading only, own access per program, hospital boundary, confidential charts closed. Australian identifiers (IHI, Medicare, DVA, HPI-I, HPI-O), Indigenous status, sex at birth, gender identity and pronouns, sent with a separate right only | I; not checked with a real partner |
 | MD54 | Analysers over HL7 v2 and ASTM: codes, units, duplicates, repeats, messages that need attention. Results are never released by themselves | I; E |
 | MD55 | Image archive over DICOMweb: lookup, series, preview, connection test, viewer | I; E |
 | MD56 | Online payments at the desk and in the portal: proof by the provider, booked once, refunds on record, comparison with the statement | I; E |
@@ -340,7 +340,7 @@ Everything marked **I** in section 11, with guides and pictures in [user-guides]
 2. No interaction, dose or allergy database is supplied. Without a licensed and approved reference allergies are compared by name only.
 3. Outside services (mail, SMS, payment, insurers, image archive, analysers) were tested with simulated partners only.
 4. No test with many people over a real network, no outside security test, no certification as a medical device or under a health record standard.
-5. The FHIR resources are valid R4 by the Firely validator. Conformance with AU Core is not claimed ([report](../integrations/FHIR_CONFORMANCE_REPORT.md)).
+5. The FHIR resources are valid R4 by the Firely validator. The Australian data fields exist, but the HL7 validator with AU Core was not run: conformance is not claimed ([report](../integrations/FHIR_CONFORMANCE_REPORT.md)).
 6. Backups are not encrypted by the program and stay on the chosen disk. Copying them elsewhere is the task of the hospital.
 7. Website content written by administrators is cleaned of scripts, but can still change how pages look. Give that right only to trusted people.
 8. Passwords of mail, SMS and payment providers and two-step keys are encrypted with the keys in `App_Data/keys`. If that folder is lost, they must be entered or set up again.

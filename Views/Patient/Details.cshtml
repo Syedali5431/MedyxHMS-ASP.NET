@@ -33,6 +33,12 @@
                             <i class="fas fa-shield-alt"></i> Insurance
                         </a>
                     }
+                    @if (await Nav.CanAccessAsync("/NationalData/Patient"))
+                    {
+                        <a href="@Url.Action("Patient", "NationalData", new { id = Model.Patient.Id })" class="btn btn-outline-info ml-2">
+                            <i class="fas fa-id-card"></i> Australian details
+                        </a>
+                    }
                     @if (await Nav.CanAccessAsync($"/PatientRecords/Index/{Model.Patient.Id}"))
                     {
                         @if (await Nav.CanAccessAsync("/ClinicalChart/Chart"))
@@ -158,6 +164,8 @@
             </div>
         </div>
     </div>
+
+    @if (ViewBag.National is MedyxHMS.Models.PatientNationalDetail national) { <partial name="_NationalDetails" model="national" /> }
 
     <!-- Medical Information -->
     <div class="row mb-4">

@@ -64,6 +64,7 @@ namespace MedyxHMS.Controllers.Integration
                     var scope = (HospitalContext)_hospital;
                     scope.FilterEnabled = true;
                     scope.ActiveHospitalId = _client.HospitalId;
+                    _fhir.National = _client.Allows(FhirClient.National);
                 }
                 var done = await next();
                 if (done.Exception == null || done.ExceptionHandled) return;
@@ -111,7 +112,7 @@ namespace MedyxHMS.Controllers.Integration
                 return StatusCode(401, new { error = "invalid_client" });
             }
             await _audit.LogActivityAsync(null, "FHIR_TOKEN", "FhirClient", access.Client.Id.ToString(), null, access.Client.Name);
-            return Ok(new { access_token = access.Token, token_type = "Bearer", expires_in = (int)FhirAccess.TokenLife.TotalSeconds, scope = string.Join(' ', access.Client.Resources.Split(' ').Select(r => $"system/{r}.read")) });
+            return Ok(new { access_token = access.Token, token_type = "Bearer", expires_in = (int)FhirAccess.TokenLife.TotalSeconds, scope = string.Join(' ', access.Client.Resources.Split(' ').Where(FhirService.Supported.ContainsKey).Select(r => $"system/{r}.read")) });
         }
 
         // ── Capabilities ─────────────────────────────────────────

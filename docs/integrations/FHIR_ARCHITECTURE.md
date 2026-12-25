@@ -5,7 +5,7 @@
 | Question | Decision | Reason |
 |---|---|---|
 | Version | R4 (4.0.1) | [AU Core](https://hl7.org.au/fhir/core/) 2.0.0, the published Australian guide, uses R4 |
-| Guide | Oriented on AU Core, **not** claimed as conformant | Conformance needs Australian identifiers (IHI, HPI-I, HPI-O) and code sets this program does not record. The capability statement names no profile |
+| Guide | Oriented on AU Core, **not** claimed as conformant | The Australian identifiers and background details are recorded ([list](AU_CORE_DATA.md)); the HL7 validator has not been run, and code sets such as SNOMED CT-AU are missing. The capability statement names no profile |
 | Direction | Read-only | A clinical entry needs a responsible person. Writing by another program would pass the checks of the chart |
 | Sign-in | OAuth 2.0 client credentials, for programs | No person signs in through the interface. SMART App Launch (sign-in of people from other apps) is not implemented |
 | Library | None in the program | The resources are small. The official .NET model (Hl7.Fhir.R4, BSD-3-Clause) is used in the tests to check them strictly |
@@ -26,7 +26,7 @@ The interface reads the existing tables. There is no second copy of the data.
 1. HTTPS only, except on the same computer.
 2. Each program has a client id and a 256-bit random secret. The database holds the SHA-256 value only. The secret is shown once.
 3. A token lasts 15 minutes. The client is looked up on every request, so switching it off works at once.
-4. A client reads one hospital and only the resource types it was given. It ends on a date, two years ahead at most.
+4. A client reads one hospital and only the resource types it was given. National numbers and background details need a right of their own. It ends on a date, two years ahead at most.
 5. A patient is visible if they have a visit, order, result or bill at that hospital. A **confidential chart is never given out**.
 6. "Not found" and "not allowed to see" give the same answer.
 7. Clinical data is searched for one patient at a time. An unknown search parameter is refused, because ignoring it would give a wider answer.

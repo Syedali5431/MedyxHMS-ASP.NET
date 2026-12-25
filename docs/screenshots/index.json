@@ -39,6 +39,11 @@
   "page": "/Patient/Details/{id}",
   "role": "doctor"
  },
+ "australian-details": {
+  "caption": "Australian details of a patient",
+  "page": "/NationalData/Patient/{id}",
+  "role": "admin"
+ },
  "birth-records": {
   "caption": "Birth records",
   "page": "/BirthDeath",

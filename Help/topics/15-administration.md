@@ -96,3 +96,10 @@ The translations were made by a computer. Let somebody who speaks the language r
 3. Tick the confirmation, add a note if needed and press **Approve**.
 
 From then on the words are shown on all pages in this language. When one word changes in a new version, all clinical words return to English until they are approved again. A doctor or an administrator can press **Withdraw the approval** at any time.
+
+## How do I enter the HPI-I of a doctor or the HPI-O and ABN of a hospital?
+> url: /NationalData | keywords: hpi-i, hpi-o, abn, provider identifier, national numbers, healthcare identifiers
+1. An administrator opens **Setup / Settings > National Numbers**.
+2. Enter the number beside the doctor or hospital and click **Save** in that row.
+
+Other programs receive these numbers through FHIR only when **Also Australian details** was ticked for their access.

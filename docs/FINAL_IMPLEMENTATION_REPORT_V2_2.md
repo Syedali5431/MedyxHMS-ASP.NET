@@ -111,7 +111,7 @@ None at the end. On the way, tests failed because of V11, V12, V14, V15 to V17, 
 |---|---|
 | Real analysers, archive, payment providers, insurers, mail, SMS, identity provider | Devices, accounts, agreements |
 | iOS app | Mac, Apple account |
-| Conformance with AU Core | Validator and package of HL7, missing data fields |
+| Conformance with AU Core | Validator and package of HL7, code mapping. The data fields were added on 25 December 2026 |
 | Medicine interactions and doses with real content | Licensed data |
 | Clinical content, translations | Qualified people |
 | Firefox, Safari, real phones, scanners, receipt printers, screen readers | Devices, time |

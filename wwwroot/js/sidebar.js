@@ -8,6 +8,7 @@
     const sidebar = document.getElementById('staff-sidebar');
     const toggleBtn = document.getElementById('sidebar-master-toggle');
     const overlay = document.getElementById('sidebar-overlay');
+    const openBtn = document.getElementById('sidebar-open'); // in the top bar, narrow screens only
 
     if (!sidebar || !toggleBtn) return;
 
@@ -40,13 +41,21 @@
     }
 
     // ── Mobile drawer ──
+    // The open drawer shows the names of the pages; closed it is hidden for keyboard and screen readers too (site.css).
     function openMobile() {
+        applyCollapsed(false);
         sidebar.classList.add('mobile-open');
+        if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+        const first = sidebar.querySelector('.staff-sidebar-link');
+        // The links fade in, so they can take the focus only a moment later.
+        if (first) setTimeout(function () { if (sidebar.classList.contains('mobile-open')) first.focus(); }, 60);
         if (overlay) overlay.classList.add('show');
         document.body.style.overflow = 'hidden';
     }
     function closeMobile() {
         sidebar.classList.remove('mobile-open');
+        if (openBtn) { openBtn.setAttribute('aria-expanded', 'false'); openBtn.focus(); }
+        applyCollapsed(true);
         if (overlay) overlay.classList.remove('show');
         document.body.style.overflow = '';
     }
@@ -65,6 +74,10 @@
         applyCollapsed(collapsed);
         updateToggleIcon(collapsed);
         setCollapsed(collapsed);
+    });
+
+    if (openBtn) openBtn.addEventListener('click', function () {
+        if (sidebar.classList.contains('mobile-open')) closeMobile(); else openMobile();
     });
 
     // ── Overlay click → close mobile ──

@@ -49,6 +49,7 @@ namespace MedyxHMS.Services.Filters
             switch (controller, action)
             {
                 case ("Patient", "Details" or "Edit"):
+                case ("NationalData", "Patient"):
                 case ("PatientRecords", "Index" or "Upload"):
                     return Argument("id");
                 case ("PatientRecords", _) when Argument("documentId") is int document:

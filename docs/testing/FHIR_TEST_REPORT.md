@@ -5,7 +5,9 @@ Run on 24 December 2026 against a test copy of the database, with synthetic pati
 | Suite | Result |
 |---|---|
 | `FhirTests` (xUnit) | 26 passed, 0 failed |
-| `tests/browser/fhir.js` (over HTTP) | 24 passed, 0 failed |
+| `tests/browser/fhir.js` (over HTTP) | 24 passed, 0 failed; repeated on 25 December 2026 |
+| `AustralianDataTests` (xUnit), 25 December 2026 | 29 passed, 0 failed |
+| `tests/browser/australian-data.js`, 25 December 2026 | 20 passed, 0 failed |
 
 | Required test | What is checked |
 |---|---|

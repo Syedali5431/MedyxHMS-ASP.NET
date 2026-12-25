@@ -22,6 +22,8 @@
 
 The checks run with the unit tests (`FhirTests`), so a later change that breaks a resource is noticed.
 
+The Australian fields were checked in the tests against the types, addresses and codes of AU Base 6.0.0. The extensions are defined outside R4, so the R4 definitions cannot check them.
+
 **Not used:** the Java validator of HL7 with the AU Core package. It is a separate download and gives the final answer about AU Core.
 
 ## Fault found and fixed
@@ -32,10 +34,9 @@ A dose without a number was sent as a quantity without a value. It is now sent a
 
 | Item | State |
 |---|---|
-| IHI, Medicare and DVA numbers as identifiers | Not in the program as separate, checked fields |
-| Provider numbers (HPI-I, HPI-O) | Missing |
+| IHI, Medicare and DVA numbers; HPI-I, HPI-O, ABN | Recorded, checked and sent since 25 December 2026 ([details](AU_CORE_DATA.md)) |
 | SNOMED CT-AU, AMT and LOINC codes | Codes of the hospital only; needs mapping and licences |
-| Indigenous status, sex and gender by the Australian definition | Missing |
+| Indigenous status, sex at birth, gender identity, pronouns | Recorded and sent since 25 December 2026 |
 | SMART App Launch | Missing; access is by client key |
 
 ## Acceptance with a partner

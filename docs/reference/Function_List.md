@@ -488,6 +488,18 @@ The language list at the top of every page. Also works before the sign-in.
 |---|---|---|---|
 | `Choose` | POST | – | Saves: choose |
 
+### NationalDataController
+
+**File:** `Controllers/Clinical/NationalDataController.cs` · **Roles:** SuperAdmin, Admin, Receptionist
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | SuperAdmin, Admin | Main page of this area |
+| `Doctor` | POST | SuperAdmin, Admin | Saves: doctor |
+| `Hospital` | POST | SuperAdmin, Admin | Saves: hospital |
+| `Patient` | GET | – | Shows: patient |
+| `Patient` | POST | – | Saves: patient |
+
 ### EmergencyController
 
 **File:** `Controllers/Clinical/WardControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Staff
@@ -1588,6 +1600,9 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `AssistantBrain` | – | `Services/Assistant/AssistantBrain.cs` | Decides what the assistant answers. |
 | `AssistantModel` | IAssistantModel | `Services/Assistant/AssistantModel.cs` | Talks to the language model. |
 | `HelpIndex` | – | `Services/Assistant/HelpIndex.cs` | The assistant's knowledge. |
+| `AustralianNumbers` | – | `Services/Clinical/AustralianData.cs` | The form of the numbers. |
+| `AustralianCodes` | – | `Services/Clinical/AustralianData.cs` | Australian healthcare identifiers and background details: the rules of the numbers, the official codes, saving. |
+| `NationalDataService` | – | `Services/Clinical/AustralianData.cs` | Australian healthcare identifiers and background details: the rules of the numbers, the official codes, saving. |
 | `PatientChart` | – | `Services/Clinical/ChartService.cs` | The longitudinal chart of a patient: safety information, history, observations, versioned notes and forms, consent, and confidential charts with emergency ("break-glass") access. |
 | `ChartService` | – | `Services/Clinical/ChartService.cs` | The longitudinal chart of a patient: safety information, history, observations, versioned notes and forms, consent, and confidential charts with emergency ("break-glass") access. |
 | `ClinicalRoles` | – | `Services/Clinical/ClinicalCommon.cs` | Shared building blocks of the clinical services: the acting user, role lists, number generation, settings, care-team notifications and errors that are safe to show to the user. |
@@ -1779,6 +1794,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 92 |
-| Actions | 866 |
-| Service classes | 192 |
+| Controllers | 93 |
+| Actions | 871 |
+| Service classes | 195 |

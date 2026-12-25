@@ -10,6 +10,7 @@ namespace MedyxHMS.Services.Clinical
             services.AddScoped<RuleGovernanceService>();
             services.AddScoped<MedicineReferenceService>();
             services.AddScoped<Integration.FhirService>();
+            services.AddScoped<NationalDataService>();
             services.AddScoped<Integration.FhirAccess>();
             services.AddScoped<Integration.LabDeviceService>();
             services.AddScoped<Integration.PacsService>();

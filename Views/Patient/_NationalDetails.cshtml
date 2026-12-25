@@ -1,0 +1,21 @@
+@model MedyxHMS.Models.PatientNationalDetail
+@using MedyxHMS.Services.Clinical
+@{
+    string Number(string n) => n.Length == 0 ? "Not recorded" : AustralianNumbers.Masked(n);
+    var background = new[]
+    {
+        ("Indigenous status", AustralianCodes.Show(AustralianCodes.IndigenousStatus, Model.IndigenousStatus)),
+        ("Sex at birth", AustralianCodes.Show(AustralianCodes.SexAtBirth, Model.SexAtBirth)),
+        ("Gender identity", AustralianCodes.Show(AustralianCodes.GenderIdentity, Model.GenderIdentity, Model.GenderIdentityText)),
+        ("Pronouns", AustralianCodes.Show(AustralianCodes.Pronouns, Model.Pronouns, Model.PronounsText)),
+        ("IHI", Number(Model.Ihi)), ("Medicare", Number(Model.MedicareNumber)), ("DVA", Number(Model.DvaNumber))
+    };
+}
+<div class="card shadow mb-4" id="national">
+    <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Australian Details</h6></div>
+    <div class="card-body"><div class="row g-3">
+        @foreach (var (name, value) in background) { <div class="col-6 col-md-4 col-lg-3"><strong>@name:</strong><br />@value</div> }
+    </div>
+    @if (Model.MedicareValidTo is { } until && until.AddMonths(1) <= DateTime.Today) { <p class="text-danger mt-3 mb-0">The Medicare card ran out in @until.ToString("MMMM yyyy").</p> }
+    </div>
+</div>

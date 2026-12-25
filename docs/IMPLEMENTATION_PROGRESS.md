@@ -119,6 +119,15 @@ Branch `feature/v2.1-remaining-features`. Updated after each stage.
 - **Tests:** rule tests 553, browser checks 955, phone 23 ([report](COMPLETE_TEST_REPORT.md)).
 - **Database:** no change of the structure.
 
+## Stage 4, second part: Australian data fields (25 December 2026)
+
+- **Done:** IHI, Medicare and DVA number, Indigenous status, sex at birth, gender identity and pronouns of patients; HPI-I of doctors; HPI-O and ABN of hospitals. Numbers are checked by their check digits. FHIR sends them to programs with a separate right only ([details](integrations/AU_CORE_DATA.md)).
+- **Files:** `Models/NationalDetails.cs`, `Services/Clinical/AustralianData.cs`, `NationalDataController`, `Views/NationalData`, `FhirMapper`, `FhirService`, database scripts.
+- **Tests:** rule tests 582 (29 new); browser: new pages 20, patient journey 55, FHIR 24, permissions 4, menu 12, staff 14, portal 26, keyboard 6; half of the pages of nurse and receptionist with axe-core; the new pages with axe-core without a fault; both database scripts validated. **Not repeated:** the other browser suites, the run through every page, speed and phone. The page and role matrices do not list the new pages yet.
+- **Found and repaired:** V34 (an old fault): staff could not open the menu on a phone or narrow window.
+- **Database:** three new tables (186 in all, 233 foreign keys); nothing existing is changed.
+- **Open:** run of the HL7 validator with AU Core, code mapping, SMART App Launch, a real partner.
+
 ## Next
 
 Clinical approval, real partners, outside security test, acceptance by users. These are decisions and tasks of the hospital.
