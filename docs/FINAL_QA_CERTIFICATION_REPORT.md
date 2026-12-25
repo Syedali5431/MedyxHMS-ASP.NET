@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | Application version | MedyxHMS 2.2 with the repairs V42 to V65 |
 | 2 | Test environment | One computer, SQL Server Express, .NET 8, Chrome and Edge, an emulated Android phone: [QA_ENVIRONMENT.md](testing/QA_ENVIRONMENT.md) |
-| 3 | Source commit | Branch `qa/complete-check`, commit `@@COMMIT@@`. State before the check: `650827e`, [QA_BASELINE.md](testing/QA_BASELINE.md) |
+| 3 | Source commit | Branch `qa/complete-check`, commit `928de76`. State before the check: `650827e`, [QA_BASELINE.md](testing/QA_BASELINE.md) |
 | 4 | Modules | 37 in the requirements document, 92 parts in the program: [COMPLETE_MODULE_TEST_MATRIX.md](testing/COMPLETE_MODULE_TEST_MATRIX.md) |
 | 5 | Pages | 871 addresses: 454 that open or download something, 417 that save: [COMPLETE_PAGE_INVENTORY.md](testing/COMPLETE_PAGE_INVENTORY.md) |
 | 6 | Controls | 4,015 buttons, 12,080 links, 3,076 forms and 7,974 fields on the opened pages, counted again for every role: [BUTTON_TEST_MATRIX.md](testing/BUTTON_TEST_MATRIX.md), [FORM_TEST_MATRIX.md](testing/FORM_TEST_MATRIX.md) |
