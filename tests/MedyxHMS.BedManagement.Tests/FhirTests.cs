@@ -16,6 +16,8 @@ using MedicationAdministration = MedyxHMS.Models.MedicationAdministration;
 // All people are synthetic.
 namespace MedyxHMS.BedManagement.Tests
 {
+    // Both groups unpack the HL7 definitions into the same temporary folder, so they must not run at the same time.
+    [Collection("HL7 definitions")]
     public class FhirTests
     {
         private static readonly JsonSerializerOptions Strict = new JsonSerializerOptions().ForFhir(ModelInfo.ModelInspector);
