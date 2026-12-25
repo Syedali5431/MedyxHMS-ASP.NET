@@ -80,7 +80,7 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 
 ## 6. Database architecture
 
-- 186 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
+- 188 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
 - There are no EF Core migrations; version 1.0 said so wrongly.
 - Records that belong to a hospital carry its number. A filter in `ApplicationDbContext` limits every query to the hospital of the person. Patients are shared by the group.
 - Signed notes and clinical forms are not overwritten; a change makes a new version. Order, claim, bed and sample histories are separate tables.
@@ -195,6 +195,7 @@ State: **I** implemented, **P** partly (see section 29), **E** implemented, but 
 | MD66 | Patients see laboratory and imaging results only after signature | I |
 | MD67 | Interface in Spanish, French and Arabic; clinical words only after approval by a doctor | P: main pages; translations not reviewed (C) |
 | MD68 | Staff see their own leave, attendance and salary only; reports with salaries, sign-ins, diagnoses or results only for the roles that need them | I |
+| MD69 | A doctor or nurse allows another app to read one patient for an hour (SMART App Launch); read only, no confidential charts | I; not checked with a real app |
 
 ## 12. Nonfunctional requirements
 
@@ -292,7 +293,7 @@ Remaining points: section 30.
 | Image archive (PACS) | DICOMweb: lookup, series, preview; the viewer of the hospital opens the images. Tested with a simulated archive ([DICOM_PACS_INTEGRATION.md](../integrations/DICOM_PACS_INTEGRATION.md)) |
 | Video | Own video room for two sides, or the link of another service ([TELEMEDICINE_GUIDE.md](../telemedicine/TELEMEDICINE_GUIDE.md)) |
 | Insurers | Claim files and answers as CSV or XML; no direct line ([INSURANCE_INTEGRATION.md](../finance/INSURANCE_INTEGRATION.md)) |
-| HL7 FHIR | R4, reading only ([FHIR_API_GUIDE.md](../integrations/FHIR_API_GUIDE.md)) |
+| HL7 FHIR | R4, reading only ([FHIR_API_GUIDE.md](../integrations/FHIR_API_GUIDE.md)); apps of doctors and nurses with SMART App Launch ([SMART_APP_SIGN_IN.md](../integrations/SMART_APP_SIGN_IN.md)) |
 | Receipt printers | Browser, network printer port 9100, shared Windows printers |
 
 ## 22. Reporting
@@ -341,7 +342,7 @@ Everything marked **I** in section 11, with guides and pictures in [user-guides]
 2. No interaction, dose or allergy database is supplied. Without a licensed and approved reference allergies are compared by name only.
 3. Outside services (mail, SMS, payment, insurers, image archive, analysers) were tested with simulated partners only.
 4. No test with many people over a real network, no outside security test, no certification as a medical device or under a health record standard.
-5. The FHIR resources are valid R4 by the Firely validator. The HL7 validator found no errors against AU Core 2.0.0 in a sample with invented patients, when the program has the rights for Australian details and SNOMED CT codes. Conformance of the whole interface is not claimed: sign-in for apps (SMART), coded laboratory tests, medicines and procedures are missing ([report](../integrations/FHIR_CONFORMANCE_REPORT.md)).
+5. The FHIR resources are valid R4 by the Firely validator. The HL7 validator found no errors against AU Core 2.0.0 in a sample with invented patients, when the program has the rights for Australian details and SNOMED CT codes. Conformance of the whole interface is not claimed: coded laboratory tests, medicines and procedures and parts of the sign-in for apps are missing ([SMART_APP_SIGN_IN.md](../integrations/SMART_APP_SIGN_IN.md)) ([report](../integrations/FHIR_CONFORMANCE_REPORT.md)).
 6. Backups are not encrypted by the program and stay on the chosen disk. Copying them elsewhere is the task of the hospital.
 7. Website content written by administrators is cleaned of scripts, but can still change how pages look. Give that right only to trusted people.
 8. Passwords of mail, SMS and payment providers and two-step keys are encrypted with the keys in `App_Data/keys`. If that folder is lost, they must be entered or set up again.
@@ -360,7 +361,7 @@ Proposals, not promises, in this order:
 2. Licensed medicine data.
 3. Tests with the real partners: one payment provider, one analyser, the image archive, one insurer.
 4. Outside security test, test with many people, check with screen readers.
-5. A first FHIR partner; the rest of AU Core (SMART sign-in, coded tests, medicines and procedures) where the hospital needs it.
+5. A first FHIR partner; the rest of AU Core (coded tests, medicines and procedures), and a first SMART app where the hospital needs it.
 6. Single sign-on with the provider of the hospital.
 7. Review of the translations.
 8. Mobile app on real phones, for iOS, with push messages.

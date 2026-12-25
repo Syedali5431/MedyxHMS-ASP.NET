@@ -52,7 +52,7 @@ public class PageInventoryTests
         "Account.AccessDenied", "Account.ForceChangePassword", "Account.Login", "Account.Logout", "Account.Register", "Account.ValidateCredentials",
         "Account.SsoConnect", "Account.SsoConnectWithPassword", "Account.SsoDone", "Account.SsoFailed", "Account.SsoRequest", "Account.SsoSignedOut",
         "Account.SsoSignOutThere", "Account.SsoStart", "Language.Choose", "Mobile.Refresh", "Mobile.SignIn", "Account.VerifyMFA", "App.Config", "App.Index", "Billing.GatewayCallback", "Billing.GatewayReturn", "Chatbot.AskJson", "Chatbot.Index",
-        "Chatbot.State", "Fhir.Change", "Fhir.Metadata", "Fhir.Read", "Fhir.Search", "Fhir.Token", "Home.Error", "Home.HttpStatus",
+        "Chatbot.State", "Fhir.Change", "Fhir.Metadata", "Fhir.Read", "Fhir.Search", "Fhir.SmartConfiguration", "Fhir.Token", "Home.Error", "Home.HttpStatus",
         "Home.Index", "Home.Privacy", "Home.Terms", "PatientPortal/Account.AccessDenied", "PatientPortal/Account.ConfirmEmail", "PatientPortal/Account.ForgotPassword",
         "PatientPortal/Account.Login", "PatientPortal/Account.Register", "PatientPortal/Account.ResetPassword", "Site.BookAppointment",
         "Site.BookingConfirmation", "Site.Careers", "Site.ContactUs", "Site.Doctors", "Site.GetAvailableSlots", "Site.Index", "Site.Location",

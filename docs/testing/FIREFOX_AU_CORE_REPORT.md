@@ -54,7 +54,7 @@ Five types have no profile in AU Core 2.0.0 and were checked against FHIR R4 onl
 - A gender in the person's own words has no code. It is sent as it was said.
 - No readable summary (narrative) in the resources. This is a recommendation.
 
-**What this does not mean:** the *content of the tested sample* meets the profiles. It is no certificate, and the *interface as a whole* is not claimed to conform: the sign-in for apps (SMART), some searches and the codes above are missing. No partner system was connected.
+**What this does not mean:** the *content of the tested sample* meets the profiles. It is no certificate, and the *interface as a whole* is not claimed to conform: some searches and the codes above are missing. The sign-in for apps came later the same day ([SMART_APP_SIGN_IN.md](../integrations/SMART_APP_SIGN_IN.md)). No partner system was connected.
 
 ## Only names of codes left the computer
 

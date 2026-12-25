@@ -22,6 +22,14 @@ From then on the allergy is shown in the banner, and orders for that medicine ra
 
 Only doctors can add a diagnosis.
 
+## How do I open another app for a patient?
+> url: /ConnectedApps | keywords: connected apps, app, external app, allow app, open app, end access, third party app
+1. As a doctor or nurse, open the patient's chart and click **Connected apps**.
+2. Click the name of the app. It opens in a new tab and asks for permission.
+3. Check the patient and the list of data, then click **Allow** or **Refuse**.
+
+The app can read this one patient for an hour at most and cannot change anything. **End access** on the same page stops it at once. Confidential charts are never given to an app. If no app is listed, an administrator has to add it under **Connections**.
+
 ## How do I write a clinical note?
 > url: /ClinicalChart/Chart | open: /ClinicalChart | keywords: progress note, soap, doctor note, sign note, addendum, documentation, ward round, progress note
 1. Open the patient's chart and choose the **Notes and forms** tab.

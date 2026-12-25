@@ -36,12 +36,15 @@ namespace MedyxHMS.Controllers.Integration
         public async Task<IActionResult> Fhir()
         {
             ViewBag.Hospitals = _hospital.AccessibleHospitals;
+            ViewBag.Apps = await Db.FhirApps.AsNoTracking().ToDictionaryAsync(a => a.FhirClientId);
             return View(await Clients().AsNoTracking().OrderByDescending(c => c.IsActive).ThenBy(c => c.Name).ToListAsync());
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddFhirClient(string? name, string? purpose, int hospitalId, DateTime? expiresAt, string[]? resources)
+        public async Task<IActionResult> AddFhirClient(string? name, string? purpose, int hospitalId, DateTime? expiresAt, string[]? resources, string? kind, string? redirectUris, string? launchUrl)
         {
+            var app = kind is "server" or "browser" ? SmartAccess.Register(kind == "browser", redirectUris, launchUrl) : null;
+            if (app == null && !string.IsNullOrEmpty(kind) && kind != "program") throw new ClinicalException("Choose who signs in.");
             if (_hospital.AccessibleHospitals.All(h => h.Id != hospitalId)) throw new ClinicalException("Choose a hospital you work in.");
             var allowed = FhirService.Supported.Keys.Where(k => resources?.Contains(k) == true).ToList();
             if (allowed.Count == 0) throw new ClinicalException("Choose at least one kind of data.");
@@ -55,10 +58,12 @@ namespace MedyxHMS.Controllers.Integration
                 Resources = string.Join(' ', allowed), ClientId = id, SecretHash = FhirAccess.Hash(secret), CreatedBy = _store.User.Name
             };
             Db.FhirClients.Add(client);
+            if (app != null) { app.FhirClient = client; Db.FhirApps.Add(app); }
             await Db.SaveChangesAsync();
-            await _store.AuditAsync("CREATE", "FhirClient", client.Id, $"{client.Name}, hospital {hospitalId}, {client.Resources}, until {client.ExpiresAt:yyyy-MM-dd}");
+            await _store.AuditAsync("CREATE", "FhirClient", client.Id, $"{client.Name}, hospital {hospitalId}, {client.Resources}, until {client.ExpiresAt:yyyy-MM-dd}{(app == null ? "" : $", people sign in, returns to {app.RedirectUris.Replace("\n", " ")}")}");
             // Shown on this answer only: not in a cookie, not in the database, not in the log.
-            ViewBag.Secret = secret;
+            ViewBag.Secret = app is { IsPublic: true } ? null : secret;
+            ViewBag.App = app;
             return View("FhirSecret", client);
         }
 

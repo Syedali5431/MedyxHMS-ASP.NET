@@ -57,6 +57,9 @@ namespace MedyxHMS.Services.Integration
         /// <summary>Set for clients with the right "Snomed": vital signs carry the SNOMED CT codes of AU Core beside the LOINC codes.</summary>
         public bool Snomed { get; set; }
 
+        /// <summary>Set when a person allowed an app to read one patient: nobody else can be found or read.</summary>
+        public int? OnlyPatientId { get; set; }
+
         private async Task<List<FhirEntry>> PeopleAsync(List<Patient> found)
         {
             var ids = found.Select(p => p.Id).ToList();
@@ -90,10 +93,20 @@ namespace MedyxHMS.Services.Integration
         }
 
         // ── Access ───────────────────────────────────────────────
-        private IQueryable<Patient> Visible() => _db.Patients.AsNoTracking().Where(p =>
-            !_db.PatientRestrictions.Any(r => r.PatientId == p.Id && r.IsActive)
+        private IQueryable<Patient> Visible() => _db.Patients.AsNoTracking().Where(p => (OnlyPatientId == null || p.Id == OnlyPatientId)
+            && !_db.PatientRestrictions.Any(r => r.PatientId == p.Id && r.IsActive)
             && (_db.Appointments.Any(a => a.PatientId == p.Id) || _db.OPDVisits.Any(a => a.PatientId == p.Id) || _db.IPDAdmissions.Any(a => a.PatientId == p.Id) || _db.EmergencyVisits.Any(a => a.PatientId == p.Id)
                 || _db.LabResults.Any(a => a.PatientId == p.Id) || _db.RadiologyResults.Any(a => a.PatientId == p.Id) || _db.Bills.Any(a => a.PatientId == p.Id) || _db.ClinicalOrders.Any(a => a.PatientId == p.Id)));
+
+        /// <summary>A patient that may be given to an app, or null.</summary>
+        public Task<Patient?> VisiblePatientAsync(int id) => Visible().FirstOrDefaultAsync(p => p.Id == id);
+
+        /// <summary>For the page on which a person chooses the patient: name or number, at most 15.</summary>
+        public async Task<List<Patient>> FindPatientsAsync(string? text)
+        {
+            text = text?.Trim() ?? "";
+            return text.Length is < 2 or > 100 ? new() : await Visible().Where(p => p.PatientId == text || (p.FirstName + " " + p.LastName).Contains(text)).OrderBy(p => p.LastName).ThenBy(p => p.FirstName).ThenBy(p => p.Id).Take(15).ToListAsync();
+        }
 
         // ── Read ─────────────────────────────────────────────────
         public async Task<(JsonObject Resource, int? PatientId)> ReadAsync(string type, string id)
@@ -330,6 +343,8 @@ namespace MedyxHMS.Services.Integration
             // The comparison takes the same time for unknown clients and wrong secrets.
             var right = CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(client?.SecretHash is { Length: 64 } h ? h : new string('0', 64)), Encoding.ASCII.GetBytes(Hash(secret ?? "")));
             if (!right || !IsUsable(client)) return null;
+            // An app in which people sign in never gets the data of a whole hospital.
+            if (await _db.FhirApps.AnyAsync(a => a.FhirClientId == client!.Id)) return null;
             client!.LastUsedAt = DateTime.Now;
             await _db.SaveChangesAsync();
             return (_tokens.Protect($"{client.Id}|{client.SecretHash[..16]}", TokenLife), client);

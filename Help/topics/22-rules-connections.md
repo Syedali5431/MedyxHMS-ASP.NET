@@ -47,6 +47,15 @@ Open **Connections** and then the image archive. Tick **Connected**, enter the *
 
 **Switch off** ends an access immediately. Every request of a program is recorded.
 
+## How do I register an app that doctors and nurses open themselves?
+> url: /Integrations/Fhir | keywords: app launch, connected app, register app, redirect uri, return address, launch url, oauth, app for doctors
+1. Open **Connections > FHIR** and enter name, hospital, end date and purpose of the app.
+2. Under **Who signs in?** choose one of the two answers with a doctor or nurse. The supplier of the app knows whether it can keep a secret.
+3. Enter the **return addresses** exactly as the supplier gives them, and the **start address** if the app is to be opened from the patient chart.
+4. Tick only the data the app needs and click **Create access**.
+
+The app reads one patient at a time, only after a doctor or nurse allows it, and for one hour at most.
+
 ## How do I set up video consultations?
 > url: /Integrations/Telemedicine | keywords: turn server, stun, video settings, room opens before, telemedicine settings
 Open **Connections > Video consultations**. Enter how many minutes before and after the visit the room is open, and the **TURN server** with its secret if people connect from outside the hospital's network. Click **Save**.

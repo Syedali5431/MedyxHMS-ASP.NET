@@ -8,7 +8,7 @@
 |---|---|
 | Are the resources valid FHIR **R4** (4.0.1)? | Yes, for the resources tested: 0 errors |
 | Do they meet the **AU Core** 2.0.0 profiles? | The tested sample does: 0 errors with the HL7 validator, when the program has the rights for Australian details and SNOMED CT codes. Without the second right the vital signs do not |
-| Does the **whole interface** conform to AU Core? | **Not claimed.** SMART sign-in and several codes are missing, see below |
+| Does the **whole interface** conform to AU Core? | **Not claimed.** Several codes and parts of the sign-in for apps are missing, see below |
 | Was a partner system connected? | No |
 | Is there a certificate? | No |
 
@@ -38,7 +38,7 @@ A dose without a number was sent as a quantity without a value. It is now sent a
 | SNOMED CT codes of vital signs | Sent since 26 December 2026 with a right of its own |
 | SNOMED CT-AU, AMT and LOINC codes for tests, medicines, procedures, allergies | Codes of the hospital only; needs mapping and licences. The validator reports this as warnings |
 | Indigenous status, sex at birth, gender identity, pronouns | Recorded and sent since 25 December 2026 |
-| SMART App Launch | Missing; access is by client key |
+| SMART App Launch | For doctors and nurses, one patient ([what is supported](SMART_APP_SIGN_IN.md)). Missing: sign-in of patients, `openid`, refresh tokens |
 
 ## Acceptance with a partner
 

@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-309 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+310 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -574,6 +574,15 @@
 - **Buttons:** Export CSV, Export PDF, Back to Duplicates, Confirm, Cancel
 - **Table columns:** #, PATIENT, PATIENT ID, DOCTOR, STATUS, SUBMITTED, NOTES, ACTION
 
+## Connected Apps
+
+### Connected Apps
+
+- **Address:** `/ConnectedApps`
+- **In the menu of:** opened from another page
+- **Buttons:** End access
+- **Table columns:** APP, PATIENT, UNTIL
+
 ## Dashboard
 
 ### Dashboard
@@ -868,7 +877,7 @@
 
 - **Address:** `/Integrations/Fhir`
 - **In the menu of:** opened from another page
-- **Fields:** Name of the program \*, Hospital, Valid until \*, Purpose and responsible person \*, Patient, Practitioner, Organization, Encounter, Appointment, Observation, Condition, AllergyIntolerance, MedicationRequest, MedicationAdministration, DiagnosticReport, ServiceRequest, Procedure, DocumentReference, Also Australian details, Also SNOMED CT codes for vital signs
+- **Fields:** Name of the program \*, Hospital, Valid until \*, Purpose and responsible person \*, The program itself, without a person, A doctor or nurse, the app keeps a secret, A doctor or nurse, the app keeps no secret, Return addresses of the app, one in each line, Start address of the app, Patient, Practitioner, Organization, Encounter, Appointment, Observation, Condition, AllergyIntolerance, MedicationRequest, MedicationAdministration, DiagnosticReport, ServiceRequest, Procedure, DocumentReference, Also Australian details, Also SNOMED CT codes for vital signs
 - **Buttons:** Create access
 - **Table columns:** PROGRAM, HOSPITAL, MAY READ, VALID UNTIL, LAST USED
 

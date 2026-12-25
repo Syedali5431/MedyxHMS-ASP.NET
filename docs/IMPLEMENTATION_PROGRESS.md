@@ -159,3 +159,13 @@ Clinical approval, real partners, outside security test, acceptance by users. Th
 - **Tests:** rule tests 616; Firefox 838; in Chrome the changed suites again (clinical, medication safety, payments, keyboard, Australian data, FHIR, AU Core, video, menu), 0 failed at the end. The other suites were not repeated in Chrome.
 - **Database:** no change.
 - **Open:** Safari, Firefox on a phone, codes for tests, medicines and procedures, SMART sign-in.
+
+## Sign-in of people from other apps (26 December 2026)
+
+- **Done:** SMART App Launch for doctors and nurses: an approved app reads one patient for an hour ([guide](integrations/SMART_APP_SIGN_IN.md)). Opened from the chart or from the app.
+- **Files:** `SmartAccess`, `ConnectedAppsController`, `FhirController`, `FhirPreflightMiddleware`, `FhirApp`, page **Connections > FHIR**.
+- **Database:** two new tables (188 in all, 235 foreign keys); nothing existing is changed. The program creates them at its next start.
+- **Found and repaired before the release:** a browser app could not call the interface, and ten simultaneous uses of one code ended in a server error (no second token was given).
+- **Tests:** rule tests 659 (43 new); `smart-app.js` 30 in Chrome and 30 in Firefox.
+- **Not repeated:** the suites that do not touch the changed parts.
+- **Open:** a real app, the official Inferno tests, sign-in of patients (needs a decision of the hospital), `openid`; codes for tests, medicines and procedures.

@@ -14,6 +14,8 @@ curl -X POST https://<your server>/fhir/token -d grant_type=client_credentials -
 
 The answer has `access_token`, valid for 15 minutes. Client id and secret may also be sent as HTTP Basic sign-in.
 
+Apps that a doctor or nurse opens get their token another way: [SMART_APP_SIGN_IN.md](SMART_APP_SIGN_IN.md).
+
 ## 3. Read and search
 
 ```
@@ -39,7 +41,7 @@ Every error is an `OperationOutcome`, except those of `/token`, which follow OAu
 |---|---|
 | 400 | Unknown parameter, wrong value, or `patient` missing |
 | 401 | No valid token: get a new one |
-| 403 | This client may not read that type |
+| 403 | This client, or this permission of a person, does not cover that type |
 | 404 | Does not exist, or is not visible to this client |
 | 405 | The interface is read-only |
 | 406 | Only JSON |

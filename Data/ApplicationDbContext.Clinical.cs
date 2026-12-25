@@ -48,6 +48,8 @@ namespace MedyxHMS.Data
 
         // Connections to other programs
         public DbSet<FhirClient> FhirClients { get; set; }
+        public DbSet<FhirApp> FhirApps { get; set; }
+        public DbSet<FhirAppSession> FhirAppSessions { get; set; }
         public DbSet<PatientNationalDetail> PatientNationalDetails { get; set; }
         public DbSet<DoctorNationalNumber> DoctorNationalNumbers { get; set; }
         public DbSet<HospitalNationalNumber> HospitalNationalNumbers { get; set; }
@@ -108,7 +110,8 @@ namespace MedyxHMS.Data
             typeof(MedicineReferenceFact), typeof(MedicineLink), typeof(PatientAllergyReview), typeof(PatientAllergyEvent), typeof(FhirClient), typeof(MobileSession),
             typeof(LabDevice), typeof(LabDeviceTest), typeof(LabDeviceMessage), typeof(LabDeviceResult), typeof(VideoVisit), typeof(PaymentOrder),
             typeof(ClaimProfile), typeof(ClaimBatch), typeof(ClaimBatchLine), typeof(ClaimResponse),
-            typeof(PatientNationalDetail), typeof(DoctorNationalNumber), typeof(HospitalNationalNumber)
+            typeof(PatientNationalDetail), typeof(DoctorNationalNumber), typeof(HospitalNationalNumber),
+            typeof(FhirApp), typeof(FhirAppSession)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -176,6 +179,9 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => new { r.PatientId, r.SubstanceKey }).IsUnique().HasFilter("[IsActive] = 1");
 
             modelBuilder.Entity<FhirClient>().HasIndex(c => c.ClientId).IsUnique();
+            modelBuilder.Entity<FhirApp>().HasIndex(a => a.FhirClientId).IsUnique();
+            modelBuilder.Entity<FhirAppSession>().HasIndex(s => s.CodeHash).IsUnique();
+            modelBuilder.Entity<FhirAppSession>().HasIndex(s => s.UserId);
             modelBuilder.Entity<PatientNationalDetail>().HasIndex(d => d.PatientId).IsUnique();
             modelBuilder.Entity<PatientNationalDetail>().HasIndex(d => d.Ihi).IsUnique().HasFilter("[Ihi] <> N''");
             modelBuilder.Entity<DoctorNationalNumber>().HasIndex(d => d.DoctorId).IsUnique();

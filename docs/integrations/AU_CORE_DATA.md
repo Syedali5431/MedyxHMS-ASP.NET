@@ -43,6 +43,6 @@ A search by a national number has the number in the address (FHIR defines it so)
 The HL7 validator was run on 26 December 2026: 0 errors ([report](../testing/FIREFOX_AU_CORE_REPORT.md)). Vital signs carry the SNOMED CT codes of AU Core for programs with the right **Also SNOMED CT codes for vital signs**. The hospital needs a SNOMED CT licence for that; in Australia it is free of charge after registration.
 
 1. SNOMED CT-AU, AMT and LOINC codes for laboratory tests, medicines, procedures and allergies: mapping and licences.
-2. SMART App Launch.
+2. Parts of SMART App Launch: see [SMART_APP_SIGN_IN.md](SMART_APP_SIGN_IN.md).
 
 Tables: `PatientNationalDetails`, `DoctorNationalNumbers`, `HospitalNationalNumbers`. No existing table is changed. Rules and codes: `Services/Clinical/AustralianData.cs`.

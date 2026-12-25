@@ -2,7 +2,7 @@
 
 This folder contains the database scripts and the test / automation scripts for MedyxHMS.
 
-The database scripts create the complete database of version 2.2: 186 tables, 233 foreign keys, the report
+The database scripts create the complete database of version 2.2: 188 tables, 235 foreign keys, the report
 procedures and the reporting indexes. An older database gets what is missing, from these scripts or from the
 program at its first start; both lead to the same structure. All of them are **safe to run more than once** and print a
 `Note:` line (instead of stopping) for anything an existing database prevents.

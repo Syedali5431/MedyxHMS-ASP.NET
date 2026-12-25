@@ -187,6 +187,15 @@ Open **Connections** and then the image archive. Tick **Connected**, enter the *
 
 **Switch off** ends an access immediately. Every request of a program is recorded.
 
+### How do I register an app that doctors and nurses open themselves?
+
+1. Open **Connections > FHIR** and enter name, hospital, end date and purpose of the app.
+2. Under **Who signs in?** choose one of the two answers with a doctor or nurse. The supplier of the app knows whether it can keep a secret.
+3. Enter the **return addresses** exactly as the supplier gives them, and the **start address** if the app is to be opened from the patient chart.
+4. Tick only the data the app needs and click **Create access**.
+
+The app reads one patient at a time, only after a doctor or nurse allows it, and for one hour at most.
+
 ### How do I set up video consultations?
 
 Open **Connections > Video consultations**. Enter how many minutes before and after the visit the room is open, and the **TURN server** with its secret if people connect from outside the hospital's network. Click **Save**.
@@ -279,18 +288,18 @@ Open **Connections > Video consultations**. Enter how many minutes before and af
 | Valid until | Yes | date |
 | Purpose and responsible person | Yes | text |
 | Hospital | No | choose from a list |
+| The program itself, without a person | No | text |
+| A doctor or nurse, the app keeps a secret | No | text |
+| A doctor or nurse, the app keeps no secret | No | text |
+| Return addresses of the app, one in each line | No | text |
+| Start address of the app | No | text |
 | Patient | No | tick box |
 | Practitioner | No | tick box |
 | Organization | No | tick box |
 | Encounter | No | tick box |
 | Appointment | No | tick box |
-| Observation | No | tick box |
-| Condition | No | tick box |
-| AllergyIntolerance | No | tick box |
-| MedicationRequest | No | tick box |
-| MedicationAdministration | No | tick box |
 
-The form has 6 more optional or less used fields.
+The form has 11 more optional or less used fields.
 
 ## 10. Example
 

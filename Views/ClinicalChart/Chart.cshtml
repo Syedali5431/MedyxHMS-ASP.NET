@@ -19,6 +19,7 @@
         @if (clinician) { <a class="btn btn-sm btn-primary" href="/Orders/Create?patientId=@p.Id"><i class="fas fa-plus me-1"></i>New order</a> }
         @if (await Nav.CanAccessAsync("/Emar/Chart")) { <a class="btn btn-sm btn-outline-primary" href="/Emar/Chart/@p.Id">Medication chart</a> }
         @if (await Nav.CanAccessAsync("/PatientRecords/Index")) { <a class="btn btn-sm btn-outline-primary" href="/PatientRecords/Index/@p.Id">Documents</a> }
+        @if (clinician && Model.Restriction == null && await Nav.CanAccessAsync("/ConnectedApps")) { <a class="btn btn-sm btn-outline-primary" href="/ConnectedApps?patientId=@p.Id">Connected apps</a> }
         @if (doctor || manager)
         {
             <details class="ms-auto"><summary class="btn btn-sm btn-outline-secondary">Confidentiality</summary>

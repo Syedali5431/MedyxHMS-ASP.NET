@@ -729,6 +729,18 @@ Multi-hospital (branches of one group): hospital list, staff access and the hosp
 | `UserAccess` | POST | SuperAdmin, Admin | Saves: user access |
 | `Switch` | POST | – | Saves: switch |
 
+### ConnectedAppsController
+
+**File:** `Controllers/Integration/ConnectedAppsController.cs` · **Roles:** Doctor, Nurse
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Start` | GET | – | Opens an app for a patient. |
+| `End` | POST | – | Saves: end |
+| `Authorize` | GET | – | An app asks for access. |
+| `Decide` | POST | – | Saves: decide |
+
 ### FhirController
 
 **File:** `Controllers/Integration/FhirController.cs`
@@ -736,6 +748,7 @@ Multi-hospital (branches of one group): hospital list, staff access and the hosp
 | Action | Kind | Roles, if different | Purpose |
 |---|---|---|---|
 | `Token` | POST | – | ── Sign-in ────────────────────────────────────────────── OAuth 2.0 client credentials. |
+| `SmartConfiguration` | GET | – | ── Capabilities ───────────────────────────────────────── SMART App Launch: where and how apps sign in. |
 | `Metadata` | GET | – | ── Capabilities ───────────────────────────────────────── |
 | `Read` | GET | – | Shows: read |
 | `Search` | GET | – | Shows: search |
@@ -1730,6 +1743,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `OnlinePaymentWorker` | background job | `Services/Integration/OnlinePaymentService.cs` | Asks providers about payments that were interrupted. |
 | `PaymentSimulatorHandler` | – | `Services/Integration/OnlinePaymentService.cs` | Tests only: sends every request for a payment provider to a simulator on this computer. |
 | `PacsService` | – | `Services/Integration/PacsService.cs` | The connection to the hospital's image archive (PACS) through DICOMweb: find a study, list its series, show a small preview. |
+| `SmartAccess` | – | `Services/Integration/SmartAccess.cs` | Sign-in of people from other apps (SMART App Launch 2: authorization code with PKCE). |
 | `VideoRooms` | – | `Services/Integration/TelemedicineService.cs` | The messages with which the two browsers find each other. |
 | `TelemedicineService` | – | `Services/Integration/TelemedicineService.cs` | Video consultations. |
 | `PaymentGatewayRequest` | – | `Services/Interfaces/IPaymentGatewayService.cs` | payment gateway request |
@@ -1769,6 +1783,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `DateRange` | – | `Extensions/DateRange.cs` | Helpers for date-range filters. |
 | `ExcelText` | – | `Extensions/ExcelText.cs` | excel text |
 | `ExceptionText` | – | `Extensions/ExceptionText.cs` | What a person sees when something fails. |
+| `FhirPreflightMiddleware` | – | `Extensions/FhirPreflightMiddleware.cs` | Before a script of another site may send a token, the browser asks whether it is allowed. |
 | `HospitalContextMiddleware` | – | `Extensions/HospitalContextMiddleware.cs` | Works out which hospital of the group the signed-in staff member is working in and fills the per-request . |
 | `HospitalCurrencyMiddleware` | – | `Extensions/HospitalCurrencyMiddleware.cs` | Shows money in the hospital's currency everywhere. |
 | `HtmlHelperExtensions` | – | `Extensions/HtmlHelperExtensions.cs` | html helper extensions |
@@ -1802,6 +1817,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 93 |
-| Actions | 872 |
-| Service classes | 202 |
+| Controllers | 94 |
+| Actions | 878 |
+| Service classes | 204 |
