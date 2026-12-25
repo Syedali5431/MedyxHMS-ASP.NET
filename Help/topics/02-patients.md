@@ -29,6 +29,15 @@ Untick **Active Patient** to stop using a record without deleting it.
 2. Click **Add Insurance**.
 3. Enter provider, policy number, plan, holder and the dates, then click **Save**.
 
+## How do I record Medicare, IHI, DVA number, Indigenous status or pronouns?
+> url: /NationalData/Patient | open: /Patient | keywords: medicare card, ihi, individual healthcare identifier, dva, veteran, aboriginal, torres strait islander, gender identity, pronouns, sex at birth, australian details
+1. Open the patient and click **Australian details**. Receptionist, Admin and SuperAdmin have this button.
+2. Enter the numbers from the cards. Spaces do not matter; a mistyped number is refused.
+3. Ask the person the questions under **About the person** and choose their own answer. Leave **Not recorded** when nobody has asked.
+4. Click **Save**.
+
+The program checks the form of a number only. It does not ask the Healthcare Identifiers Service.
+
 ## How do I add a document to a patient's record?
 > url: /PatientRecords | open: /Patient | keywords: upload, scan, file, document, attachment, pdf, records
 1. Open the patient and click **Records & Documents**.

@@ -25,6 +25,8 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `operations.js` | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, specialist cases, and the discharge of that patient. Run `clinical.js` before it |
 | `medication-safety.js` | Reference data, allergy verification, two people recording the same dose at once. Run `clinical.js` before it |
 | `fhir.js` | The FHIR interface over HTTP. Run `clinical.js` before it |
+| `menu.js` | The staff menu on a phone and folded on a computer, with axe-core |
+| `australian-data.js` | Australian numbers and background details: pages, rights, FHIR, audit. Run `clinical.js` before it |
 | `diagnostics.js` | A simulated analyser (HL7 over the network) and a simulated PACS |
 | `telemedicine.js` | A video call between two browsers with an artificial camera |
 | `sign-in-together.js` | Ten people sign in at the same moment, one person on four devices. Run it alone: it is heavy |

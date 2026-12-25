@@ -51,6 +51,41 @@ namespace MedyxHMS.Services.Integration
         private readonly ApplicationDbContext _db;
         public FhirService(ApplicationDbContext db) => _db = db;
 
+        /// <summary>Set for clients with the right "National". Without it none of these details is loaded or searched.</summary>
+        public bool National { get; set; }
+
+        private async Task<List<FhirEntry>> PeopleAsync(List<Patient> found)
+        {
+            var ids = found.Select(p => p.Id).ToList();
+            var more = National ? await _db.PatientNationalDetails.AsNoTracking().Where(d => ids.Contains(d.PatientId)).ToDictionaryAsync(d => d.PatientId) : new();
+            return found.Select(p => FhirMapper.Patient(p, more.GetValueOrDefault(p.Id))).ToList();
+        }
+
+        private async Task<List<FhirEntry>> PeopleAsync(List<Doctor> found)
+        {
+            var ids = found.Select(d => d.Id).ToList();
+            var more = National ? await _db.DoctorNationalNumbers.AsNoTracking().Where(d => ids.Contains(d.DoctorId)).ToDictionaryAsync(d => d.DoctorId) : new();
+            return found.Select(d => FhirMapper.Practitioner(d, more.GetValueOrDefault(d.Id))).ToList();
+        }
+
+        private async Task<List<FhirEntry>> PlacesAsync(List<Hospital> found)
+        {
+            var ids = found.Select(h => h.Id).ToList();
+            var more = National ? await _db.HospitalNationalNumbers.AsNoTracking().Where(h => ids.Contains(h.HospitalId)).ToDictionaryAsync(h => h.HospitalId) : new();
+            return found.Select(h => FhirMapper.Organization(h, more.GetValueOrDefault(h.Id))).ToList();
+        }
+
+        /// <summary>"address|number" or a number alone. A number alone is the hospital's own; a national one is found with its address only.</summary>
+        private (string? System, string? Number) IdentifierOf(string? text, params string[] national)
+        {
+            if (text == null) return (null, null);
+            var parts = text.Split('|', 2);
+            var number = parts[^1].Trim();
+            if (parts.Length == 1 || !national.Contains(parts[0])) return (null, number);
+            if (!National) throw new FhirException(403, "forbidden", "This client may not search by national numbers.");
+            return (parts[0], AustralianNumbers.Digits(number).ToUpperInvariant());
+        }
+
         // ── Access ───────────────────────────────────────────────
         private IQueryable<Patient> Visible() => _db.Patients.AsNoTracking().Where(p =>
             !_db.PatientRestrictions.Any(r => r.PatientId == p.Id && r.IsActive)
@@ -65,9 +100,9 @@ namespace MedyxHMS.Services.Integration
                 if (!int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var number)) throw FhirException.NotFound();
                 var entry = type switch
                 {
-                    "Patient" => await Visible().FirstOrDefaultAsync(p => p.Id == number) is { } p ? FhirMapper.Patient(p) : null,
-                    "Practitioner" => await _db.Doctors.AsNoTracking().FirstOrDefaultAsync(d => d.Id == number) is { } d ? FhirMapper.Practitioner(d) : null,
-                    _ => await _db.Hospitals.AsNoTracking().FirstOrDefaultAsync(h => h.Id == number) is { } h ? FhirMapper.Organization(h) : null
+                    "Patient" => await Visible().FirstOrDefaultAsync(p => p.Id == number) is { } p ? (await PeopleAsync(new List<Patient> { p }))[0] : null,
+                    "Practitioner" => await _db.Doctors.AsNoTracking().FirstOrDefaultAsync(d => d.Id == number) is { } d ? (await PeopleAsync(new List<Doctor> { d }))[0] : null,
+                    _ => await _db.Hospitals.AsNoTracking().FirstOrDefaultAsync(h => h.Id == number) is { } h ? (await PlacesAsync(new List<Hospital> { h }))[0] : null
                 };
                 return entry == null ? throw FhirException.NotFound() : (entry.Resource, type == "Patient" ? number : null);
             }
@@ -169,18 +204,32 @@ namespace MedyxHMS.Services.Integration
             {
                 var ids = Get("_id")?.Split(',').Select(i => int.TryParse(i, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : -1).ToList();
                 var name = Get("name");
-                var number = Get("identifier")?.Split('|').Last();
                 if (type == "Practitioner")
-                    return (await PageAsync(_db.Doctors.AsNoTracking().Where(d => (ids == null || ids.Contains(d.Id)) && (name == null || (d.FirstName + " " + d.LastName).Contains(name)) && (number == null || d.LicenseNumber == number)).OrderBy(d => d.Id), FhirMapper.Practitioner, offset, count), null);
+                {
+                    var (register, number) = IdentifierOf(Get("identifier"), FhirMapper.HpiISystem);
+                    return (await PageAsync(_db.Doctors.AsNoTracking().Where(d => (ids == null || ids.Contains(d.Id)) && (name == null || (d.FirstName + " " + d.LastName).Contains(name)) && (number == null || (register == null ? d.LicenseNumber == number : _db.DoctorNationalNumbers.Any(n => n.DoctorId == d.Id && n.HpiI == number && n.HpiI != "")))).OrderBy(d => d.Id), PeopleAsync, offset, count), null);
+                }
                 if (type == "Organization")
-                    return (await PageAsync(_db.Hospitals.AsNoTracking().Where(h => (ids == null || ids.Contains(h.Id)) && (name == null || h.Name.Contains(name)) && (number == null || h.Code == number)).OrderBy(h => h.Id), FhirMapper.Organization, offset, count), null);
+                {
+                    var (register, number) = IdentifierOf(Get("identifier"), FhirMapper.HpiOSystem, FhirMapper.AbnSystem);
+                    return (await PageAsync(_db.Hospitals.AsNoTracking().Where(h => (ids == null || ids.Contains(h.Id)) && (name == null || h.Name.Contains(name)) && (number == null || (register == null ? h.Code == number
+                        : _db.HospitalNationalNumbers.Any(n => n.HospitalId == h.Id && number != "" && (register == FhirMapper.AbnSystem ? n.Abn : n.HpiO) == number)))).OrderBy(h => h.Id), PlacesAsync, offset, count), null);
+                }
+                var (system, wantedNumber) = IdentifierOf(Get("identifier"), FhirMapper.IhiSystem, FhirMapper.MedicareSystem, FhirMapper.DvaSystem);
                 string? family = Get("family"), given = Get("given"), gender = Get("gender");
-                if (ids == null && name == null && number == null && family == null && given == null && Get("birthdate") == null) throw FhirException.Invalid("Search patients by _id, identifier, name, family, given or birthdate.");
+                if (ids == null && name == null && wantedNumber == null && family == null && given == null && Get("birthdate") == null) throw FhirException.Invalid("Search patients by _id, identifier, name, family, given or birthdate.");
                 if (new[] { name, family, given }.Any(t => t is { Length: < 2 })) throw FhirException.Invalid("Enter at least two letters of a name.");
                 if (gender != null && gender is not ("male" or "female" or "other" or "unknown")) throw FhirException.Invalid("gender must be male, female, other or unknown.");
                 var patients = Visible();
                 if (ids != null) patients = patients.Where(p => ids.Contains(p.Id));
-                if (number != null) patients = patients.Where(p => p.PatientId == number);
+                if (wantedNumber != null) patients = system switch
+                {
+                    null => patients.Where(p => p.PatientId == wantedNumber),
+                    _ when wantedNumber == "" => patients.Where(p => false),
+                    FhirMapper.IhiSystem => patients.Where(p => _db.PatientNationalDetails.Any(d => d.PatientId == p.Id && d.Ihi == wantedNumber)),
+                    FhirMapper.MedicareSystem => patients.Where(p => _db.PatientNationalDetails.Any(d => d.PatientId == p.Id && d.MedicareNumber == wantedNumber)),
+                    _ => patients.Where(p => _db.PatientNationalDetails.Any(d => d.PatientId == p.Id && d.DvaNumber == wantedNumber))
+                };
                 if (name != null) patients = patients.Where(p => (p.FirstName + " " + p.LastName).Contains(name));
                 if (family != null) patients = patients.Where(p => p.LastName.StartsWith(family));
                 if (given != null) patients = patients.Where(p => p.FirstName.StartsWith(given));
@@ -191,7 +240,7 @@ namespace MedyxHMS.Services.Integration
                     var (from, to) = Range(born, "birthdate");
                     patients = patients.Where(p => p.DateOfBirth >= from && p.DateOfBirth < to);
                 }
-                return (await PageAsync(patients.OrderBy(p => p.Id), FhirMapper.Patient, offset, count), null);
+                return (await PageAsync(patients.OrderBy(p => p.Id), PeopleAsync, offset, count), null);
             }
 
             // Clinical data is given for one patient at a time, never for all.
@@ -224,8 +273,8 @@ namespace MedyxHMS.Services.Integration
             return (new FhirPage(all.Skip(offset).Take(count).Select(e => e.Resource).ToList(), all.Count, offset, count), patientId);
         }
 
-        private static async Task<FhirPage> PageAsync<T>(IQueryable<T> query, Func<T, FhirEntry> map, int offset, int count) =>
-            new((await query.Skip(offset).Take(count).ToListAsync()).Select(x => map(x).Resource).ToList(), await query.CountAsync(), offset, count);
+        private static async Task<FhirPage> PageAsync<T>(IQueryable<T> query, Func<List<T>, Task<List<FhirEntry>>> map, int offset, int count) =>
+            new((await map(await query.Skip(offset).Take(count).ToListAsync())).Select(x => x.Resource).ToList(), await query.CountAsync(), offset, count);
 
         private static int Whole(string? text, string name, int fallback) => text == null ? fallback
             : int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : throw FhirException.Invalid($"{name} must be a whole number.");

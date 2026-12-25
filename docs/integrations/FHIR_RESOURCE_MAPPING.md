@@ -4,9 +4,9 @@ Only recorded values are sent. A value without a known code is sent as text.
 
 | Resource | Source | Id | Notes |
 |---|---|---|---|
-| Patient | Patients | `12` | Patient number as identifier. No national identifier is recorded |
-| Practitioner | Doctors | `3` | Licence number as identifier |
-| Organization | Hospitals | `1` | |
+| Patient | Patients | `12` | Patient number as identifier. With the right **Also Australian details**: IHI, Medicare, DVA, Indigenous status, gender identity, pronouns, sex at birth ([AU_CORE_DATA.md](AU_CORE_DATA.md)) |
+| Practitioner | Doctors | `3` | Licence number as identifier; HPI-I with the same right |
+| Organization | Hospitals | `1` | HPI-O and ABN with the same right |
 | Encounter | OPD visits, admissions, emergency visits | `opd-5`, `ipd-7`, `ed-2` | Class AMB, IMP, EMER |
 | Appointment | Appointments | `40` | FHIR requires an end. It comes from the slot length in the doctor's schedule; without one the end equals the start and a comment says that the length was not recorded |
 | Observation | Vital signs, laboratory results | `vital-9-pulse`, `lab-31` | Vital signs with LOINC and UCUM codes; blood glucose without a LOINC code, because the sample type is not recorded. Laboratory: the code of the test catalogue |

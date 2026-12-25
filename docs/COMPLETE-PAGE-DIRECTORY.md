@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-305 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+307 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -860,7 +860,7 @@
 
 - **Address:** `/Integrations/Fhir`
 - **In the menu of:** opened from another page
-- **Fields:** Name of the program \*, Hospital, Valid until \*, Purpose and responsible person \*, Patient, Practitioner, Organization, Encounter, Appointment, Observation, Condition, AllergyIntolerance, MedicationRequest, MedicationAdministration, DiagnosticReport, ServiceRequest, Procedure, DocumentReference
+- **Fields:** Name of the program \*, Hospital, Valid until \*, Purpose and responsible person \*, Patient, Practitioner, Organization, Encounter, Appointment, Observation, Condition, AllergyIntolerance, MedicationRequest, MedicationAdministration, DiagnosticReport, ServiceRequest, Procedure, DocumentReference, Also Australian details
 - **Buttons:** Create access
 - **Table columns:** PROGRAM, HOSPITAL, MAY READ, VALID UNTIL, LAST USED
 
@@ -1306,6 +1306,22 @@
 
 - **Address:** `/MyDevices`
 - **In the menu of:** opened from another page
+
+## National Data
+
+### National Numbers
+
+- **Address:** `/NationalData`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** HPI-O of a hospital, ABN of a hospital, HPI-I of a doctor
+- **Buttons:** Save
+
+### Australian Details
+
+- **Address:** `/NationalData/Patient`
+- **In the menu of:** opened from another page
+- **Fields:** Individual Healthcare Identifier (IHI), Medicare number, Medicare card valid to, DVA number (veterans), DVA card, Are you of Aboriginal or Torres Strait Islander origin?, Sex recorded at birth, Gender, Own term, for "Uses a different term", Pronouns, Own words, for "Uses different pronouns"
+- **Buttons:** Save, Cancel
 
 ## Notifications
 

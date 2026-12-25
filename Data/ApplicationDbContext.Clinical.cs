@@ -48,6 +48,9 @@ namespace MedyxHMS.Data
 
         // Connections to other programs
         public DbSet<FhirClient> FhirClients { get; set; }
+        public DbSet<PatientNationalDetail> PatientNationalDetails { get; set; }
+        public DbSet<DoctorNationalNumber> DoctorNationalNumbers { get; set; }
+        public DbSet<HospitalNationalNumber> HospitalNationalNumbers { get; set; }
         public DbSet<MobileSession> MobileSessions { get; set; }
         public DbSet<VideoVisit> VideoVisits { get; set; }
         public DbSet<PaymentOrder> PaymentOrders { get; set; }
@@ -104,7 +107,8 @@ namespace MedyxHMS.Data
             typeof(ClinicalRuleVersion), typeof(ClinicalRuleTest), typeof(ClinicalRuleEvent), typeof(MedicineReferenceSet), typeof(MedicineReferenceItem),
             typeof(MedicineReferenceFact), typeof(MedicineLink), typeof(PatientAllergyReview), typeof(PatientAllergyEvent), typeof(FhirClient), typeof(MobileSession),
             typeof(LabDevice), typeof(LabDeviceTest), typeof(LabDeviceMessage), typeof(LabDeviceResult), typeof(VideoVisit), typeof(PaymentOrder),
-            typeof(ClaimProfile), typeof(ClaimBatch), typeof(ClaimBatchLine), typeof(ClaimResponse)
+            typeof(ClaimProfile), typeof(ClaimBatch), typeof(ClaimBatchLine), typeof(ClaimResponse),
+            typeof(PatientNationalDetail), typeof(DoctorNationalNumber), typeof(HospitalNationalNumber)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -172,6 +176,11 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => new { r.PatientId, r.SubstanceKey }).IsUnique().HasFilter("[IsActive] = 1");
 
             modelBuilder.Entity<FhirClient>().HasIndex(c => c.ClientId).IsUnique();
+            modelBuilder.Entity<PatientNationalDetail>().HasIndex(d => d.PatientId).IsUnique();
+            modelBuilder.Entity<PatientNationalDetail>().HasIndex(d => d.Ihi).IsUnique().HasFilter("[Ihi] <> N''");
+            modelBuilder.Entity<DoctorNationalNumber>().HasIndex(d => d.DoctorId).IsUnique();
+            modelBuilder.Entity<DoctorNationalNumber>().HasIndex(d => d.HpiI).IsUnique().HasFilter("[HpiI] <> N''");
+            modelBuilder.Entity<HospitalNationalNumber>().HasIndex(h => h.HospitalId).IsUnique();
             modelBuilder.Entity<UserLanguage>().HasIndex(u => u.UserId).IsUnique();
             modelBuilder.Entity<TriageScaleVersion>().HasIndex(v => v.VersionNumber).IsUnique();
             modelBuilder.Entity<MobileSession>().HasIndex(s => s.RefreshHash).IsUnique();

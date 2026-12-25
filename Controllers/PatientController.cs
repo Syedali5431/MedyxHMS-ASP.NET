@@ -130,6 +130,8 @@ namespace MedyxHMS.Controllers
 
             var patientDto = MapToDto(patient);
             ViewBag.PatientUserId = patient.UserId; // portal account: profile picture
+            if (new[] { "SuperAdmin", "Admin", "Receptionist", "Doctor", "Nurse" }.Any(User.IsInRole))
+                ViewBag.National = await _context.PatientNationalDetails.AsNoTracking().FirstOrDefaultAsync(d => d.PatientId == id);
 
             var appointments = await _context.Appointments
                 .Include(a => a.Doctor)

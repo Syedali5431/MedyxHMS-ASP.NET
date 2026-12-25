@@ -22,7 +22,7 @@ This document covers the remaining Step 5.2 deployment-planning tasks:
 ## Database Migration Execution Plan
 
 1. Take a verified backup/snapshot of the target SQL Server instance.
-2. Restore or create the target `MedyxHMS` database on the production SQL Server instance. For a new installation `scripts/New-Database.sql` creates all 183 tables; a test database gets its own name with `scripts/Create-Database.ps1`. Never change the database name with "replace all" in the script: the product name of the licence would change too and the licence would be refused.
+2. Restore or create the target `MedyxHMS` database on the production SQL Server instance. For a new installation `scripts/New-Database.sql` creates all 186 tables; a test database gets its own name with `scripts/Create-Database.ps1`. Never change the database name with "replace all" in the script: the product name of the licence would change too and the licence would be refused.
 3. Execute the migrated schema/data script or restore the approved `.bak` artifact.
 4. Run `scripts/Validate-DatabaseDeployment.ps1` to check the schema.
 5. Compare record counts with the approved source snapshot (the evidence of April 2026 is in `docs/migration-evidence`).
@@ -160,7 +160,7 @@ If clone/check-out fails with `Filename too long` on Windows, apply the followin
 
 ## Upgrade to version 2.2
 
-The same steps. This version adds the tables `MobileSessions`, `TriageScaleVersions`, `UserLanguages` and `TranslationApprovals`; 183 tables afterwards. It changes no existing table content. Sign-on with an identity provider, the app, other languages and planned backups are off until they are switched on.
+The same steps. This version adds the tables `MobileSessions`, `TriageScaleVersions`, `UserLanguages` and `TranslationApprovals`; 183 tables afterwards. The addition of 25 December 2026 brings `PatientNationalDetails`, `DoctorNationalNumbers` and `HospitalNationalNumbers`; 186 afterwards. It changes no existing table content. Sign-on with an identity provider, the app, other languages and planned backups are off until they are switched on.
 
 Tell the staff before the upgrade:
 

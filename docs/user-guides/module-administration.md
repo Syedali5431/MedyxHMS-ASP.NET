@@ -29,6 +29,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 | Security & Backups | Setup / Settings > Security & Backups | SuperAdmin |
 | Privacy | Setup / Settings > Privacy | SuperAdmin, Admin |
 | License Management | Setup / Settings > License | SuperAdmin |
+| National Numbers | Setup / Settings > National Numbers | SuperAdmin, Admin |
 | Languages | Patient Charts > Languages | SuperAdmin, Admin, Doctor |
 
 ## 4. Required permissions
@@ -152,6 +153,13 @@ The translations were made by a computer. Let somebody who speaks the language r
 3. Tick the confirmation, add a note if needed and press **Approve**.
 
 From then on the words are shown on all pages in this language. When one word changes in a new version, all clinical words return to English until they are approved again. A doctor or an administrator can press **Withdraw the approval** at any time.
+
+### How do I enter the HPI-I of a doctor or the HPI-O and ABN of a hospital?
+
+1. An administrator opens **Setup / Settings > National Numbers**.
+2. Enter the number beside the doctor or hospital and click **Save** in that row.
+
+Other programs receive these numbers through FHIR only when **Also Australian details** was ticked for their access.
 
 ### How do I reset another user's password?
 
@@ -280,7 +288,7 @@ Open **Connections > Video consultations**. Enter how many minutes before and af
 | MedicationRequest | No | tick box |
 | MedicationAdministration | No | tick box |
 
-The form has 4 more optional or less used fields.
+The form has 5 more optional or less used fields.
 
 ## 10. Example
 

@@ -18,6 +18,7 @@
         <div class="col-md-4"><label class="form-label" for="fe">Valid until</label><input id="fe" name="expiresAt" type="date" required value="@DateTime.Today.AddYears(1).ToString("yyyy-MM-dd")" class="form-control" /></div>
         <div class="col-12"><label class="form-label" for="fp">Purpose and responsible person</label><input id="fp" name="purpose" required maxlength="500" class="form-control" /></div>
         <fieldset class="col-12"><legend class="form-label fs-6">Data the program may read. Give only what it needs.</legend>
-            @foreach (var r in FhirService.Supported.Keys) { <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="r-@r" name="resources" value="@r" /><label class="form-check-label" for="r-@r">@r</label></div> }</fieldset>
+            @foreach (var r in FhirService.Supported.Keys) { <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="r-@r" name="resources" value="@r" /><label class="form-check-label" for="r-@r">@r</label></div> }
+            <div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="r-National" name="resources" value="@FhirClient.National" /><label class="form-check-label" for="r-National">Also Australian details: IHI, Medicare and DVA number, Indigenous status, sex at birth, gender identity, pronouns, and the numbers of doctors and hospitals. Tick this only when the program really needs them.</label></div></fieldset>
         <div class="col-12"><button class="btn btn-primary" type="submit">Create access</button></div></div></form>
 </div>

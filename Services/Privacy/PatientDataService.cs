@@ -40,7 +40,7 @@ namespace MedyxHMS.Services.Privacy
         // answers a request, after a doctor has checked that nothing in it endangers somebody or concerns another person.
         private static readonly (string Title, Type Type)[] OwnPart =
         {
-            ("Appointments", typeof(Appointment)), ("Visits", typeof(OPDVisit)), ("Hospital stays", typeof(IPDAdmission)), ("Medical records", typeof(MedicalRecord)),
+            ("Australian details", typeof(PatientNationalDetail)), ("Appointments", typeof(Appointment)), ("Visits", typeof(OPDVisit)), ("Hospital stays", typeof(IPDAdmission)), ("Medical records", typeof(MedicalRecord)),
             ("Laboratory", typeof(LabResult)), ("Imaging", typeof(RadiologyResult)), ("Allergies", typeof(PatientAllergy)), ("Vaccinations", typeof(Immunization)),
             ("Consents", typeof(PatientConsent)), ("Bills", typeof(Bill)), ("Documents", typeof(PatientDocument)), ("Privacy requests", typeof(PrivacyRequest))
         };

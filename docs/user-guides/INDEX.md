@@ -72,6 +72,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I find a patient? | [Patients and registration](module-patients.md) |
 | How do I change a patient's details? | [Patients and registration](module-patients.md) |
 | How do I add a patient's insurance? | [Patients and registration](module-patients.md) |
+| How do I record Medicare, IHI, DVA number, Indigenous status or pronouns? | [Patients and registration](module-patients.md) |
 | How do I add a document to a patient's record? | [Patients and registration](module-patients.md) |
 | How do I record a birth or a death? | [Patients and registration](module-patients.md) |
 | How do I book an appointment? | [Appointments](module-appointments.md) |
@@ -187,6 +188,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I see what people ask the assistant? | [Administration](module-administration.md) |
 | How do I offer the pages in other languages? | [Administration](module-administration.md) |
 | How do I approve the clinical words of a language? | [Administration](module-administration.md) |
+| How do I enter the HPI-I of a doctor or the HPI-O and ABN of a hospital? | [Administration](module-administration.md) |
 | How do I report an incident? | [Quality, safety and infection control](module-quality-safety.md) |
 | How do I investigate an incident and follow up actions? | [Quality, safety and infection control](module-quality-safety.md) |
 | How do I report an infection? | [Quality, safety and infection control](module-quality-safety.md) |

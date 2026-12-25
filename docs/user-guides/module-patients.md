@@ -28,7 +28,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 - A role from the table above.
 - The module is switched on for the hospital and for you, and is part of the licence.
 - Access to the hospital whose records you want to see.
-- Insurance: Receptionist, Admin or SuperAdmin.
+- Insurance and Australian details: Receptionist, Admin or SuperAdmin. Doctors and nurses see the answers and the last four digits of the numbers on the patient page.
 - Registering and editing patients needs the patient permission of your role. Without it the buttons are hidden.
 
 ## 5. How to open it
@@ -74,6 +74,15 @@ Untick **Active Patient** to stop using a record without deleting it.
 1. Open the patient and click **Insurance**.
 2. Click **Add Insurance**.
 3. Enter provider, policy number, plan, holder and the dates, then click **Save**.
+
+### How do I record Medicare, IHI, DVA number, Indigenous status or pronouns?
+
+1. Open the patient and click **Australian details**. Receptionist, Admin and SuperAdmin have this button.
+2. Enter the numbers from the cards. Spaces do not matter; a mistyped number is refused.
+3. Ask the person the questions under **About the person** and choose their own answer. Leave **Not recorded** when nobody has asked.
+4. Click **Save**.
+
+The program checks the form of a number only. It does not ask the Healthcare Identifiers Service.
 
 ### How do I add a document to a patient's record?
 
@@ -223,6 +232,10 @@ All pictures come from the running application with invented patients.
 ![Details of a patient](../screenshots/patient-details.png)
 
 *Details of a patient. Page `/Patient/Details/{id}`, signed in as Doctor.*
+
+![Australian details of a patient](../screenshots/australian-details.png)
+
+*Australian details of a patient. Page `/NationalData/Patient/{id}`, signed in as Admin.*
 
 ![Documents of a patient](../screenshots/patient-records.png)
 

@@ -30,6 +30,8 @@ namespace MedyxHMS.Models
         public string DisabledBy { get; set; } = string.Empty;
         public DateTime? DisabledAt { get; set; }
 
+        /// <summary>A right of its own beside the resource names: national numbers, Indigenous status, sex at birth, gender identity, pronouns.</summary>
+        public const string National = "National";
         public bool Allows(string resource) => Resources.Split(' ').Contains(resource);
     }
 }

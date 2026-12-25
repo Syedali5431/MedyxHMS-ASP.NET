@@ -697,6 +697,10 @@
    "url": "/Integrations"
   },
   {
+   "menu": "Setup / Settings > National Numbers",
+   "url": "/NationalData"
+  },
+  {
    "menu": "Setup / Settings > Languages",
    "url": "/Languages"
   },
@@ -1465,6 +1469,10 @@
   {
    "menu": "Setup / Settings > Connections",
    "url": "/Integrations"
+  },
+  {
+   "menu": "Setup / Settings > National Numbers",
+   "url": "/NationalData"
   },
   {
    "menu": "Setup / Settings > Languages",

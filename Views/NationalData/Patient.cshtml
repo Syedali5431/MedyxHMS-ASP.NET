@@ -1,0 +1,43 @@
+@model MedyxHMS.Models.PatientNationalDetail
+@using MedyxHMS.Services.Clinical
+@{
+    var patient = (Patient)ViewBag.Patient;
+    ViewData["Title"] = "Australian Details";
+}
+@functions {
+    private static IEnumerable<SelectListItem> List(IReadOnlyList<NationalCode> codes, string chosen) =>
+        codes.Select(c => new SelectListItem(c.Text, c.Key, c.Key == chosen)).Prepend(new SelectListItem("Not recorded", "", string.IsNullOrEmpty(chosen)));
+}
+<div class="container-fluid mt-3">
+    <h1 class="h4">Australian details</h1>
+    <p class="text-muted">@patient.FirstName @patient.LastName (@patient.PatientId)</p>
+    <form asp-action="Patient" asp-route-id="@patient.Id" method="post" autocomplete="off">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="card shadow-sm mb-3">
+            <div class="card-header"><h2 class="h6 mb-0">Numbers</h2></div>
+            <div class="card-body row g-3">
+                <div class="col-md-4"><label asp-for="Ihi" class="form-label">Individual Healthcare Identifier (IHI)</label><input asp-for="Ihi" class="form-control" maxlength="25" inputmode="numeric" aria-describedby="ihi-help" /><span asp-validation-for="Ihi" class="text-danger small"></span>
+                    <div class="form-text" id="ihi-help">16 digits. The program checks the form only; it does not ask the Healthcare Identifiers Service.</div></div>
+                <div class="col-md-4"><label asp-for="MedicareNumber" class="form-label">Medicare number</label><input asp-for="MedicareNumber" class="form-control" maxlength="20" inputmode="numeric" aria-describedby="mc-help" /><span asp-validation-for="MedicareNumber" class="text-danger small"></span>
+                    <div class="form-text" id="mc-help">10 digits, then the number in front of the person's name.</div></div>
+                <div class="col-md-4"><label asp-for="MedicareValidTo" class="form-label">Medicare card valid to</label><input name="MedicareValidTo" id="MedicareValidTo" type="month" class="form-control" value="@Model.MedicareValidTo?.ToString("yyyy-MM")" /><span asp-validation-for="MedicareValidTo" class="text-danger small"></span></div>
+                <div class="col-md-4"><label asp-for="DvaNumber" class="form-label">DVA number (veterans)</label><input asp-for="DvaNumber" class="form-control text-uppercase" maxlength="15" /><span asp-validation-for="DvaNumber" class="text-danger small"></span></div>
+                <div class="col-md-4"><label asp-for="DvaCard" class="form-label">DVA card</label><select name="DvaCard" id="DvaCard" class="form-select" asp-items="List(AustralianCodes.DvaCards, Model.DvaCard)"></select><span asp-validation-for="DvaCard" class="text-danger small"></span></div>
+            </div>
+        </div>
+        <div class="card shadow-sm mb-3">
+            <div class="card-header"><h2 class="h6 mb-0">About the person</h2></div>
+            <div class="card-body row g-3">
+                <p class="text-muted mb-0">Ask the person and record their own answer. Never judge by name or appearance. "Not recorded" means that nobody has asked yet.</p>
+                <div class="col-md-6"><label asp-for="IndigenousStatus" class="form-label">Are you of Aboriginal or Torres Strait Islander origin?</label><select name="IndigenousStatus" id="IndigenousStatus" class="form-select" asp-items="List(AustralianCodes.IndigenousStatus, Model.IndigenousStatus)"></select><span asp-validation-for="IndigenousStatus" class="text-danger small"></span></div>
+                <div class="col-md-6"><label asp-for="SexAtBirth" class="form-label">Sex recorded at birth</label><select name="SexAtBirth" id="SexAtBirth" class="form-select" asp-items="List(AustralianCodes.SexAtBirth, Model.SexAtBirth)"></select><span asp-validation-for="SexAtBirth" class="text-danger small"></span></div>
+                <div class="col-md-6"><label asp-for="GenderIdentity" class="form-label">Gender</label><select name="GenderIdentity" id="GenderIdentity" class="form-select" asp-items="List(AustralianCodes.GenderIdentity, Model.GenderIdentity)"></select><span asp-validation-for="GenderIdentity" class="text-danger small"></span></div>
+                <div class="col-md-6"><label asp-for="GenderIdentityText" class="form-label">Own term, for "Uses a different term"</label><input asp-for="GenderIdentityText" class="form-control" maxlength="100" /><span asp-validation-for="GenderIdentityText" class="text-danger small"></span></div>
+                <div class="col-md-6"><label asp-for="Pronouns" class="form-label">Pronouns</label><select name="Pronouns" id="Pronouns" class="form-select" asp-items="List(AustralianCodes.Pronouns, Model.Pronouns)"></select><span asp-validation-for="Pronouns" class="text-danger small"></span></div>
+                <div class="col-md-6"><label asp-for="PronounsText" class="form-label">Own words, for "Uses different pronouns"</label><input asp-for="PronounsText" class="form-control" maxlength="100" /><span asp-validation-for="PronounsText" class="text-danger small"></span></div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="@Url.Action("Details", "Patient", new { id = patient.Id })" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

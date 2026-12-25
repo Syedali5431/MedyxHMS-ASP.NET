@@ -372,6 +372,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Security & Backups | `/SecuritySettings` | SuperAdmin |
 | Privacy | `/Privacy` | SuperAdmin, Admin |
 | Connections | `/Integrations` | SuperAdmin, Admin |
+| National Numbers | `/NationalData` | SuperAdmin, Admin |
 | Languages | `/Languages` | SuperAdmin, Admin |
 | Accounts Approval | `/AccountsApproval` | SuperAdmin, Admin |
 | Password Mgmt | `/AccountsApproval/Passwords` | SuperAdmin, Admin |

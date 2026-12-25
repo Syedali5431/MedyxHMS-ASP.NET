@@ -69,7 +69,7 @@ Together: 553 rule tests and 963 browser checks passed, 0 failed.
 
 ## Faults found in version 2.2
 
-33 faults, V1 to V33, all repaired: [DEFECT_REGISTER.md](DEFECT_REGISTER.md) and [BUG_FIX_REPORT.md](BUG_FIX_REPORT.md).
+34 faults, V1 to V34, all repaired: [DEFECT_REGISTER.md](DEFECT_REGISTER.md) and [BUG_FIX_REPORT.md](BUG_FIX_REPORT.md).
 
 ## Faults found in version 2.1
 

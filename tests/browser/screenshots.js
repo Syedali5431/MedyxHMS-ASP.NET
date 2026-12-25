@@ -20,6 +20,7 @@ const shots = [
   ['patient-list', 'receptionist', '/Patient', 'Patient list with search'],
   ['patient-registration-form', 'receptionist', '/Patient/Create', 'Registering a patient', null, 'full'],
   ['patient-details', 'doctor', `/Patient/Details/${patient}`, 'Details of a patient'],
+  ['australian-details', 'admin', `/NationalData/Patient/${patient}`, 'Australian details of a patient'],
   ['patient-records', 'receptionist', `/PatientRecords/Index/${patient}`, 'Documents of a patient'],
   ['birth-records', 'receptionist', '/BirthDeath', 'Birth records'],
   ['appointments', 'receptionist', '/Appointment', 'List of appointments'],

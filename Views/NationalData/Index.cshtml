@@ -1,0 +1,30 @@
+@model MedyxHMS.Controllers.NationalNumbersPage
+@{ ViewData["Title"] = "National Numbers"; }
+<div class="container-fluid mt-3">
+    <h1 class="h4">National numbers of hospitals and doctors</h1>
+    <div class="alert alert-info">These Australian numbers identify hospitals and doctors when data is exchanged. The program checks their form only; it does not ask the Healthcare Identifiers Service. Leave a field empty when there is no number.</div>
+    <h2 class="h5">Hospitals</h2>
+    <div class="card shadow-sm mb-4"><div class="card-body">
+        @foreach (var h in Model.Hospitals)
+        {
+            <form method="post" asp-action="Hospital" class="row g-2 align-items-end mb-3"><input type="hidden" name="id" value="@h.Id" />
+                <div class="col-md-3 fw-semibold">@h.Name</div>
+                <div class="col-md-4"><label class="form-label small" for="ho-@h.Id">HPI-O of @h.Name</label><input id="ho-@h.Id" name="hpiO" value="@h.HpiO" maxlength="25" inputmode="numeric" class="form-control" /></div>
+                <div class="col-md-3"><label class="form-label small" for="ha-@h.Id">ABN of @h.Name</label><input id="ha-@h.Id" name="abn" value="@h.Abn" maxlength="20" inputmode="numeric" class="form-control" /></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-outline-primary w-100">Save</button></div>
+            </form>
+        }
+    </div></div>
+    <h2 class="h5">Doctors</h2>
+    <div class="card shadow-sm mb-4"><div class="card-body">
+        @foreach (var (doctor, number) in Model.Doctors)
+        {
+            <form method="post" asp-action="Doctor" class="row g-2 align-items-end mb-3"><input type="hidden" name="id" value="@doctor.Id" />
+                <div class="col-md-5"><span class="fw-semibold">@doctor.Name</span><div class="small text-muted">@doctor.Specialization</div></div>
+                <div class="col-md-5"><label class="form-label small" for="d-@doctor.Id">HPI-I of @doctor.Name</label><input id="d-@doctor.Id" name="hpiI" value="@number" maxlength="25" inputmode="numeric" class="form-control" /></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-outline-primary w-100">Save</button></div>
+            </form>
+        }
+        @if (Model.Doctors.Count == 0) { <p class="text-muted mb-0">No active doctors.</p> }
+    </div></div>
+</div>
