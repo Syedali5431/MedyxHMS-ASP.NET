@@ -109,6 +109,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I open a patient's chart? | [Patient chart (electronic health record)](module-patient-chart.md) |
 | How do I record an allergy? | [Patient chart (electronic health record)](module-patient-chart.md) |
 | How do I record a diagnosis or problem? | [Patient chart (electronic health record)](module-patient-chart.md) |
+| How do I open another app for a patient? | [Patient chart (electronic health record)](module-patient-chart.md) |
 | How do I write a clinical note? | [Patient chart (electronic health record)](module-patient-chart.md) |
 | How do I order a lab test, an X-ray, a medicine or a procedure? | [Orders, results and clinical alerts](module-orders-results.md) |
 | How do I authorise or cancel an order? | [Medication administration (eMAR)](module-medication-chart.md) |
@@ -235,6 +236,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | An analyser result did not arrive. What can I do? | [Laboratory (pathology)](module-laboratory.md) |
 | How do I set up the image archive (PACS)? | [Administration](module-administration.md) |
 | How do I give another program access with FHIR? | [Administration](module-administration.md) |
+| How do I register an app that doctors and nurses open themselves? | [Administration](module-administration.md) |
 | How do I set up video consultations? | [Administration](module-administration.md) |
 
 ## More documents

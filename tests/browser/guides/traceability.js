@@ -72,6 +72,7 @@ const rows = [
   ['MD66', 'Results reach patients only after signature', 'MedicalRecords', 'ReleasedResults', '', 'mobile-api ReleasedResultsTests', 'patient-portal', V, 'Setting for hospitals that do not sign results'],
   ['MD67', 'Interface in Spanish, French and Arabic', 'Languages Language', 'LanguageService InterfaceTexts', 'UserLanguages TranslationApprovals', 'languages LanguageTests', 'administration', P, 'Portal and main pages; translations not reviewed, clinical words closed until a doctor approves them'],
   ['MD68', 'Own leave, attendance and salary only; sensitive reports by role', 'Leave Attendance Payroll Report', 'LeaveService AttendanceService ReportCatalogVisibilityService', 'LeaveRequests LeaveBalances StaffAttendances PayrollRecords', 'staff LeaveRulesTests', 'staff-roster', V],
+  ['MD69', 'Doctors and nurses allow another app to read one patient (SMART App Launch)', 'ConnectedApps Fhir Integrations', 'SmartAccess', 'FhirApps FhirAppSessions', 'smart-app SmartAccessTests', 'patient-chart', N, 'Tested with a simulated app; no app of another company, no Inferno test'],
 ];
 const all = dir => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? (/^(bin|obj|node_modules|results)$/.test(e.name) ? [] : all(dir + '/' + e.name)) : [dir + '/' + e.name]);
 const code = [...all('Controllers'), ...all('Services'), ...all('Extensions')].filter(f => f.endsWith('.cs')).map(f => [f, fs.readFileSync(path.join(root, f), 'utf8')]), tests = all('tests').filter(f => /\.(cs|js|csproj)$/.test(f));

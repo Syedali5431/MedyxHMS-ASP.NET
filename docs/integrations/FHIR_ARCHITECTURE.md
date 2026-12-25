@@ -5,9 +5,10 @@
 | Question | Decision | Reason |
 |---|---|---|
 | Version | R4 (4.0.1) | [AU Core](https://hl7.org.au/fhir/core/) 2.0.0, the published Australian guide, uses R4 |
-| Guide | Oriented on AU Core, **not** claimed as conformant | The Australian identifiers and background details are recorded ([list](AU_CORE_DATA.md)); the HL7 validator has not been run, and code sets such as SNOMED CT-AU are missing. The capability statement names no profile |
+| Guide | Oriented on AU Core, **not** claimed as conformant | The Australian identifiers and background details are recorded ([list](AU_CORE_DATA.md)). A sample passed the HL7 validator, but national codes for tests, medicines and procedures are missing. The capability statement names no profile |
 | Direction | Read-only | A clinical entry needs a responsible person. Writing by another program would pass the checks of the chart |
-| Sign-in | OAuth 2.0 client credentials, for programs | No person signs in through the interface. SMART App Launch (sign-in of people from other apps) is not implemented |
+| Sign-in of programs | OAuth 2.0 client credentials | Works without a person, for example at night |
+| Sign-in of people | SMART App Launch for doctors and nurses, one patient at a time ([SMART_APP_SIGN_IN.md](SMART_APP_SIGN_IN.md)) | The standard way for apps; the password stays here |
 | Library | None in the program | The resources are small. The official .NET model (Hl7.Fhir.R4, BSD-3-Clause) is used in the tests to check them strictly |
 
 ## Parts
@@ -32,7 +33,7 @@ The interface reads the existing tables. There is no second copy of the data.
 7. Clinical data is searched for one patient at a time. An unknown search parameter is refused, because ignoring it would give a wider answer.
 8. 300 requests a minute for each client.
 9. Reads, searches, tokens and refusals are in the audit log with client and patient.
-10. The sign-in of the website does not open the interface.
+10. The sign-in of the website alone does not open the interface.
 
 Set `Fhir:Enabled` to `false` in the configuration to close it.
 

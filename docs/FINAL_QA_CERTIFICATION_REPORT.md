@@ -2,6 +2,8 @@
 
 > 25 December 2026. **This is an internal QA verification report, not an independent certification.** The same party that repaired the program also tested it. Everything ran on test copies with invented patients. The live system was not tested and not changed.
 
+> **Added on 26 December 2026:** Firefox and AU Core were tested afterwards, and one more defect (V66) was found and repaired: [FIREFOX_AU_CORE_REPORT.md](testing/FIREFOX_AU_CORE_REPORT.md). The text below shows the state of 25 December.
+
 **Result:** on the final program 613 rule tests and 1,546 browser and phone checks passed, 0 failed. 24 defects were found and repaired (8 high, 10 medium, 6 low). No known defect is open. **The program is not declared ready for production:** clinical approval, an independent security test, real partners and an acceptance by the users are missing.
 
 | No. | Item | Result |

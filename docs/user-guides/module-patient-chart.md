@@ -62,6 +62,14 @@ From then on the allergy is shown in the banner, and orders for that medicine ra
 
 Only doctors can add a diagnosis.
 
+### How do I open another app for a patient?
+
+1. As a doctor or nurse, open the patient's chart and click **Connected apps**.
+2. Click the name of the app. It opens in a new tab and asks for permission.
+3. Check the patient and the list of data, then click **Allow** or **Refuse**.
+
+The app can read this one patient for an hour at most and cannot change anything. **End access** on the same page stops it at once. Confidential charts are never given to an app. If no app is listed, an administrator has to add it under **Connections**.
+
 ### How do I write a clinical note?
 
 1. Open the patient's chart and choose the **Notes and forms** tab.
@@ -129,6 +137,10 @@ The form has 21 more optional or less used fields.
 ## 11. Screenshots
 
 All pictures come from the running application with invented patients.
+
+![A nurse decides whether an app may read a record](../screenshots/connected-app-permission.png)
+
+*A nurse decides whether an app may read a record. Page `/ConnectedApps/Authorize?response_type=code&client_id=medyx-picture&redirect_uri=https%3A%2F%2Fapp.example%2Fcallback&scope=launch%2Fpatient+patient%2F*.rs&state=picture&aud=http%3A%2F%2Flocalhost%3A5614%2Ffhir&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&patientId={id}`, signed in as Nurse.*
 
 ![Patient chart: the banner always shows the allergies](../screenshots/patient-chart.png)
 

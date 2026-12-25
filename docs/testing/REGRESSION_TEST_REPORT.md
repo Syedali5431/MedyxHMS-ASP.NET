@@ -86,7 +86,7 @@ Together: 613 rule tests and 1546 browser checks passed, 0 failed.
 
 ## Faults found in version 2.2
 
-65 faults, V1 to V65, all repaired: [DEFECT_REGISTER.md](DEFECT_REGISTER.md) and [BUG_FIX_REPORT.md](BUG_FIX_REPORT.md).
+66 faults, V1 to V66, all repaired: [DEFECT_REGISTER.md](DEFECT_REGISTER.md) and [BUG_FIX_REPORT.md](BUG_FIX_REPORT.md).
 
 ## Faults found in version 2.1
 
@@ -115,7 +115,7 @@ Each fault was seen in the running program, repaired, and tested again.
 
 - Real partners: identity providers, payment providers, insurers, analysers, image archive, mail and SMS accounts. Simulated ones were used.
 - Receipt, label and wristband printers; barcode scanners.
-- Firefox, Safari, screen readers. The Android app ran on an emulator only, not on a real phone; there is no iPhone version.
+- Safari, screen readers. The Android app ran on an emulator only, not on a real phone; there is no iPhone version.
 - The charts of the reports, the text of their PDF files and own templates. The figures and rows of all 44 reports are compared with the database, on the page and in Excel.
 - Many people over a real network; years of data.
 - The clinical content of forms, categories and rules. That is the task of qualified staff.

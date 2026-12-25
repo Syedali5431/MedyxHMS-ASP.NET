@@ -1,7 +1,7 @@
 // Shared by the browser tests. They run against a COPY of the database only (see README.md).
 const fs = require('fs'), path = require('path');
 const crypto = require('crypto');
-const { chromium } = require('playwright');
+const { chromium, firefox } = require('playwright');
 const root = path.join(__dirname, '..', '..');
 // MEDYX_RESULTS gives a second run at the same time a folder of its own.
 const resultsDir = process.env.MEDYX_RESULTS || path.join(__dirname, 'results');
@@ -65,15 +65,23 @@ async function twoSteps(page, role) {
 // Opens a page; waits when the application says there are too many requests.
 async function visit(page, url) {
   for (let i = 0; ; i++) {
-    const response = await page.goto(url.startsWith('http') ? url : base + url, { waitUntil: 'load', timeout: 45000 });
+    let response;
+    // In Firefox a button pressed before may start its own page change a moment later and stop this one: ask again, at most three times.
+    for (let again = 0; !response; again++)
+      try { response = await page.goto(url.startsWith('http') ? url : base + url, { waitUntil: 'load', timeout: 45000 }); }
+      catch (e) { if (again === 3 || !/interrupted by another navigation/.test(e.message)) throw e; await page.waitForLoadState().catch(() => {}); }
     if (response.status() !== 429 || i === 8) return response;
     await page.waitForTimeout(10000); page.problems.length = 0;
   }
 }
 
 async function signIn(browser, role, options = {}) {
+  // Firefox has no phone mode; the size of the screen and touch stay.
+  if (isFirefox) { options = { ...options }; delete options.isMobile; }
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
   await context.addInitScript(realForms);
+  // The print window of Firefox waits for a person, without a screen too. The call is noted, nothing is printed.
+  if (isFirefox) await context.addInitScript(() => { window.print = () => console.info('print window opened'); });
   const page = await context.newPage();
   page.problems = [];
   page.on('pageerror', e => page.problems.push('script error: ' + e.message));
@@ -146,11 +154,16 @@ function sql(query, whole) {
   return require('child_process').execFileSync('sqlcmd', ['-S', process.env.MEDYX_SQL || '.\\SQLEXPRESS', '-E', '-C', '-I', '-d', database, ...(whole ? ['-y', '0', '-f', 'o:65001'] : ['-h', '-1', '-w', '65535', '-W']), '-b', '-Q', 'SET NOCOUNT ON; ' + query], { encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
 }
 
-const open = (browser) => { freeBeds(); return chromium.launch({ channel: process.env.MEDYX_BROWSER || 'chrome', headless: true }); };
+// MEDYX_BROWSER: chrome, msedge or firefox. Firefox is the ordinary one of Mozilla; MEDYX_FIREFOX names its firefox.exe when it is not installed.
+const isFirefox = process.env.MEDYX_BROWSER === 'firefox';
+const launch = (options = {}) => isFirefox
+  ? firefox.launch({ channel: 'moz-firefox', executablePath: process.env.MEDYX_FIREFOX || undefined, headless: true, firefoxUserPrefs: options.camera ? { 'media.navigator.streams.fake': true, 'media.navigator.permission.disabled': true, 'media.peerconnection.ice.loopback': true } : {} })
+  : chromium.launch({ channel: process.env.MEDYX_BROWSER || 'chrome', headless: true, args: options.camera ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] : [] });
+const open = () => { freeBeds(); return launch(); };
 // Every run leaves its synthetic beds on Cleaning. Old ones are made free again, or there is none left some day.
 function freeBeds() { try { sql("UPDATE Beds SET Status = 'Available', PatientId = NULL WHERE Status = 'Cleaning' AND BedNumber LIKE 'Synthetic%' AND ISNULL(LastUpdated, '2000-01-01') < DATEADD(minute, -5, GETDATE())"); } catch { /* no database at hand */ } }
 const message = async page => (await page.locator('.alert:visible').allTextContents()).map(t => t.trim().replace(/\s+/g, ' ')).join(' | ');
 // In a form with a field called "method" or "action", form.method is that field. This gives every page the real ones.
 const realForms = () => { for (const name of ['method', 'action', 'enctype']) { const d = Object.getOwnPropertyDescriptor(HTMLFormElement.prototype, name); window['form_' + name] = f => d.get.call(f); } };
 
-module.exports = { realForms, mfaCode: code, resultsDir, base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root, sql, password, ruleInForce };
+module.exports = { realForms, mfaCode: code, resultsDir, base, launch, isFirefox, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root, sql, password, ruleInForce };

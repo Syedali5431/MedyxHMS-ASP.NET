@@ -92,6 +92,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 builder.Services.AddScoped<MedyxHMS.Services.Security.SignInGuard>();
 builder.Services.AddSso();
 builder.Services.AddScoped<MedyxHMS.Services.Mobile.MobileAccess>();
+builder.Services.AddScoped<MedyxHMS.Services.Integration.SmartAccess>();
 builder.Services.AddScoped<MedyxHMS.Services.Privacy.ReleasedResults>();
 
 // A changed password or a switched-off account ends running sessions within a minute (the default is 30 minutes).
@@ -399,6 +400,7 @@ app.UseWhen(
 
 // Enhanced Security Middleware (STEP 5.5 - Enhanced Security)
 app.UseEnhancedSecurity();
+app.UseMiddleware<MedyxHMS.Extensions.FhirPreflightMiddleware>();
 
 app.UseMiddleware<ProtectedFilesMiddleware>();
 app.UseStaticFiles();

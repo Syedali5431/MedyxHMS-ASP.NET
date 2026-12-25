@@ -13,7 +13,7 @@
     <div class="card shadow-sm mb-4"><div class="card-header bg-light fw-semibold">Scheduled doses</div><div class="table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Time</th><th>Medicine</th><th>State</th><th style="min-width:320px">Record</th></tr></thead><tbody>
         @foreach (var s in slots.OrderBy(s => s.DueAt))
         {
-            <tr class="dose-row @s.State"><td class="fs-5">@s.DueAt.ToString("HH:mm")</td><td><strong>@s.Order.MedicineName</strong> @s.Order.Dose, @s.Order.Route.ToLowerInvariant()<div class="small text-muted">@s.Order.Instructions</div></td>
+            <tr class="dose-row @s.State"><td class="fs-5">@s.DueAt.ToString("HH:mm")@if (s.DueAt.Date != day) { <div class="small fw-semibold">@s.DueAt.ToString("dd-MMM")</div> }</td><td><strong>@s.Order.MedicineName</strong> @s.Order.Dose, @s.Order.Route.ToLowerInvariant()<div class="small text-muted">@s.Order.Instructions</div></td>
                 <td>@ClinicalUi.Badge(s.Record?.Outcome ?? s.State)@if (s.Record != null) { <div class="small text-muted">@ClinicalUi.When(s.Record.AdministeredAt), @s.Record.NurseName @(s.Record.VerificationMethod == "" ? "" : $"({s.Record.VerificationMethod.ToLowerInvariant()} check)") @s.Record.Reason</div> }</td>
                 <td>@if (clinician && s.Record == null) { <details><summary class="btn btn-sm @(s.State == "Upcoming" ? "btn-outline-secondary" : "btn-primary")">Record dose</summary>@await Html.PartialAsync("_DoseForm", (s.Order, (DateTime?)s.DueAt))</details> }</td></tr>
         }

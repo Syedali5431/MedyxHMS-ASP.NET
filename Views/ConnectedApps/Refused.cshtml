@@ -1,0 +1,8 @@
+@model string
+@{ ViewData["Title"] = "App not opened"; }
+<div class="container mt-4" style="max-width:640px">
+    <h1 class="h4">The app was not opened</h1>
+    <div class="alert alert-danger">@Model</div>
+    <p>Nothing was given to the app.</p>
+    <a class="btn btn-primary" href="/ConnectedApps">Connected apps</a>
+</div>

@@ -218,6 +218,25 @@ public class ClinicalSafetyTests
         Assert.Equal(("Upcoming", "Due", "Due", "Overdue"), (State(18.5), State(19), State(21), State(21.1)));
     }
 
+    // V66: around midnight the ward list counted a dose that today's chart did not show.
+    [Fact]
+    public void TodaysChart_ShowsOpenDosesAcrossMidnight()
+    {
+        var day = new DateTime(2026, 3, 10);
+        var order = new MedicationOrder { Status = MedicationOrder.Active, ScheduleTimes = "00:10,23:50", StartAt = day.AddDays(-1).AddHours(12) };
+        List<DateTime> Shown(DateTime date, DateTime now) => MedicationAdministrationService.DaySlots(new[] { order }, date, now, 60).Select(s => s.DueAt).ToList();
+        var late = day.AddMinutes(-10); var early = day.AddMinutes(10); var evening = day.AddHours(23).AddMinutes(50); var next = day.AddDays(1).AddMinutes(10);
+
+        Assert.Equal(new[] { late, early, evening }, Shown(day, day.AddHours(2)));
+        Assert.Equal(new[] { early, evening, next }, Shown(day, day.AddHours(23).AddMinutes(55)));
+        Assert.Equal(new[] { early, evening }, Shown(day, day.AddDays(3)));
+
+        order.Administrations.Add(new MedicationAdministration { ScheduledAt = late, Outcome = "Given" });
+        Assert.Equal(new[] { early, evening }, Shown(day, day.AddHours(2)));
+        order.Status = MedicationOrder.Stopped; order.Administrations.Clear();
+        Assert.DoesNotContain(late, Shown(day, day.AddHours(2)));
+    }
+
     [Fact]
     public async Task SameDose_IsRecordedOnlyOnce()
     {

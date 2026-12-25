@@ -56,6 +56,7 @@ namespace MedyxHMS.Extensions
             ("/NationalData", "Patient"),
             ("/QualityDocuments", "Quality"),
             ("/ClinicalChart", "ClinicalChart"),
+            ("/ConnectedApps", "ClinicalChart"),
             ("/Orders", "ClinicalChart"),
             ("/Results", "ClinicalChart"),
             ("/DecisionSupport", "ClinicalChart"),

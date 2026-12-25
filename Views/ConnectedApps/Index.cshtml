@@ -1,0 +1,24 @@
+@using MedyxHMS.Controllers.Integration
+@model AppsPage
+@{ ViewData["Title"] = "Connected Apps"; }
+<div class="container-fluid mt-3">
+    <h1 class="h4">Connected apps</h1>
+    <p class="text-muted">Other apps that your hospital has approved. An app reads the record of one patient, only after you allow it, and for one hour at most. It cannot change anything.</p>
+    @if (Model.Patient is { } p)
+    {
+        @await Component.InvokeAsync("PatientBanner", new { patientId = p.Id })
+        <div class="card shadow-sm mb-4"><div class="card-header bg-light fw-semibold">Open an app for this patient</div><div class="card-body">
+            @foreach (var a in Model.Apps) { <div class="d-flex flex-wrap align-items-center gap-2 mb-2"><a class="btn btn-outline-primary" target="_blank" rel="noopener noreferrer" href="/ConnectedApps/Start/@a.Id?patientId=@p.Id"><i class="fas fa-arrow-up-right-from-square me-1"></i>@a.FhirClient.Name</a><span class="small text-muted">@a.FhirClient.Purpose</span></div> }
+            @if (Model.Apps.Count == 0) { <p class="text-muted mb-0">No app can be opened from here. An administrator adds apps under Connections.</p> }
+        </div></div>
+    }
+    else
+    {
+        <p><a class="btn btn-sm btn-outline-primary" href="/ClinicalChart">Choose a patient</a> <span class="small text-muted">Open the chart of a patient and click <strong>Connected apps</strong>. Confidential charts are never given to other apps.</span></p>
+    }
+    <div class="card shadow-sm table-responsive"><div class="card-header bg-light fw-semibold">Access you have given</div>
+        <table class="table align-middle mb-0"><thead class="table-light"><tr><th>App</th><th>Patient</th><th>Until</th><th></th></tr></thead><tbody>
+            @foreach (var s in Model.Sessions) { <tr><td>@s.FhirClient.Name</td><td>@Model.Names.GetValueOrDefault(s.PatientId, "")</td><td>@s.ExpiresAt.ToString("HH:mm")</td><td><form method="post" asp-action="End"><input type="hidden" name="id" value="@s.Id" /><button class="btn btn-sm btn-outline-danger" type="submit">End access</button></form></td></tr> }
+            @if (Model.Sessions.Count == 0) { <tr><td colspan="4" class="text-center text-muted py-4">No app can read a record in your name at the moment.</td></tr> }
+        </tbody></table></div>
+</div>

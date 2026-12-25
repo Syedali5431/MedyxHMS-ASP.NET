@@ -42,7 +42,7 @@ Open the patient under **Nursing > Ward Nursing**, choose the **Assessments and 
 
 ## How do I record that a medicine was given?
 > url: /Emar/Chart | open: /Emar | keywords: medicine round, give medicine, emar, mar, medication administration, dose, scan barcode, wristband
-1. Open **Nursing > Medicine Round** and click **Open chart** of the patient.
+1. Open **Nursing > Medicine Round** and click **Open chart** of the patient. Today's chart also shows doses of the last 24 hours that nobody has recorded, and doses shortly after midnight; these have their date below the time.
 2. Choose the dose that is due.
 3. Scan the patient's wristband and the medicine label. If you cannot scan, confirm by hand that you checked patient, medicine, dose, route and time, and give the reason.
 4. Record the dose as given. If it was not given, choose held, refused or missed and give the reason.

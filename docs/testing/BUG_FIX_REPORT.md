@@ -67,5 +67,6 @@ Numbers as in the [defect register](DEFECT_REGISTER.md). Each was first reproduc
 | V63 | Text written without the function behind it | The text names the rules that are in force | A test cannot compare a sentence with a function that is missing |
 | V64 | No limit for names; the heading of a table cannot run on to the next page of a PDF file | `ReportTemplate.LongestTitle`, `ExportService.Short` | `PdfFileTests`, `records.js` |
 | V65 | The message of the sign-in library was shown as it is | `PatientPortal/AccountController.ResetPassword` | `remaining.js` |
+| V66 | The chart was cut exactly at midnight, the ward list looks at the last 24 hours | `MedicationAdministrationService.DaySlots` | No test had run around midnight |
 
 No test was removed or made weaker. One test of the page list was extended by 11 addresses that are open on purpose (sign-on, language, app sign-in).

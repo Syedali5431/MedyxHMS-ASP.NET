@@ -8,7 +8,7 @@
 |---|---:|---:|
 | VERIFIED COMPLETE | 42 | 51 |
 | IMPLEMENTED BUT BROKEN | 5 | 0 |
-| IMPLEMENTED, NOT FULLY TESTED | 4 | 4 |
+| IMPLEMENTED, NOT FULLY TESTED | 5 | 5 |
 | PARTIALLY IMPLEMENTED | 2 | 1 |
 | BLOCKED BY EXTERNAL DEPENDENCY | 5 | 6 |
 | REQUIRES CLINICAL VALIDATION | 5 | 6 |
@@ -84,3 +84,4 @@
 | MD66 | Results reach patients only after signature | NOT IMPLEMENTED | VERIFIED COMPLETE | Setting for hospitals that do not sign results |
 | MD67 | Interface in Spanish, French and Arabic | NOT IMPLEMENTED | PARTIALLY IMPLEMENTED | Portal and main pages; translations not reviewed, clinical words closed until a doctor approves them |
 | MD68 | Own leave, attendance and salary only; sensitive reports by role | IMPLEMENTED BUT BROKEN: records of all staff open to doctors, nurses and general staff | VERIFIED COMPLETE |  |
+| MD69 | Doctors and nurses allow another app to read one patient (SMART App Launch) | IMPLEMENTED, NOT FULLY TESTED | IMPLEMENTED, NOT FULLY TESTED | Tested with a simulated app; no app of another company, no Inferno test |

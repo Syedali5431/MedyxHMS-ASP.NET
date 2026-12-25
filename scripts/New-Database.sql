@@ -6886,6 +6886,53 @@ EXEC #EnsureForeignKey N'DoctorNationalNumbers', N'FK_DoctorNationalNumbers_Doct
 EXEC #EnsureForeignKey N'HospitalNationalNumbers', N'FK_HospitalNationalNumbers_Hospitals_HospitalId', N'HospitalId', N'Hospitals', N'Id', N'FOREIGN KEY ([HospitalId]) REFERENCES [dbo].[Hospitals] ([Id])';
 EXEC #EnsureForeignKey N'PatientNationalDetails', N'FK_PatientNationalDetails_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
 GO
+IF OBJECT_ID(N'[dbo].[FhirApps]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[FhirApps] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [FhirClientId] int NOT NULL,
+        [IsPublic] bit NOT NULL,
+        [RedirectUris] nvarchar(2000) NOT NULL,
+        [LaunchUrl] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_FhirApps] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table FhirApps';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[FhirAppSessions]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[FhirAppSessions] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [FhirClientId] int NOT NULL,
+        [UserId] nvarchar(450) NOT NULL,
+        [UserName] nvarchar(256) NOT NULL,
+        [PatientId] int NOT NULL,
+        [Scopes] nvarchar(2000) NOT NULL,
+        [SecurityStamp] nvarchar(100) NOT NULL,
+        [CodeHash] nvarchar(64) NOT NULL,
+        [CodeChallenge] nvarchar(64) NOT NULL,
+        [RedirectUri] nvarchar(500) NOT NULL,
+        [CodeExpiresAt] datetime2 NOT NULL,
+        [CodeUsedAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [ExpiresAt] datetime2 NOT NULL,
+        [EndedAt] datetime2 NULL,
+        [EndReason] nvarchar(100) NOT NULL,
+        CONSTRAINT [PK_FhirAppSessions] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table FhirAppSessions';
+END;
+GO
+
+EXEC #EnsureIndex N'FhirApps', N'IX_FhirApps_FhirClientId', N'FhirClientId', N'CREATE UNIQUE INDEX [IX_FhirApps_FhirClientId] ON [dbo].[FhirApps] ([FhirClientId]);', 1;
+EXEC #EnsureIndex N'FhirAppSessions', N'IX_FhirAppSessions_CodeHash', N'CodeHash', N'CREATE UNIQUE INDEX [IX_FhirAppSessions_CodeHash] ON [dbo].[FhirAppSessions] ([CodeHash]);', 1;
+EXEC #EnsureIndex N'FhirAppSessions', N'IX_FhirAppSessions_FhirClientId', N'FhirClientId', N'CREATE INDEX [IX_FhirAppSessions_FhirClientId] ON [dbo].[FhirAppSessions] ([FhirClientId]);', 0;
+EXEC #EnsureIndex N'FhirAppSessions', N'IX_FhirAppSessions_UserId', N'UserId', N'CREATE INDEX [IX_FhirAppSessions_UserId] ON [dbo].[FhirAppSessions] ([UserId]);', 0;
+GO
+EXEC #EnsureForeignKey N'FhirApps', N'FK_FhirApps_FhirClients_FhirClientId', N'FhirClientId', N'FhirClients', N'Id', N'FOREIGN KEY ([FhirClientId]) REFERENCES [dbo].[FhirClients] ([Id])';
+EXEC #EnsureForeignKey N'FhirAppSessions', N'FK_FhirAppSessions_FhirClients_FhirClientId', N'FhirClientId', N'FhirClients', N'Id', N'FOREIGN KEY ([FhirClientId]) REFERENCES [dbo].[FhirClients] ([Id])';
+GO
 /* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]

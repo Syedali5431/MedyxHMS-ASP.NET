@@ -103,9 +103,10 @@ namespace MedyxHMS.BedManagement.Tests
         /// The profile validator of Firely against the published R4 definitions: cardinality, invariants, references and
         /// required code sets, the vital signs profiles included. Code systems that HL7 does not publish cannot be checked here.
         /// </summary>
-        [Fact]
-        public async Task EveryResource_PassesTheOfficialR4Definitions()
+        [Theory, InlineData(false), InlineData(true)]
+        public async Task EveryResource_PassesTheOfficialR4Definitions(bool snomed)
         {
+            _fhir.Snomed = snomed;
             var report = new List<string>();
             var counted = 0;
             foreach (var type in FhirService.Supported.Keys)
@@ -119,6 +120,18 @@ namespace MedyxHMS.BedManagement.Tests
             if (Environment.GetEnvironmentVariable("MEDYX_FHIR_REPORT") is { Length: > 0 } file) await File.WriteAllLinesAsync(file, report.Prepend($"{counted} resources of {FhirService.Supported.Count} types"));
             Assert.True(counted >= FhirService.Supported.Count);
             Assert.DoesNotContain(report, r => r.StartsWith("Error") || r.StartsWith("Fatal"));
+        }
+
+        /// <summary>AU Core 2.0.0 demands these pairs. Without the right only the LOINC code is sent. The HL7 validator is run by tests/browser/au-core.js.</summary>
+        [Fact]
+        public async Task VitalSigns_CarrySnomedCodes_OnlyWithTheRight()
+        {
+            async Task<string> Codes() => string.Join(" ", (await Find("Observation", ("patient", "1"), ("category", "vital-signs"))).Items.Select(i => JsonSerializer.Deserialize<Observation>(i.ToJsonString(), Strict)!)
+                .SelectMany(o => o.Component.Select(c => c.Code).Prepend(o.Code)).Where(c => c.Coding.Any(x => x.System == "http://snomed.info/sct"))
+                .Select(c => $"{c.Coding.Single(x => x.System == "http://loinc.org").Code}={c.Coding.Single(x => x.System == "http://snomed.info/sct").Code}").Order());
+            Assert.Equal("", await Codes());
+            _fhir.Snomed = true;
+            Assert.Equal("29463-7=27113001 8302-2=50373000 8310-5=386725007 8462-4=271650006 8480-6=271649006 85354-9=75367002 8867-4=364075005 9279-1=86290005", await Codes());
         }
 
         [Theory]

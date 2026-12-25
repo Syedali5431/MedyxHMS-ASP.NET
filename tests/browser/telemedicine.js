@@ -1,16 +1,15 @@
 // Video consultations: planning, agreement, waiting room, a real call between two browsers with an artificial camera, interruption, summary, and everybody who must stay outside.
-const { chromium } = require('playwright');
-const { signIn, attempt, finish, visit, send, has, sql, base, local, message } = require('./common');
+const { launch, signIn, attempt, finish, visit, send, has, sql, base, local, message } = require('./common');
 const expect = (got, wanted, what = '') => { if (String(got) !== String(wanted)) throw new Error(`${what} expected ${wanted}, got ${got}`); };
 const stamp = Date.now().toString().slice(-6);
 const until = async (work, what, ms = 25000) => { const end = Date.now() + ms; for (;;) { if (await work().catch(() => false)) return; if (Date.now() > end) throw new Error('waited too long: ' + what); await new Promise(r => setTimeout(r, 400)); } };
 const status = page => page.locator('#status').innerText();
-// Pictures really arrive when the counter of shown frames grows.
-const seesOther = page => page.evaluate(async () => { const v = document.getElementById('other'), n = () => v.getVideoPlaybackQuality().totalVideoFrames, a = n(); await new Promise(r => setTimeout(r, 700)); return v.videoWidth > 0 && n() > a; });
+// Pictures really arrive when several new frames are shown. (The counter of getVideoPlaybackQuality stays at 0 in Firefox.)
+const seesOther = page => page.evaluate(async () => { const v = document.getElementById('other'); let n = 0, on = true; const next = () => { n++; if (on) v.requestVideoFrameCallback(next); }; v.requestVideoFrameCallback(next); await new Promise(r => setTimeout(r, 700)); on = false; return v.videoWidth > 0 && n > 3; });
 const post = (page, url, fields = {}) => page.evaluate(async ([url, fields]) => { const t = document.querySelector('[name=__RequestVerificationToken]')?.value || ''; const r = await fetch(url, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ ...fields, __RequestVerificationToken: t }) }); return { status: r.type === 'opaqueredirect' ? 302 : r.status, text: r.type === 'opaqueredirect' ? '' : await r.text() }; }, [url, fields]);
 
 (async () => {
-  const browser = await chromium.launch({ channel: process.env.MEDYX_BROWSER || 'chrome', args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+  const browser = await launch({ camera: true });
   const people = []; for (const r of ['doctor', 'patient', 'admin', 'receptionist', 'nurse', 'lab']) people.push(await signIn(browser, r, r === 'patient' ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : {}));
   const [doctor, patient, admin, desk, nurse, lab] = people;
   const doctorId = sql("SELECT Id FROM AspNetUsers WHERE Email = 'doctor.uat@hospital.com'"), patientId = sql("SELECT p.Id FROM Patients p JOIN AspNetUsers u ON u.Id = p.UserId WHERE u.Email = 'patient.uat@hospital.com'");

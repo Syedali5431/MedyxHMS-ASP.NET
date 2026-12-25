@@ -1,13 +1,19 @@
 // Takes the pictures of docs/screenshots from the running test copy and records the menu of every role (guides/access.json).
 // Usage: node screenshots.js [name …]      Without names everything is taken.
 const fs = require('fs'), path = require('path');
-const { open, signIn, visit, sql, root } = require('./common');
+const { base, open, signIn, visit, sql, root } = require('./common');
 const out = path.join(root, 'docs/screenshots'), only = process.argv.slice(2);
 const one = q => sql(q).split('\n')[0].trim();
 const latest = (table, where = '1=1') => one(`SELECT TOP 1 Id FROM ${table} WHERE HospitalId=1 AND ${where} ORDER BY Id DESC`);
 const patient = one("SELECT TOP 1 a.PatientId FROM PatientAllergies a JOIN ClinicalNotes n ON n.PatientId=a.PatientId JOIN VitalSigns v ON v.PatientId=a.PatientId WHERE NOT EXISTS (SELECT 1 FROM PatientRestrictions r WHERE r.PatientId=a.PatientId AND r.IsActive=1) ORDER BY a.PatientId DESC");
 const tab = text => async p => { await p.locator('.nav-link', { hasText: text }).first().click(); await p.waitForTimeout(500); };
 const unfold = text => async p => { await p.locator('summary, [data-bs-toggle=collapse]', { hasText: text }).first().click(); await p.waitForTimeout(500); };
+
+// The question of an invented app. It is registered in the test copy for this picture only.
+function smartLink() {
+  sql("IF NOT EXISTS (SELECT 1 FROM FhirClients WHERE ClientId = 'medyx-picture') BEGIN INSERT INTO FhirClients (Name, ClientId, SecretHash, HospitalId, Resources, Purpose, IsActive, ExpiresAt, CreatedBy, CreatedAt, DisabledBy) VALUES ('Example growth chart app', 'medyx-picture', REPLICATE('0', 64), 1, 'Patient Observation AllergyIntolerance', 'Shows vital signs as curves', 1, DATEADD(year, 1, GETDATE()), 'Test', GETDATE(), ''); INSERT INTO FhirApps (FhirClientId, IsPublic, RedirectUris, LaunchUrl) VALUES (SCOPE_IDENTITY(), 1, 'https://app.example/callback', '') END");
+  return '/ConnectedApps/Authorize?' + new URLSearchParams({ response_type: 'code', client_id: 'medyx-picture', redirect_uri: 'https://app.example/callback', scope: 'launch/patient patient/*.rs', state: 'picture', aud: base + '/fhir', code_challenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM', code_challenge_method: 'S256', patientId: patient });
+}
 
 // name, role, address, caption, [something to do first]
 const shots = [
@@ -139,6 +145,7 @@ const shots = [
   ['audit-log', 'admin', '/Audit', 'Audit log'],
   ['website-cms', 'admin', '/Cms', 'Pages of the public website'],
   ['connections-fhir', 'admin', '/Integrations/Fhir', 'Programs that may read data with FHIR'],
+  ['connected-app-permission', 'nurse', smartLink(), 'A nurse decides whether an app may read a record'],
   ['connections-pacs', 'admin', '/Integrations/Pacs', 'Connection to the image archive'],
   ['connections-single-sign-on', 'superadmin', '/Integrations/SignOn', 'Settings for single sign-on', null, 'full'],
   ['connections-mobile', 'admin', '/Integrations/Mobile', 'Settings for the mobile app and signed-in devices'],
