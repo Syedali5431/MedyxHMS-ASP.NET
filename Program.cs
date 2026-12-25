@@ -29,6 +29,7 @@ builder.Services.AddControllersWithViews(options =>
     // Every form post needs the token of its own page. Exceptions are marked at the action (mobile API, payment gateways).
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
     options.Filters.Add(new MedyxHMS.Extensions.RefusedInput());
+    options.Filters.Add(new MedyxHMS.Extensions.SendOnce());
     options.Filters.Add(new MedyxHMS.Extensions.RecordViewAudit());
     options.Filters.Add(new MedyxHMS.Extensions.SaveAudit());
     options.Filters.Add(new MedyxHMS.Services.Localization.TranslatePages());
@@ -304,7 +305,7 @@ builder.Services.AddCors(options =>
 });
 
 // Configure Health Checks
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks().AddCheck<MedyxHMS.Services.Security.DatabaseHealthCheck>("database", timeout: TimeSpan.FromSeconds(10));
 
 // Configure Response Caching
 builder.Services.AddResponseCaching();
@@ -383,6 +384,7 @@ app.UseForwardedHeaders(new Microsoft.AspNetCore.Builder.ForwardedHeadersOptions
 
 if (!app.Environment.IsDevelopment())
 {
+    app.UseMiddleware<MedyxHMS.Extensions.PlainErrorPage>();
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
     app.UseHttpsRedirection();

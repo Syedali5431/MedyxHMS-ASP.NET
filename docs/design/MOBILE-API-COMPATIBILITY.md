@@ -77,4 +77,5 @@ If disabled, the endpoints return `503 Service Unavailable` with a JSON error bo
 ## Notes
 
 - The legacy PHP `zoom()` action is intentionally not carried into this compatibility layer.
-- Versioned mobile routes are anonymous bootstrap/config endpoints only; authenticated mobile workflows can be added later under `/api/v2/`.
+- Everything under `/api/` needs an `Authorization` header; without it the answer is 401. Only `POST /App/Index` works without one. (Corrected on 25 December 2026.)
+- The versioned mobile routes give out public start-up data only; authenticated mobile workflows can be added later under `/api/v2/`.

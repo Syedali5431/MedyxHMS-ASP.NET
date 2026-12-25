@@ -13,6 +13,7 @@ namespace MedyxHMS.Controllers
     /// finance user (or rejected with a reason), the goods are received into stock, and payments are recorded.
     /// </summary>
     [Authorize(Roles = ViewRoles)]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Stock)]
     public class PurchaseBillsController : Controller
     {
         public const string ViewRoles = "SuperAdmin,Admin,Accountant,Pharmacist,Staff";

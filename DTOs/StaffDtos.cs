@@ -146,10 +146,6 @@ namespace MedyxHMS.DTOs
     {
         public string StaffId { get; set; }
 
-        [Required(ErrorMessage = "Current password is required")]
-        [DataType(DataType.Password)]
-        public string CurrentPassword { get; set; }
-
         [Required(ErrorMessage = "New password is required")]
         [StringLength(100, MinimumLength = 12, ErrorMessage = "Password must be at least 12 characters long")]
         [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",

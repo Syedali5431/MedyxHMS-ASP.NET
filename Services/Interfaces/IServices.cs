@@ -423,7 +423,7 @@ namespace MedyxHMS.Services.Interfaces
         // Bed Management operations
         Task<(bool Success, string Error)> AssignBedAsync(int bedId, int patientId, string requestingRole);
         Task<(bool Success, string Error)> ReleaseBedAsync(int bedId);
-        Task<(bool Success, string Error)> TransferBedAsync(int fromBedId, int toBedId);
+        Task<(bool Success, string Error)> TransferBedAsync(int fromBedId, int toBedId, string requestingRole = "");
         Task<BedManagementSummary> GetBedManagementSummaryAsync();
     }
 
@@ -506,6 +506,8 @@ namespace MedyxHMS.Services.Interfaces
 
     public interface IRadiologyService
     {
+        Task<bool> IsReportAuthorisedAsync(int radiologyResultId);
+
         // Radiology Test Catalog methods
         Task<IEnumerable<RadiologyTest>> GetAllRadiologyTestsAsync();
         Task<RadiologyTest> GetRadiologyTestByIdAsync(int id);

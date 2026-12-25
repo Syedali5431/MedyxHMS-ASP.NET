@@ -323,7 +323,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             var user = await _userManager.FindByEmailAsync(viewModel.Email);
             if (user == null)
             {
-                ModelState.AddModelError(string.Empty, "This link is not valid or has expired. Ask for a new one.");
+                ModelState.AddModelError(string.Empty, WrongLink);
                 return View(viewModel);
             }
 
@@ -337,11 +337,14 @@ namespace MedyxHMS.Controllers.PatientPortal
 
             foreach (var error in result.Errors)
             {
-                ModelState.AddModelError(string.Empty, error.Description);
+                // The same words as for an address without an account: nobody learns here who is a patient.
+                ModelState.AddModelError(string.Empty, error.Code == nameof(IdentityErrorDescriber.InvalidToken) ? WrongLink : error.Description);
             }
 
             return View(viewModel);
         }
+
+        private const string WrongLink = "This link is not valid or has expired. Ask for a new one.";
 
         // GET: /PatientPortal/Account/ConfirmEmail
         [HttpGet]

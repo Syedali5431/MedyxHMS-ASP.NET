@@ -1,3 +1,4 @@
+using MedyxHMS.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -222,6 +223,11 @@ namespace MedyxHMS.Services.Implementations
             }).GeneratePdf();
         }
 
+        /// <summary>For places that cannot run on to the next page (letterhead, headings of tables, footer): one endless text
+        /// there would make the whole file impossible.</summary>
+        private static string Short(string? text, int most = 120) =>
+            text == null || text.Length <= most ? text ?? string.Empty : text[..(most - 1)] + "…";
+
         private static void ComposeHeader(IContainer container, ReportDocument doc)
         {
             container.Column(col =>
@@ -234,18 +240,18 @@ namespace MedyxHMS.Services.Implementations
                     }
                     row.RelativeItem(3).Column(left =>
                     {
-                        left.Item().Text(string.IsNullOrWhiteSpace(doc.HospitalName) ? "MedyxHMS" : doc.HospitalName).FontSize(15).Bold().FontColor(Primary);
-                        if (!string.IsNullOrWhiteSpace(doc.HospitalAddress)) left.Item().Text(doc.HospitalAddress).FontSize(8).FontColor(Muted);
-                        if (!string.IsNullOrWhiteSpace(doc.HospitalContact)) left.Item().Text(doc.HospitalContact).FontSize(8).FontColor(Muted);
+                        left.Item().Text(string.IsNullOrWhiteSpace(doc.HospitalName) ? "MedyxHMS" : Short(doc.HospitalName)).FontSize(15).Bold().FontColor(Primary);
+                        if (!string.IsNullOrWhiteSpace(doc.HospitalAddress)) left.Item().Text(Short(doc.HospitalAddress, 250)).FontSize(8).FontColor(Muted);
+                        if (!string.IsNullOrWhiteSpace(doc.HospitalContact)) left.Item().Text(Short(doc.HospitalContact, 250)).FontSize(8).FontColor(Muted);
                     });
                     row.RelativeItem(2).AlignRight().Column(right =>
                     {
-                        right.Item().AlignRight().Text(MedyxHMS.Services.Localization.InterfaceTexts.ForFile(doc.Title)).FontSize(13).Bold().FontColor(Primary);
-                        if (!string.IsNullOrWhiteSpace(doc.PeriodText)) right.Item().AlignRight().Text(doc.PeriodText).FontSize(9).SemiBold();
+                        right.Item().AlignRight().Text(Short(MedyxHMS.Services.Localization.InterfaceTexts.ForFile(doc.Title))).FontSize(13).Bold().FontColor(Primary);
+                        if (!string.IsNullOrWhiteSpace(doc.PeriodText)) right.Item().AlignRight().Text(Short(doc.PeriodText, 250)).FontSize(9).SemiBold();
                         right.Item().AlignRight().Text(t =>
                         {
                             t.Span("Generated " + doc.GeneratedAt.ToString("dd-MMM-yyyy hh:mm tt", CultureInfo.InvariantCulture)).FontSize(7.5f).FontColor(Muted);
-                            if (!string.IsNullOrWhiteSpace(doc.GeneratedBy)) t.Span(" by " + doc.GeneratedBy).FontSize(7.5f).FontColor(Muted);
+                            if (!string.IsNullOrWhiteSpace(doc.GeneratedBy)) t.Span(" by " + Short(doc.GeneratedBy)).FontSize(7.5f).FontColor(Muted);
                         });
                     });
                 });
@@ -369,7 +375,7 @@ namespace MedyxHMS.Services.Implementations
                         foreach (var column in section.Columns)
                         {
                             var cell = header.Cell().Background(Primary).PaddingVertical(4).PaddingHorizontal(4);
-                            (column.IsNumeric ? cell.AlignRight() : cell).Text(MedyxHMS.Services.Localization.InterfaceTexts.ForFile(column.Header)).FontSize(7.5f).Bold().FontColor(HeaderText);
+                            (column.IsNumeric ? cell.AlignRight() : cell).Text(Short(MedyxHMS.Services.Localization.InterfaceTexts.ForFile(column.Header))).FontSize(7.5f).Bold().FontColor(HeaderText);
                         }
                     });
 
@@ -412,7 +418,7 @@ namespace MedyxHMS.Services.Implementations
                 col.Item().LineHorizontal(0.6f).LineColor(RuleColor);
                 col.Item().PaddingTop(3).Row(row =>
                 {
-                    row.RelativeItem().Text($"MedyxHMS · {doc.Title} · {doc.FooterNote ?? "Confidential – for internal use"}").FontSize(7).FontColor(Muted);
+                    row.RelativeItem().Text($"MedyxHMS · {Short(doc.Title)} · {Short(doc.FooterNote ?? "Confidential – for internal use")}").FontSize(7).FontColor(Muted);
                     row.AutoItem().Text(t =>
                     {
                         t.Span("Page ").FontSize(7).FontColor(Muted);
@@ -448,7 +454,7 @@ namespace MedyxHMS.Services.Implementations
             {
                 var range = ws.Range(r, 1, r, width);
                 range.Merge();
-                range.Value = text;
+                range.Value = text.KeepApostrophe();
                 range.Style.Font.FontSize = size;
                 range.Style.Font.Bold = bold;
                 range.Style.Font.FontColor = XLColor.FromHtml(color);
@@ -667,7 +673,7 @@ namespace MedyxHMS.Services.Implementations
                         cell.Value = n;
                         cell.Style.NumberFormat.Format = n == decimal.Truncate(n) ? "#,##0" : "#,##0.00";
                     }
-                    else cell.Value = Convert.ToString(value, CultureInfo.InvariantCulture);
+                    else cell.Value = Convert.ToString(value, CultureInfo.InvariantCulture).KeepApostrophe();
                     break;
                 case ReportColumnKind.Percent:
                     cell.Value = Convert.ToDecimal(value, CultureInfo.InvariantCulture) / 100m;
@@ -684,7 +690,7 @@ namespace MedyxHMS.Services.Implementations
                     cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
                     break;
                 default:
-                    cell.Value = Convert.ToString(value, CultureInfo.InvariantCulture);
+                    cell.Value = Convert.ToString(value, CultureInfo.InvariantCulture).KeepApostrophe();
                     break;
             }
         }

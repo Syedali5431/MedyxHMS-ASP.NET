@@ -10,10 +10,12 @@ using System.Security.Claims;
 namespace MedyxHMS.Controllers
 {
     [Authorize(Roles = BedManagementViewRoles)]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Beds)]
     public class BedManagementController : Controller
     {
         private const string BedManagementViewRoles = "SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Radiologist,Staff";
         private const string BedManagementManageRoles = "SuperAdmin,Admin,Nurse";
+        private string ApprovalRole => User.IsInRole("SuperAdmin") ? "SuperAdmin" : User.IsInRole("Admin") ? "Admin" : string.Empty;
 
         private readonly ApplicationDbContext _context;
         private readonly IBedService _bedService;
@@ -141,7 +143,7 @@ namespace MedyxHMS.Controllers
         [Authorize(Roles = BedManagementManageRoles)]
         public async Task<IActionResult> Transfer(int fromBedId, int toBedId)
         {
-            var (ok, error) = await _bedService.TransferBedAsync(fromBedId, toBedId);
+            var (ok, error) = await _bedService.TransferBedAsync(fromBedId, toBedId, ApprovalRole);
             if (!ok)
             {
                 TempData["ErrorMessage"] = error;
@@ -392,7 +394,7 @@ namespace MedyxHMS.Controllers
             if (request.FromBedId <= 0 || request.ToBedId <= 0)
                 return BadRequest(new { success = false, error = "Invalid request payload." });
 
-            var (ok, error) = await _bedService.TransferBedAsync(request.FromBedId, request.ToBedId);
+            var (ok, error) = await _bedService.TransferBedAsync(request.FromBedId, request.ToBedId, ApprovalRole);
             if (!ok)
                 return BadRequest(new { success = false, error });
 
@@ -520,6 +522,7 @@ namespace MedyxHMS.Controllers
 
         // ── Admin-only: Edit bed ────────────────────────────────
         [Authorize(Roles = BedManagementManageRoles)]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Bed))]
         public async Task<IActionResult> Edit(int id)
         {
             var bed = await _context.Beds.FindAsync(id);
@@ -529,6 +532,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = BedManagementManageRoles)]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Bed))]
         public async Task<IActionResult> Edit(int id, Bed model)
         {
             if (id != model.Id) return BadRequest();
@@ -602,6 +606,7 @@ namespace MedyxHMS.Controllers
         }
 
         [Authorize(Roles = BedManagementManageRoles)]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Ward))]
         public async Task<IActionResult> EditWard(int id)
         {
             var ward = await _context.Wards.FirstOrDefaultAsync(w => w.Id == id);
@@ -610,6 +615,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = BedManagementManageRoles)]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Ward))]
         public async Task<IActionResult> EditWard(int id, Ward model)
         {
             var ward = await _context.Wards.FirstOrDefaultAsync(w => w.Id == id);

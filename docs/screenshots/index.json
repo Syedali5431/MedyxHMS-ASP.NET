@@ -798,5 +798,20 @@
   "caption": "The dashboard of a nurse in Spanish",
   "page": "/Dashboard",
   "role": "nurse"
+ },
+ "pharmacy-bill-payment": {
+  "caption": "A prescription with its bill and a payment",
+  "page": "/Prescription/Details/{id}",
+  "role": "pharmacist"
+ },
+ "imaging-report-authorised": {
+  "caption": "Correcting an authorised report takes the authorisation back",
+  "page": "/Radiology/EditResult/{id}",
+  "role": "radiologist"
+ },
+ "staff-password": {
+  "caption": "Setting the password of a staff member",
+  "page": "/Staff/ChangePassword/{id}",
+  "role": "admin"
  }
 }

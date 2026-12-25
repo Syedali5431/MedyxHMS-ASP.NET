@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-307 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+309 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -512,14 +512,14 @@
 
 - **Address:** `/Cms/CreateNotice`
 - **In the menu of:** opened from another page
-- **Fields:** Title \*, my-notice-slug \*, Type \*, Published At, Summary (shown in listing cards), Content (HTML), Active (visible on public site)
+- **Fields:** Title \*, Slug (URL identifier) \*, Type \*, Published At, Summary (shown in listing cards), Content (HTML), Active (visible on public site)
 - **Buttons:** Create Notice, Cancel
 
 ### Create Page
 
 - **Address:** `/Cms/CreatePage`
 - **In the menu of:** opened from another page
-- **Fields:** Page Title \*, my-page-slug \*, Meta Description, Upload Featured Image, Font Family, Font Size (px), Content (HTML), Status \*, Sort order \*, Show in Public Menu
+- **Fields:** Page Title \*, Slug (URL identifier, e.g. about-us) \*, Meta Description, Upload Featured Image, Font Family, Font Size (px), Content (HTML), Status \*, Sort order \*, Show in Public Menu
 - **Buttons:** Create Page, Cancel
 
 ### Notification Delivery Logs
@@ -534,14 +534,14 @@
 
 - **Address:** `/Cms/EditNotice`
 - **In the menu of:** opened from another page
-- **Fields:** Title \*, my-notice-slug \*, Type \*, Published At, Summary (shown in listing cards), Content (HTML), Active (visible on public site)
+- **Fields:** Title \*, Slug (URL identifier) \*, Type \*, Published At, Summary (shown in listing cards), Content (HTML), Active (visible on public site)
 - **Buttons:** Save Changes, Cancel
 
 ### Edit Page
 
 - **Address:** `/Cms/EditPage`
 - **In the menu of:** opened from another page
-- **Fields:** Page Title \*, my-page-slug \*, Meta Description, Upload Featured Image, Font Family, Font Size (px), Content (HTML), Status \*, Sort order \*, Show in Public Menu
+- **Fields:** Page Title \*, Slug (URL identifier, e.g. about-us) \*, Meta Description, Upload Featured Image, Font Family, Font Size (px), Content (HTML), Status \*, Sort order \*, Show in Public Menu
 - **Buttons:** Save Changes, Cancel
 
 ### Public Navigation Menu
@@ -565,6 +565,14 @@
 - **In the menu of:** SuperAdmin, Admin
 - **Fields:** Enable Email Notifications, Enable SMS Notifications, SMS Provider, Twilio Account SID, Twilio From Phone, Twilio Auth Token, Enable Twilio Live Send, Africa's Talking Username, Africa's Talking Sender ID, Africa's Talking API Key, Enable Africa's Talking Live Send, Email Opt-Out List, SMS Opt-Out List, Appointment Email Subject Template, Appointment Email Body Template, Appointment SMS Body Template, Test SMS Phone, Test Email Address
 - **Buttons:** Back to Requests, Clear Test History, Run SMTP Health Check, Reset, Save Settings, Send Test SMS, Send Test Email
+
+### Review Duplicate Requests
+
+- **Address:** `/Cms/ReviewDuplicates`
+- **In the menu of:** opened from another page
+- **Fields:** Add review note (optional)
+- **Buttons:** Export CSV, Export PDF, Back to Duplicates, Confirm, Cancel
+- **Table columns:** #, PATIENT, PATIENT ID, DOCTOR, STATUS, SUBMITTED, NOTES, ACTION
 
 ## Dashboard
 
@@ -1749,7 +1757,8 @@
 
 - **Address:** `/Prescription/Details`
 - **In the menu of:** opened from another page
-- **Buttons:** Prescriptions, Print, Pharmacy Bill Receipt
+- **Fields:** Amount paid \*, Paid by \*
+- **Buttons:** Prescriptions, Print, Pharmacy Bill Receipt, Record payment
 
 ### Edit Medicine
 
@@ -1779,7 +1788,8 @@
 - **Address:** `/PrintSettings`
 - **In the menu of:** SuperAdmin, Admin
 - **Fields:** Currency symbol, Footer text, Print the hospital address, phone and registration no.
-- **Buttons:** Open test receipt, Add printer, Save settings
+- **Buttons:** Open test receipt, Add printer, Test connection, Test print, Edit, Delete, Save settings
+- **Table columns:** NAME, TYPE, CONNECTION, PAPER / LANGUAGE, HOSPITAL, STATUS, LAST TEST, ACTIONS
 
 ### Test Receipt
 
@@ -1934,6 +1944,13 @@
 - **In the menu of:** opened from another page
 - **Fields:** Document no. \*, Title \*, Category \*, Owner department, Review every (months) \*, Document file (version 1) \*, Change summary
 - **Buttons:** Create draft, Cancel
+
+### Quality document
+
+- **Address:** `/QualityDocuments/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** Documents
+- **Table columns:** VERSION, CHANGE, FILE, AUTHOR, STATUS, APPROVAL
 
 ## Radiology
 
@@ -2182,7 +2199,7 @@
 
 - **Address:** `/Staff/Bulk`
 - **In the menu of:** opened from another page
-- **Fields:** What should change?, New department \*, Select everybody, Synthetic new, Synthetic Staff0716423, Synthetic Staff1417904, Synthetic Staff3716358, Synthetic Staff5434583, Synthetic Staff7321901, Synthetic Staff7504188, Synthetic Staff9535915, Super Admin, Uat Admin, Meena Dixit, Kamran Haider, Pooja Kapoor, Tariq Mahmood, Asad Mehmood, Shazia Memon, Ritu Sharma, Ayesha Siddiqui, Uat SuperAdmin, Arun Tiwari, Test User, Rabia Khan, Farah Naqvi, Uat Doctor Two, Uat Laboratory, Uat Nurse Two, Uat Pathologist, Uat Pharmacist, Uat Radiologist, Uat Accountant, Nadia Butt, Hina Javed, Sadia Rehman, Bilal Ahmed, Uat Receptionist, Danish Siddiqui, Uat Doctor, Sana Malik, Uat MultiRole, Uat Nurse, Imran Qureshi, Mehwish Ali, Arif Shaikh, Saad Akhtar, Noman Ansari, Zainab Raza, Waqas Baig, Faisal Iqbal, Suresh Pandey, Usman Tariq
+- **Fields:** What should change?, New department \*, Select everybody
 - **Buttons:** Back to staff, Change 0 selected
 - **Table columns:** NAME, EMPLOYEE ID, DEPARTMENT, DESIGNATION, STATUS
 

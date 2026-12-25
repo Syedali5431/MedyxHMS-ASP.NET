@@ -1,0 +1,1 @@
+The requirements document names 37 modules. The program is divided more finely: every part below has pages of its own. "Rights checked" counts the addresses of the part that `roles.js` asked for with every role.

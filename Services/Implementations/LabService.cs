@@ -193,7 +193,7 @@ namespace MedyxHMS.Services.Implementations
             existingResult.NormalRange = string.IsNullOrEmpty(labResult.NormalRange) ? existingResult.NormalRange : labResult.NormalRange;
             existingResult.Unit = string.IsNullOrEmpty(labResult.Unit) ? existingResult.Unit : labResult.Unit;
             existingResult.Interpretation = labResult.Interpretation ?? existingResult.Interpretation;
-            existingResult.Status = labResult.Status ?? existingResult.Status;
+            if (labResult.Status != null) existingResult.Status = ResultStates.Known(labResult.Status);
             existingResult.PerformedBy = string.IsNullOrEmpty(labResult.PerformedBy) ? existingResult.PerformedBy : labResult.PerformedBy;
             // VerifiedBy is set only by the electronic sign-off.
             existingResult.Notes = labResult.Notes ?? existingResult.Notes;
@@ -286,7 +286,7 @@ namespace MedyxHMS.Services.Implementations
             if (labResult == null || labResult.SignedOffAt.HasValue)
                 return false;
 
-            labResult.Status = status;
+            labResult.Status = status = ResultStates.Known(status);
             if (status == "Completed" && !labResult.ResultDate.HasValue)
                 labResult.ResultDate = DateTime.Now;
 

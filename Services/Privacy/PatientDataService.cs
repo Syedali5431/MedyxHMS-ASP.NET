@@ -1,3 +1,4 @@
+using MedyxHMS.Extensions;
 using System.Globalization;
 using ClosedXML.Excel;
 using MedyxHMS.Data;
@@ -66,7 +67,7 @@ namespace MedyxHMS.Services.Privacy
             foreach (var property in _db.Model.FindEntityType(typeof(Patient))!.GetProperties().Where(p => p.Name != "Id" && !Internal.Contains(p.Name)))
             {
                 first.Cell(line, 1).Value = Title(property.Name);
-                first.Cell(line++, 2).Value = Text(property.PropertyInfo?.GetValue(patient));
+                first.Cell(line++, 2).Value = Text(property.PropertyInfo?.GetValue(patient)).KeepApostrophe();
             }
             first.Column(1).Style.Font.Bold = true;
             first.Columns().AdjustToContents(1, 40);
@@ -89,7 +90,7 @@ namespace MedyxHMS.Services.Privacy
                     {
                         var value = columns[c].PropertyInfo!.GetValue(rows[r]);
                         if (columns[c].Name == "DoctorId" && value is int id) value = doctors.GetValueOrDefault(id, "");
-                        sheet.Cell(r + 2, c + 1).Value = Text(value);
+                        sheet.Cell(r + 2, c + 1).Value = Text(value).KeepApostrophe();
                     }
                 }
                 sheet.Row(1).Style.Font.Bold = true;

@@ -16,6 +16,11 @@
                         <div class="alert alert-success">@TempData["SuccessMessage"]</div>
                     }
 
+                    @if (ViewBag.Authorised == true)
+                    {
+                        <div class="alert alert-warning">This report is authorised. Saving a correction takes the authorisation back: the patient sees the report again after you authorise it anew.</div>
+                    }
+
                     <form asp-action="EditResult" method="post">
                         @Html.AntiForgeryToken()
                         <div asp-validation-summary="All" class="text-danger mb-3"></div>
@@ -40,8 +45,8 @@
                         <div class="mb-3">
                             <label asp-for="Status" class="form-label"></label>
                             <select asp-for="Status" class="form-select">
-                                <option value="Pending">Pending</option>
-                                <option value="InProgress">In Progress</option>
+                                <option value="Ordered">Ordered</option>
+                                <option value="In Progress">In Progress</option>
                                 <option value="Completed">Completed</option>
                                 <option value="Cancelled">Cancelled</option>
                             </select>

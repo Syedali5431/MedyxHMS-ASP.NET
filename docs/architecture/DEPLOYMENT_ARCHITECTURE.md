@@ -39,4 +39,4 @@ Schedule and restore test: [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_REC
 
 ## Watching
 
-`/health` answers when the program runs. It does not check the database; watch that separately. Logs are files per day. Failed messages of analysers, payments to review and undelivered mails have their own lists in the program.
+`/health` answers 200 when the program runs and reaches its database, and 503 when the database is away. Logs are files per day. Failed messages of analysers, payments to review and undelivered mails have their own lists in the program.

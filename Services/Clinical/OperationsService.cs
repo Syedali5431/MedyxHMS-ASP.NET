@@ -214,6 +214,20 @@ namespace MedyxHMS.Services.Clinical
             await _store.AuditAsync("AUTHORISE", "ImagingStudy", study.Id, "");
         }
 
+        /// <summary>Takes the authorisation back so that a radiologist can correct the report. The patient sees it again after the next authorisation.</summary>
+        public async Task WithdrawAuthorisationAsync(int resultId)
+        {
+            if (!User.IsInRole("Radiologist")) throw new ClinicalException("This report is authorised and locked. Only a radiologist can correct it.");
+            var study = await StudyAsync(resultId);
+            if (study.AuthorisedAt == null) return;
+            var before = $"Authorised by {study.AuthorisedBy} on {study.AuthorisedAt:yyyy-MM-dd HH:mm}";
+            study.WorkflowStatus = "Images acquired";
+            study.AuthorisedAt = null;
+            study.AuthorisedBy = study.RadiologyResult.VerifiedBy = string.Empty;
+            await _db.SaveChangesAsync();
+            await _store.AuditAsync("WITHDRAW_AUTHORISATION", "ImagingStudy", study.Id, before);
+        }
+
         /// <summary>Finds the study in the PACS by accession (order) number through DICOMweb, or saves the identifier typed in.</summary>
         public async Task<string> LinkStudyAsync(int resultId, string? typedUid)
         {

@@ -251,13 +251,9 @@
                                             }
                                             @if (User.HasPermission("ManageUsers", "Edit") && !string.IsNullOrEmpty(staff.Email) && (User.IsInRole("SuperAdmin") || staff.Roles?.Contains("SuperAdmin") != true))
                                             {
-                                                <form method="post" action="@Url.Action("ChangePassword", "Staff", new { id = staff.Id })"
-                                                      style="display: inline;">
-                                                    @Html.AntiForgeryToken()
-                                                    <button type="submit" class="btn btn-sm btn-warning" title="Change Password">
-                                                        <i class="fas fa-key"></i>
-                                                    </button>
-                                                </form>
+                                                <a href="@Url.Action("ChangePassword", "Staff", new { id = staff.Id })" class="btn btn-sm btn-warning" title="Change Password">
+                                                    <i class="fas fa-key"></i>
+                                                </a>
                                             }
                                             @if (User.HasPermission("ManageUsers", "Edit") && !staff.IsActive)
                                             {

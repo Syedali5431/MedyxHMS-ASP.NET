@@ -1,6 +1,6 @@
 # MedyxHMS: product requirements
 
-**Version:** 2.2 · **Date:** 2026-12-24 · **Platform:** ASP.NET Core 8 MVC, SQL Server
+**Version:** 2.2 with repairs · **Date:** 2026-12-25 · **Platform:** ASP.NET Core 8 MVC, SQL Server
 
 This document says what MedyxHMS must do and what it does today. A requirement counts as implemented only when it works in the running program and was tested ([COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md)). The codes MD1 to MD27 are those of version 1, MD28 to MD49 came with 2.0, MD50 to MD61 with 2.1, MD62 to MD67 with 2.2. Code, tables, tests and guide of each requirement: [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md).0; MD28 onwards are new.
 
@@ -14,7 +14,7 @@ MedyxHMS is a hospital management system for one hospital or a group. Staff use 
 | Patient portal | `/PatientPortal` | Patients |
 | Public website | `/Site` | Everybody |
 | Mobile app (Android) | `/api/mobile/v1` | Patients and staff (off by default) |
-| Mobile start-up data | `/api/v1/app`, `/api/v2/app/config` | Older start-up address (off by default) |
+| Mobile start-up data | `/api/v1/app`, `/api/v2/app/config` | Older start-up address: public names, colours and languages only; needs an `Authorization` header; setting `MobileAPI`. The app of today does not use it |
 
 ## 2. Business objectives
 
@@ -91,7 +91,7 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 | Requirement | State |
 |---|---|
 | Sign in with e-mail, user name or employee number (MD1) | Implemented |
-| Password of 12 or more characters with capital, small letter, digit and sign, not containing the user name | Implemented |
+| Password of 12 or more characters with capital, small letter and digit, not in common use and not containing the name. Passwords do not expire | Implemented |
 | Account locked for 5 minutes after 5 wrong passwords, and for 15 minutes after 5 wrong two-step codes | Implemented |
 | Two-step sign-in with authenticator app and 8 recovery codes; can be required for administrators or for all staff | Implemented |
 | Passwords printed in the program's documents refused from outside the hospital network and changed at the first sign-in inside it | Implemented |
@@ -99,7 +99,8 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 | A session ends within a minute after the account is switched off, its password reset or its roles changed | Implemented |
 | Privacy policy, patient requests with deadline, copy of the own record, data-breach register | Implemented; text and contact must be approved by the hospital |
 | Change of the initial default password is forced | Implemented |
-| Sign-out after inactivity (30 minutes by default, can be changed) | Implemented |
+| Sign-out after inactivity (30 minutes by default, can be changed), also while a page is open that nobody uses | Implemented |
+| A password set by an administrator in the staff list works for one sign-in; the person then chooses an own one | Implemented |
 | New staff and portal accounts need approval | Implemented |
 | Reset link by e-mail in the patient portal | Implemented, needs a mail server |
 | Single sign-on with OpenID Connect (MD63) | Implemented, tested with a simulated provider. SAML and direct Active Directory are not included; both can be connected through a provider such as AD FS or Keycloak |
@@ -120,7 +121,7 @@ SuperAdmin, Admin, Doctor, Nurse, Staff, Accountant, Receptionist, Pharmacist, L
 
 ## 10. Complete module inventory
 
-37 modules: [Modules.md](Modules.md). All 305 pages: [COMPLETE-PAGE-DIRECTORY.md](../COMPLETE-PAGE-DIRECTORY.md). All functions: [Function_List.md](Function_List.md).
+37 modules: [Modules.md](Modules.md). All 309 pages: [COMPLETE-PAGE-DIRECTORY.md](../COMPLETE-PAGE-DIRECTORY.md). All functions: [Function_List.md](Function_List.md).
 
 ## 11. Functional requirements
 
@@ -240,7 +241,7 @@ The assistant explains the program. It cannot read or change patient records and
 
 ## 18. RAG knowledge architecture
 
-- **Sources:** help topics written by people (`Help/topics`, 185 topics) and a description of every page recorded from the running program (`Help/pages.json`, 305 pages). No patient data.
+- **Sources:** help topics written by people (`Help/topics`, 185 topics) and a description of every page recorded from the running program (`Help/pages.json`, 309 pages). No patient data.
 - **Finding:** word matching with synonyms and the current page. When the words are not clear, the local model chooses one title from the topics **this person may read**; anything else it says is ignored. No vector database is needed for this amount of text.
 - **Access:** the rights are checked before the search and before the answer.
 - **Improving:** ratings and questions without an answer are listed under **Analytics**; add or correct a topic. The model is not trained.
@@ -300,7 +301,7 @@ Remaining points: section 30.
 
 ## 23. Testing
 
-xUnit tests for the rules, and browser tests that work as each role against a copy of the database. The list of all 803 addresses is read from the program: every page and saving action is asked for by eleven roles and a visitor, and a crawler opens every page a role can reach, presses its buttons and sends its forms. Numbers and gaps: [REGRESSION_TEST_REPORT.md](../testing/REGRESSION_TEST_REPORT.md), [PAGE_TEST_MATRIX.md](../testing/PAGE_TEST_MATRIX.md), [MODULE_TEST_MATRIX.md](../testing/MODULE_TEST_MATRIX.md), [ROLE_PERMISSION_TESTS.md](../testing/ROLE_PERMISSION_TESTS.md), [COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md).
+xUnit tests for the rules, and browser tests that work as each role against a copy of the database. The list of all 871 addresses is read from the program: every page and saving action is asked for by eleven roles and a visitor, and a crawler opens every page a role can reach, presses its buttons and sends its forms. Numbers and gaps: [REGRESSION_TEST_REPORT.md](../testing/REGRESSION_TEST_REPORT.md), [PAGE_TEST_MATRIX.md](../testing/PAGE_TEST_MATRIX.md), [MODULE_TEST_MATRIX.md](../testing/MODULE_TEST_MATRIX.md), [ROLE_PERMISSION_TESTS.md](../testing/ROLE_PERMISSION_TESTS.md), [COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md). The complete quality check of 25 December 2026 with its open points: [FINAL_QA_CERTIFICATION_REPORT.md](../FINAL_QA_CERTIFICATION_REPORT.md).
 
 ## 24. Deployment
 
@@ -347,7 +348,7 @@ Everything marked **I** in section 11, with guides and pictures in [user-guides]
 9. Designed for one application server.
 10. Existing patient text fields for allergies are shown, but should be entered again as structured allergies.
 11. Not tested: Firefox, Safari, real phones, barcode scanners, receipt printers, screen readers.
-12. The main figures of all 44 reports and the sums of payroll were compared with a second calculation from the database, by script. The single rows of the tables and the charts were not, and nobody from accounting has checked them.
+12. The main figures of all 44 reports and the sums of payroll were compared with a second calculation from the database, by script. Every row of the tables was compared too, on the page and in the Excel file. The charts, the text of the PDF files and own templates were not, and nobody from accounting has checked them. Money for a pharmacy bill counts on the day of the bill, not on the day of the payment.
 13. The assistant found the right topic for 95.5% of a frozen set of 178 questions with the local model, and for 71.9% without it. Harder sets gave less ([evaluation](../ai/CHATBOT_IMPROVEMENT_REPORT.md)).
 14. The translations were made by a computer and nobody has reviewed them. Only English is on after the installation.
 

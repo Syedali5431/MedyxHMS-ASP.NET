@@ -57,7 +57,9 @@ const reference = version => ({ name: 'reference.json', mimeType: 'application/j
     const replies = (await Promise.all([nurse, nurse2, nurse, nurse2].map(n => post(n, '/Emar/Record', dose)))).map(r => r[1]);
     const count = sql(`SELECT COUNT(*) FROM MedicationAdministrations WHERE MedicationOrderId = ${orderId}`);
     if (count !== '1') throw new Error(`${count} records: ${replies.join(' / ')}`);
-    if (replies.filter(r => /recorded by someone else|already been recorded/.test(r)).length !== 3) throw new Error(replies.join(' / '));
+    // The same form sent again shows the result of the first one, so one nurse may read "Dose recorded." twice; the other one is refused both times.
+    const kept = [[0, 2], [1, 3]].map(own => own.some(i => /^Dose recorded/.test(replies[i]))), refused = r => /recorded by someone else|already been recorded/.test(r);
+    if (kept[0] === kept[1] || !(kept[0] ? [1, 3] : [0, 2]).every(i => refused(replies[i])) || replies.some(r => !refused(r) && !/^Dose recorded/.test(r))) throw new Error(replies.join(' / '));
   });
   await attempt('two nurses record the same as-needed dose at once: one is kept', async () => {
     sql(`UPDATE MedicationOrders SET IsPrn = 1, ScheduleTimes = '' WHERE Id = ${orderId}`);

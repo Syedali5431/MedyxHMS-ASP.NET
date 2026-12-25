@@ -9,6 +9,7 @@ using System.Security.Claims;
 namespace MedyxHMS.Controllers
 {
     [Authorize(Roles = "Admin,SuperAdmin,Staff,Doctor,Nurse")]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Blood)]
     public class BloodBankController : Controller
     {
         private readonly IBloodBankService _bloodBankService;

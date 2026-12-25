@@ -105,6 +105,8 @@ namespace MedyxHMS.Services.Implementations
             {
                 throw new InvalidOperationException($"Bed {bed.BedNumber} is no longer free (it is {bed.Status.ToLowerInvariant()}). Choose another bed.");
             }
+            if (await BedService.OtherBedAsync(_context, patientId, bedId) is { } other)
+                throw new InvalidOperationException($"This patient is already in bed {other}. Release that bed first.");
             bed.Status = "Occupied";
             bed.PatientId = patientId;
             bed.LastUpdated = DateTime.Now;

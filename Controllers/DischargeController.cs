@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MedyxHMS.Controllers
 {
     [Authorize(Roles = "Admin,SuperAdmin,Doctor,Nurse")]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Beds)]
     public class DischargeController : Controller
     {
         /// <summary>Who may discharge patients and see every patient's discharge report.</summary>

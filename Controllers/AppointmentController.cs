@@ -18,6 +18,7 @@ using PatientDto = MedyxHMS.ViewModels.PatientDto;
 namespace MedyxHMS.Controllers
 {
     [Authorize]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Appointments)]
     public class AppointmentController : Controller
     {
         private readonly IAppointmentService _appointmentService;
@@ -453,6 +454,7 @@ namespace MedyxHMS.Controllers
 
         // GET: Appointment/Edit/5
         [HttpGet]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Appointment))]
         public async Task<IActionResult> Edit(int id)
         {
             if (!await HasPermissionAsync("Appointment", "Edit"))
@@ -495,6 +497,7 @@ namespace MedyxHMS.Controllers
         // POST: Appointment/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Appointment))]
         public async Task<IActionResult> Edit(int id, AppointmentEditViewModel model)
         {
             if (!await HasPermissionAsync("Appointment", "Edit"))

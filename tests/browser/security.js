@@ -50,7 +50,7 @@ const shut = page => /AccessDenied|FeatureLocked|Account\/Login/.test(page.url()
 
   // ── Files ──
   const folder = path.join(root, 'wwwroot/uploads/radiology-images'), file = `synthetic-${Date.now()}.png`, web = '/uploads/radiology-images/' + file;
-  const row = one(`SELECT TOP 1 Id FROM RadiologyResults WHERE PatientId<>${own} AND HospitalId=${home} ORDER BY Id DESC`), before = one(`SELECT ISNULL(ImagePath,'') FROM RadiologyResults WHERE Id=${row}`);
+  const row = one(`SELECT TOP 1 Id FROM RadiologyResults WHERE PatientId<>${own} AND HospitalId=${home} AND PatientId NOT IN (SELECT PatientId FROM PatientRestrictions WHERE IsActive = 1) ORDER BY Id DESC`), before = one(`SELECT ISNULL(ImagePath,'') FROM RadiologyResults WHERE Id=${row}`);
   fs.mkdirSync(folder, { recursive: true }); fs.writeFileSync(path.join(folder, file), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
   try {
     sql(`UPDATE RadiologyResults SET ImagePath='${web.slice(1)}' WHERE Id=${row}`);

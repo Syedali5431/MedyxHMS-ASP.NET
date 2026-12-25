@@ -218,6 +218,10 @@ All pictures come from the running application with invented patients.
 
 *Staff dashboard with export and bulk changes. Page `/Staff/Dashboard`, signed in as Admin.*
 
+![Setting the password of a staff member](../screenshots/staff-password.png)
+
+*Setting the password of a staff member. Page `/Staff/ChangePassword/{id}`, signed in as Admin.*
+
 ![Changing several staff members at once](../screenshots/staff-bulk-changes.png)
 
 *Changing several staff members at once. Page `/Staff/Bulk`, signed in as Admin.*

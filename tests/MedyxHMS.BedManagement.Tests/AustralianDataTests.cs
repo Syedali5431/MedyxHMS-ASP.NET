@@ -21,6 +21,8 @@ using JsonObject = System.Text.Json.Nodes.JsonObject;
 // All numbers are published examples or made up here with a correct check digit. None was looked up for a person.
 namespace MedyxHMS.BedManagement.Tests
 {
+    // Both groups unpack the HL7 definitions into the same temporary folder, so they must not run at the same time.
+    [Collection("HL7 definitions")]
     public class AustralianDataTests
     {
         private static readonly string Ihi = Health("800360", "123456789"), OtherIhi = Health("800360", "987654321"), HpiI = Health("800361", "111122223"), HpiO = Health("800362", "444455556");

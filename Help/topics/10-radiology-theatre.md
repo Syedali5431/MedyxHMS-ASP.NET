@@ -11,6 +11,7 @@ Doctors: open **Patient Charts > Orders**, click **New order** and choose Imagin
 3. Click **Arrived**, **In progress** and **Images acquired** as the examination goes on.
 4. Click **Write or complete the report**, enter findings and impression, set the status to Completed and click **Save**.
 5. A radiologist then clicks **Authorise report**.
+6. After that the report is locked. To correct it, a radiologist opens **Edit** and saves. The authorisation is then taken back, and the patient sees the report again after the next **Authorise report**.
 
 ## How do I see the images of an examination (PACS)?
 > url: /Imaging | keywords: dicom, pacs, images, view images, open images, viewer, link images, study uid, x-ray pictures, ct images, mri images

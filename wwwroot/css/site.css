@@ -1022,3 +1022,8 @@ html.desktop-view {
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Tablets held upright: the entries of the top bar go to a second line instead of out of the window. */
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .navbar .navbar-collapse .navbar-nav { flex-wrap: wrap; row-gap: .25rem; min-width: 0; }
+}

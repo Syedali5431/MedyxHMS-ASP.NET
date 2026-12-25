@@ -318,6 +318,7 @@ namespace MedyxHMS.Controllers
 
         // GET: Staff/Edit/5
         [PermissionAuthorize("ManageUsers")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Staff))]
         public async Task<IActionResult> Edit(string id)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -383,6 +384,7 @@ namespace MedyxHMS.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [PermissionAuthorize("ManageUsers")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Staff))]
         public async Task<IActionResult> Edit(string id, StaffEditViewModel viewModel)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -742,12 +744,12 @@ namespace MedyxHMS.Controllers
 
                     if (result)
                     {
-                        TempData["SuccessMessage"] = "Password changed successfully";
+                        TempData["SuccessMessage"] = "Password changed. The staff member chooses their own password at the next sign-in.";
                         return RedirectToAction(nameof(Details), new { id = viewModel.PasswordChange.StaffId });
                     }
                     else
                     {
-                        ModelState.AddModelError("", "Failed to change password");
+                        ModelState.AddModelError("", "The password was not accepted. Choose another one that is not in common use.");
                     }
                 }
                 catch (Exception ex)

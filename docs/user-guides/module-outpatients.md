@@ -45,11 +45,11 @@ These roles have the pages in their menu. Your hospital can give one person seve
 1. Open **OPD > New OPD Visit**.
 2. Choose the patient and the doctor, and enter visit date, consultation fee and symptoms.
 3. Add diagnosis, treatment and prescription if they are known already.
-4. Choose the payment status and click **Create Visit**.
+4. Choose the payment status and click **Create Visit**. **Pending** makes an open bill. Choose **Paid** only when you have received the money: it is booked on the bill as cash. **Waived** makes no bill.
 
 ### How do I change or print an OPD visit?
 
-Open **OPD > OPD Visits** and find the visit. **Edit** changes diagnosis, treatment, prescription, notes and payment status. **View Details** has the **Print Slip** button.
+Open **OPD > OPD Visits** and find the visit. **Edit** changes diagnosis, treatment, prescription, notes and payment status. If the visit has a bill, its payment status follows the bill: record the payment on the bill and the visit shows **Paid**. **View Details** has the **Print Slip** button.
 
 ### How do I refer a patient to another doctor or hospital?
 

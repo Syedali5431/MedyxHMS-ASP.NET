@@ -126,6 +126,29 @@ public class BedServiceTests
     }
 
     [Fact]
+    public async Task APatientLiesInOneBedOnly_AndATransferNeedsTheSameApprovalAsAnAssignment()
+    {
+        await using var context = CreateContext();
+        context.Wards.Add(new Ward { Id = 1, Name = "Ward E", IsActive = true });
+        var approval = CreateBed(33, 1, "ICU-33", "Available");
+        approval.RequiresAdminApproval = true;
+        context.Beds.AddRange(CreateBed(31, 1, "E-31", "Available"), CreateBed(32, 1, "E-32", "Available"), approval);
+        context.EmergencyVisits.Add(new MedyxHMS.Models.EmergencyVisit { Id = 5, PatientId = 400, BedId = 31, VisitNumber = "ED-5" });
+        await context.SaveChangesAsync();
+        var service = new BedService(context);
+
+        Assert.True((await service.AssignBedAsync(31, 400, "Nurse")).Success);
+        var second = await service.AssignBedAsync(32, 400, "Nurse");
+        Assert.False(second.Success);
+        Assert.Contains("already in bed E-31", second.Error);
+
+        Assert.False((await service.TransferBedAsync(31, 33)).Success);
+        Assert.False((await service.TransferBedAsync(31, 33, "Nurse")).Success);
+        Assert.True((await service.TransferBedAsync(31, 33, "Admin")).Success);
+        Assert.Equal(33, (await context.EmergencyVisits.SingleAsync()).BedId); // the open visit moves along, so the bed is freed at its end
+    }
+
+    [Fact]
     public async Task GetBedManagementSummaryAsync_CountsMaintenanceAndBlockedTogether()
     {
         await using var context = CreateContext();

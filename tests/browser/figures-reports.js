@@ -53,7 +53,7 @@ const { open, signIn, attempt, finish, visit, sql } = require('./common');
       R27: { Deaths: count(deaths), 'Certificates issued': count(deaths, 'CertificateIssued = 1') },
       R29: { Months: `SELECT COUNT(DISTINCT PayrollMonth) FROM ${roll}`, 'Net pay': sum('BasicSalary + Allowances - Deductions', roll), Deductions: sum('Deductions', roll) },
       R30: { Employees: `SELECT COUNT(DISTINCT StaffId) FROM ${present}`, 'Present days': count(present, "Status = 'Present'"), 'Absent days': count(present, "Status = 'Absent'"), 'Attendance rate': `SELECT AVG(CASE Status WHEN 'Present' THEN 100.0 WHEN 'HalfDay' THEN 50.0 ELSE 0 END) FROM ${present}` },
-      R31: { 'Sign-ins': count(log, "Action LIKE 'LOGIN[_]SUCCESS%'"), 'Failed sign-ins': count(log, "(Action LIKE 'LOGIN[_]FAILED%' OR Action LIKE 'LOGIN[_]BLOCKED%')"), Users: null },
+      R31: { 'Sign-ins': count(log, "Action LIKE 'LOGIN[_]SUCCESS%'"), 'Failed sign-ins': count(log, "(Action LIKE 'LOGIN[_]FAILED%' OR Action LIKE 'LOGIN[_]BLOCKED%' OR Action LIKE 'LOGIN[_]REFUSED%' OR Action = 'MFA_LOGIN_FAILED')"), Users: null },
       R33: { Messages: count(mail), Sent: count(mail, "Status IN ('Sent', 'Delivered', 'Success')"), Failed: count(mail, "Status IN ('Failed', 'Error')") },
       R35: { Items: `SELECT COUNT(*) FROM InventoryItems WHERE ${h} AND IsActive = 1`, Movements: count(moves), 'Value received': sum('t.Quantity * t.UnitCost', moves, "t.TransactionType = 'IN'"), 'Value issued': sum('t.Quantity * t.UnitCost', issued) },
       R36: { Issues: count(issued), 'Value issued': sum('t.Quantity * t.UnitCost', issued), Departments: `SELECT COUNT(DISTINCT NULLIF(LTRIM(t.Department), '')) FROM ${issued}` },
@@ -61,13 +61,13 @@ const { open, signIn, attempt, finish, visit, sql } = require('./common');
       R40: { Referrals: count(refs), 'Approved amount': sum('ApprovedAmount', refs) },
       R41: { Departments: 'SELECT COUNT(*) FROM Departments WHERE IsActive = 1', Appointments: count(app), 'OPD visits': count(opd), Admissions: count(ipd), 'Consultation fees': sum('ConsultationFee', opd) },
       R42: { Billed: `(SELECT ISNULL(SUM(TotalAmount), 0) FROM ${bills}) + (SELECT ISNULL(SUM(TotalAmount), 0) FROM ${drugs})`, Collected: received, Outstanding: `(SELECT ISNULL(SUM(TotalAmount - PaidAmount), 0) FROM ${bills}) + (SELECT ISNULL(SUM(TotalAmount - PaidAmount), 0) FROM ${drugs})`, Expenses: spent, 'Net (collected – expenses)': `${received} - (${spent})` },
-      R44: { Records: count(present), Present: count(present, "Status = 'Present'"), Absent: count(present, "Status = 'Absent'"), 'Hours worked': sum('CASE WHEN CheckOutTime > CheckInTime THEN ROUND(DATEDIFF(second, CheckInTime, CheckOutTime) / 3600.0, 2) ELSE 0 END', present) },
+      R44: { Records: count(present), Present: count(present, "Status = 'Present'"), Absent: count(present, "Status = 'Absent'"), 'Hours worked': sum('CASE WHEN CheckOutTime > CheckInTime THEN ROUND(DATEDIFF_BIG(microsecond, CheckInTime, CheckOutTime) / 3600000000.0, 2) ELSE 0 END', present) },
       R50: { 'Discharge reports': count(sums), Completed: count(sums, "Status = 'Completed'"), Drafts: count(sums, "Status <> 'Completed'"), 'Discharges without a report': `SELECT COUNT(*) FROM ${out} AND NOT EXISTS (SELECT 1 FROM DischargeSummaries s WHERE s.IPDAdmissionId = IPDAdmissions.Id)` }
     };
     // Every day of 24 hours that was started counts, at least one; an open stay counts until now.
     const stay = "CASE WHEN ISNULL(DischargeDate, GETDATE()) <= AdmissionDate THEN 1 ELSE CEILING(DATEDIFF(second, AdmissionDate, ISNULL(DischargeDate, GETDATE())) / 86400.0) END";
     cases.R5['Average stay (days)'] = `SELECT AVG(1.0 * ${stay}) FROM ${ipd}`; cases.R9['Average stay (days)'] = `SELECT AVG(1.0 * ${stay}) FROM ${out}`; cases.R9['Longest stay (days)'] = `SELECT MAX(${stay}) FROM ${out}`;
-    cases.R31.Users = `SELECT COUNT(DISTINCT UserId) FROM ${log} AND (Action LIKE 'LOGIN%' OR Action IN ('LOGOUT', 'HOSPITAL_SELECTED'))`;
+    cases.R31.Users = `SELECT COUNT(DISTINCT UserId) FROM ${log} AND (Action LIKE 'LOGIN%' OR Action LIKE 'LOGOUT%' OR Action IN ('HOSPITAL_SELECTED', 'MFA_LOGIN_FAILED'))`;
     for (const [key, figures] of Object.entries(cases)) { if (only && only !== key) continue; if (num(Object.values(figures)[0]) > 0) filled[key] = true; else filled[key] ||= false; await attempt(`${key} ${from} to ${to}`, () => compare(key, q, figures)); }
   }
   const busy = sql("SELECT TOP 1 CONVERT(char(10), PaymentDate, 126) FROM Payments GROUP BY CONVERT(char(10), PaymentDate, 126) ORDER BY COUNT(*) DESC").trim(), of = c => `${c} >= '${busy}' AND ${c} < DATEADD(day, 1, '${busy}')`;

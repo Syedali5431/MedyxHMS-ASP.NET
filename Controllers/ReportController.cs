@@ -277,6 +277,12 @@ namespace MedyxHMS.Controllers
                 return RedirectToAction(nameof(Builder));
             }
 
+            if (name.Trim().Length > ReportTemplate.LongestTitle)
+            {
+                TempData["ErrorMessage"] = ReportTemplate.TitleTooLong;
+                return RedirectToAction(nameof(Builder));
+            }
+
             var template = new ReportTemplate
             {
                 Name = name.Trim(),
@@ -344,7 +350,13 @@ namespace MedyxHMS.Controllers
                 return NotFound();
             }
 
-            existing.Name = model.Name;
+            if (string.IsNullOrWhiteSpace(model.Name) || model.Name.Trim().Length > ReportTemplate.LongestTitle)
+            {
+                TempData["ErrorMessage"] = string.IsNullOrWhiteSpace(model.Name) ? "Name is required." : ReportTemplate.TitleTooLong;
+                return RedirectToAction(nameof(Design), new { id = model.Id });
+            }
+
+            existing.Name = model.Name.Trim();
             existing.Description = model.Description;
             existing.ReportType = model.ReportType;
             existing.IsActive = model.IsActive;
@@ -366,6 +378,12 @@ namespace MedyxHMS.Controllers
             if (string.IsNullOrWhiteSpace(field.FieldName))
             {
                 TempData["ErrorMessage"] = "Field name is required.";
+                return RedirectToAction(nameof(Design), new { id = templateId });
+            }
+
+            if (field.FieldName.Length > ReportTemplate.LongestTitle)
+            {
+                TempData["ErrorMessage"] = ReportTemplate.TitleTooLong;
                 return RedirectToAction(nameof(Design), new { id = templateId });
             }
 

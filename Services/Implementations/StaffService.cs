@@ -32,6 +32,8 @@ namespace MedyxHMS.Services.Implementations
 
         /// <summary>Who is changing the record, for the history of role assignments.</summary>
         private string CurrentUser => _http.HttpContext?.User.Identity?.Name is { Length: > 0 } name ? name : "System";
+        /// <summary>The audit log names the person who did it, not the person whose record it is.</summary>
+        private string? CurrentUserId => _http.HttpContext?.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
         public async Task<IEnumerable<Staff>> GetAllStaffAsync()
         {
@@ -140,7 +142,7 @@ namespace MedyxHMS.Services.Implementations
                 await transaction.CommitAsync();
 
                 // Log activity
-                await _auditService.LogActivityAsync(user.Id, "STAFF_CREATED", "Staff", user.Id);
+                await _auditService.LogActivityAsync(CurrentUserId, "STAFF_CREATED", "Staff", user.Id);
 
                 return staff;
             }
@@ -246,7 +248,7 @@ namespace MedyxHMS.Services.Implementations
 
                 // Log activity
                 var newValues = $"EmployeeId:{staff.EmployeeId},FirstName:{staff.FirstName},LastName:{staff.LastName}";
-                await _auditService.LogActivityAsync(staff.Id, "STAFF_UPDATED", "Staff", staff.Id, oldValues, newValues);
+                await _auditService.LogActivityAsync(CurrentUserId, "STAFF_UPDATED", "Staff", staff.Id, oldValues, newValues);
 
                 return existingStaff;
             }
@@ -340,7 +342,7 @@ namespace MedyxHMS.Services.Implementations
                 await transaction.CommitAsync();
 
                 // Log activity
-                await _auditService.LogActivityAsync(id, "STAFF_DELETED", "Staff", id);
+                await _auditService.LogActivityAsync(CurrentUserId, "STAFF_DELETED", "Staff", id);
 
                 return true;
             }
@@ -365,7 +367,7 @@ namespace MedyxHMS.Services.Implementations
             await _context.SaveChangesAsync();
 
             // Log activity
-            await _auditService.LogActivityAsync(id, "STAFF_ACTIVATED", "Staff", id);
+            await _auditService.LogActivityAsync(CurrentUserId, "STAFF_ACTIVATED", "Staff", id);
 
             return true;
         }
@@ -389,7 +391,7 @@ namespace MedyxHMS.Services.Implementations
             await _context.SaveChangesAsync();
 
             // Log activity
-            await _auditService.LogActivityAsync(id, "STAFF_DEACTIVATED", "Staff", id);
+            await _auditService.LogActivityAsync(CurrentUserId, "STAFF_DEACTIVATED", "Staff", id);
 
             return true;
         }
@@ -452,7 +454,7 @@ namespace MedyxHMS.Services.Implementations
             var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
             if (result.Succeeded)
             {
-                await _auditService.LogActivityAsync(staffId, "PASSWORD_CHANGED", "Staff", staffId);
+                await _auditService.LogActivityAsync(CurrentUserId, "PASSWORD_CHANGED", "Staff", staffId);
                 return true;
             }
 
@@ -472,7 +474,9 @@ namespace MedyxHMS.Services.Implementations
 
             if (result.Succeeded)
             {
-                await _auditService.LogActivityAsync(staffId, "PASSWORD_RESET", "Staff", staffId);
+                // Somebody else knows this password now, so it only works for one sign-in.
+                await _userManager.SetAuthenticationTokenAsync(user, "Medyx", MedyxHMS.Services.Security.SignInGuard.MustChange, "1");
+                await _auditService.LogActivityAsync(CurrentUserId, "PASSWORD_RESET", "Staff", staffId);
                 return true;
             }
 
@@ -517,7 +521,7 @@ namespace MedyxHMS.Services.Implementations
             await _context.SaveChangesAsync();
 
             // Log activity
-            await _auditService.LogActivityAsync(staffId, "PROFILE_UPDATED", "Staff", staffId);
+            await _auditService.LogActivityAsync(CurrentUserId, "PROFILE_UPDATED", "Staff", staffId);
 
             return true;
         }
@@ -573,7 +577,7 @@ namespace MedyxHMS.Services.Implementations
             await _context.SaveChangesAsync();
 
             // Log activity
-            await _auditService.LogActivityAsync(staffId, "ROLES_ASSIGNED", "Staff", staffId);
+            await _auditService.LogActivityAsync(CurrentUserId, "ROLES_ASSIGNED", "Staff", staffId);
 
             return true;
         }
@@ -594,7 +598,7 @@ namespace MedyxHMS.Services.Implementations
             await _context.SaveChangesAsync();
 
             // Log activity
-            await _auditService.LogActivityAsync(staffId, "ROLES_REMOVED", "Staff", staffId);
+            await _auditService.LogActivityAsync(CurrentUserId, "ROLES_REMOVED", "Staff", staffId);
 
             return true;
         }

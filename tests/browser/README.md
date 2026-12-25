@@ -35,6 +35,14 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `attack.js` | Tries to break in: every page without an account and as a patient, SQL, scripts in names, guessed codes, copied cookies, forged fields and pictures |
 | `roles.js` | Asks for every page and every saving action of the program as eleven roles and as a visitor, and compares the answer with the roles in the code. Needs `results/inventory.json` (below). Run it alone |
 | `workflows.js` | Registration to payment, double payment, audit trail, a complete operation |
+| `concurrency.js` | Several people at the same moment: bed, admission, appointment, theatre, stock, ambulance, payment, two people editing one record |
+| `reliability.js` | The database goes away and comes back, the program is killed while it saves, a browser hangs up. Starts the program itself: set `MEDYX_BUILD`. Nothing else may use this copy |
+| `integrity.js` | Do the records fit together: relations, numbers, beds, money, stock, hospitals. Reads only; run it before and after the others |
+| `actions.js` | Saving actions no other suite reaches: stopping, rejecting, withdrawing, deciding, passwords, printers, beds, rules. Run `telemedicine.js`, `assistant.js` and `claims.js` on the same copy first |
+| `remaining.js` | The addresses no other suite asks for: beds for other programs, provider settings and messages, portal sign-in and password, columns of an own report |
+| `sessions.js` | An open sign-in: no activity, a changed role, a changed password, recovery codes. `LONG=1` waits until the ten minutes are over |
+| `lists.js` | Search, sorting, next page and exports of every list. `SHARD=1/3` for a part |
+| `screens.js` | The main pages on nine screens from 360 to 2560 px. `MEDYX_BROWSER=msedge` repeats it in Edge |
 | `trial.js` | Every step of the trial checklists with one patient, from sign-up to discharge and bill. The sheets are made by `guides/trial.js` |
 | `records.js` | Pages of single records, exports, all 44 reports as PDF, sign-up to first work |
 | `permissions.js` | An account that is switched off, or loses a right, is stopped at once. Run it alone |
@@ -45,6 +53,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `triage-scale.js` | Draft, approval by a second doctor, way back |
 | `languages.js` | Offer, choice, right to left, approval of clinical words |
 | `figures.js` | Totals of money reports, salaries and bills against the database |
+| `figures-rows.js` | Every row and total of all 44 reports, on the page and in Excel, for one hospital, another one and all; adds records at the edges of a period. Needs the test SuperAdmin. `ONLY=R31,R43` and `HOSPITAL=1` (0 = all) shorten it; run it once with `ONLY=none` before two runs side by side |
 | `figures-reports.js` | Every figure at the top of all other reports, worked out a second time from the database. `ONLY=R43` checks one report |
 | `payments.js`, `claims.js` | See the end of this page |
 | `keyboard.js`, `accessibility.js`, `performance.js` | Use without a mouse; axe-core on every page; speed with the large copy |

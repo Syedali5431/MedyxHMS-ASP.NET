@@ -997,7 +997,7 @@ namespace MedyxHMS.Services.Implementations
             doc.Metrics.Add(new ReportMetric("Employees", people.Count));
             doc.Metrics.Add(new ReportMetric("Present days", rows.Count(r => r.Status == "Present"), K.Integer, "success"));
             doc.Metrics.Add(new ReportMetric("Absent days", rows.Count(r => r.Status == "Absent"), K.Integer, "danger"));
-            doc.Metrics.Add(new ReportMetric("Attendance rate", rows.Count == 0 ? 0 : (rows.Count(r => r.Status == "Present") + rows.Count(r => r.Status == "HalfDay") * 0.5m) * 100 / rows.Count, K.Percent, "info"));
+            doc.Metrics.Add(new ReportMetric("Attendance rate", rows.Count == 0 ? 0 : (rows.Count(r => r.Status == "Present") + rows.Count(r => r.Status == "HalfDay" || r.Status == "Half Day") * 0.5m) * 100 / rows.Count, K.Percent, "info"));
             doc.Sections.Add(new ReportSection
             {
                 Title = "Attendance per employee",
@@ -1035,18 +1035,19 @@ namespace MedyxHMS.Services.Implementations
 
         private async Task Departments(ReportDocument doc, DateTime from, DateTime to)
         {
-            var departments = await _db.Departments.AsNoTracking().Where(d => d.IsActive).OrderBy(d => d.Name).Select(d => new { d.Id, d.Name, d.HeadOfDepartment }).ToListAsync();
+            var departments = await _db.Departments.AsNoTracking().OrderBy(d => d.Name).Select(d => new { d.Id, d.Name, d.HeadOfDepartment, d.IsActive }).ToListAsync();
             var doctors = await _db.Doctors.AsNoTracking().Where(d => d.IsActive).Select(d => new { d.Id, d.DepartmentId }).ToListAsync();
             var appointments = await _db.Appointments.AsNoTracking().Where(a => a.AppointmentDate >= from && a.AppointmentDate <= to).Select(a => a.Doctor.DepartmentId).ToListAsync();
             var visits = await _db.OPDVisits.AsNoTracking().Where(v => v.VisitDate >= from && v.VisitDate <= to).Select(v => new { v.Doctor.DepartmentId, v.ConsultationFee }).ToListAsync();
             var admissions = await _db.IPDAdmissions.AsNoTracking().Where(a => a.AdmissionDate >= from && a.AdmissionDate <= to).Select(a => a.Doctor.DepartmentId).ToListAsync();
 
-            var rows = departments.Select(d => new object?[]
+            // A closed department stays in the table while it has work in the period, so the table adds up to the figures above it.
+            var rows = departments.Where(d => d.IsActive || appointments.Contains(d.Id) || visits.Any(v => v.DepartmentId == d.Id) || admissions.Contains(d.Id)).Select(d => new object?[]
             {
-                d.Name, d.HeadOfDepartment, doctors.Count(x => x.DepartmentId == d.Id), appointments.Count(x => x == d.Id), visits.Count(x => x.DepartmentId == d.Id),
+                d.IsActive ? d.Name : d.Name + " (closed)", d.HeadOfDepartment, doctors.Count(x => x.DepartmentId == d.Id), appointments.Count(x => x == d.Id), visits.Count(x => x.DepartmentId == d.Id),
                 admissions.Count(x => x == d.Id), visits.Where(x => x.DepartmentId == d.Id).Sum(x => x.ConsultationFee)
             }).ToList();
-            doc.Metrics.Add(new ReportMetric("Departments", departments.Count));
+            doc.Metrics.Add(new ReportMetric("Departments", departments.Count(d => d.IsActive)));
             doc.Metrics.Add(new ReportMetric("Appointments", appointments.Count, K.Integer, "info"));
             doc.Metrics.Add(new ReportMetric("OPD visits", visits.Count, K.Integer, "success"));
             doc.Metrics.Add(new ReportMetric("Admissions", admissions.Count, K.Integer, "warning"));
@@ -1068,10 +1069,20 @@ namespace MedyxHMS.Services.Implementations
             var windowStart = date.AddDays(-29);
             var stays = await _db.IPDAdmissions.AsNoTracking()
                 .Where(a => a.BedId != null && a.AdmissionDate <= dayEnd && (a.DischargeDate == null || a.DischargeDate >= windowStart))
-                .Select(a => new { BedId = a.BedId!.Value, a.AdmissionDate, a.DischargeDate })
+                .Select(a => new { a.PatientId, BedId = a.BedId!.Value, a.AdmissionDate, a.DischargeDate })
                 .ToListAsync();
+            // The admission knows only the present bed; where the patient lay before a transfer is in the bed history.
+            var patientIds = stays.Select(s => (int?)s.PatientId).Distinct().ToList();
+            var moves = (await _db.BedEvents.AsNoTracking().Where(e => e.EventType == "Occupied" && patientIds.Contains(e.PatientId))
+                    .Select(e => new { e.Id, e.PatientId, e.BedId, e.OccurredAt }).ToListAsync())
+                .OrderBy(e => e.OccurredAt).ThenBy(e => e.Id).ToLookup(e => e.PatientId);
+            int BedOn(DateTime day, int patientId, int bedId, DateTime admitted, DateTime? discharged)
+            {
+                var own = moves[patientId].Where(e => e.OccurredAt >= admitted.AddMinutes(-5) && (discharged == null || e.OccurredAt <= discharged)).ToList();
+                return (own.LastOrDefault(e => e.OccurredAt <= DateRange.EndOfDay(day)) ?? own.FirstOrDefault())?.BedId ?? bedId;
+            }
             bool OccupiedOn(DateTime day, DateTime admitted, DateTime? discharged) => admitted <= DateRange.EndOfDay(day) && (discharged == null || discharged >= day);
-            var occupiedBeds = stays.Where(s => OccupiedOn(date, s.AdmissionDate, s.DischargeDate)).Select(s => s.BedId).ToHashSet();
+            var occupiedBeds = stays.Where(s => OccupiedOn(date, s.AdmissionDate, s.DischargeDate)).Select(s => BedOn(date, s.PatientId, s.BedId, s.AdmissionDate, s.DischargeDate)).ToHashSet();
             var isToday = date == DateTime.Now.Date;
 
             var wards = beds.GroupBy(b => new { b.WardId, b.Ward }).OrderBy(g => g.Key.Ward).Select(g =>
@@ -1093,7 +1104,7 @@ namespace MedyxHMS.Services.Implementations
                 var days = Enumerable.Range(0, 30).Select(i => windowStart.AddDays(i)).ToList();
                 // A bed that one patient leaves and the next one takes on the same day is one occupied bed.
                 var bedIds = beds.Select(b => b.Id).ToHashSet();
-                average = (decimal)days.Average(d => stays.Where(s => bedIds.Contains(s.BedId) && OccupiedOn(d, s.AdmissionDate, s.DischargeDate)).Select(s => s.BedId).Distinct().Count() * 100.0 / totalBeds);
+                average = (decimal)days.Average(d => stays.Where(s => OccupiedOn(d, s.AdmissionDate, s.DischargeDate)).Select(s => BedOn(d, s.PatientId, s.BedId, s.AdmissionDate, s.DischargeDate)).Where(bedIds.Contains).Distinct().Count() * 100.0 / totalBeds);
             }
 
             doc.Metrics.Add(new ReportMetric("Beds", totalBeds));
@@ -1108,18 +1119,28 @@ namespace MedyxHMS.Services.Implementations
                 ShowTotals = true
             });
             doc.Charts.Add(new ReportChartData { Title = "Occupancy per ward (%)", Labels = wards.Select(w => (string)w[0]!).ToList(), Values = wards.Select(w => Math.Round((decimal)w[6]!, 1)).ToList() });
-            if (!isToday) doc.Notes.Add("\"Occupied on date\" comes from IPD admissions; the other bed statuses show the situation now.");
+            if (!isToday) doc.Notes.Add("\"Occupied on date\" comes from IPD admissions and bed transfers; the other bed statuses show the situation now.");
         }
 
         // ── System ───────────────────────────────────────────────
 
+        /// <summary>Long logs list the latest rows only; the figures above the table always cover all of them.</summary>
+        private const int MostRows = 5000;
+
+        private static void NoteCut(ReportDocument doc, int total)
+        {
+            if (total > MostRows)
+                doc.Notes.Add(string.Create(Inv, $"Only the latest {MostRows:N0} of {total:N0} records are listed; the figures above count all of them. Choose a shorter period to see the others."));
+        }
+
         private async Task UserLog(ReportDocument doc, DateTime from, DateTime to)
         {
-            var logs = await _db.AuditLogs.AsNoTracking()
-                .Where(a => a.Timestamp >= from && a.Timestamp <= to && (a.Action.StartsWith("LOGIN") || a.Action == "LOGOUT" || a.Action == "HOSPITAL_SELECTED"))
-                .OrderByDescending(a => a.Timestamp)
+            var all = _db.AuditLogs.AsNoTracking()
+                .Where(a => a.Timestamp >= from && a.Timestamp <= to && (a.Action.StartsWith("LOGIN") || a.Action.StartsWith("LOGOUT") || a.Action == "HOSPITAL_SELECTED" || a.Action == "MFA_LOGIN_FAILED"));
+            var perAction = await all.GroupBy(a => new { a.Action, a.UserId }).Select(g => new { g.Key.Action, g.Key.UserId, Count = g.Count() }).ToListAsync();
+            var logs = await all.OrderByDescending(a => a.Timestamp)
                 .Select(a => new { a.Timestamp, a.UserId, a.Action, a.IpAddress, a.NewValues })
-                .Take(5000)
+                .Take(MostRows)
                 .ToListAsync();
             var ids = logs.Where(l => l.UserId != null).Select(l => l.UserId!).Distinct().ToList();
             var users = await _db.Users.AsNoTracking().Where(u => ids.Contains(u.Id)).Select(u => new { u.Id, u.UserName, u.FirstName, u.LastName }).ToDictionaryAsync(u => u.Id);
@@ -1127,16 +1148,24 @@ namespace MedyxHMS.Services.Implementations
             {
                 "LOGIN_SUCCESS" => "Signed in",
                 "LOGIN_SUCCESS_MFA" => "Signed in (two-step)",
+                "LOGIN_SUCCESS_SSO" => "Signed in (single sign-on)",
+                "LOGIN_SUCCESS_MOBILE" => "Signed in (mobile)",
+                "LOGIN_LICENSE_CONTINUITY" => "Care records only (no valid licence)",
                 "LOGOUT" => "Signed out",
+                "LOGOUT_MOBILE" => "Signed out (mobile)",
                 "HOSPITAL_SELECTED" => "Hospital chosen",
                 "LOGIN_FAILED" or "LOGIN_FAILED_USER_NOT_FOUND" => "Failed sign-in",
+                "LOGIN_FAILED_SSO" => "Failed sign-in (single sign-on)",
+                "MFA_LOGIN_FAILED" => "Wrong two-step code",
                 "LOGIN_FAILED_LOCKOUT" => "Locked out",
+                "LOGIN_REFUSED_INACTIVE" => "Refused (account closed)",
+                "LOGIN_REFUSED_PUBLISHED_PASSWORD" => "Refused (published password)",
                 "LOGIN_BLOCKED_CONCURRENT_LIMIT" => "Blocked (user limit)",
                 _ => action
             };
-            doc.Metrics.Add(new ReportMetric("Sign-ins", logs.Count(l => l.Action.StartsWith("LOGIN_SUCCESS")), K.Integer, "success"));
-            doc.Metrics.Add(new ReportMetric("Failed sign-ins", logs.Count(l => l.Action.StartsWith("LOGIN_FAILED") || l.Action.StartsWith("LOGIN_BLOCKED")), K.Integer, "danger"));
-            doc.Metrics.Add(new ReportMetric("Users", ids.Count, K.Integer, "info"));
+            doc.Metrics.Add(new ReportMetric("Sign-ins", perAction.Where(l => l.Action.StartsWith("LOGIN_SUCCESS")).Sum(l => l.Count), K.Integer, "success"));
+            doc.Metrics.Add(new ReportMetric("Failed sign-ins", perAction.Where(l => l.Action.StartsWith("LOGIN_FAILED") || l.Action.StartsWith("LOGIN_BLOCKED") || l.Action.StartsWith("LOGIN_REFUSED") || l.Action == "MFA_LOGIN_FAILED").Sum(l => l.Count), K.Integer, "danger"));
+            doc.Metrics.Add(new ReportMetric("Users", perAction.Where(l => l.UserId != null).Select(l => l.UserId).Distinct().Count(), K.Integer, "info"));
             doc.Sections.Add(new ReportSection
             {
                 Title = "Sign-in log",
@@ -1147,6 +1176,7 @@ namespace MedyxHMS.Services.Implementations
                     return new object?[] { l.Timestamp, u?.UserName ?? "-", u == null ? "-" : $"{u.FirstName} {u.LastName}", Friendly(l.Action), l.Action == "HOSPITAL_SELECTED" || l.Action.StartsWith("LOGIN_FAILED_USER") ? l.NewValues : string.Empty, l.IpAddress };
                 }).ToList()
             });
+            NoteCut(doc, perAction.Sum(l => l.Count));
         }
 
         private async Task PatientAccounts(ReportDocument doc)
@@ -1170,22 +1200,24 @@ namespace MedyxHMS.Services.Implementations
 
         private async Task NotificationLog(ReportDocument doc, DateTime from, DateTime to)
         {
-            var rows = await _db.NotificationDeliveryLogs.AsNoTracking()
-                .Where(n => n.CreatedAt >= from && n.CreatedAt <= to)
+            var all = _db.NotificationDeliveryLogs.AsNoTracking().Where(n => n.CreatedAt >= from && n.CreatedAt <= to);
+            var groups = await all.GroupBy(n => new { n.Status, n.Channel }).Select(g => new { g.Key.Status, g.Key.Channel, Count = g.Count() }).ToListAsync();
+            var rows = await all
                 .OrderByDescending(n => n.CreatedAt)
                 .Select(n => new { n.CreatedAt, n.Channel, n.Provider, n.Recipient, n.Subject, n.Status, n.IsTest })
-                .Take(5000)
+                .Take(MostRows)
                 .ToListAsync();
-            doc.Metrics.Add(new ReportMetric("Messages", rows.Count));
-            doc.Metrics.Add(new ReportMetric("Sent", rows.Count(r => r.Status is "Sent" or "Delivered" or "Success"), K.Integer, "success"));
-            doc.Metrics.Add(new ReportMetric("Failed", rows.Count(r => r.Status is "Failed" or "Error"), K.Integer, "danger"));
+            doc.Metrics.Add(new ReportMetric("Messages", groups.Sum(g => g.Count)));
+            doc.Metrics.Add(new ReportMetric("Sent", groups.Where(g => g.Status is "Sent" or "Delivered" or "Success").Sum(g => g.Count), K.Integer, "success"));
+            doc.Metrics.Add(new ReportMetric("Failed", groups.Where(g => g.Status is "Failed" or "Error").Sum(g => g.Count), K.Integer, "danger"));
             doc.Sections.Add(new ReportSection
             {
                 Title = "E-mails and text messages",
                 Columns = { new("Time", K.DateTime, 1.2f), new("Channel", width: 0.7f), new("Provider", width: 0.9f), new("Recipient", width: 1.5f), new("Subject", width: 2), new("Status", width: 0.8f), new("Test", width: 0.5f) },
                 Rows = rows.Select(r => new object?[] { r.CreatedAt, r.Channel, r.Provider, r.Recipient, r.Subject, r.Status, r.IsTest ? "Yes" : "" }).ToList()
             });
-            doc.Charts.Add(Chart("Messages by channel", rows.GroupBy(r => r.Channel), g => g.Count(), type: "doughnut"));
+            doc.Charts.Add(Chart("Messages by channel", groups.GroupBy(g => g.Channel), g => g.Sum(x => x.Count), type: "doughnut"));
+            NoteCut(doc, groups.Sum(g => g.Count));
         }
 
         // ── Inventory ────────────────────────────────────────────

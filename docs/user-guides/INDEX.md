@@ -121,6 +121,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I add a medicine or change its stock? | [Pharmacy](module-pharmacy.md) |
 | How do I create a prescription? | [Pharmacy](module-pharmacy.md) |
 | How do I check a medicine order as a pharmacist? | [Medication administration (eMAR)](module-medication-chart.md) |
+| How do I record a payment for medicines? | [Pharmacy](module-pharmacy.md) |
 | How do I print a pharmacy receipt? | [Pharmacy](module-pharmacy.md) |
 | How do I request a lab test? | [Laboratory (pathology)](module-laboratory.md) |
 | How do I collect and receive a sample? | [Laboratory (pathology)](module-laboratory.md) |
@@ -221,6 +222,8 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | Why can't I open a page? | [Getting started](module-getting-started.md) |
 | The page says "Too many requests". What does that mean? | [Getting started](module-getting-started.md) |
 | The page shows an error. What do I do? | [Getting started](module-getting-started.md) |
+| Another person changed this record. What do I do? | [Getting started](module-getting-started.md) |
+| The system is not available at the moment. What do I do? | [Getting started](module-getting-started.md) |
 | I was signed out suddenly. Why? | [Getting started](module-getting-started.md) |
 | I cannot find a record that I know exists. | [Getting started](module-getting-started.md) |
 | Who can help me if the assistant cannot? | [Help assistant (AI chatbot)](module-assistant.md) |

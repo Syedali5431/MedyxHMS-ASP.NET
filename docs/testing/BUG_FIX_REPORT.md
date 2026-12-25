@@ -36,5 +36,36 @@ Numbers as in the [defect register](DEFECT_REGISTER.md). Each was first reproduc
 | V32 | The buttons beside the title could not move to a second line | They wrap, here and on the other portal pages with this row | – |
 | V33 | Only the general bills were added up | Pharmacy bills are added too | – |
 | V34 | The only menu button was part of the menu, which is moved outside the screen below 992 px | A button in the top bar opens it; the open menu shows the names; the closed menu is hidden for keyboard and screen readers; folded on a computer the names stay readable for screen readers | Earlier tests opened pages by address, so they did not notice it |
+| V35 | The figures were made from the 5,000 rows of the table | All records are counted in the database; a note says when only the latest 5,000 are listed | Test databases had fewer records |
+| V36 | The report knew only the first kinds of events | Every kind has a name; wrong codes and mobile sign-outs are listed, refusals count as failed | The second calculation used the same list |
+| V37 | Closed departments were left out of the table only | A closed department with work in the period is listed as "(closed)" | No closed department in the test data |
+| V38 | One of two spellings was not counted | Both count | The program itself writes only the other spelling |
+| V39 | The admission knows the present bed only | The bed history says where the patient lay; without history the bed of the admission is used | The second calculation used the same bed |
+| V40 | The form wrote the amount into the bill instead of booking a payment | A new bill never has paid money; "Paid" books a payment on it | Tests recorded visits as "Pending" only |
+| V41 | Visit and bill did not know of each other's state | A payment updates the visit; with a bill the status cannot be set by hand | Only the bill was checked after a payment |
+| V42 | The bed was checked and then taken in two steps | Actions with the same beds wait for each other in the database (`OneAtATime`) | Earlier tests sent one form at a time |
+| V43 | As V42 | As V42, for appointments (staff, portal, app) and theatre | As V42 |
+| V44 | Each use calculated from the stock it had read before | As V42, for pharmacy, supplies, purchase; then the stock is read again | As V42 |
+| V45 | The whole form was written without a look at the present record | The form carries a fingerprint of what was opened; a changed record is not overwritten and the person gets a message (20 kinds of records) | No test had two people on one record |
+| V46 | Only the button in the browser was blocked (V21) | The server recognises the same form for 10 seconds and leads to the first result | The server side was not tested |
+| V47 | The state of the vehicle was not checked | Only an available vehicle leaves, one call at a time | Not tested |
+| V48 | The error page itself needs the database for menu and licence | A plain page that needs nothing says what to do | Never tested with settings of an installation |
+| V49 | It checked only that the program runs | It checks the database too and answers 503 | It was documented as a limit |
+| V50 | The function was missing | "Record payment" at the prescription, at most what is owed, with an audit entry | Not in the workflows |
+| V51 | Four boxes in a row too narrow for them; the top bar could not wrap | Two boxes in a row; the bar and the side menu adapt | Only 320 px and wide screens were tested |
+| V52 | The page did not look at the role | The forms are shown to those who may use them | The refusal was correct, so no test failed |
+| V53 | Mistakes in the script | Corrected for new databases; existing data is not changed | Nobody compared the demo data |
+| V54 | In a form with a field called "method" the script read that field instead of the form's own method | The script asks for the attribute of the form | The double-click test used other forms |
+| V55 | Wrong kind of message | Shown as an error | Nobody sent a wrong state |
+| V56 | The two edit pages used other words than the rest of the program | One list of states for all (`ResultStates`); the old words are translated, others are refused | The tests saved results as "Completed" only |
+| V57 | Only the laboratory had a lock after the sign-off | The report is locked. A radiologist can correct it; that takes the authorisation back until the report is authorised again, with an audit entry | The tests stopped at the authorisation |
+| V58 | The check looked at the bed, not at the patient; the transfer had fewer checks than the assignment | One patient, one bed; the same approval for a transfer; the emergency visit moves with the patient | A transfer was tested with a normal bed only |
+| V59 | Every answer of the server renewed the sign-in, also the answer to a question the page asks by itself | The page tells the server whether the person did something; without that the question for notices does not prolong the sign-in. When the time is over, the page leaves for the sign-in | No test waited; the texts promised a test that did not exist |
+| V60 | The server asked for the current password, a field the page does not have, and the page did not show the reason | The field is gone, reasons are shown, the button opens the page, and the person must choose an own password at the next sign-in | The page was opened by the tests, but never sent |
+| V61 | The entry was written with the number of the changed record | The entry names the person who is signed in | Tests counted entries and did not look at the name |
+| V62 | The library for Excel files reads an apostrophe at the start as a sign and leaves it out | A second one is written in front | No test record began with an apostrophe |
+| V63 | Text written without the function behind it | The text names the rules that are in force | A test cannot compare a sentence with a function that is missing |
+| V64 | No limit for names; the heading of a table cannot run on to the next page of a PDF file | `ReportTemplate.LongestTitle`, `ExportService.Short` | `PdfFileTests`, `records.js` |
+| V65 | The message of the sign-in library was shown as it is | `PatientPortal/AccountController.ResetPassword` | `remaining.js` |
 
 No test was removed or made weaker. One test of the page list was extended by 11 addresses that are open on purpose (sign-on, language, app sign-in).

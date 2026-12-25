@@ -316,11 +316,8 @@ namespace MedyxHMS.Controllers
                         BillDate = createdVisit.VisitDate,
                         DueDate = createdVisit.VisitDate.Date,
                         TotalAmount = createdVisit.ConsultationFee,
-                        PaidAmount = isPaid ? createdVisit.ConsultationFee : 0,
-                        PendingAmount = isPaid ? 0 : createdVisit.ConsultationFee,
-                        Status = isPaid ? "Paid" : "Unpaid",
                         BillType = "OPD",
-                        Notes = $"OPD consultation bill for OPD Visit ID: {createdVisit.Id}",
+                        Notes = MedyxHMS.Services.Implementations.BillingService.NoteForVisit(createdVisit.Id),
                         CreatedBy = User.Identity?.Name ?? "System",
                         BillItems = new List<BillItem>
                         {
@@ -338,6 +335,12 @@ namespace MedyxHMS.Controllers
                     };
 
                     var createdBill = await _billingService.CreateBillAsync(bill);
+                    if (isPaid && createdBill != null && !await _billingService.ProcessPaymentAsync(new Payment
+                        {
+                            BillId = createdBill.Id, Amount = createdBill.TotalAmount, PaymentMethod = "Cash", TransactionId = Guid.NewGuid().ToString("N").ToUpperInvariant(),
+                            PaymentGateway = "Internal", Notes = "Marked as paid when the visit was recorded; the way of payment was not asked.", ProcessedBy = User.Identity?.Name ?? "System"
+                        }, notMoreThanOwed: true))
+                        TempData["Error"] = "The payment was not booked. Record it on the bill.";
                     TempData["Success"] = createdBill != null
                         ? $"OPD visit created successfully. Bill {createdBill.BillNumber} generated."
                         : "OPD visit created successfully.";
@@ -375,6 +378,7 @@ namespace MedyxHMS.Controllers
             return View(model);
         }
 
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.OPDVisit), IdField = "VisitId")]
         public async Task<IActionResult> Edit(int id)
         {
             var visit = await _opdService.GetOPDVisitByIdAsync(id);
@@ -451,6 +455,7 @@ namespace MedyxHMS.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.OPDVisit), IdField = "VisitId")]
         public async Task<IActionResult> Edit(EditOPDVisitViewModel model)
         {
             if (ModelState.IsValid)
@@ -494,7 +499,16 @@ namespace MedyxHMS.Controllers
                 existingVisit.Treatment = model.Visit.Treatment;
                 existingVisit.Prescription = model.Visit.Prescription;
                 existingVisit.Notes = model.Visit.Notes;
-                existingVisit.PaymentStatus = model.Visit.PaymentStatus;
+                // With a bill the money decides: the status follows the payments booked on it.
+                var billNote = MedyxHMS.Services.Implementations.BillingService.NoteForVisit(existingVisit.Id);
+                var visitBill = await _context.Bills.AsNoTracking().Where(b => b.PatientId == existingVisit.PatientId && b.Notes == billNote).Select(b => new { b.BillNumber, b.PendingAmount }).FirstOrDefaultAsync();
+                if (visitBill == null) existingVisit.PaymentStatus = model.Visit.PaymentStatus;
+                else
+                {
+                    existingVisit.PaymentStatus = visitBill.PendingAmount <= 0 ? "Paid" : "Pending";
+                    if (visitBill.PendingAmount > 0 && model.Visit.PaymentStatus == "Paid")
+                        TempData["Error"] = $"Bill {visitBill.BillNumber} is still open. Record the payment on the bill; the visit then shows Paid.";
+                }
 
                 await _opdService.UpdateOPDVisitAsync(existingVisit);
                 await _context.SaveChangesAsync();

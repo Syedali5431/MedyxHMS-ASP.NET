@@ -87,6 +87,7 @@ namespace MedyxHMS.Controllers
         }
 
         [Authorize(Roles = QualityService.ManagerRoles)]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.TrainingRecord))]
         public async Task<IActionResult> Edit(int id)
         {
             var record = await _context.TrainingRecords.FindAsync(id);
@@ -96,6 +97,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = QualityService.ManagerRoles)]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.TrainingRecord))]
         public async Task<IActionResult> Edit(int id, [Bind("StaffId,CourseTitle,Category,Provider,CompletedDate,ExpiryDate,CertificateNumber,Result,Notes")] TrainingRecord model)
         {
             var record = await _context.TrainingRecords.FindAsync(id);

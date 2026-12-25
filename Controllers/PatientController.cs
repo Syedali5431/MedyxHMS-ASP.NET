@@ -282,6 +282,7 @@ namespace MedyxHMS.Controllers
 
         // GET: Patient/Edit/5
         [HttpGet]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Patient))]
         public async Task<IActionResult> Edit(int id)
         {
             if (!await HasPermissionAsync("Patient", "Edit"))
@@ -330,6 +331,7 @@ namespace MedyxHMS.Controllers
         // POST: Patient/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Patient))]
         public async Task<IActionResult> Edit(int id, PatientEditViewModel model)
         {
             if (!await HasPermissionAsync("Patient", "Edit"))

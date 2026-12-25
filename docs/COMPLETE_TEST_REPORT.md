@@ -1,5 +1,21 @@
 # MedyxHMS test report
 
+# Complete quality check, 25 December 2026
+
+Branch `qa/complete-check`. New databases made from the scripts, with invented patients; the live system was not tested.
+
+**613 rule tests, 1,523 browser checks and 23 checks on the emulated phone passed, 0 failed at the end.** 24 defects were found and repaired, V42 to V65.
+
+| Subject | Report |
+|---|---|
+| Summary, limits, readiness | [Final report](FINAL_QA_CERTIFICATION_REPORT.md) |
+| Environment, state before | [Environment](testing/QA_ENVIRONMENT.md), [baseline](testing/QA_BASELINE.md) |
+| Pages, buttons, forms | [Inventory](testing/COMPLETE_PAGE_INVENTORY.md), [times](testing/PAGE_LOAD_TEST_RESULTS.md), [buttons](testing/BUTTON_TEST_MATRIX.md), [forms](testing/FORM_TEST_MATRIX.md) |
+| Modules, roles, workflows | [Modules](testing/COMPLETE_MODULE_TEST_MATRIX.md), [roles](testing/ROLE_PERMISSION_TEST_REPORT.md), [workflows](testing/END_TO_END_WORKFLOW_REPORT.md) |
+| Database, interfaces, reports | [Database](testing/DATABASE_INTEGRITY_REPORT.md), [interfaces](testing/API_INTEGRATION_TEST_REPORT.md), [reports](testing/REPORT_ACCURACY_REPORT.md) |
+| Assistant, security, screens | [Assistant](testing/CHATBOT_QA_REPORT.md), [security](testing/SECURITY_RELIABILITY_REPORT.md), [screens](testing/UI_ACCESSIBILITY_REPORT.md) |
+| Defects, all suites | [Register](testing/DEFECT_REGISTER.md), [regression](testing/FINAL_REGRESSION_REPORT.md) |
+
 # Version 2.2 with repairs, 25 December 2026
 
 Branch `fix/portal-own-record`. A **new database made from the scripts**, with invented patients; the live system was not tested.
@@ -14,6 +30,8 @@ Branch `fix/portal-own-record`. A **new database made from the scripts**, with i
 | Speed with 40,000 patients | 228 pages, none above one second; the first opening of the audit log after a start took 1.1 s. 100 people at once: 77 pages a second, no error |
 | Android app on the emulated phone | 23 checks; run in two parts, because the first run was cut off by a time limit |
 | All suites with numbers | [Regression](testing/REGRESSION_TEST_REPORT.md) |
+
+**Added later on the same day:** every row and total of the 44 reports, on the page and in Excel, against a second calculation: 302 comparisons, about 27,000 rows, no difference after the repair of V35 to V39 (`figures-rows.js`). Following the figures back to the forms showed V40 and V41, repaired too.
 
 Faults found: three (V31 to V33), all repaired ([register](testing/DEFECT_REGISTER.md)).
 
