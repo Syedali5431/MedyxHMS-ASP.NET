@@ -32,6 +32,8 @@ namespace MedyxHMS.Models
 
         /// <summary>A right of its own beside the resource names: national numbers, Indigenous status, sex at birth, gender identity, pronouns.</summary>
         public const string National = "National";
+        /// <summary>Vital signs also carry the SNOMED CT codes that AU Core demands. A right of its own, because SNOMED CT needs a licence.</summary>
+        public const string Snomed = "Snomed";
         public bool Allows(string resource) => Resources.Split(' ').Contains(resource);
     }
 }

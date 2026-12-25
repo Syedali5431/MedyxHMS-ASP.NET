@@ -868,7 +868,7 @@
 
 - **Address:** `/Integrations/Fhir`
 - **In the menu of:** opened from another page
-- **Fields:** Name of the program \*, Hospital, Valid until \*, Purpose and responsible person \*, Patient, Practitioner, Organization, Encounter, Appointment, Observation, Condition, AllergyIntolerance, MedicationRequest, MedicationAdministration, DiagnosticReport, ServiceRequest, Procedure, DocumentReference, Also Australian details
+- **Fields:** Name of the program \*, Hospital, Valid until \*, Purpose and responsible person \*, Patient, Practitioner, Organization, Encounter, Appointment, Observation, Condition, AllergyIntolerance, MedicationRequest, MedicationAdministration, DiagnosticReport, ServiceRequest, Procedure, DocumentReference, Also Australian details, Also SNOMED CT codes for vital signs
 - **Buttons:** Create access
 - **Table columns:** PROGRAM, HOSPITAL, MAY READ, VALID UNTIL, LAST USED
 

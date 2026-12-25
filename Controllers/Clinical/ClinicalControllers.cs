@@ -328,7 +328,7 @@ namespace MedyxHMS.Controllers
             var date = (day ?? DateTime.Today).Date;
             ViewBag.PatientId = id;
             ViewBag.Day = date;
-            ViewBag.Slots = MedicationAdministrationService.Slots(orders, date, date.AddDays(1).AddTicks(-1), DateTime.Now, await _medicines.WindowMinutesAsync());
+            ViewBag.Slots = MedicationAdministrationService.DaySlots(orders, date, DateTime.Now, await _medicines.WindowMinutesAsync());
             return View(orders);
         }
 

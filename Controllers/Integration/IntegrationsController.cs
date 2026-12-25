@@ -46,6 +46,7 @@ namespace MedyxHMS.Controllers.Integration
             var allowed = FhirService.Supported.Keys.Where(k => resources?.Contains(k) == true).ToList();
             if (allowed.Count == 0) throw new ClinicalException("Choose at least one kind of data.");
             if (resources!.Contains(FhirClient.National) && allowed.Any(FhirService.Shared.Contains)) allowed.Add(FhirClient.National);
+            if (resources!.Contains(FhirClient.Snomed) && allowed.Contains("Observation")) allowed.Add(FhirClient.Snomed);
             if (expiresAt == null || expiresAt <= DateTime.Today || expiresAt > DateTime.Today.AddYears(2)) throw new ClinicalException("Enter an end date within two years.");
             var (id, secret) = FhirAccess.NewCredentials();
             var client = new FhirClient

@@ -54,6 +54,9 @@ namespace MedyxHMS.Services.Integration
         /// <summary>Set for clients with the right "National". Without it none of these details is loaded or searched.</summary>
         public bool National { get; set; }
 
+        /// <summary>Set for clients with the right "Snomed": vital signs carry the SNOMED CT codes of AU Core beside the LOINC codes.</summary>
+        public bool Snomed { get; set; }
+
         private async Task<List<FhirEntry>> PeopleAsync(List<Patient> found)
         {
             var ids = found.Select(p => p.Id).ToList();
@@ -154,7 +157,7 @@ namespace MedyxHMS.Services.Integration
                     var slots = await _db.DoctorShifts.AsNoTracking().Where(s => s.IsActive && _db.Appointments.Any(a => a.PatientId == patientId && a.DoctorId == s.DoctorId)).ToListAsync();
                     return (await _db.Appointments.AsNoTracking().Include(x => x.Doctor).Where(x => x.PatientId == patientId).ToListAsync()).Select(a => FhirMapper.Appointment(a, slots.FirstOrDefault(s => s.DoctorId == a.DoctorId && s.DayOfWeek == (int)a.AppointmentDate.DayOfWeek && s.StartTime <= a.AppointmentTime && s.EndTime > a.AppointmentTime)?.SlotDurationMinutes)).ToList();
                 case "Observation":
-                    return (await _db.VitalSigns.AsNoTracking().Where(x => x.PatientId == patientId && !x.IsStruckOut).ToListAsync()).SelectMany(FhirMapper.Observations)
+                    return (await _db.VitalSigns.AsNoTracking().Where(x => x.PatientId == patientId && !x.IsStruckOut).ToListAsync()).SelectMany(v => FhirMapper.Observations(v, Snomed))
                         .Concat((await LabAsync(patientId)).Select(FhirMapper.Observation)).ToList();
                 case "DiagnosticReport":
                     var studies = await _db.ImagingStudies.AsNoTracking().Include(s => s.RadiologyResult).ThenInclude(r => r.RadiologyTest).Where(s => s.RadiologyResult.PatientId == patientId && s.AuthorisedAt != null).ToListAsync();

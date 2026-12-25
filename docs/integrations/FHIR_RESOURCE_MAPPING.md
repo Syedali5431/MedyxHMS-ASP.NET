@@ -9,7 +9,7 @@ Only recorded values are sent. A value without a known code is sent as text.
 | Organization | Hospitals | `1` | HPI-O and ABN with the same right |
 | Encounter | OPD visits, admissions, emergency visits | `opd-5`, `ipd-7`, `ed-2` | Class AMB, IMP, EMER |
 | Appointment | Appointments | `40` | FHIR requires an end. It comes from the slot length in the doctor's schedule; without one the end equals the start and a comment says that the length was not recorded |
-| Observation | Vital signs, laboratory results | `vital-9-pulse`, `lab-31` | Vital signs with LOINC and UCUM codes; blood glucose without a LOINC code, because the sample type is not recorded. Laboratory: the code of the test catalogue |
+| Observation | Vital signs, laboratory results | `vital-9-pulse`, `lab-31` | Vital signs with LOINC and UCUM codes, and SNOMED CT codes with the right for them; blood glucose without a LOINC code, because the sample type is not recorded. Laboratory: the code of the test catalogue |
 | Condition | Problems of the chart | `4` | Code only for a known code system |
 | AllergyIntolerance | Allergies of the chart; free text of the registration form | `6`, `text-12-1` | Free text is always `unconfirmed` |
 | MedicationRequest | Medicine orders | `8` | Code from the confirmed medicine link |

@@ -159,7 +159,7 @@ From then on the words are shown on all pages in this language. When one word ch
 1. An administrator opens **Setup / Settings > National Numbers**.
 2. Enter the number beside the doctor or hospital and click **Save** in that row.
 
-Other programs receive these numbers through FHIR only when **Also Australian details** was ticked for their access.
+Other programs receive these numbers through FHIR only when **Also Australian details** was ticked for their access. **Also SNOMED CT codes for vital signs** adds the codes that the Australian standard AU Core demands. Tick it only when the hospital has a SNOMED CT licence.
 
 ### How do I reset another user's password?
 
@@ -290,7 +290,7 @@ Open **Connections > Video consultations**. Enter how many minutes before and af
 | MedicationRequest | No | tick box |
 | MedicationAdministration | No | tick box |
 
-The form has 5 more optional or less used fields.
+The form has 6 more optional or less used fields.
 
 ## 10. Example
 

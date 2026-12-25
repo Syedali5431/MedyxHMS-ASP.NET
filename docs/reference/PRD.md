@@ -205,7 +205,7 @@ State: **I** implemented, **P** partly (see section 29), **E** implemented, but 
 | Growth | Several hospitals in one database | Implemented. 100 simulated people at once were tried on one computer |
 | Traceability | Who did what and when, for every saving action | Implemented |
 | Language | English; Spanish, French and Arabic for the portal and main pages, off until reviewed; assistant in other languages with the model | Partly |
-| Devices | Current Chrome, Edge, Firefox, Safari; phone layout; Android 8 or later for the app | Tested with Chrome and Edge, and an emulated Android phone |
+| Devices | Current Chrome, Edge, Firefox, Safari; phone layout; Android 8 or later for the app | Tested with Chrome, Edge and Firefox, and an emulated Android phone |
 | Maintenance | Rules in services, automatic tests, generated reference lists | Implemented |
 
 ## 13. Clinical workflows
@@ -341,13 +341,13 @@ Everything marked **I** in section 11, with guides and pictures in [user-guides]
 2. No interaction, dose or allergy database is supplied. Without a licensed and approved reference allergies are compared by name only.
 3. Outside services (mail, SMS, payment, insurers, image archive, analysers) were tested with simulated partners only.
 4. No test with many people over a real network, no outside security test, no certification as a medical device or under a health record standard.
-5. The FHIR resources are valid R4 by the Firely validator. The Australian data fields exist, but the HL7 validator with AU Core was not run: conformance is not claimed ([report](../integrations/FHIR_CONFORMANCE_REPORT.md)).
+5. The FHIR resources are valid R4 by the Firely validator. The HL7 validator found no errors against AU Core 2.0.0 in a sample with invented patients, when the program has the rights for Australian details and SNOMED CT codes. Conformance of the whole interface is not claimed: sign-in for apps (SMART), coded laboratory tests, medicines and procedures are missing ([report](../integrations/FHIR_CONFORMANCE_REPORT.md)).
 6. Backups are not encrypted by the program and stay on the chosen disk. Copying them elsewhere is the task of the hospital.
 7. Website content written by administrators is cleaned of scripts, but can still change how pages look. Give that right only to trusted people.
 8. Passwords of mail, SMS and payment providers and two-step keys are encrypted with the keys in `App_Data/keys`. If that folder is lost, they must be entered or set up again.
 9. Designed for one application server.
 10. Existing patient text fields for allergies are shown, but should be entered again as structured allergies.
-11. Not tested: Firefox, Safari, real phones, barcode scanners, receipt printers, screen readers.
+11. Not tested: Safari, real phones, barcode scanners, receipt printers, screen readers.
 12. The main figures of all 44 reports and the sums of payroll were compared with a second calculation from the database, by script. Every row of the tables was compared too, on the page and in the Excel file. The charts, the text of the PDF files and own templates were not, and nobody from accounting has checked them. Money for a pharmacy bill counts on the day of the bill, not on the day of the payment.
 13. The assistant found the right topic for 95.5% of a frozen set of 178 questions with the local model, and for 71.9% without it. Harder sets gave less ([evaluation](../ai/CHATBOT_IMPROVEMENT_REPORT.md)).
 14. The translations were made by a computer and nobody has reviewed them. Only English is on after the installation.
@@ -360,7 +360,7 @@ Proposals, not promises, in this order:
 2. Licensed medicine data.
 3. Tests with the real partners: one payment provider, one analyser, the image archive, one insurer.
 4. Outside security test, test with many people, check with screen readers.
-5. A first FHIR partner; conformance with AU Core where the hospital needs it.
+5. A first FHIR partner; the rest of AU Core (SMART sign-in, coded tests, medicines and procedures) where the hospital needs it.
 6. Single sign-on with the provider of the hospital.
 7. Review of the translations.
 8. Mobile app on real phones, for iOS, with push messages.

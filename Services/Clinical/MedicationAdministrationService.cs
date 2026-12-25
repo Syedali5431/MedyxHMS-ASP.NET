@@ -65,6 +65,19 @@ namespace MedyxHMS.Services.Clinical
                 return new DoseSlot(o, due, record, state);
             })).OrderBy(s => s.DueAt).ThenBy(s => s.Order.MedicineName).ToList();
 
+        /// <summary>
+        /// The doses of one day. Today's chart also shows the open doses of the last 24 hours and those after midnight that can
+        /// be recorded already: the ward list counts them, so the chart it leads to must show them.
+        /// </summary>
+        public static List<DoseSlot> DaySlots(IEnumerable<MedicationOrder> orders, DateTime day, DateTime now, int windowMinutes)
+        {
+            var list = orders.ToList();
+            var slots = Slots(list, day.Date, day.Date.AddDays(1).AddTicks(-1), now, windowMinutes);
+            if (day.Date != now.Date) return slots;
+            return slots.Concat(Slots(list, now.AddHours(-24), now.AddMinutes(windowMinutes), now, windowMinutes)
+                .Where(s => s.DueAt.Date != day.Date && s.Record == null && s.Order.Status == MedicationOrder.Active)).OrderBy(s => s.DueAt).ThenBy(s => s.Order.MedicineName).ToList();
+        }
+
         /// <summary>Doses of several patients that are due or overdue, for the ward list.</summary>
         public async Task<List<DoseSlot>> DueListAsync(IReadOnlyCollection<int>? patientIds = null, int hoursAhead = 4)
         {

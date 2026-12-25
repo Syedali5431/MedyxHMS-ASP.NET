@@ -65,6 +65,7 @@ namespace MedyxHMS.Controllers.Integration
                     scope.FilterEnabled = true;
                     scope.ActiveHospitalId = _client.HospitalId;
                     _fhir.National = _client.Allows(FhirClient.National);
+                    _fhir.Snomed = _client.Allows(FhirClient.Snomed);
                 }
                 var done = await next();
                 if (done.Exception == null || done.ExceptionHandled) return;

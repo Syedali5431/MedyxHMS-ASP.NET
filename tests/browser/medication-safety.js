@@ -51,7 +51,8 @@ const reference = version => ({ name: 'reference.json', mimeType: 'application/j
 
   // ── The same moment ──
   await attempt('two nurses record the same dose at once: one is kept', async () => {
-    const due = sql(`SELECT CONVERT(varchar(16), CAST(CAST(GETDATE() AS date) AS datetime) + CAST(ScheduleTimes AS datetime), 126) FROM MedicationOrders WHERE Id = ${orderId}`);
+    // The first dose after the start of the order. Shortly before midnight that is tomorrow.
+    const due = sql(`SELECT CONVERT(varchar(16), DATEADD(day, CASE WHEN d < DATEADD(minute, -1, StartAt) THEN 1 ELSE 0 END, d), 126) FROM (SELECT StartAt, CAST(CAST(StartAt AS date) AS datetime) + CAST(ScheduleTimes AS datetime) d FROM MedicationOrders WHERE Id = ${orderId}) x`);
     await Promise.all([nurse, nurse2].map(n => visit(n, '/Emar/Chart/' + patientId)));
     const dose = { OrderId: orderId, ScheduledAt: due, Outcome: 'Given', ManualCheck: 'true' };
     const replies = (await Promise.all([nurse, nurse2, nurse, nurse2].map(n => post(n, '/Emar/Record', dose)))).map(r => r[1]);
@@ -60,6 +61,18 @@ const reference = version => ({ name: 'reference.json', mimeType: 'application/j
     // The same form sent again shows the result of the first one, so one nurse may read "Dose recorded." twice; the other one is refused both times.
     const kept = [[0, 2], [1, 3]].map(own => own.some(i => /^Dose recorded/.test(replies[i]))), refused = r => /recorded by someone else|already been recorded/.test(r);
     if (kept[0] === kept[1] || !(kept[0] ? [1, 3] : [0, 2]).every(i => refused(replies[i])) || replies.some(r => !refused(r) && !/^Dose recorded/.test(r))) throw new Error(replies.join(' / '));
+  });
+  // V66: the ward list counts open doses of the last 24 hours, so today's chart shows them too, with their date.
+  await attempt('a late dose of yesterday is on today\'s chart and can be recorded', async () => {
+    const due = new Date(Date.now() - 23 * 3600e3); due.setSeconds(0, 0);
+    if (due.getDate() === new Date().getDate()) { console.log('      (between 23:00 and midnight there is no such dose: not checked)'); return; }
+    const before = sql(`SELECT CONCAT(ScheduleTimes, '|', CONVERT(varchar(19), StartAt, 126)) FROM MedicationOrders WHERE Id = ${orderId}`).split('|'), at = local(due);
+    sql(`UPDATE MedicationOrders SET ScheduleTimes = '${at.slice(11)}', StartAt = '${at}:00' WHERE Id = ${orderId}`);
+    try {
+      await visit(nurse, '/Emar/Chart/' + patientId); const row = nurse.locator('tr.dose-row.Overdue', { hasText: at.slice(11) }).filter({ hasText: at.slice(8, 10) + '-' }); await row.first().waitFor();
+      const reply = await post(nurse, '/Emar/Record', { OrderId: orderId, ScheduledAt: at, Outcome: 'Withheld', Reason: 'Synthetic' }); has(reply[1], 'Dose recorded');
+      await visit(nurse, '/Emar/Chart/' + patientId); if (await row.count()) throw new Error('the recorded dose is still shown as late');
+    } finally { sql(`DELETE FROM MedicationAdministrations WHERE MedicationOrderId = ${orderId} AND ScheduledAt = '${at}:00'; UPDATE MedicationOrders SET ScheduleTimes = '${before[0]}', StartAt = '${before[1]}' WHERE Id = ${orderId}`); }
   });
   await attempt('two nurses record the same as-needed dose at once: one is kept', async () => {
     sql(`UPDATE MedicationOrders SET IsPrn = 1, ScheduleTimes = '' WHERE Id = ${orderId}`);

@@ -1,13 +1,14 @@
 # FHIR conformance report
 
-24 December 2026. Interface: [FHIR_API_GUIDE.md](FHIR_API_GUIDE.md).
+24 December 2026, AU Core on 26 December 2026. Interface: [FHIR_API_GUIDE.md](FHIR_API_GUIDE.md).
 
 ## Statement
 
 | Question | Answer |
 |---|---|
 | Are the resources valid FHIR **R4** (4.0.1)? | Yes, for the resources tested: 0 errors |
-| Do they conform to **AU Core**? | **Not claimed.** Not validated against AU Core |
+| Do they meet the **AU Core** 2.0.0 profiles? | The tested sample does: 0 errors with the HL7 validator, when the program has the rights for Australian details and SNOMED CT codes. Without the second right the vital signs do not |
+| Does the **whole interface** conform to AU Core? | **Not claimed.** SMART sign-in and several codes are missing, see below |
 | Was a partner system connected? | No |
 | Is there a certificate? | No |
 
@@ -17,14 +18,13 @@
 |---|---|---|
 | Firely .NET SDK, strict parser | Names, types, required parts, codes | All 14 types |
 | Firely validator with the published R4 definitions (`Hl7.Fhir.Specification.Data.R4`), including the profiles for vital signs | Cardinality, rules (invariants), references, value sets | 31 resources of 14 types: **0 errors, 1 note** (the list of MIME types cannot be looked up without a terminology server) |
+| HL7 validator 7.0.10 (Java) with the package `hl7.fhir.au.core` 2.0.0 (`au-core.js`) | The AU Core profile of every resource that has one, the codes with the terminology server of HL7 | 0 errors ([report](../testing/FIREFOX_AU_CORE_REPORT.md)) |
 | Counter-check | A vital sign damaged on purpose is found | Passed |
 | `fhir.js` over HTTP | Access, search, paging, limits, audit | 24 passed, 0 failed |
 
 The checks run with the unit tests (`FhirTests`), so a later change that breaks a resource is noticed.
 
 The Australian fields were checked in the tests against the types, addresses and codes of AU Base 6.0.0. The extensions are defined outside R4, so the R4 definitions cannot check them.
-
-**Not used:** the Java validator of HL7 with the AU Core package. It is a separate download and gives the final answer about AU Core.
 
 ## Fault found and fixed
 
@@ -35,7 +35,8 @@ A dose without a number was sent as a quantity without a value. It is now sent a
 | Item | State |
 |---|---|
 | IHI, Medicare and DVA numbers; HPI-I, HPI-O, ABN | Recorded, checked and sent since 25 December 2026 ([details](AU_CORE_DATA.md)) |
-| SNOMED CT-AU, AMT and LOINC codes | Codes of the hospital only; needs mapping and licences |
+| SNOMED CT codes of vital signs | Sent since 26 December 2026 with a right of its own |
+| SNOMED CT-AU, AMT and LOINC codes for tests, medicines, procedures, allergies | Codes of the hospital only; needs mapping and licences. The validator reports this as warnings |
 | Indigenous status, sex at birth, gender identity, pronouns | Recorded and sent since 25 December 2026 |
 | SMART App Launch | Missing; access is by client key |
 

@@ -132,11 +132,20 @@ namespace MedyxHMS.Services.Integration
         }
 
         // ── Observations ──
-        public static IEnumerable<FhirEntry> Observations(VitalSign v)
+        // The codes AU Core 2.0.0 prescribes beside LOINC (package hl7.fhir.au.core, profiles au-core-bloodpressure to au-core-resprate).
+        private const string SnomedCt = "http://snomed.info/sct";
+        private static readonly Dictionary<string, string> SnomedOf = new()
         {
+            ["85354-9"] = "75367002", ["8480-6"] = "271649006", ["8462-4"] = "271650006", ["8302-2"] = "50373000", ["8310-5"] = "386725007", ["29463-7"] = "27113001", ["8867-4"] = "364075005", ["9279-1"] = "86290005"
+        };
+
+        /// <param name="snomed">Also send the SNOMED CT codes: only for clients with that right.</param>
+        public static IEnumerable<FhirEntry> Observations(VitalSign v, bool snomed = false)
+        {
+            JsonObject? Second(string? loinc) => snomed && loinc != null && SnomedOf.TryGetValue(loinc, out var code) ? Coding(SnomedCt, code) : null;
             FhirEntry One(string key, string name, string? loinc, decimal? value, string unit, string ucum, JsonArray? parts = null) => new(New("Observation", $"vital-{v.Id}-{key}",
                 ("status", "final"), ("category", Arr(Concept(null, Coding(Hl7 + "observation-category", "vital-signs", "Vital Signs")))),
-                ("code", Concept(name, loinc == null ? null : Coding(Loinc, loinc))), ("subject", Ref("Patient", v.PatientId)), ("encounter", EncounterRef(v.EncounterType, v.EncounterId)),
+                ("code", Concept(name, loinc == null ? null : Coding(Loinc, loinc), Second(loinc))), ("subject", Ref("Patient", v.PatientId)), ("encounter", EncounterRef(v.EncounterType, v.EncounterId)),
                 ("effectiveDateTime", Time(v.RecordedAt)), ("performer", Arr(Name(v.RecordedBy))), ("valueQuantity", value == null ? null : Quantity(value.Value, unit, ucum)), ("component", parts)), v.RecordedAt, "final", "vital-signs");
             if (v.Temperature.HasValue) yield return One("temperature", "Body temperature", "8310-5", v.Temperature, "°C", "Cel");
             if (v.Pulse.HasValue) yield return One("pulse", "Heart rate", "8867-4", v.Pulse, "beats/minute", "/min");
@@ -148,8 +157,8 @@ namespace MedyxHMS.Services.Integration
             if (v.PainScore.HasValue) yield return One("pain", "Pain score 0-10", "72514-3", v.PainScore, "score", "{score}");
             if (v.SystolicBp.HasValue || v.DiastolicBp.HasValue)
                 yield return One("bp", "Blood pressure", "85354-9", null, "", "", Arr(
-                    v.SystolicBp.HasValue ? Obj(("code", Concept("Systolic blood pressure", Coding(Loinc, "8480-6"))), ("valueQuantity", Quantity(v.SystolicBp.Value, "mmHg", "mm[Hg]"))) : null,
-                    v.DiastolicBp.HasValue ? Obj(("code", Concept("Diastolic blood pressure", Coding(Loinc, "8462-4"))), ("valueQuantity", Quantity(v.DiastolicBp.Value, "mmHg", "mm[Hg]"))) : null));
+                    v.SystolicBp.HasValue ? Obj(("code", Concept("Systolic blood pressure", Coding(Loinc, "8480-6"), Second("8480-6"))), ("valueQuantity", Quantity(v.SystolicBp.Value, "mmHg", "mm[Hg]"))) : null,
+                    v.DiastolicBp.HasValue ? Obj(("code", Concept("Diastolic blood pressure", Coding(Loinc, "8462-4"), Second("8462-4"))), ("valueQuantity", Quantity(v.DiastolicBp.Value, "mmHg", "mm[Hg]"))) : null));
         }
 
         /// <summary>

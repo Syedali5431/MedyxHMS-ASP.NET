@@ -15,6 +15,8 @@ The test accounts are the ones of `Seeding:UatAccounts`. Administrators need two
 
 Two runs at the same time need two databases, two ports (`MEDYX_URL`) and two folders for the results (`MEDYX_RESULTS`). More than two at once overload one computer, and tests fail for lack of time.
 
+**Firefox:** set `MEDYX_BROWSER=firefox`, and `MEDYX_FIREFOX` to the path of `firefox.exe` when it is not installed. For `telemedicine.js` also set `MEDYX_URL` to `http://127.0.0.1:<port>`: a page from the address `[::1]`, which `localhost` can mean, gets no network address for calls in Firefox.
+
 ## Suites
 
 Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
@@ -25,6 +27,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `operations.js` | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, specialist cases, and the discharge of that patient. Run `clinical.js` before it |
 | `medication-safety.js` | Reference data, allergy verification, two people recording the same dose at once. Run `clinical.js` before it |
 | `fhir.js` | The FHIR interface over HTTP. Run `clinical.js` before it |
+| `au-core.js` | The FHIR resources against AU Core with the HL7 validator (a download from HL7, needs Java). Set `MEDYX_VALIDATOR` and `MEDYX_JAVA`. Run `clinical.js` and `australian-data.js` before it. Invented patients only: the validator asks a server on the internet about codes |
 | `menu.js` | The staff menu on a phone and folded on a computer, with axe-core |
 | `australian-data.js` | Australian numbers and background details: pages, rights, FHIR, audit. Run `clinical.js` before it |
 | `diagnostics.js` | A simulated analyser (HL7 over the network) and a simulated PACS |

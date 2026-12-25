@@ -71,6 +71,9 @@ Severity: **high** = danger for patients, money or privacy; **medium** = wrong o
 | V63 | The page for setting a staff password promised rules the program does not have: expiry after 90 days and no repeat of the last five passwords | Looking at the new screenshot | before 2.0 | Low | Fixed: the page names the real rules | Looked at in the program |
 | V64 | A report template with a column name (or title) of several thousand characters could be saved. Its PDF file then ended with a server error 500 | Records suite, after the test with endless texts | before 2.0 | Medium | Fixed: names up to 100 characters; headings of all PDF files are shortened | `PdfFileTests`, `records.js` |
 | V65 | On the page for a new portal password a wrong link was refused with other words when the address had an account. A stranger could find out who is a patient | Checking the addresses without a test | before 2.0 | Medium | Fixed: the same words in both cases | `remaining.js` |
+| V66 | Around midnight an open dose was missing on the medication chart: the ward list counted a late dose of yesterday, but its link led to today's chart without it. The same happened shortly before midnight with a dose due just after it | A test that ran at 23:56 | before 2.0 | High | Fixed: today's chart shows open doses of the last 24 hours and those that can be recorded already, with their date | `ClinicalSafetyTests`, `medication-safety.js` |
+
+V66 was found on 26 December 2026 during the test with Firefox.
 
 V27 to V65 were found on 25 December 2026, after the release of 2.2; V42 to V65 in the complete quality check. V42 to V47 were proven on the old program (8 of 9 cases failed) and pass on the repaired one. V54 and V59 to V61 were proven on the old program too.
 

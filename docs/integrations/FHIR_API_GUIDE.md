@@ -26,6 +26,7 @@ curl -H "Authorization: Bearer <token>" "https://<your server>/fhir/Observation/
 
 - Clinical resources need `patient` (or `_id`).
 - National numbers are searched with their address: `identifier=http://ns.electronichealth.net.au/id/hi/ihi/1.0|<number>` (URL-encoded). This needs the right **Also Australian details**; without it the answer is 403.
+- Vital signs carry LOINC codes. Programs with the right **Also SNOMED CT codes for vital signs** get the SNOMED CT code of AU Core as a second one. Look for the code you know; do not rely on the position.
 - `date` takes `eq`, `ge`, `gt`, `le`, `lt`, and may appear twice for a period.
 - `_count` is 20 unless given, 100 at most. Follow the `next` link for more.
 - A read returns an `ETag`. Send it as `If-None-Match` to get `304` when nothing changed.

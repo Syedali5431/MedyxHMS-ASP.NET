@@ -14,8 +14,8 @@
 
 | Browser or device | State |
 |---|---|
-| Chrome, Edge on Windows | Tested |
-| Firefox, Safari | **Not tested** |
+| Chrome, Edge, Firefox on Windows | Tested |
+| Safari | **Not tested** |
 | Phone | Screen size in the browser; app on an emulated Android phone |
 | Screen reader (NVDA, JAWS, VoiceOver, TalkBack) | **Not tested** |
 

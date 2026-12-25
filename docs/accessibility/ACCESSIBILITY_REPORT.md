@@ -38,7 +38,8 @@ A hospital can choose the accent colour of its public website. A colour that is 
 |---|---|
 | Chrome (Windows) | All browser suites |
 | Edge (Windows) | Accessibility run over all pages |
-| Firefox, Safari | **Not tested**: not installed on the test computer |
+| Firefox 162 (Windows) | Every page of the eleven roles, keyboard, phone menu ([report](../testing/FIREFOX_AU_CORE_REPORT.md)) |
+| Safari | **Not tested**: no Apple device |
 | Phones and tablets | Only by screen size, not on real devices |
 
 ## Repeat the test

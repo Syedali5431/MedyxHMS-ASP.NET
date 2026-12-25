@@ -23,7 +23,7 @@
 
 | What | Why | State |
 |---|---|---|
-| Firefox | Not installed; the download was not approved | BLOCKED |
+| Firefox | Tested on 26 December 2026 with version 162 of Mozilla ([report](FIREFOX_AU_CORE_REPORT.md)) | TESTED |
 | Safari, iPhone, iPad | No Apple device | BLOCKED |
 | Real telephones and tablets | Sizes were emulated in Chrome and Edge | BLOCKED |
 | Analysers, X-ray devices, image archives | Simulated over the network | REQUIRES EXTERNAL VALIDATION |
