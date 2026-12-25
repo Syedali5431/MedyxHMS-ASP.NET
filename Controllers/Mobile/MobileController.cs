@@ -171,6 +171,7 @@ namespace MedyxHMS.Controllers.Mobile
             hospitals = _hospitals.AllHospitals.Where(h => h.IsActive).Select(h => new { id = h.Id, name = h.Name })
         });
 
+        [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Appointments)]
         [HttpPost("appointments")]
         public async Task<IActionResult> Book(MobileBookingRequest r)
         {

@@ -31,6 +31,14 @@ For a patient on a ward use **Orders** instead, so that the nurses see the medic
 > url: /Emar | keywords: verify order, pharmacist check, medication review, pharmacy verification
 Open **Nursing > Medicine Round**. Orders that no pharmacist has checked yet are listed with a **Checked** button. Compare the order with the patient's allergies and other medicines, then click **Checked**. Your name and the time are stored with the order.
 
+## How do I record a payment for medicines?
+> url: /Prescription/Details | open: /Prescription | keywords: pay pharmacy bill, medicine payment, unpaid pharmacy bill, record payment pharmacy, patient pays for medicine
+1. Open **Pharmacy > Prescriptions** and open the prescription.
+2. Under **Pharmacy bill** the page shows the total, what is paid and what is owed.
+3. Enter the amount, choose how it was paid and click **Record payment**.
+
+A part of the amount is possible, more than is owed is not. Pharmacists, general staff and administrators record payments. Reports show this money on the day of the bill.
+
 ## How do I print a pharmacy receipt?
 > url: /Prescription/Details | open: /Prescription | keywords: pharmacy bill, receipt, print prescription
 Open **Pharmacy > Prescriptions**, open the prescription and click **Pharmacy Bill Receipt**. **Print** prints the prescription itself.

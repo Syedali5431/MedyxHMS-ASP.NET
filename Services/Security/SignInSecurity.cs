@@ -31,8 +31,20 @@ namespace MedyxHMS.Services.Security
     {
         private const string Id = "medyx.sid";
 
+        /// <summary>
+        /// An open page asks for new notices every minute. Such a question must not count as activity, or an unattended computer
+        /// would never be signed out. The page adds the header when the person has typed, clicked or scrolled since the last question.
+        /// </summary>
+        public static bool IsAutomatic(HttpRequest request) =>
+            request.Path.Equals("/Notifications/UnreadCount", StringComparison.OrdinalIgnoreCase) && request.Headers["X-User-Active"] != "1";
+
         public static void Configure(CookieAuthenticationOptions options)
         {
+            options.Events.OnCheckSlidingExpiration = context =>
+            {
+                if (IsAutomatic(context.Request)) context.ShouldRenew = false;
+                return Task.CompletedTask;
+            };
             var validate = options.Events.OnValidatePrincipal;
             options.Events.OnSigningIn = context =>
             {
@@ -59,6 +71,7 @@ namespace MedyxHMS.Services.Security
                 context.HttpContext.Items[Id] = true;
                 try { await validate(context); }
                 finally { context.HttpContext.Items.Remove(Id); }
+                if (IsAutomatic(context.Request)) context.ShouldRenew = false; // the check of the account each minute would renew it too
                 if (context.Principal == null && sid != null) Cache(context.HttpContext).Set(Id + sid, true, TimeSpan.FromDays(1));
             };
         }
@@ -70,7 +83,7 @@ namespace MedyxHMS.Services.Security
     {
         private const int MaxWrongCodes = 5;
         private static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
-        private const string MustChange = "MustChangePassword";
+        public const string MustChange = "MustChangePassword";
 
         private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _users;

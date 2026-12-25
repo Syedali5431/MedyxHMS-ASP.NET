@@ -1051,7 +1051,7 @@ namespace MedyxHMS.Controllers
             var allowedStatuses = new[] { "Pending", "Confirmed", "Cancelled" };
             if (!allowedStatuses.Contains(status))
             {
-                TempData["Success"] = "Invalid status update requested.";
+                TempData["Error"] = "Invalid status update requested.";
                 if (returnToDuplicateReview)
                     return RedirectToAction(nameof(ReviewDuplicates), new { id });
                 return RedirectToAction(nameof(AppointmentRequests));

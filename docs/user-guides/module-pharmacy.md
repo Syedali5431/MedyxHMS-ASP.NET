@@ -75,6 +75,14 @@ For a patient on a ward use **Orders** instead, so that the nurses see the medic
 
 Open **Nursing > Medicine Round**. Orders that no pharmacist has checked yet are listed with a **Checked** button. Compare the order with the patient's allergies and other medicines, then click **Checked**. Your name and the time are stored with the order.
 
+### How do I record a payment for medicines?
+
+1. Open **Pharmacy > Prescriptions** and open the prescription.
+2. Under **Pharmacy bill** the page shows the total, what is paid and what is owed.
+3. Enter the amount, choose how it was paid and click **Record payment**.
+
+A part of the amount is possible, more than is owed is not. Pharmacists, general staff and administrators record payments. Reports show this money on the day of the bill.
+
 ### How do I print a pharmacy receipt?
 
 Open **Pharmacy > Prescriptions**, open the prescription and click **Pharmacy Bill Receipt**. **Print** prints the prescription itself.
@@ -139,6 +147,13 @@ Doctors and pharmacists can verify. To remove a wrong allergy choose **Entered i
 | Unit Price | Yes | number |
 | Instructions | No | text |
 
+**Prescription**
+
+| Field | Required | Kind |
+|---|---|---|
+| Amount paid | Yes | number |
+| Paid by | Yes | choose from a list |
+
 **Add Medicine**
 
 | Field | Required | Kind |
@@ -193,6 +208,10 @@ All pictures come from the running application with invented patients.
 ![Creating a prescription](../screenshots/pharmacy-prescription-form.png)
 
 *Creating a prescription. Page `/Prescription/Create`, signed in as Doctor.*
+
+![A prescription with its bill and a payment](../screenshots/pharmacy-bill-payment.png)
+
+*A prescription with its bill and a payment. Page `/Prescription/Details/{id}`, signed in as Pharmacist.*
 
 ![Adding a medicine](../screenshots/pharmacy-medicine-form.png)
 

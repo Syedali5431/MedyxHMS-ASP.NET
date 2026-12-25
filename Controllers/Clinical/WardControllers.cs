@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MedyxHMS.Controllers
 {
     [Authorize(Roles = ClinicalRoles.Emergency)]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Beds)]
     public class EmergencyController : ClinicalController
     {
         private readonly EmergencyService _emergency;
@@ -236,6 +237,7 @@ namespace MedyxHMS.Controllers
     }
 
     [Authorize(Roles = AppRoles.Staff)]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Stock)]
     public class ProcurementController : ClinicalController
     {
         private const string Buyers = "SuperAdmin,Admin,Accountant";

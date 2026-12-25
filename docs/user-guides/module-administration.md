@@ -168,6 +168,8 @@ Other programs receive these numbers through FHIR only when **Also Australian de
 3. Click **Reset Password**, enter the new password twice and click **Update Password**.
 4. Give the password to the person directly, not by email or chat.
 
+In **Staff**, the key button of a person does the same. A password set there works for one sign-in: the person then chooses their own.
+
 ### How do I approve a new account?
 
 Open **Setup / Settings > Accounts Approval**. Check who the person is, then approve the request. To reject it you must enter a reason.
@@ -204,6 +206,7 @@ Open **Connections > Video consultations**. Enter how many minutes before and af
 | **Close** | User Management | Leaves the page without saving. |
 | **Open test receipt** | Printers | Opens a version for the printer. |
 | **Add printer** | Printers | Opens the form for a new entry, or saves it when you are already on the form. |
+| **Delete** | Printers | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
 | **Save settings** | Printers | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **CSV** | Audit Logs | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
 | **Apply** | Audit Logs | Shows only the rows that match your choice. Nothing is changed. |
@@ -212,7 +215,6 @@ Open **Connections > Video consultations**. Enter how many minutes before and af
 | **Export CSV** | CMS Pages | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
 | **Export PDF** | CMS Pages | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
 | **Clear** | CMS Pages | Removes the filters and shows everything again. |
-| **Delete** | CMS Pages | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
 | **Back** | Record a data breach | Leaves the page without saving. |
 | **Save Verification Key** | License Management | Saves this step with your name and the time. |
 

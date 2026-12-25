@@ -6,6 +6,10 @@ namespace MedyxHMS.Models
     /// </summary>
     public class ReportTemplate
     {
+        /// <summary>Names of templates and columns stand in headings of printed pages, which cannot run on to the next page.</summary>
+        public const int LongestTitle = 100;
+        public const string TitleTooLong = "Names may have up to 100 characters.";
+
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;

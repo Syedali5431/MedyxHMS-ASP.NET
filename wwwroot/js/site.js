@@ -38,11 +38,21 @@
         if (form.dataset.busy) { const button = form.querySelector('button'); if (button) { button.disabled = true; button.innerText = form.dataset.busy; } }
     }, true);
 
+    // The question for new notices tells the server whether the person did something since the last one. Without activity the
+    // sign-in ends after the time set by the hospital; the page then leaves for the sign-in, so that no record stays on the screen.
+    let active = false;
+    for (const kind of ['keydown', 'pointerdown', 'wheel', 'touchmove']) window.addEventListener(kind, () => { active = true; }, { passive: true, capture: true });
+    window.medyxNotices = login => {
+        const headers = { 'X-Requested-With': 'XMLHttpRequest' }; if (active) headers['X-User-Active'] = '1'; active = false;
+        return fetch('/Notifications/UnreadCount', { headers }).then(r => { if (r.status === 401 || (r.redirected && /\/Login/i.test(r.url))) location.href = login; return r; });
+    };
+
     // A second click never sends the same form twice. Listens on the window, so that checks of the page that stop the form come first.
     const free = form => { delete form.dataset.sent; form.querySelectorAll('[data-waits]').forEach(b => { b.classList.remove('disabled'); delete b.dataset.waits; }); };
     window.addEventListener('submit', e => {
         const form = e.target;
-        if (form.method !== 'post' || e.defaultPrevented) return;
+        // getAttribute: in a form with a field called "method", form.method is that field.
+        if ((form.getAttribute('method') || '').toLowerCase() !== 'post' || e.defaultPrevented) return;
         if (form.dataset.sent) return e.preventDefault();
         form.dataset.sent = '1';
         form.querySelectorAll('button[type=submit]:not(.disabled), button:not([type]):not(.disabled)').forEach(b => { b.classList.add('disabled'); b.dataset.waits = '1'; });

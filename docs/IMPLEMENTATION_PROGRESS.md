@@ -141,3 +141,12 @@ Clinical approval, real partners, outside security test, acceptance by users. Th
 - **Database:** no change.
 - **Open:** the charts, the text of the PDF files, own templates; a check by accounting. **A payment for a pharmacy bill cannot be recorded in the program at all**; such bills stay open. Older visits whose bill was paid before this repair still say "Pending". Money of a pharmacy bill is shown on the day of the bill, because the program does not store the day of its payment. Transfers made before the bed history existed (version 2.1) cannot be shown for past days.
 - **Test on GitHub:** the first run failed in one FHIR test. Two test groups unpacked the HL7 definitions into the same folder at the same time; they now run one after the other. The program was not the cause.
+
+## Complete quality check (25 December 2026)
+
+- **Done:** all 16 stages of the brief: environment, inventory of 871 addresses, every page, button and form per role, workflows, database, interfaces, assistant, reports, security, failures, screens, repairs, repetition, pictures, guides, reports.
+- **Found and repaired:** V42 to V65, among them double beds and wrong stock when several people save at once, changes to authorised imaging reports, and an automatic sign-out that never came.
+- **New suites:** `concurrency`, `reliability`, `integrity`, `lists`, `screens`, `actions`, `sessions`, `remaining`; `requests.js` compares the request log with the list of all addresses.
+- **Tests:** rule tests 613, browser 1,523, phone 23, 0 failed ([final report](FINAL_QA_CERTIFICATION_REPORT.md)).
+- **Database:** no change of the structure. The open point about pharmacy bills above is settled (V50).
+- **Open:** clinical approval, independent security test, real partners and devices, Firefox and Safari, screen readers.

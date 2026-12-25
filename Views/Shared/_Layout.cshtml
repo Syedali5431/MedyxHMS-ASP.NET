@@ -220,7 +220,7 @@
         <script>
             (function() {
                 function refreshBadge() {
-                    fetch('/Notifications/UnreadCount', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    medyxNotices('/Account/Login')
                         .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
                         .then(function(data) {
                             var badge = document.getElementById('notif-badge');

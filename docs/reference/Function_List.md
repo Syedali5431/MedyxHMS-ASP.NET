@@ -1261,6 +1261,7 @@ Everybody can see on the website which phones are signed in with the own account
 | `Index` | GET | – | List prescriptions |
 | `ThermalPharmacyBill` | GET | – | Shows: thermal pharmacy bill |
 | `Details` | GET | – | Get prescription details |
+| `PayBill` | POST | Admin, SuperAdmin, Pharmacist, Staff | Records what a patient pays for the medicines of a pharmacy bill, at most what is owed. |
 | `Create` | GET | Admin, SuperAdmin, Doctor, Staff | Show prescription form |
 | `Create` | POST | Admin, SuperAdmin, Doctor, Staff | Create prescription |
 | `Delete` | POST | Admin, SuperAdmin | Delete prescription |
@@ -1747,6 +1748,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `PatientDataService` | – | `Services/Privacy/PatientDataService.cs` | A patient's own choices and a copy of the information the hospital holds about a patient. |
 | `AppointmentReminderHostedService` | background job | `Services/Privacy/PatientDataService.cs` | Puts a reminder in the portal (and, when wanted, an e-mail) the day before an appointment. |
 | `ReleasedResults` | – | `Services/Privacy/ReleasedResults.cs` | The one rule for which test results a patient may see: laboratory results after a pathologist has signed them, imaging reports after the radiologist has authorised them. |
+| `DatabaseHealthCheck` | IHealthCheck | `Services/Security/DatabaseHealthCheck.cs` | /health answers "Unhealthy" (503) while the database cannot be used. |
 | `PasswordRules` | – | `Services/Security/PasswordRules.cs` | Which passwords may be used. |
 | `StrongPasswordValidator` | IPasswordValidator<ApplicationUser> | `Services/Security/PasswordRules.cs` | Applies the rules when a person sets a password. |
 | `SecretProtector` | – | `Services/Security/SecretProtector.cs` | Encrypts the secrets the application stores in the database (two-step login keys, passwords and keys of the payment, SMS and e-mail providers), so a copy of the database or a backup does not give them away. |
@@ -1765,6 +1767,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `ClaimsPrincipalExtensions` | – | `Extensions/AuthorizationExtensions.cs` | claims principal extensions |
 | `ClinicalUi` | – | `Extensions/ClinicalUi.cs` | Small display helpers shared by the clinical pages. |
 | `DateRange` | – | `Extensions/DateRange.cs` | Helpers for date-range filters. |
+| `ExcelText` | – | `Extensions/ExcelText.cs` | excel text |
 | `ExceptionText` | – | `Extensions/ExceptionText.cs` | What a person sees when something fails. |
 | `HospitalContextMiddleware` | – | `Extensions/HospitalContextMiddleware.cs` | Works out which hospital of the group the signed-in staff member is working in and fills the per-request . |
 | `HospitalCurrencyMiddleware` | – | `Extensions/HospitalCurrencyMiddleware.cs` | Shows money in the hospital's currency everywhere. |
@@ -1777,10 +1780,15 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `ModuleEntitlementMiddleware` | – | `Extensions/ModuleEntitlementMiddleware.cs` | module entitlement middleware |
 | `Paging` | – | `Extensions/Paging.cs` | Long lists are cut into pages by the database, and forms offer the newest patients plus a search, so that a page stays as fast with 40,000 patients as with 40. |
 | `PatientChoices` | – | `Extensions/Paging.cs` | Long lists are cut into pages by the database, and forms offer the newest patients plus a search, so that a page stays as fast with 40,000 patients as with 40. |
+| `PlainErrorPage` | – | `Extensions/PlainErrorPage.cs` | The last answer when even the error page cannot be shown, for example because the database is away: the error page needs it for the menu, the licence and the hospital. |
 | `PostedRecordRules` | IBindingMetadataProvider | `Extensions/PostedRecordRules.cs` | What a form can never fill in when an action takes a whole database record: linked records, the hospital, and everything the program itself writes down (who signed, when a sample was received). |
 | `ProtectedFilesMiddleware` | – | `Extensions/ProtectedFilesMiddleware.cs` | Radiology images and download files lie in the web folder, where every file is public. |
 | `RecordViewAudit` | IAsyncResultFilter | `Extensions/RecordViewAudit.cs` | Notes in the audit log who opened which patient record, so the hospital can find out about curious looks and can tell after an incident whose information was seen. |
 | `SafeHtmlExtensions` | – | `Extensions/SafeHtml.cs` | Shows text of the public website with its formatting, but without scripts, event handlers or forms, so the account of a website editor cannot be used to attack visitors or administrators. |
+| `OneAtATimeAttribute` | IAsyncActionFilter | `Extensions/SameMoment.cs` | several people at the same moment. |
+| `SendOnce` | IAsyncActionFilter | `Extensions/SameMoment.cs` | The very same form of the very same page arrives again (double click, slow network, browser asks to send again): it is not saved a second time, the person is led to the result of the first one. |
+| `OpenedVersionAttribute` | IAsyncActionFilter | `Extensions/SameMoment.cs` | several people at the same moment. |
+| `OpenedVersionFormTagHelper` | – | `Extensions/SameMoment.cs` | several people at the same moment. |
 | `SaveAudit` | IAsyncActionFilter | `Extensions/SaveAudit.cs` | Writes an audit entry for every saving action that did not write one itself: who, which action and which records. |
 | `SecurityHeadersExtensions` | – | `Extensions/SecurityHeadersMiddleware.cs` | Security middleware for enforcing HTTP security headers and protections. |
 | `RateLimitingMiddleware` | – | `Extensions/SecurityHeadersMiddleware.cs` | Rate limiting middleware to prevent brute force attacks and DDoS. |
@@ -1795,5 +1803,5 @@ Vendors / suppliers master shared by all hospitals of the group.
 | What | Count |
 |---|---|
 | Controllers | 93 |
-| Actions | 871 |
-| Service classes | 195 |
+| Actions | 872 |
+| Service classes | 202 |

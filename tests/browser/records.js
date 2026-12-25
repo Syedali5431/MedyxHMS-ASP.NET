@@ -36,6 +36,11 @@ const inventoryOfReports = () => { const s = require('fs').readFileSync(require(
   await attempt(`file /Report/Export ${keys.length} reports as PDF`, async () => { const bad = []; for (const k of keys) { const r = await admin.request.get(`${base}/Report/Export?reportKey=${k}&format=pdf&startDate=2026-12-01&endDate=2026-12-31&month=2026-12`); if (r.status() !== 200 || (await r.body()).subarray(0, 4).toString() !== '%PDF') bad.push(k + ' ' + r.status()); } if (bad.length || keys.length < 40) throw new Error(bad.join(', ') || 'only ' + keys.length); });
   await attempt('file /Report/ExportLegacyReport as PDF', async () => { const r = await admin.request.get(base + '/Report/ExportLegacyReport?reportKey=R21&format=pdf'); if (r.status() !== 200) throw new Error(r.status()); });
   const template = one('SELECT TOP 1 Id FROM ReportTemplates ORDER BY Id'); await attempt('file /SystemManagement/DownloadReportFile of a template', async () => { for (const u of ['DownloadReport', 'DownloadReportFile']) { const r = await admin.request.get(`${base}/SystemManagement/${u}?templateId=${template}&format=pdf`); if (r.status() !== 200 || /AccessDenied/.test(r.url())) throw new Error(u + ' ' + r.status()); } });
+  await attempt('a report column with an endless name is refused', async () => {
+    await visit(admin, '/Report/Design/' + template); const token = await admin.locator('main input[name=__RequestVerificationToken]').first().inputValue(), count = () => one(`SELECT COUNT(*) FROM ReportFields WHERE TemplateId = ${template}`), before = count();
+    const answer = await admin.request.post(base + '/Report/AddField', { form: { __RequestVerificationToken: token, templateId: template, FieldName: 'Synthetic '.repeat(600), DataType: 'string' } });
+    if (count() !== before || !(await answer.text()).includes('up to 100 characters')) throw new Error(`${before} -> ${count()}`);
+  });
   for (const [t, u, live] of [['CmsNotices', '/site/notice/', 'IsActive=1'], ['CmsPages', '/site/page/', "Status='Published'"]]) { const slug = one(`SELECT TOP 1 Slug FROM ${t} WHERE ${live} ORDER BY Id DESC`); await attempt('opens ' + u + '…', async () => { const r = await (await browser.newContext()).request.get(base + u + slug); if (r.status() !== 200) throw new Error(r.status() + ' ' + slug); }); }
 
   // ── A new receptionist ──

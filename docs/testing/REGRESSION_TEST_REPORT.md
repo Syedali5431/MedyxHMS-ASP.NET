@@ -4,73 +4,89 @@
 
 | Test | Passed | Failed | Finished |
 |---|---|---|---|
-| `MedyxHMS.BedManagement.Tests` (xUnit) | 401 | 0 | 2026-12-25 04:23 |
-| `MedyxHMS.Chatbot.Security.Tests` (xUnit) | 131 | 0 | 2026-12-25 04:23 |
-| `MedyxHMS.MobileApi.Tests` (xUnit) | 21 | 0 | 2026-12-25 04:23 |
-| `accessibility-admin1` | 2 | 0 | 2026-12-25 03:55 |
-| `accessibility-admin2` | 2 | 0 | 2026-12-25 03:58 |
-| `accessibility-doctor1` | 2 | 0 | 2026-12-25 03:52 |
-| `accessibility-language-ar1` | 2 | 0 | 2026-12-25 04:00 |
-| `accessibility-patient1` | 2 | 0 | 2026-12-25 03:59 |
-| `accessibility-records1` | 2 | 0 | 2026-12-25 03:59 |
-| `accessibility-themes11` | 2 | 0 | 2026-12-25 04:02 |
-| `accessibility-themes21` | 2 | 0 | 2026-12-25 04:02 |
-| `accessibility-themes31` | 2 | 0 | 2026-12-25 04:00 |
-| `accessibility-themes41` | 2 | 0 | 2026-12-25 04:01 |
-| `assistant` | 123 | 0 | 2026-12-25 03:58 |
-| `assistant-languages` | 8 | 0 | 2026-12-25 04:01 |
-| `assistant-offline` | 4 | 0 | 2026-12-25 03:48 |
-| `attack` | 18 | 0 | 2026-12-25 03:32 |
-| `backups` | 11 | 0 | 2026-12-25 03:29 |
-| `claims` | 10 | 0 | 2026-12-25 03:22 |
-| `clinical` | 55 | 0 | 2026-12-25 03:25 |
-| `diagnostics` | 22 | 0 | 2026-12-25 03:18 |
-| `everything-accountant` | 1 | 0 | 2026-12-25 03:44 |
-| `everything-admin` | 1 | 0 | 2026-12-25 03:53 |
-| `everything-doctor` | 1 | 0 | 2026-12-25 03:41 |
-| `everything-lab` | 1 | 0 | 2026-12-25 03:46 |
-| `everything-nurse` | 1 | 0 | 2026-12-25 03:44 |
-| `everything-pathologist` | 1 | 0 | 2026-12-25 03:47 |
-| `everything-patient` | 1 | 0 | 2026-12-25 03:46 |
-| `everything-pharmacist` | 1 | 0 | 2026-12-25 03:46 |
-| `everything-radiologist` | 1 | 0 | 2026-12-25 03:48 |
-| `everything-receptionist` | 1 | 0 | 2026-12-25 03:45 |
-| `everything-superadmin` | 1 | 0 | 2026-12-25 03:43 |
-| `fhir` | 24 | 0 | 2026-12-25 03:27 |
-| `figures` | 18 | 0 | 2026-12-25 03:58 |
-| `figures-reports` | 71 | 0 | 2026-12-25 03:59 |
-| `figures-rows` | 302 | 0 | 2026-12-25 |
-| `inputs` | 3 | 0 | 2026-12-25 03:21 |
-| `keyboard` | 6 | 0 | 2026-12-25 03:29 |
-| `languages` | 16 | 0 | 2026-12-25 03:29 |
-| `licence-expired` | 43 | 0 | 2026-12-25 04:09 |
-| `medication-safety` | 23 | 0 | 2026-12-25 03:27 |
-| `mobile-api` | 34 | 0 | 2026-12-25 03:22 |
-| `mobile-app` | 8 | 0 | 2026-12-25 04:23 |
-| `operations` | 47 | 0 | 2026-12-25 03:26 |
-| `pages` | 9 | 0 | 2026-12-25 03:34 |
-| `payments` | 21 | 0 | 2026-12-25 03:31 |
-| `performance` | 3 | 0 | 2026-12-25 04:08 |
-| `permissions` | 4 | 0 | 2026-12-25 03:32 |
-| `portal` | 26 | 0 | 2026-12-25 04:00 |
-| `records` | 74 | 0 | 2026-12-25 04:00 |
-| `reports` | 10 | 0 | 2026-12-25 03:56 |
-| `roles` | 2 | 0 | 2026-12-25 03:38 |
-| `security` | 74 | 0 | 2026-12-25 03:55 |
-| `sign-in-together` | 4 | 0 | 2026-12-25 04:03 |
-| `sso` | 40 | 0 | 2026-12-25 03:26 |
-| `staff` | 14 | 0 | 2026-12-25 03:18 |
-| `superadmin` | 13 | 0 | 2026-12-25 03:37 |
-| `telemedicine` | 27 | 0 | 2026-12-25 03:23 |
-| `triage-scale` | 8 | 0 | 2026-12-25 03:22 |
-| `trial` | 35 | 0 | 2026-12-25 03:20 |
-| `workflows` | 24 | 0 | 2026-12-25 03:28 |
+| `MedyxHMS.BedManagement.Tests` (xUnit) | 461 | 0 | 2026-12-25 21:07 |
+| `MedyxHMS.Chatbot.Security.Tests` (xUnit) | 131 | 0 | 2026-12-25 21:07 |
+| `MedyxHMS.MobileApi.Tests` (xUnit) | 21 | 0 | 2026-12-25 21:07 |
+| `accessibility-accountant1` | 2 | 0 | 2026-12-25 19:52 |
+| `accessibility-admin1` | 2 | 0 | 2026-12-25 19:44 |
+| `accessibility-doctor1` | 2 | 0 | 2026-12-25 19:44 |
+| `accessibility-lab1` | 3 | 0 | 2026-12-25 19:59 |
+| `accessibility-nurse1` | 2 | 0 | 2026-12-25 19:47 |
+| `accessibility-pathologist1` | 3 | 0 | 2026-12-25 20:02 |
+| `accessibility-patient1` | 3 | 0 | 2026-12-25 20:05 |
+| `accessibility-pharmacist1` | 2 | 0 | 2026-12-25 19:56 |
+| `accessibility-radiologist1` | 3 | 0 | 2026-12-25 20:05 |
+| `accessibility-receptionist1` | 2 | 0 | 2026-12-25 19:50 |
+| `accessibility-records1` | 2 | 0 | 2026-12-25 19:53 |
+| `accessibility-superadmin1` | 2 | 0 | 2026-12-25 19:50 |
+| `accessibility-themes11` | 3 | 0 | 2026-12-25 19:56 |
+| `accessibility-themes21` | 3 | 0 | 2026-12-25 19:55 |
+| `actions` | 55 | 0 | 2026-12-25 20:36 |
+| `assistant` | 123 | 0 | 2026-12-25 20:34 |
+| `assistant-languages` | 8 | 0 | 2026-12-25 19:33 |
+| `assistant-offline` | 4 | 0 | 2026-12-25 19:34 |
+| `attack` | 18 | 0 | 2026-12-25 20:33 |
+| `australian-data` | 20 | 0 | 2026-12-25 20:08 |
+| `backups` | 11 | 0 | 2026-12-25 20:32 |
+| `claims` | 10 | 0 | 2026-12-25 20:14 |
+| `clinical` | 55 | 0 | 2026-12-25 20:13 |
+| `concurrency` | 10 | 0 | 2026-12-25 20:15 |
+| `diagnostics` | 22 | 0 | 2026-12-25 20:11 |
+| `everything-accountant` | 1 | 0 | 2026-12-25 19:58 |
+| `everything-admin` | 1 | 0 | 2026-12-25 19:59 |
+| `everything-doctor` | 1 | 0 | 2026-12-25 20:10 |
+| `everything-lab` | 1 | 0 | 2026-12-25 20:01 |
+| `everything-nurse` | 1 | 0 | 2026-12-25 20:12 |
+| `everything-pathologist` | 1 | 0 | 2026-12-25 20:02 |
+| `everything-patient` | 1 | 0 | 2026-12-25 20:03 |
+| `everything-pharmacist` | 1 | 0 | 2026-12-25 20:00 |
+| `everything-radiologist` | 1 | 0 | 2026-12-25 20:03 |
+| `everything-receptionist` | 1 | 0 | 2026-12-25 20:14 |
+| `everything-superadmin` | 1 | 0 | 2026-12-25 20:06 |
+| `fhir` | 24 | 0 | 2026-12-25 20:08 |
+| `figures` | 18 | 0 | 2026-12-25 20:20 |
+| `figures-reports` | 71 | 0 | 2026-12-25 20:21 |
+| `figures-rows` | 299 | 0 | 2026-12-25 20:24 |
+| `inputs` | 3 | 0 | 2026-12-25 20:29 |
+| `integrity` | 75 | 0 | 2026-12-25 20:20 |
+| `keyboard` | 6 | 0 | 2026-12-25 20:13 |
+| `languages` | 16 | 0 | 2026-12-25 20:14 |
+| `licence-expired` | 43 | 0 | 2026-12-25 19:32 |
+| `lists` | 30 | 0 | 2026-12-25 20:18 |
+| `medication-safety` | 23 | 0 | 2026-12-25 20:07 |
+| `menu` | 12 | 0 | 2026-12-25 20:13 |
+| `mobile-api` | 34 | 0 | 2026-12-25 21:05 |
+| `mobile-app` | 23 | 0 | 2026-12-25 21:07 |
+| `operations` | 47 | 0 | 2026-12-25 20:10 |
+| `pages` | 9 | 0 | 2026-12-25 19:35 |
+| `payments` | 21 | 0 | 2026-12-25 20:10 |
+| `performance` | 3 | 0 | 2026-12-25 21:01 |
+| `permissions` | 4 | 0 | 2026-12-25 19:35 |
+| `portal` | 26 | 0 | 2026-12-25 21:06 |
+| `records` | 76 | 0 | 2026-12-25 20:29 |
+| `reliability` | 9 | 0 | 2026-12-25 19:35 |
+| `remaining` | 8 | 0 | 2026-12-25 21:05 |
+| `reports` | 10 | 0 | 2026-12-25 20:19 |
+| `roles` | 2 | 0 | 2026-12-25 20:32 |
+| `screens-admin` | 9 | 0 | 2026-12-25 19:38 |
+| `screens-patient` | 9 | 0 | 2026-12-25 19:36 |
+| `screens-patient-msedge` | 4 | 0 | 2026-12-25 19:36 |
+| `security` | 75 | 0 | 2026-12-25 21:06 |
+| `sessions` | 10 | 0 | 2026-12-25 20:25 |
+| `sign-in-together` | 4 | 0 | 2026-12-25 20:34 |
+| `sso` | 40 | 0 | 2026-12-25 21:07 |
+| `staff` | 14 | 0 | 2026-12-25 20:13 |
+| `superadmin` | 13 | 0 | 2026-12-25 20:31 |
+| `telemedicine` | 27 | 0 | 2026-12-25 20:07 |
+| `triage-scale` | 8 | 0 | 2026-12-25 20:18 |
+| `trial` | 35 | 0 | 2026-12-25 20:09 |
+| `workflows` | 25 | 0 | 2026-12-25 20:12 |
 
-Together: 553 rule tests and 963 browser checks passed, 0 failed.
+Together: 613 rule tests and 1546 browser checks passed, 0 failed.
 
 ## Faults found in version 2.2
 
-41 faults, V1 to V41, all repaired: [DEFECT_REGISTER.md](DEFECT_REGISTER.md) and [BUG_FIX_REPORT.md](BUG_FIX_REPORT.md).
+65 faults, V1 to V65, all repaired: [DEFECT_REGISTER.md](DEFECT_REGISTER.md) and [BUG_FIX_REPORT.md](BUG_FIX_REPORT.md).
 
 ## Faults found in version 2.1
 

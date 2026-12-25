@@ -142,6 +142,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpGet]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.LabTest))]
         public async Task<IActionResult> EditTest(int id)
         {
             var test = await _labService.GetLabTestByIdAsync(id);
@@ -152,6 +153,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.LabTest))]
         public async Task<IActionResult> EditTest(int id, LabTest model)
         {
             if (id != model.Id)
@@ -271,6 +273,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpGet]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.LabResult))]
         public async Task<IActionResult> EditResult(int id)
         {
             var result = await _labService.GetLabResultByIdAsync(id);
@@ -292,6 +295,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.LabResult))]
         public async Task<IActionResult> EditResult(int id, LabResult model)
         {
             if (id != model.Id)

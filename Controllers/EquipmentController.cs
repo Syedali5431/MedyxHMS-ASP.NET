@@ -101,6 +101,7 @@ namespace MedyxHMS.Controllers
         }
 
         [Authorize(Roles = QualityService.ManagerRoles)]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Equipment))]
         public async Task<IActionResult> Edit(int id)
         {
             var equipment = await _context.Equipment.FirstOrDefaultAsync(e => e.Id == id);
@@ -109,6 +110,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = QualityService.ManagerRoles)]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Equipment))]
         public async Task<IActionResult> Edit(int id, [Bind(EditableFields)] Equipment input)
         {
             var equipment = await _context.Equipment.FirstOrDefaultAsync(e => e.Id == id);

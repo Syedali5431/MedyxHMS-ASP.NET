@@ -65,4 +65,23 @@
             </div>
         </div>
     </div>
+    @if (ViewBag.Bill is MedyxHMS.Models.PharmacyBill bill)
+    {
+        var owed = bill.TotalAmount - bill.PaidAmount;
+        <div class="card shadow-sm mt-3">
+            <div class="card-header"><h2 class="h5 mb-0"><i class="fas fa-receipt me-2"></i>Pharmacy bill @bill.BillNumber</h2></div>
+            <div class="card-body">
+                <p class="mb-2">Total <strong>@bill.TotalAmount.ToString("N2")</strong> · Paid <strong>@bill.PaidAmount.ToString("N2")</strong> · Owed <strong>@owed.ToString("N2")</strong> <span class="badge @(bill.Status == "Paid" ? "bg-success" : "bg-secondary")">@bill.Status</span></p>
+                @if (owed > 0 && bill.Status != "Cancelled" && (User.IsInRole("Admin") || User.IsInRole("SuperAdmin") || User.IsInRole("Pharmacist") || User.IsInRole("Staff")))
+                {
+                    <form method="post" asp-action="PayBill" class="row g-2 align-items-end">
+                        <input type="hidden" name="id" value="@bill.Id" /><input type="hidden" name="prescriptionId" value="@Model.Id" />
+                        <div class="col-sm-4"><label class="form-label" for="rx-pay-amount">Amount paid</label><input id="rx-pay-amount" type="number" name="amount" class="form-control" min="0.01" max="@owed.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" step="0.01" value="@owed.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" required /></div>
+                        <div class="col-sm-4"><label class="form-label" for="rx-pay-method">Paid by</label><select id="rx-pay-method" name="method" class="form-select" required>@foreach (var m in MedyxHMS.Controllers.PrescriptionController.PharmacyPaymentMethods) { <option value="@m">@m</option> }</select></div>
+                        <div class="col-sm-4"><button type="submit" class="btn btn-primary">Record payment</button></div>
+                    </form>
+                }
+            </div>
+        </div>
+    }
 </div>

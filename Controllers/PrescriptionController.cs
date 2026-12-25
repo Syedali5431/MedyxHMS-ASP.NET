@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MedyxHMS.Controllers
 {
     [Authorize(Roles = "Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist")]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Stock)]
     public class PrescriptionController : Controller
     {
         private readonly IPrescriptionService _prescriptionService;
@@ -148,8 +149,39 @@ namespace MedyxHMS.Controllers
                 CreatedDate = prescription.CreatedDate
             };
 
+            ViewBag.Bill = await _context.PharmacyBills.AsNoTracking().FirstOrDefaultAsync(b => b.Id == prescription.PharmacyBillId);
             return View(dto);
         }
+
+        /// <summary>Records what a patient pays for the medicines of a pharmacy bill, at most what is owed.</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,SuperAdmin,Pharmacist,Staff")]
+        public async Task<IActionResult> PayBill(int id, int prescriptionId, decimal amount, string method)
+        {
+            var bill = await _context.PharmacyBills.FirstOrDefaultAsync(b => b.Id == id);
+            if (bill == null) return NotFound();
+            var owed = bill.TotalAmount - bill.PaidAmount;
+            if (bill.Status == "Cancelled") TempData["Error"] = "This bill is cancelled.";
+            else if (owed <= 0) TempData["Error"] = "This bill is already paid.";
+            else if (amount <= 0 || amount != Math.Round(amount, 2)) TempData["Error"] = "Enter the amount that was paid.";
+            else if (amount > owed) TempData["Error"] = $"Only {owed:N2} is owed on this bill.";
+            else if (!PharmacyPaymentMethods.Contains(method)) TempData["Error"] = "Choose how it was paid.";
+            else
+            {
+                var before = $"Paid: {bill.PaidAmount:N2}, status: {bill.Status}";
+                bill.PaidAmount += amount;
+                bill.PaymentMethod = method;
+                if (bill.PaidAmount == bill.TotalAmount) bill.Status = "Paid";
+                await _context.SaveChangesAsync();
+                await _auditService.LogActivityAsync(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, "PAYMENT", "PharmacyBill", bill.Id.ToString(), before,
+                    $"{amount:N2} {method}, paid: {bill.PaidAmount:N2} of {bill.TotalAmount:N2}, status: {bill.Status}");
+                TempData["Success"] = $"Payment recorded on pharmacy bill {bill.BillNumber}.";
+            }
+            return RedirectToAction(nameof(Details), new { id = prescriptionId });
+        }
+
+        public static readonly string[] PharmacyPaymentMethods = { "Cash", "Card", "Bank transfer", "Mobile wallet" };
 
         // Get prescription create form
         [HttpGet]
@@ -476,6 +508,7 @@ namespace MedyxHMS.Controllers
         // Get medicine edit form
         [HttpGet]
         [Authorize(Roles = "Admin,SuperAdmin,Pharmacist")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Medicine))]
         public async Task<IActionResult> EditMedicine(int id)
         {
             var medicine = await _prescriptionService.GetMedicineByIdAsync(id);
@@ -508,6 +541,7 @@ namespace MedyxHMS.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,SuperAdmin,Pharmacist")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Medicine))]
         public async Task<IActionResult> EditMedicine(MedicineUpdateDto model)
         {
             var medicine = await _prescriptionService.GetMedicineByIdAsync(model.Id);

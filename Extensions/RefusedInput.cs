@@ -16,17 +16,23 @@ namespace MedyxHMS.Extensions
             var reason = Reason(context.Exception);
             if (reason == null) return;
             Serilog.Log.Warning("{Action} refused the input: {Reason}", context.ActionDescriptor.DisplayName, reason);
+            context.Result = Answer(context, reason, StatusCodes.Status400BadRequest);
+            context.ExceptionHandled = true;
+        }
+
+        /// <summary>A page with the reason and the way back, or a short answer for programs.</summary>
+        public static IActionResult Answer(FilterContext context, string reason, int status)
+        {
             var typed = context.HttpContext.Request.GetTypedHeaders().Accept;
             var page = typed == null || typed.Count == 0 || typed.Any(a => a.MediaType.Value is "text/html" or "*/*");
-            context.Result = page && !context.HttpContext.Request.Path.StartsWithSegments("/api")
+            return page && !context.HttpContext.Request.Path.StartsWithSegments("/api")
                 ? new ViewResult
                 {
                     ViewName = "~/Views/Shared/RefusedInput.cshtml",
-                    StatusCode = StatusCodes.Status400BadRequest,
+                    StatusCode = status,
                     ViewData = new ViewDataDictionary<string>(context.HttpContext.RequestServices.GetRequiredService<IModelMetadataProvider>(), new ModelStateDictionary()) { Model = reason }
                 }
-                : new BadRequestObjectResult(new { error = reason, message = reason });
-            context.ExceptionHandled = true;
+                : new ObjectResult(new { error = reason, message = reason }) { StatusCode = status };
         }
 
         /// <summary>The reason in plain words, or null when the cause is not the input.</summary>

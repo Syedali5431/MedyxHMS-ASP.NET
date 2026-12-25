@@ -378,6 +378,7 @@ namespace MedyxHMS.Controllers
             return View(model);
         }
 
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.OPDVisit), IdField = "VisitId")]
         public async Task<IActionResult> Edit(int id)
         {
             var visit = await _opdService.GetOPDVisitByIdAsync(id);
@@ -454,6 +455,7 @@ namespace MedyxHMS.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.OPDVisit), IdField = "VisitId")]
         public async Task<IActionResult> Edit(EditOPDVisitViewModel model)
         {
             if (ModelState.IsValid)

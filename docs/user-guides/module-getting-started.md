@@ -150,9 +150,17 @@ The same page was opened very often within a minute. This protects the system. W
 2. If the error comes back, note the page, the time and what you did.
 3. Tell your administrator or support. Do not include patient names in an email.
 
+### Another person changed this record. What do I do?
+
+Somebody saved the same record while you had it open, so your entries were not saved. This keeps their work, for example a new allergy, from being lost. Open the record again, check what changed and enter your change once more.
+
+### The system is not available at the moment. What do I do?
+
+The database cannot be reached. Wait a minute and try again: you do not have to sign in again. Check whether your last entry was saved before you enter it again. If it lasts longer, follow the hospital's procedure for working without the system and tell your administrator the time and the number on the page.
+
 ### I was signed out suddenly. Why?
 
-You are signed out after a time without activity, to protect patient data. Sign in again. You can also be signed out when the same account is used on too many devices, or when an administrator changes your account.
+You are signed out after a time without activity, to protect patient data. An open page that nobody uses does not keep you signed in. Sign in again. You can also be signed out when the same account is used on too many devices, or when an administrator changes your account.
 
 ### I cannot find a record that I know exists.
 

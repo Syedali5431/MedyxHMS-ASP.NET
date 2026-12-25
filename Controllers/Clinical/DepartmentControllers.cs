@@ -13,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MedyxHMS.Controllers
 {
     [Authorize(Roles = ClinicalRoles.Emergency)]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Beds)]
     public class BedFlowController : ClinicalController
     {
         private readonly OperationsService _operations;

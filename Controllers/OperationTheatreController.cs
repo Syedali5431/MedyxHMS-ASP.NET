@@ -15,6 +15,7 @@ using Microsoft.EntityFrameworkCore;
 namespace MedyxHMS.Controllers
 {
     [Authorize(Roles = "Admin,SuperAdmin,Staff,Doctor,Nurse")]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Theatres)]
     public class OperationTheatreController : Controller
     {
         private const string ManageRoles = AppRoles.Managers;
@@ -130,6 +131,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpGet]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.OTSchedule))]
         public async Task<IActionResult> Edit(int id)
         {
             var schedule = await _context.OTSchedules.AsNoTracking().FirstOrDefaultAsync(o => o.Id == id);
@@ -159,6 +161,7 @@ namespace MedyxHMS.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.OTSchedule))]
         public async Task<IActionResult> Edit(int id, OTBookingInput input)
         {
             var schedule = await _context.OTSchedules.FirstOrDefaultAsync(o => o.Id == id);

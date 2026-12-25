@@ -14,6 +14,7 @@ using PatientDto = MedyxHMS.DTOs.PatientDto;
 namespace MedyxHMS.Controllers
 {
     [Authorize(Roles = "Admin,SuperAdmin,Staff,Doctor,Nurse")]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Beds)]
     public class IPDController : Controller
     {
         private readonly IIPDService _ipdService;
@@ -318,6 +319,7 @@ namespace MedyxHMS.Controllers
         // Get IPD admission edit form
         [HttpGet]
         [Authorize(Roles = "Admin,SuperAdmin,Doctor,Staff")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.IPDAdmission), IdField = "AdmissionId")]
         public async Task<IActionResult> Edit(int id)
         {
             var admission = await _ipdService.GetIPDAdmissionByIdAsync(id);
@@ -358,6 +360,7 @@ namespace MedyxHMS.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,SuperAdmin,Doctor,Staff")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.IPDAdmission), IdField = "AdmissionId")]
         public async Task<IActionResult> Edit(EditIPDAdmissionViewModel model)
         {
             if (ModelState.IsValid)

@@ -30,6 +30,8 @@ Only a SuperAdmin can change, switch off or delete the account of a SuperAdmin. 
 3. Click **Reset Password**, enter the new password twice and click **Update Password**.
 4. Give the password to the person directly, not by email or chat.
 
+In **Staff**, the key button of a person does the same. A password set there works for one sign-in: the person then chooses their own.
+
 ## How do I approve a new account?
 > url: /AccountsApproval | keywords: approve user, account request, pending account, sign up request, reject account, asked for a login, waiting for a login, pending account
 Open **Setup / Settings > Accounts Approval**. Check who the person is, then approve the request. To reject it you must enter a reason.

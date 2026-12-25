@@ -1,0 +1,1 @@
+The times are measured in the browser on the computer that also ran the database, the program and the tests. They show pages that stand out, not the speed in a hospital. The load test with 100 users is in [SECURITY_RELIABILITY_REPORT.md](SECURITY_RELIABILITY_REPORT.md).

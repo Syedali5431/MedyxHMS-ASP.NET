@@ -262,6 +262,13 @@ WHERE NOT EXISTS (SELECT 1 FROM [IPDAdmissions] i WHERE i.[Id] = src.[Id]);
 SET IDENTITY_INSERT [IPDAdmissions] OFF;
 GO
 
+-- The demo beds that are taken get the patient who lies in them; the others are free.
+UPDATE b SET b.[PatientId] = a.[PatientId], b.[Status] = CASE WHEN a.[PatientId] IS NULL THEN 'Available' ELSE 'Occupied' END
+FROM [Beds] b
+OUTER APPLY (SELECT TOP 1 i.[PatientId] FROM [IPDAdmissions] i WHERE i.[BedId] = b.[Id] AND i.[Status] = 'Admitted' ORDER BY i.[Id] DESC) a
+WHERE b.[Id] BETWEEN 1 AND 11 AND b.[Status] = 'Occupied' AND b.[PatientId] IS NULL;
+GO
+
 -- ============================================================
 -- 10. BILLS
 -- ============================================================
@@ -368,11 +375,11 @@ SET IDENTITY_INSERT [PharmacyBills] ON;
 INSERT INTO [PharmacyBills] ([Id],[BillNumber],[PatientId],[BillDate],[TotalAmount],[PaidAmount],[Status],[PaymentMethod],[Notes],[CreatedDate],[CreatedBy])
 SELECT * FROM (VALUES
   (1, 'RXBILL-2025-0001', 1,  '2025-04-01', 52.50,  52.50,  'Paid',      'Cash', '', '2025-04-01', 'suresh.p'),
-  (2, 'RXBILL-2025-0002', 2,  '2025-04-01', 280.00, 280.00, 'Paid',      'Cash', '', '2025-04-01', 'suresh.p'),
+  (2, 'RXBILL-2025-0002', 2,  '2025-04-01', 492.00, 492.00, 'Paid',      'Cash', '', '2025-04-01', 'suresh.p'),
   (3, 'RXBILL-2025-0003', 3,  '2025-04-02', 22.00,  22.00,  'Paid',      'Cash', '', '2025-04-02', 'suresh.p'),
-  (4, 'RXBILL-2025-0004', 5,  '2025-04-03', 620.00, 620.00, 'Paid',      'Card', '', '2025-04-03', 'suresh.p'),
+  (4, 'RXBILL-2025-0004', 5,  '2025-04-03', 1243.00, 1243.00, 'Paid',      'Card', '', '2025-04-03', 'suresh.p'),
   (5, 'RXBILL-2025-0005', 7,  '2025-04-03', 120.00, 0.00,   'Pending',   'Cash', '', '2025-04-03', 'suresh.p'),
-  (6, 'RXBILL-2025-0006', 8,  '2025-04-04', 50.00,  50.00,  'Paid',      'Cash', '', '2025-04-04', 'suresh.p'),
+  (6, 'RXBILL-2025-0006', 8,  '2025-04-04', 100.00, 100.00, 'Paid',      'Cash', '', '2025-04-04', 'suresh.p'),
   (7, 'RXBILL-2025-0007', 6,  '2025-04-08', 42.00,  42.00,  'Paid',      'Cash', '', '2025-04-08', 'suresh.p'),
   (8, 'RXBILL-2025-0008', 20, '2025-04-11', 380.00, 380.00, 'Paid',      'Card', '', '2025-04-11', 'suresh.p')
 ) AS src([Id],[BillNumber],[PatientId],[BillDate],[TotalAmount],[PaidAmount],[Status],[PaymentMethod],[Notes],[CreatedDate],[CreatedBy])

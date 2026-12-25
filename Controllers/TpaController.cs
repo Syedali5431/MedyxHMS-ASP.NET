@@ -53,6 +53,7 @@ namespace MedyxHMS.Controllers
         }
 
         [Authorize(Roles = "Admin,SuperAdmin")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.TpaProvider))]
         public async Task<IActionResult> Edit(int id)
         {
             var provider = await _context.TpaProviders.FindAsync(id);
@@ -61,6 +62,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin,SuperAdmin")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.TpaProvider))]
         public async Task<IActionResult> Edit(int id, TpaProvider model)
         {
             if (id != model.Id) return BadRequest();

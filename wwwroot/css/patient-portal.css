@@ -276,3 +276,8 @@ main .text-warning, .patient-portal-content .text-warning { color: #8a5a00 !impo
 .patient-portal-content .text-primary { color: #0a4fc0 !important; }
 .btn-outline-light:not(:hover, :active) { color: #fff; }
 .patient-portal-content .card-header.bg-primary { background-color: #0a58ca !important; }
+
+/* Tablets held upright: the entries of the side menu fit into its narrow column. */
+@media (min-width: 768px) and (max-width: 1399.98px) {
+    .sidebar .nav-link { padding-left: .5rem; padding-right: .5rem; font-size: .9rem; margin-left: 0; margin-right: 0; }
+}

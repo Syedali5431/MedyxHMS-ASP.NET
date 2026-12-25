@@ -12,6 +12,7 @@ namespace MedyxHMS.Controllers
 {
     // Staff only: the patient-portal role must not reach this staff area (it exposes other patients' data).
     [Authorize(Roles = AppRoles.Staff)]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Stock)]
     public class InventoryController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -68,6 +69,7 @@ namespace MedyxHMS.Controllers
         }
 
         [Authorize(Roles = "Admin,SuperAdmin")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.InventoryItem))]
         public async Task<IActionResult> Edit(int id)
         {
             var item = await _context.InventoryItems.FindAsync(id);
@@ -77,6 +79,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin,SuperAdmin")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.InventoryItem))]
         public async Task<IActionResult> Edit(int id, InventoryItem model)
         {
             if (id != model.Id) return BadRequest();

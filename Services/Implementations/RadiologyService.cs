@@ -15,6 +15,16 @@ namespace MedyxHMS.Services.Implementations
             _context = context;
         }
 
+        public Task<bool> IsReportAuthorisedAsync(int radiologyResultId) =>
+            _context.ImagingStudies.IgnoreQueryFilters().AnyAsync(s => s.RadiologyResultId == radiologyResultId && s.AuthorisedAt != null);
+
+        /// <summary>An authorised report is locked, like a signed-off laboratory result. A radiologist withdraws the authorisation to correct it.</summary>
+        private async Task RequireOpenReportAsync(int radiologyResultId)
+        {
+            if (await IsReportAuthorisedAsync(radiologyResultId))
+                throw new InvalidOperationException("This report is authorised and locked. Only a radiologist can correct it.");
+        }
+
         // ======== Radiology Test Catalog Methods ========
 
         public async Task<IEnumerable<RadiologyTest>> GetAllRadiologyTestsAsync()
@@ -159,9 +169,10 @@ namespace MedyxHMS.Services.Implementations
             if (existingResult == null)
                 return null;
 
+            await RequireOpenReportAsync(existingResult.Id);
             existingResult.Findings = radiologyResult.Findings ?? existingResult.Findings;
             existingResult.Impression = radiologyResult.Impression ?? existingResult.Impression;
-            existingResult.Status = radiologyResult.Status ?? existingResult.Status;
+            if (radiologyResult.Status != null) existingResult.Status = ResultStates.Known(radiologyResult.Status);
             existingResult.PerformedBy = radiologyResult.PerformedBy ?? existingResult.PerformedBy;
             existingResult.VerifiedBy = radiologyResult.VerifiedBy ?? existingResult.VerifiedBy;
             existingResult.ImagePath = radiologyResult.ImagePath ?? existingResult.ImagePath;
@@ -181,6 +192,7 @@ namespace MedyxHMS.Services.Implementations
             if (radiologyResult == null)
                 return false;
 
+            await RequireOpenReportAsync(id);
             _context.RadiologyResults.Remove(radiologyResult);
             await _context.SaveChangesAsync();
             return true;
@@ -245,7 +257,8 @@ namespace MedyxHMS.Services.Implementations
             if (radiologyResult == null)
                 return false;
 
-            radiologyResult.Status = status;
+            await RequireOpenReportAsync(radiologyResultId);
+            radiologyResult.Status = status = ResultStates.Known(status);
             if (status == "Completed" && !radiologyResult.ResultDate.HasValue)
                 radiologyResult.ResultDate = DateTime.Now;
 

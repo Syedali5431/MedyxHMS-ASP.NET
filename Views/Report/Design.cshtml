@@ -19,7 +19,7 @@
                         <input type="hidden" asp-for="Id" />
                         <div class="mb-2">
                             <label class="form-label" asp-for="Name">Name</label>
-                            <input asp-for="Name" class="form-control" />
+                            <input asp-for="Name" class="form-control" maxlength="100" required />
                         </div>
                         <div class="mb-2">
                             <label class="form-label" asp-for="ReportType">Report Type</label>
@@ -51,7 +51,7 @@
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="templateId" value="@Model.Id" />
                         <div class="col-md-4">
-                            <input aria-label="Field name" class="form-control" name="FieldName" placeholder="Field name" required />
+                            <input aria-label="Field name" class="form-control" name="FieldName" placeholder="Field name" maxlength="100" required />
                         </div>
                         <div class="col-md-4">
                             <input aria-label="DB column" class="form-control" name="ColumnName" placeholder="DB column" />

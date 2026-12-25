@@ -53,6 +53,7 @@ Doctors: open **Patient Charts > Orders**, click **New order** and choose Imagin
 3. Click **Arrived**, **In progress** and **Images acquired** as the examination goes on.
 4. Click **Write or complete the report**, enter findings and impression, set the status to Completed and click **Save**.
 5. A radiologist then clicks **Authorise report**.
+6. After that the report is locked. To correct it, a radiologist opens **Edit** and saves. The authorisation is then taken back, and the patient sees the report again after the next **Authorise report**.
 
 ### How do I see the images of an examination (PACS)?
 
@@ -140,6 +141,10 @@ All pictures come from the running application with invented patients.
 ![One examination with its steps](../screenshots/imaging-study.png)
 
 *One examination with its steps. Page `/Imaging/Study/{id}`, signed in as Radiologist.*
+
+![Correcting an authorised report takes the authorisation back](../screenshots/imaging-report-authorised.png)
+
+*Correcting an authorised report takes the authorisation back. Page `/Radiology/EditResult/{id}`, signed in as Radiologist.*
 
 ## 12. Common errors
 

@@ -13,6 +13,7 @@ namespace MedyxHMS.Controllers.PatientPortal
     [Area("PatientPortal")]
     [Authorize(Roles = "Patient")]
     [Route("PatientPortal/[controller]/[action]")]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Appointments)]
     public class AppointmentsController : Controller
     {
         private readonly IPatientPortalService _patientPortalService;

@@ -1,0 +1,3 @@
+**States.** *Opened*: a person of this role reached the page by links, it answered and showed no error. *Opened by a suite*: another suite asked for it and got an answer. *Saved, audit entry*: the form was sent and the audit log shows what was saved. *Carried out*: the program accepted it, according to its own request log. This state alone does not prove the outcome; the outcome is proven where a suite names it. *Rights only*: the check of rights was tested, the action itself was not. *NOT TESTED one by one*: nothing of this kind.
+
+The requirements document spoke of 296 pages in the brief for this check and of 305 later. That number counts pages described in the help (309 now); this list counts every address.

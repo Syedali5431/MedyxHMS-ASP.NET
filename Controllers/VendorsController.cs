@@ -82,6 +82,7 @@ namespace MedyxHMS.Controllers
         }
 
         [Authorize(Roles = ManageRoles)]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Vendor))]
         public async Task<IActionResult> Edit(int id)
         {
             var vendor = await _context.Vendors.FirstOrDefaultAsync(v => v.Id == id);
@@ -90,6 +91,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = ManageRoles)]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Vendor))]
         public async Task<IActionResult> Edit(int id, Vendor input)
         {
             var vendor = await _context.Vendors.FirstOrDefaultAsync(v => v.Id == id);

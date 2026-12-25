@@ -2,7 +2,7 @@
 // tests/assistant/questions.json with the real roles and, when it is running, the local model.
 const { resultsDir } = require('./common');
 const fs = require('fs'), path = require('path');
-const { base, open, signIn, check, attempt, finish, visit, has, root } = require('./common');
+const { base, open, signIn, check, attempt, finish, visit, has, root, sql } = require('./common');
 const questions = JSON.parse(fs.readFileSync(path.join(root, 'tests/assistant/questions.json'), 'utf8'));
 const list = v => v === undefined ? [] : [].concat(v);
 
@@ -124,9 +124,10 @@ const direct = (page, item, session) => page.evaluate(async ([item, session]) =>
     await Promise.all([page.waitForNavigation(), page.getByRole('button', { name: 'Read help again' }).click()]); has(await page.locator('main').innerText(), 'was read again');
     await visit(page, '/ChatbotAdmin/Analytics'); has(await page.locator('main').innerText(), 'football');
   });
-  await attempt('deleting the conversations removes them and the consent', async () => {
+  await attempt('deleting the conversations removes them and the consent; only one with an open request for help stays', async () => {
+    const open = Number(sql("SELECT COUNT(DISTINCT e.SessionId) FROM ChatEscalations e JOIN ChatSessions s ON s.Id = e.SessionId JOIN AspNetUsers u ON u.Id = s.UserId WHERE u.Email = 'nurse.uat@hospital.com' AND e.Status = 'Pending'"));
     const page = people.Nurse; page.on('dialog', d => d.accept()); await page.click('.ma-delete'); await page.getByRole('button', { name: 'I agree, start' }).waitFor();
-    const r = await page.evaluate(async () => (await (await fetch('/Chatbot/Sessions')).json()).sessions.length); if (r) throw new Error(r + ' left');
+    const r = await page.evaluate(async () => (await (await fetch('/Chatbot/Sessions')).json()).sessions.length); if (r !== open) throw new Error(`${r} left, ${open} with an open request`);
   });
 
   for (const [n, p] of Object.entries(people)) check(`no script or server errors for ${n}`, !p.problems.filter(x => !/status of 403/.test(x)).length, [...new Set(p.problems)].join('; '));

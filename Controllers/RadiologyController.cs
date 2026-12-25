@@ -120,6 +120,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpGet]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.RadiologyTest))]
         public async Task<IActionResult> EditTest(int id)
         {
             var test = await _radiologyService.GetRadiologyTestByIdAsync(id);
@@ -130,6 +131,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.RadiologyTest))]
         public async Task<IActionResult> EditTest(int id, RadiologyTest model)
         {
             if (id != model.Id)
@@ -246,17 +248,28 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpGet]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.RadiologyResult))]
         public async Task<IActionResult> EditResult(int id)
         {
             var result = await _radiologyService.GetRadiologyResultByIdAsync(id);
             if (result == null)
                 return NotFound();
+            if (await _radiologyService.IsReportAuthorisedAsync(id))
+            {
+                if (!User.IsInRole("Radiologist"))
+                {
+                    TempData["ErrorMessage"] = "This report is authorised and locked. Only a radiologist can correct it.";
+                    return RedirectToAction(nameof(ResultDetails), new { id });
+                }
+                ViewBag.Authorised = true;
+            }
 
             return View(result);
         }
 
         [HttpPost]
-        public async Task<IActionResult> EditResult(int id, RadiologyResult model)
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.RadiologyResult))]
+        public async Task<IActionResult> EditResult(int id, RadiologyResult model, [FromServices] MedyxHMS.Services.Clinical.OperationsService operations)
         {
             if (id != model.Id)
                 return BadRequest();
@@ -269,6 +282,7 @@ namespace MedyxHMS.Controllers
                 var existingResult = await _radiologyService.GetRadiologyResultByIdAsync(id);
                 var oldValues = $"Status: {existingResult.Status}, Impression: {existingResult.Impression}";
 
+                if (await _radiologyService.IsReportAuthorisedAsync(id)) await operations.WithdrawAuthorisationAsync(id);
                 var updatedResult = await _radiologyService.UpdateRadiologyResultAsync(model);
                 var newValues = $"Status: {updatedResult.Status}, Impression: {updatedResult.Impression}";
 
@@ -337,6 +351,8 @@ namespace MedyxHMS.Controllers
                 if (result == null)
                     return Json(new { success = false, message = "Radiology result not found!" });
 
+                if (await _radiologyService.IsReportAuthorisedAsync(radiologyResultId))
+                    return Json(new { success = false, message = "This report is authorised and locked. Only a radiologist can correct it." });
                 var imagePath = await _fileService.UploadFileAsync(imageFile, "radiology-images");
                 result.ImagePath = imagePath;
                 await _radiologyService.UpdateRadiologyResultAsync(result);

@@ -73,5 +73,6 @@ const routeOf = u => new URL(u, base).pathname.replace(/\/\d+$/, '').replace(/\/
   const list = [...found.values()].map(f => ({ ...f, pages: [...f.pages] })).sort((a, b) => b.pages.length - a.pages.length);
   fs.writeFileSync(path.join(resultsDir, `accessibility-${roles.join('_')}-${part}.json`), JSON.stringify({ seen, list, wide }, null, 1));
   console.log(`${seen.length} pages`); for (const f of list) console.log(`${f.rule} (${f.impact}): ${f.pages.length} pages`);
+  check('there were pages to look at', seen.length > 0, 'THEMES needs a part such as 1/2');
   check(`no WCAG A/AA violation on ${seen.length} pages`, !list.length, list.map(f => f.rule).join(', ')); check('no page scrolls sideways at 320 px', !wide.length, `${wide.length} pages`); finish('accessibility-' + roles[0] + part);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -32,7 +32,7 @@ Open **Bed Management > Bed Overview**. Every bed shows its status: available, o
 > url: /BedManagement | keywords: transfer bed, change bed, move patient, change ward, change room, another ward
 1. Open **Bed Management > Bed Overview** and find the patient's bed.
 2. Choose **Transfer**.
-3. Choose the target bed. Only available beds are offered.
+3. Choose the target bed. Only available beds are offered. A bed that needs an administrator's approval, such as intensive care, can be chosen only by an administrator.
 4. Click **Transfer**.
 
 ## How do I reserve a bed?

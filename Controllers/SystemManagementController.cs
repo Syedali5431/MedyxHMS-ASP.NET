@@ -245,6 +245,11 @@ namespace MedyxHMS.Controllers
             }
             else
             {
+                if (vm.Fields.Any(f => f.FieldName?.Length > ReportTemplate.LongestTitle))
+                {
+                    ModelState.AddModelError(nameof(vm.FieldsJson), ReportTemplate.TitleTooLong);
+                }
+
                 if (!vm.Fields.Any(f => f.IsVisible))
                 {
                     ModelState.AddModelError(nameof(vm.FieldsJson), "At least one field must be visible.");
@@ -423,6 +428,11 @@ namespace MedyxHMS.Controllers
             else if (!vm.Fields.Any(f => f.IsVisible))
             {
                 ModelState.AddModelError(nameof(vm.FieldsJson), "At least one field must be visible.");
+            }
+
+            if (vm.Fields.Any(f => f.FieldName?.Length > ReportTemplate.LongestTitle))
+            {
+                ModelState.AddModelError(nameof(vm.FieldsJson), ReportTemplate.TitleTooLong);
             }
 
             for (var i = 0; i < vm.Fields.Count; i++)

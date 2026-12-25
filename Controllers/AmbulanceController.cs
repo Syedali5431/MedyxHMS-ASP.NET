@@ -12,6 +12,7 @@ namespace MedyxHMS.Controllers
 {
     // Staff only: the patient-portal role must not reach this staff area (it exposes other patients' data).
     [Authorize(Roles = AppRoles.Staff)]
+    [MedyxHMS.Extensions.OneAtATime(MedyxHMS.Extensions.OneAtATimeAttribute.Ambulances)]
     public class AmbulanceController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -63,6 +64,7 @@ namespace MedyxHMS.Controllers
         }
 
         [Authorize(Roles = "Admin,SuperAdmin")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.AmbulanceVehicle))]
         public async Task<IActionResult> Edit(int id)
         {
             var vehicle = await _context.AmbulanceVehicles.FindAsync(id);
@@ -71,6 +73,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin,SuperAdmin")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.AmbulanceVehicle))]
         public async Task<IActionResult> Edit(int id, AmbulanceVehicle vehicle)
         {
             if (id != vehicle.Id) return BadRequest();
@@ -124,6 +127,9 @@ namespace MedyxHMS.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Dispatch(AmbulanceDispatch model)
         {
+            var vehicle = await _context.AmbulanceVehicles.FirstOrDefaultAsync(v => v.Id == model.AmbulanceVehicleId);
+            if (vehicle == null) ModelState.AddModelError(nameof(model.AmbulanceVehicleId), "Choose a vehicle.");
+            else if (vehicle.Status != "Available") ModelState.AddModelError(nameof(model.AmbulanceVehicleId), $"{vehicle.VehicleNumber} is not available at the moment. Choose another vehicle.");
             if (!ModelState.IsValid)
             {
                 ViewBag.Vehicles = await _context.AmbulanceVehicles
@@ -135,8 +141,7 @@ namespace MedyxHMS.Controllers
             model.Status = "Dispatched";
             _context.AmbulanceDispatches.Add(model);
 
-            var vehicle = await _context.AmbulanceVehicles.FindAsync(model.AmbulanceVehicleId);
-            if (vehicle != null) vehicle.Status = "Dispatched";
+            vehicle!.Status = "Dispatched";
 
             await _context.SaveChangesAsync();
             await _audit.LogActivityAsync(User.FindFirstValue(ClaimTypes.NameIdentifier),

@@ -73,6 +73,7 @@ async function visit(page, url) {
 
 async function signIn(browser, role, options = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
+  await context.addInitScript(realForms);
   const page = await context.newPage();
   page.problems = [];
   page.on('pageerror', e => page.problems.push('script error: ' + e.message));
@@ -149,4 +150,7 @@ const open = (browser) => { freeBeds(); return chromium.launch({ channel: proces
 // Every run leaves its synthetic beds on Cleaning. Old ones are made free again, or there is none left some day.
 function freeBeds() { try { sql("UPDATE Beds SET Status = 'Available', PatientId = NULL WHERE Status = 'Cleaning' AND BedNumber LIKE 'Synthetic%' AND ISNULL(LastUpdated, '2000-01-01') < DATEADD(minute, -5, GETDATE())"); } catch { /* no database at hand */ } }
 const message = async page => (await page.locator('.alert:visible').allTextContents()).map(t => t.trim().replace(/\s+/g, ' ')).join(' | ');
-module.exports = { resultsDir, base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root, sql, password, ruleInForce };
+// In a form with a field called "method" or "action", form.method is that field. This gives every page the real ones.
+const realForms = () => { for (const name of ['method', 'action', 'enctype']) { const d = Object.getOwnPropertyDescriptor(HTMLFormElement.prototype, name); window['form_' + name] = f => d.get.call(f); } };
+
+module.exports = { realForms, mfaCode: code, resultsDir, base, open, signIn, check, attempt, finish, message, visit, send, pick, has, local, results, root, sql, password, ruleInForce };

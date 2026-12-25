@@ -137,6 +137,7 @@ namespace MedyxHMS.Controllers
         }
 
         [Authorize(Roles = "SuperAdmin,Admin")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Hospital))]
         public async Task<IActionResult> Edit(int id)
         {
             var hospital = await _context.Hospitals.FindAsync(id);
@@ -147,6 +148,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "SuperAdmin,Admin")]
+        [MedyxHMS.Extensions.OpenedVersion(typeof(MedyxHMS.Models.Hospital))]
         public async Task<IActionResult> Edit(int id, Hospital model)
         {
             var hospital = await _context.Hospitals.FindAsync(id);
