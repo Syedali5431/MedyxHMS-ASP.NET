@@ -1,6 +1,6 @@
 # MedyxHMS modules
 
-> Last updated: 2026-12-20. 37 modules, all switched on in a new database.
+> Last updated: 2026-12-26. 37 modules, all switched on in a new database.
 
 A module decides whether its menu entries and pages are available. A SuperAdmin switches modules for the hospital or for one person (**Module Management**). The licence must cover the module too: seven newer modules and bed management are covered by the module in the column *Licensed through*. A SuperAdmin is not limited by module switches. A switched-off module keeps its data.
 
@@ -8,7 +8,7 @@ A module decides whether its menu entries and pages are available. A SuperAdmin 
 
 | # | Key | Module | What it does | Addresses | Licensed through | Guide |
 |---|---|---|---|---|---|---|
-| 1 | `ClinicalChart` | Electronic Health Record | One chart per patient: allergies, problems, history, vital signs, vaccinations, notes with signature, restrictions, consents; orders, results to review, clinical alerts; confidential charts with emergency access | `/ClinicalChart`, `/Orders`, `/Results`, `/DecisionSupport` | `Patient` | [open](../user-guides/module-patient-chart.md) |
+| 1 | `ClinicalChart` | Electronic Health Record | One chart per patient: allergies, problems, history, vital signs, vaccinations, notes with signature, restrictions, consents; orders, results to review, clinical alerts; confidential charts with emergency access; connected apps for one patient | `/ClinicalChart`, `/ConnectedApps`, `/Orders`, `/Results`, `/DecisionSupport` | `Patient` | [open](../user-guides/module-patient-chart.md) |
 | 2 | `Emergency` | Emergency Department | Arrival, triage, live board, treatment, observation, bed, disposition, waiting-time report | `/Emergency` | `IPD` | [open](../user-guides/module-emergency.md) |
 | 3 | `Nursing` | Nursing | Assignments, tasks, care plans, fluid balance, handover, medicine rounds (eMAR) with wristband and label check | `/Nursing`, `/Emar` | `IPD` | [open](../user-guides/module-nursing.md) |
 | 4 | `Appointment` | Appointments | Booking, calendar, conflicts, slips, status | `/Appointment` | itself | [open](../user-guides/module-appointments.md) |

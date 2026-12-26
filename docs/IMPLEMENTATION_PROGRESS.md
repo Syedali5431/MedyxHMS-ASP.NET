@@ -169,3 +169,10 @@ Clinical approval, real partners, outside security test, acceptance by users. Th
 - **Tests:** rule tests 659 (43 new); `smart-app.js` 30 in Chrome and 30 in Firefox.
 - **Not repeated:** the suites that do not touch the changed parts.
 - **Open:** a real app, the official Inferno tests, sign-in of patients (needs a decision of the hospital), `openid`; codes for tests, medicines and procedures.
+
+## Demo data, manual and pictures (26 December 2026)
+
+- **Done:** demo records for the clinical and ward modules (`scripts/SeedDemoData-Clinical.sql`), switch `-ClinicalDemo` of `Create-Database.ps1`; one Word document with all modules ([manual](MedyxHMS-Complete-Manual.docx), made by `tests/browser/guides/word.js` from the guides); all pictures of the web pages taken again with the demo data.
+- **Checked on copies with this data:** all menu pages of nine roles open without errors; every button as doctor, nurse and administrator; 75 checks of record integrity; video consultations 27; both validations of the database scripts.
+- **Program code:** no change.
+- **Known:** the times in the demo data stay as they are, so waiting patients and medicine rounds of the demo grow old. Tables that need licensed data, a partner or a device stay empty on purpose.

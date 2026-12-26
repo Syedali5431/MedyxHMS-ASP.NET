@@ -91,7 +91,7 @@ More: [Operation theatre](module-operation-theatre.md)
 
 ![A video consultation with consent and history](../screenshots/telemedicine-session.png)
 
-*A video consultation with consent and history. Page `/LiveConsultation/Details/{id}`, signed in as Doctor.*
+*A video consultation with consent and history. Page `/LiveConsultation/Details/{id}`, signed in as Admin.*
 
 More: [Telemedicine (live consultation)](module-telemedicine.md)
 

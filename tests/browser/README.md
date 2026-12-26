@@ -76,6 +76,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `build-help-index.js` | `Help/pages.json`, the assistant's knowledge of the pages |
 | `screenshots.js` | `docs/screenshots` and `guides/access.json` (menu per role) |
 | `guides/build.js` | `docs/user-guides` |
+| `guides/word.js <folder>` | `docs/MedyxHMS-Complete-Manual.docx`, from the guides and the pictures as jpg in the folder. Needs the npm package `docx`. Afterwards open the file in Word and update the table of contents |
 | `guides/reference.js` | Function list, menu and page directory |
 | `guides/traceability.js` | `docs/reference/TRACEABILITY_MATRIX.md`; stops when a named file, table or test does not exist |
 | `translation-coverage.js` | A list of texts that are still English |

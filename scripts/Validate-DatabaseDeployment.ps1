@@ -1,7 +1,7 @@
 param(
     [switch]$Full = $false,
     [switch]$Empty = $false,
-    # Also run StoredProcedures_Reports.sql, CreateIndexes.sql, MFA-Migration.sql and (with -Full) SeedDemoData.sql.
+    # Also run StoredProcedures_Reports.sql, CreateIndexes.sql, MFA-Migration.sql and (with -Full) SeedDemoData.sql and SeedDemoData-Clinical.sql.
     [switch]$AllScripts = $false,
     [string]$SqlServer = ".\SQLEXPRESS",
     # Keep the temporary database for inspection instead of dropping it.
@@ -102,7 +102,7 @@ try {
     if ($AllScripts) {
         Write-Host "`nStep 3: Other scripts (each run twice)"
         $others = @('StoredProcedures_Reports.sql', 'CreateIndexes.sql', 'MFA-Migration.sql')
-        if ($Full) { $others += 'SeedDemoData.sql'; $ExpectedRows['Hospitals'] = 3 }
+        if ($Full) { $others += 'SeedDemoData.sql', 'SeedDemoData-Clinical.sql'; $ExpectedRows['Hospitals'] = 3 }
         foreach ($name in $others) {
             foreach ($i in 1..2) { Test-Run -Label "$name run $i" -Result (Invoke-SqlFile -File (Join-Path $ScriptRoot $name) -Database $DbName) }
         }

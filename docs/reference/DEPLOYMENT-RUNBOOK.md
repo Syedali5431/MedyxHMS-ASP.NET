@@ -1,6 +1,6 @@
 # Deployment Runbook
 
-> Last updated: 2026-12-24
+> Last updated: 2026-12-26
 
 ## Purpose
 

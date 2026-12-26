@@ -121,7 +121,7 @@ SuperAdmin, Admin, Doctor, Nurse, Staff, Accountant, Receptionist, Pharmacist, L
 
 ## 10. Complete module inventory
 
-37 modules: [Modules.md](Modules.md). All 309 pages: [COMPLETE-PAGE-DIRECTORY.md](../COMPLETE-PAGE-DIRECTORY.md). All functions: [Function_List.md](Function_List.md).
+37 modules: [Modules.md](Modules.md). All 310 pages: [COMPLETE-PAGE-DIRECTORY.md](../COMPLETE-PAGE-DIRECTORY.md). All functions: [Function_List.md](Function_List.md).
 
 ## 11. Functional requirements
 

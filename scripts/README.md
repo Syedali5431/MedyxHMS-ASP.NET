@@ -25,6 +25,7 @@ Run these **in order** (SQL Server 2017 or later; `-b` stops at the first error)
 | 2 | `StoredProcedures_Reports.sql` | `sqlcmd -S <server> -E -b -d MedyxHMS -i StoredProcedures_Reports.sql` | Report stored procedures. Optional: the application runs this file at every start-up. |
 | 3 | `CreateIndexes.sql` | `sqlcmd -S <server> -E -b -d MedyxHMS -i CreateIndexes.sql` | Extra indexes for dashboards and reports (dates, business keys). Optional, recommended. |
 | 4 | `SeedDemoData.sql` | `sqlcmd -S <server> -E -b -d MedyxHMS -i SeedDemoData.sql` | Demo data (departments, doctors, patients, appointments, OPD/IPD, bills, pharmacy, lab, radiology, blood bank, front office, HR, OT, referrals), **three hospitals** (Main Hospital – Lahore, City General Hospital – Islamabad, Karachi Care Hospital – Karachi) with their own accounts, wards, beds and recent activity, **inventory** (vendors, stock items per hospital, stock movements, purchase bills), the currency **PKR** and the test account `tester` (every role except SuperAdmin, all three hospitals, no two-step login). Optional — demo / test databases only. |
+| 5 | `SeedDemoData-Clinical.sql` | `sqlcmd -S <server> -E -I -b -d MedyxHMS -i SeedDemoData-Clinical.sql` | Demo data for the newer modules, for the patients of step 4: chart (allergies, problems, vital signs, notes, forms, consents), emergency, orders and results, medication chart, nursing, theatre records, imaging, infection control, specialist services, laboratory quality, documents and audits, purchasing, roster, leave, insurance policies, messages. Runs once, in one transaction, and refuses a database without the demo patients. |
 
 **SuperAdmin sign-in** (database from `New-Database.sql`): `superadmin` with the initial default password
 (`Services/Implementations/DatabaseInitializer.cs`).
@@ -190,6 +191,13 @@ application. For a production database switch off `Seeding:DemoData` and `Seedin
   portal login. The hospital demo data (ids 101 and up) uses dates relative to the day the script runs, so
   the reports show figures for the current month. For LocalDB development the application can also seed its own smaller demo set at
   start-up (`Seeding:DemoData`, `Services/Implementations/DemoDataSeeder.cs`).
+- **A complete demo:** 1. `Create-Database.ps1 -Database <name> -DemoData`. 2. Start the application once with
+  `Seeding__Year2026SampleData=true` (next point). 3. Run `SeedDemoData-Clinical.sql` in that database. The switch
+  `-ClinicalDemo` of `Create-Database.ps1` does step 3 without step 2; insurance claims then have no history lines.
+  Times in the clinical demo data count back from the moment the
+  script runs: a waiting patient of today is a waiting patient of last week if the demo is a week later. Some tables stay
+  empty on purpose: medicine warnings and reference data (need a licensed source and a clinician), national numbers of
+  people, access keys, payments of a provider, laboratory machines and stored files.
 - **2026 sample data:** the application adds sample records for January–October 2026 to every module (all
   hospitals: appointments, OPD visits with bills and payments, admissions with discharge reports and bills,
   laboratory, radiology, pharmacy, operations with their bills, referrals, insurance claims, blood bank,
