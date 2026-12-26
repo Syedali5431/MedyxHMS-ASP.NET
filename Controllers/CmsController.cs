@@ -252,7 +252,7 @@ namespace MedyxHMS.Controllers
             var vm = new CmsNoticeIndexViewModel
             {
                 Notices = await query.OrderByDescending(n => n.PublishedAt ?? n.CreatedAt)
-                    .Skip((page - 1) * pageSize)
+                    .Skip((Math.Min(page, 100_000) - 1) * pageSize)
                     .Take(pageSize)
                     .ToListAsync(),
                 TypeFilter = type,
@@ -737,7 +737,7 @@ namespace MedyxHMS.Controllers
 
             var logs = await query
                 .OrderByDescending(l => l.CreatedAt)
-                .Skip((page - 1) * pageSize)
+                .Skip((Math.Min(page, 100_000) - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
 
@@ -858,7 +858,7 @@ namespace MedyxHMS.Controllers
             var totalCount = await query.CountAsync();
 
             var requests = await query.OrderByDescending(r => r.CreatedAt)
-                .Skip((page - 1) * pageSize)
+                .Skip((Math.Min(page, 100_000) - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
 

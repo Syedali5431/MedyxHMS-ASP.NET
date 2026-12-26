@@ -6933,6 +6933,24 @@ GO
 EXEC #EnsureForeignKey N'FhirApps', N'FK_FhirApps_FhirClients_FhirClientId', N'FhirClientId', N'FhirClients', N'Id', N'FOREIGN KEY ([FhirClientId]) REFERENCES [dbo].[FhirClients] ([Id])';
 EXEC #EnsureForeignKey N'FhirAppSessions', N'FK_FhirAppSessions_FhirClients_FhirClientId', N'FhirClientId', N'FhirClients', N'Id', N'FOREIGN KEY ([FhirClientId]) REFERENCES [dbo].[FhirClients] ([Id])';
 GO
+IF OBJECT_ID(N'[dbo].[InternalMessageStates]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[InternalMessageStates] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [InternalMessageId] int NOT NULL,
+        [UserId] nvarchar(450) NOT NULL,
+        [ReadAt] datetime2 NULL,
+        [IsDeleted] bit NOT NULL,
+        CONSTRAINT [PK_InternalMessageStates] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table InternalMessageStates';
+END;
+GO
+
+EXEC #EnsureIndex N'InternalMessageStates', N'IX_InternalMessageStates_InternalMessageId_UserId', N'InternalMessageId,UserId', N'CREATE UNIQUE INDEX [IX_InternalMessageStates_InternalMessageId_UserId] ON [dbo].[InternalMessageStates] ([InternalMessageId], [UserId]);', 1;
+GO
+EXEC #EnsureForeignKey N'InternalMessageStates', N'FK_InternalMessageStates_InternalMessages_InternalMessageId', N'InternalMessageId', N'InternalMessages', N'Id', N'FOREIGN KEY ([InternalMessageId]) REFERENCES [dbo].[InternalMessages] ([Id])';
+GO
 /* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]

@@ -48,13 +48,13 @@ write('COMPLETE_MODULE_TEST_MATRIX', 'Complete module test matrix', `The program
 
 // ── Reports with a text of their own ─────────────────────────
 const doc = (name, title, ...names) => write(name, title, cases(...names));
-doc('ROLE_PERMISSION_TEST_REPORT', 'Role and permission test report', 'roles', 'permissions', 'sessions', 'sso', 'sign-in-together', 'superadmin');
-doc('END_TO_END_WORKFLOW_REPORT', 'End-to-end workflows', 'clinical', 'operations', 'workflows', 'trial', 'claims', 'staff', 'medication-safety', 'portal', 'actions', 'records', 'remaining');
-doc('DATABASE_INTEGRITY_REPORT', 'Database integrity report', 'integrity', 'concurrency', 'reliability');
-doc('API_INTEGRATION_TEST_REPORT', 'Interfaces and integrations', 'fhir', 'australian-data', 'diagnostics', 'mobile-api', 'payments', 'claims', 'telemedicine', 'sso', 'actions', 'remaining', 'mobile-app');
+doc('ROLE_PERMISSION_TEST_REPORT', 'Role and permission test report', 'roles', 'permissions', 'foreign-records', 'sessions', 'sso', 'sign-in-together', 'superadmin');
+doc('END_TO_END_WORKFLOW_REPORT', 'End-to-end workflows', 'clinical', 'operations', 'workflows', 'trial', 'claims', 'staff', 'medication-safety', 'portal', 'actions', 'records', 'messages', 'deletions', 'remaining');
+doc('DATABASE_INTEGRITY_REPORT', 'Database integrity report', 'integrity', 'concurrency', 'deletions', 'empty', 'reliability');
+doc('API_INTEGRATION_TEST_REPORT', 'Interfaces and integrations', 'fhir', 'australian-data', 'diagnostics', 'mobile-api', 'smart-app', 'au-core', 'payments', 'claims', 'telemedicine', 'sso', 'actions', 'remaining', 'mobile-app');
 doc('CHATBOT_QA_REPORT', 'Help assistant: quality report', 'assistant', 'assistant-languages', 'assistant-offline');
 doc('REPORT_ACCURACY_REPORT', 'Accuracy of the reports', 'figures', 'figures-reports', 'reports', 'figures-rows');
-doc('SECURITY_RELIABILITY_REPORT', 'Security and reliability', 'security', 'attack', 'sessions', 'permissions', 'backups', 'reliability', 'licence-expired', 'performance');
+doc('SECURITY_RELIABILITY_REPORT', 'Security and reliability', 'security', 'attack', 'foreign-records', 'messages', 'odd-values', 'inputs', 'sessions', 'permissions', 'backups', 'reliability', 'licence-expired', 'performance');
 doc('UI_ACCESSIBILITY_REPORT', 'Screens, browsers and accessibility', ...Object.keys(suites).filter(n => /^(screens|accessibility)/.test(n)).sort(), 'keyboard', 'menu', 'languages');
 const total = Object.values(suites).reduce((a, s) => [a[0] + s.passed, a[1] + s.failed], [0, 0]), ut = unit.reduce((a, u) => [a[0] + u.passed, a[1] + u.failed], [0, 0]);
 write('FINAL_REGRESSION_REPORT', 'Final regression', table(['Suite', 'Passed', 'Failed', 'Finished'], [...unit.map(u => [u.name + ' (rule tests)', u.passed, u.failed, '']), ...Object.values(suites).sort((a, b) => a.suite.localeCompare(b.suite)).map(s => [s.suite, s.passed, s.failed, s.finished.slice(0, 16).replace('T', ' ') + ' UTC'])]) + `**Together:** rule tests ${ut[0]} passed, ${ut[1]} failed; browser checks ${total[0]} passed, ${total[1]} failed.\n\n`);

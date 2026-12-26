@@ -508,6 +508,7 @@ namespace MedyxHMS.Controllers
             if (!ModelState.IsValid)
             {
                 var reloaded = await _appointmentService.GetAppointmentByIdAsync(id);
+                if (reloaded == null) return NotFound();
                 model.CurrentAppointment = MapToDto(reloaded);
                 model.AvailableDoctors = await GetAvailableDoctorsAsync();
                 model.Patient = reloaded?.Patient != null ? MapPatientToDto(reloaded.Patient) : null;
@@ -589,6 +590,7 @@ namespace MedyxHMS.Controllers
                 );
 
                 var reloaded = await _appointmentService.GetAppointmentByIdAsync(id);
+                if (reloaded == null) return NotFound();
                 model.CurrentAppointment = MapToDto(reloaded);
                 model.AvailableDoctors = await GetAvailableDoctorsAsync();
                 model.Patient = reloaded?.Patient != null ? MapPatientToDto(reloaded.Patient) : null;
@@ -868,6 +870,7 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> IsFree(int doctorId, DateTime date, TimeSpan time, int? id = null)
         {
             if (!await HasPermissionAsync("Appointment", "Edit")) return Forbid();
+            if (!ModelState.IsValid || time < TimeSpan.Zero || time >= TimeSpan.FromDays(1)) return BadRequest();
             return Json(new { free = !await HasAppointmentConflict(doctorId, date, time, id) });
         }
 

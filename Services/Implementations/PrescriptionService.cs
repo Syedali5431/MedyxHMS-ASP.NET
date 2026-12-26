@@ -199,7 +199,7 @@ namespace MedyxHMS.Services.Implementations
 
         public async Task<IEnumerable<Medicine>> GetExpiringMedicinesAsync(int daysAhead = 30)
         {
-            var expiryDate = DateTime.Now.AddDays(daysAhead);
+            var expiryDate = DateTime.Now.AddDays(Math.Clamp(daysAhead, 0, 3650));
             return await _context.Medicines
                 .Where(m => m.IsActive && m.ExpiryDate <= expiryDate && m.ExpiryDate > DateTime.Now)
                 .OrderBy(m => m.ExpiryDate)

@@ -45,6 +45,11 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `actions.js` | Saving actions no other suite reaches: stopping, rejecting, withdrawing, deciding, passwords, printers, beds, rules. Run `telemedicine.js`, `assistant.js` and `claims.js` on the same copy first |
 | `remaining.js` | The addresses no other suite asks for: beds for other programs, provider settings and messages, portal sign-in and password, columns of an own report |
 | `sessions.js` | An open sign-in: no activity, a changed role, a changed password, recovery codes. `LONG=1` waits until the ten minutes are over |
+| `odd-values.js` | Every address with eleven kinds of odd values in its fields: no server error. Needs `inventory.json`. Use a copy of its own |
+| `foreign-records.js` | Every saving action with the numbers of records of other hospitals: nothing of theirs may change. Needs `inventory.json`. Use a copy of its own |
+| `deletions.js` | What goes with a deleted record: results of a test, notes of a visit |
+| `messages.js` | Messages between staff: who may read, answer, delete and announce |
+| `empty.js` | Every page, file and list of a new hospital without a single record. Use a copy whose tables were emptied |
 | `lists.js` | Search, sorting, next page and exports of every list. `SHARD=1/3` for a part |
 | `screens.js` | The main pages on nine screens from 360 to 2560 px. `MEDYX_BROWSER=msedge` repeats it in Edge |
 | `trial.js` | Every step of the trial checklists with one patient, from sign-up to discharge and bill. The sheets are made by `guides/trial.js` |

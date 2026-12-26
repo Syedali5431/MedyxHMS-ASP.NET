@@ -190,9 +190,11 @@ namespace MedyxHMS.Controllers
                 if (test == null)
                     return NotFound();
 
-                await _labService.DeleteLabTestAsync(id);
-                await _auditService.LogActivityAsync(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, "Delete", "LabTest", id.ToString(), $"Test: {test.TestName}", null);
-                TempData["SuccessMessage"] = $"Lab test '{test.TestName}' deleted successfully!";
+                var deleted = await _labService.DeleteLabTestAsync(id);
+                await _auditService.LogActivityAsync(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, deleted ? "Delete" : "Deactivate", "LabTest", id.ToString(), $"Test: {test.TestName}", null);
+                TempData["SuccessMessage"] = deleted
+                    ? $"Lab test '{test.TestName}' deleted successfully!"
+                    : $"'{test.TestName}' has been ordered for patients, so their results must stay. The test was switched off instead of deleted.";
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)

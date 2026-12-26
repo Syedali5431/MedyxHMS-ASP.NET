@@ -46,6 +46,7 @@ namespace MedyxHMS.Controllers
             await CheckNumberAsync(vehicle);
             if (!ModelState.IsValid) return View(vehicle);
 
+            vehicle.Id = 0; // the database gives the number, whatever the form says
             _context.AmbulanceVehicles.Add(vehicle);
             await _context.SaveChangesAsync();
             await _audit.LogActivityAsync(User.FindFirstValue(ClaimTypes.NameIdentifier),
@@ -138,6 +139,7 @@ namespace MedyxHMS.Controllers
                 return View(model);
             }
 
+            model.Id = 0;
             model.Status = "Dispatched";
             _context.AmbulanceDispatches.Add(model);
 

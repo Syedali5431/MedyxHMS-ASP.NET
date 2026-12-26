@@ -29,7 +29,7 @@
         </div>
     </div>
 
-    @if (Model.ParentMessage != null)
+    @if (Model.ParentMessage != null && ViewBag.HideParent != true)
     {
         <div class="card shadow-sm mt-3 border-start border-3 border-secondary">
             <div class="card-header bg-light">

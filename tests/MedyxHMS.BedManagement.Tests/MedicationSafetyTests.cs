@@ -1,6 +1,7 @@
 using System.Text;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Clinical;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 using World = MedyxHMS.BedManagement.Tests.ClinicalSafetyTests.World;
 
@@ -152,9 +153,10 @@ public class MedicationSafetyTests
         $$"""{"name":"Synthetic reference","publisher":"Nobody","version":"{{version}}","region":"Test","licence":"Invented for tests","items":[{{items}}],"facts":[{{facts}}]}""";
     private static Task<MedicineReferenceSet> Import(World w, string json) => w.Reference.ImportAsync(new MemoryStream(Encoding.UTF8.GetBytes(json)), true);
 
-    private static async Task<World> WithReference(params (int Medicine, string Name, string Code)[] links)
+    private static Task<World> WithReference(params (int Medicine, string Name, string Code)[] links) => WithReferenceIn(null, links);
+    private static async Task<World> WithReferenceIn(MedyxHMS.Services.Implementations.HospitalContext? hospital, params (int Medicine, string Name, string Code)[] links)
     {
-        var w = new World("Pharmacist");
+        var w = new World("Pharmacist", hospital);
         foreach (var (id, name, _) in links.Where(l => l.Medicine != 1)) w.Db.Medicines.Add(new Medicine { Id = id, Name = name, GenericName = "", IsActive = true });
         await w.Db.SaveChangesAsync();
         var set = await Import(w, File());
@@ -233,6 +235,23 @@ public class MedicationSafetyTests
         w.Db.PatientProblems.Add(new PatientProblem { PatientId = 1, Description = "Problem without code" });
         await w.Db.SaveChangesAsync();
         Assert.Equal(new[] { "Contraindication", DecisionSupportService.NotChecked }, (await w.Support.CheckMedicineAsync(1, "Testamycin 250", null, null, 1)).Select(f => f.AlertType).Order());
+    }
+
+    [Fact]
+    public async Task AMedicineOfAnotherHospital_IsCompared_ButItsLinkCannotBeRemoved()
+    {
+        var hospital = new MedyxHMS.Services.Implementations.HospitalContext();
+        var w = await WithReferenceIn(hospital, (1, "", "1"), (2, "Otherol 10", "2"));
+        foreach (var m in w.Db.Medicines) m.HospitalId = m.Id;
+        await w.Db.SaveChangesAsync();
+        Running(w, 2, "Otherol 10").HospitalId = 2;
+        await w.Db.SaveChangesAsync();
+        (hospital.FilterEnabled, hospital.ActiveHospitalId) = (true, 1);
+        Assert.Contains(await w.Support.CheckMedicineAsync(1, "Testamycin 250", null, null, 1), f => f.AlertType == "Interaction" && f.Message.StartsWith("Synthetic interaction."));
+        w.Act("Pharmacist");
+        await Refused(() => w.Reference.UnlinkAsync(2));
+        await w.Reference.UnlinkAsync(1);
+        Assert.Equal(2, w.Db.MedicineLinks.IgnoreQueryFilters().Single().MedicineId);
     }
 
     [Fact]

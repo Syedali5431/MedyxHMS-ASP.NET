@@ -1,4 +1,5 @@
 using MedyxHMS.Data;
+using MedyxHMS.Extensions;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Implementations;
 using Microsoft.AspNetCore.Authorization;
@@ -35,15 +36,32 @@ namespace MedyxHMS.Controllers
             });
         }
 
+        private async Task ShowColleaguesAsync()
+        {
+            var uid = CurrentUserId;
+            ViewBag.Staff = await StaffMessages.Colleagues(_context).Where(u => u.Id != uid).OrderBy(u => u.UserName).Select(u => new { u.Id, u.UserName, u.Email }).ToListAsync();
+        }
+
+        private void CheckText(InternalMessage model)
+        {
+            ModelState.Remove(nameof(model.RecipientId));
+            ModelState.Remove(nameof(model.Subject));
+            ModelState.Remove(nameof(model.Body));
+            if ((model.Subject?.Trim().Length ?? 0) is 0 or > 200) ModelState.AddModelError(nameof(model.Subject), "Enter a subject of at most 200 characters.");
+            if ((model.Body?.Trim().Length ?? 0) is 0 or > 4000) ModelState.AddModelError(nameof(model.Body), "Write a message of at most 4000 characters.");
+        }
+
         // ── Inbox ─────────────────────────────────────────────────
 
         public async Task<IActionResult> Index()
         {
             var uid = CurrentUserId;
-            var messages = await _context.InternalMessages
-                .Where(m => (m.RecipientId == uid || m.IsBroadcast) && !m.IsDeletedByRecipient)
+            var messages = await StaffMessages.Inbox(_context, uid).AsNoTracking()
                 .OrderByDescending(m => m.SentAt)
                 .ToListAsync();
+            // For an announcement the mark of this person counts, not the one of the message.
+            var unread = (await StaffMessages.Unread(_context, uid).Select(m => m.Id).ToListAsync()).ToHashSet();
+            foreach (var m in messages) m.IsRead = !unread.Contains(m.Id);
             ViewBag.UserNames = await UserNamesAsync(messages);
             return View(messages);
         }
@@ -65,48 +83,40 @@ namespace MedyxHMS.Controllers
 
         public async Task<IActionResult> Compose(int? replyToId = null)
         {
-            ViewBag.Staff = await _context.Users
-                .Where(u => u.Id != CurrentUserId)
-                .OrderBy(u => u.UserName)
-                .Select(u => new { u.Id, u.UserName, u.Email })
-                .ToListAsync();
-
-            InternalMessage model = new()
-            {
-                SentAt = DateTime.Now,
-                ParentMessageId = replyToId
-            };
+            await ShowColleaguesAsync();
+            InternalMessage model = new() { SentAt = DateTime.Now };
 
             if (replyToId.HasValue)
             {
-                var parent = await _context.InternalMessages.FindAsync(replyToId.Value);
-                if (parent != null)
-                    model.Subject = parent.Subject.StartsWith("Re: ", StringComparison.OrdinalIgnoreCase)
-                        ? parent.Subject
-                        : "Re: " + parent.Subject;
+                var uid = CurrentUserId;
+                var parent = await StaffMessages.For(_context, uid).AsNoTracking().FirstOrDefaultAsync(m => m.Id == replyToId);
+                if (parent == null) return NotFound();
+                model.ParentMessageId = parent.Id;
+                if (parent.SenderId != uid) model.RecipientId = parent.SenderId;
+                model.Subject = parent.Subject.StartsWith("Re: ", StringComparison.OrdinalIgnoreCase)
+                    ? parent.Subject
+                    : "Re: " + parent.Subject;
             }
 
             return View(model);
         }
 
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> Compose(InternalMessage model)
+        public async Task<IActionResult> Compose([Bind("RecipientId,Subject,Body,ParentMessageId")] InternalMessage model)
         {
+            var uid = CurrentUserId;
+            CheckText(model);
+            if (string.IsNullOrEmpty(model.RecipientId) || model.RecipientId == uid || !await StaffMessages.Colleagues(_context).AnyAsync(u => u.Id == model.RecipientId))
+                ModelState.AddModelError(nameof(model.RecipientId), "Choose a colleague.");
+            // The page of the message shows the one it answers, so it must be one this person may read.
+            if (model.ParentMessageId != null && !await StaffMessages.For(_context, uid).AnyAsync(m => m.Id == model.ParentMessageId)) return NotFound();
             if (!ModelState.IsValid)
             {
-                ViewBag.Staff = await _context.Users
-                    .Where(u => u.Id != CurrentUserId)
-                    .OrderBy(u => u.UserName)
-                    .Select(u => new { u.Id, u.UserName, u.Email })
-                    .ToListAsync();
+                await ShowColleaguesAsync();
                 return View(model);
             }
 
-            model.SenderId = CurrentUserId;
-            model.SentAt = DateTime.Now;
-            model.IsRead = false;
-
-            _context.InternalMessages.Add(model);
+            _context.InternalMessages.Add(new InternalMessage { SenderId = uid, RecipientId = model.RecipientId, Subject = model.Subject.Trim(), Body = model.Body.Trim(), ParentMessageId = model.ParentMessageId, SentAt = DateTime.Now });
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Message sent.";
             return RedirectToAction(nameof(Sent));
@@ -126,12 +136,9 @@ namespace MedyxHMS.Controllers
             if (msg.SenderId != uid && msg.RecipientId != uid && !msg.IsBroadcast)
                 return Forbid();
 
-            if (msg.RecipientId == uid && !msg.IsRead)
-            {
-                msg.IsRead = true;
-                msg.ReadAt = DateTime.Now;
-                await _context.SaveChangesAsync();
-            }
+            await StaffMessages.MarkReadAsync(_context, msg, uid);
+            // Replies saved before this rule may point to a message of other people.
+            if (msg.ParentMessage is { } parent && parent.SenderId != uid && parent.RecipientId != uid && !parent.IsBroadcast) ViewBag.HideParent = true;
 
             ViewBag.UserNames = await UserNamesAsync(new[] { msg });
             return View(msg);
@@ -144,11 +151,7 @@ namespace MedyxHMS.Controllers
         {
             var uid = CurrentUserId;
             var msg = await _context.InternalMessages.FindAsync(id);
-            if (msg == null) return NotFound();
-
-            if (msg.RecipientId == uid || msg.IsBroadcast) msg.IsDeletedByRecipient = true;
-            if (msg.SenderId == uid) msg.IsDeletedBySender = true;
-            await _context.SaveChangesAsync();
+            if (msg == null || !await StaffMessages.DeleteAsync(_context, msg, uid)) return NotFound();
 
             TempData["SuccessMessage"] = "Message deleted.";
             return RedirectToAction(folder == "sent" ? nameof(Sent) : nameof(Index));
@@ -163,16 +166,12 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin,SuperAdmin")]
-        public async Task<IActionResult> Broadcast(InternalMessage model)
+        public async Task<IActionResult> Broadcast([Bind("Subject,Body")] InternalMessage model)
         {
+            CheckText(model);
             if (!ModelState.IsValid) return View(model);
 
-            model.SenderId = CurrentUserId;
-            model.SentAt = DateTime.Now;
-            model.IsBroadcast = true;
-            model.RecipientId = string.Empty;
-
-            _context.InternalMessages.Add(model);
+            _context.InternalMessages.Add(new InternalMessage { SenderId = CurrentUserId, RecipientId = string.Empty, IsBroadcast = true, Subject = model.Subject.Trim(), Body = model.Body.Trim(), SentAt = DateTime.Now });
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Broadcast sent to all staff.";
             return RedirectToAction(nameof(Sent));
@@ -184,10 +183,7 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> UnreadCount()
         {
             var uid = CurrentUserId;
-            var count = await _context.InternalMessages
-                .CountAsync(m => (m.RecipientId == uid || m.IsBroadcast)
-                              && !m.IsRead
-                              && !m.IsDeletedByRecipient);
+            var count = await StaffMessages.Unread(_context, uid).CountAsync();
             return Json(new { count });
         }
     }

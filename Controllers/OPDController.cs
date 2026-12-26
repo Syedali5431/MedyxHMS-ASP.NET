@@ -575,10 +575,19 @@ namespace MedyxHMS.Controllers
         {
             try
             {
-                var visit = await _context.OPDVisits.AsNoTracking().FirstOrDefaultAsync(v => v.Id == id);
+                var visit = await _context.OPDVisits.AsNoTracking().Include(v => v.NoteHistory).FirstOrDefaultAsync(v => v.Id == id);
+                // What a doctor has written belongs to the medical record: only an administrator removes such a visit, and the audit log keeps the text.
+                var written = visit == null ? "" : string.Join("; ", new[] { ("symptoms", visit.Symptoms), ("diagnosis", visit.Diagnosis), ("treatment", visit.Treatment), ("prescription", visit.Prescription), ("notes", visit.Notes) }
+                    .Concat(visit.NoteHistory.OrderBy(n => n.UpdatedAtUtc).Select(n => ($"note of {n.UpdatedAtUtc:yyyy-MM-dd HH:mm} UTC by {n.UpdatedBy}", n.Notes))).Where(x => !string.IsNullOrWhiteSpace(x.Item2)).Select(x => $"{x.Item1}: {x.Item2}"));
+                var treated = visit != null && (visit.NoteHistory.Count > 0 || new[] { visit.Diagnosis, visit.Treatment, visit.Prescription }.Any(x => !string.IsNullOrWhiteSpace(x)));
+                if (treated && !User.IsInRole("Admin") && !User.IsInRole("SuperAdmin"))
+                {
+                    TempData["Error"] = "This visit already has a diagnosis, a treatment or notes. They belong to the medical record; only an administrator can delete the visit.";
+                    return RedirectToAction(nameof(Index));
+                }
                 var result = await _opdService.DeleteOPDVisitAsync(id);
                 if (result && visit != null)
-                    await HttpContext.RequestServices.GetRequiredService<IAuditService>().LogActivityAsync(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, "DELETE", "OPDVisit", id.ToString(), $"Patient {visit.PatientId}, doctor {visit.DoctorId}, visit of {visit.VisitDate:yyyy-MM-dd HH:mm}");
+                    await HttpContext.RequestServices.GetRequiredService<IAuditService>().LogActivityAsync(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, "DELETE", "OPDVisit", id.ToString(), $"Patient {visit.PatientId}, doctor {visit.DoctorId}, visit of {visit.VisitDate:yyyy-MM-dd HH:mm}{(written.Length > 0 ? "; " + written : "")}");
                 if (result)
                 {
                     TempData["Success"] = "OPD visit deleted successfully.";

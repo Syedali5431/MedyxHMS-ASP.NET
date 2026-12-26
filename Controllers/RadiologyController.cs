@@ -168,9 +168,11 @@ namespace MedyxHMS.Controllers
                 if (test == null)
                     return NotFound();
 
-                await _radiologyService.DeleteRadiologyTestAsync(id);
-                await _auditService.LogActivityAsync(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, "Delete", "RadiologyTest", id.ToString(), $"Test: {test.TestName}", null);
-                TempData["SuccessMessage"] = $"Radiology test '{test.TestName}' deleted successfully!";
+                var deleted = await _radiologyService.DeleteRadiologyTestAsync(id);
+                await _auditService.LogActivityAsync(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, deleted ? "Delete" : "Deactivate", "RadiologyTest", id.ToString(), $"Test: {test.TestName}", null);
+                TempData["SuccessMessage"] = deleted
+                    ? $"Radiology test '{test.TestName}' deleted successfully!"
+                    : $"'{test.TestName}' has been ordered for patients, so their results must stay. The test was switched off instead of deleted.";
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)

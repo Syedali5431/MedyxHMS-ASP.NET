@@ -16,7 +16,8 @@ namespace MedyxHMS.Services.Clinical
             if (sets.Count == 0) return findings;
             var setIds = sets.Select(s => s.Id).ToList();
             var medicineIds = active.Select(o => o.MedicineId).Append(medicineId).Where(id => id != null).Select(id => id!.Value).Distinct().ToList();
-            var links = await _db.MedicineLinks.AsNoTracking().Where(l => medicineIds.Contains(l.MedicineId)).ToListAsync();
+            // The patient may take a medicine that another hospital of the group has ordered: its link counts too.
+            var links = await _db.MedicineLinks.IgnoreQueryFilters().AsNoTracking().Where(l => medicineIds.Contains(l.MedicineId)).ToListAsync();
             var codes = links.Select(l => l.Code).Distinct().ToList();
             var items = await _db.MedicineReferenceItems.AsNoTracking().Where(i => setIds.Contains(i.MedicineReferenceSetId) && codes.Contains(i.Code)).ToListAsync();
             List<MedicineReferenceItem> ItemsOf(int? id) => links.Where(l => l.MedicineId == id)

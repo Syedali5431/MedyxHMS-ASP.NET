@@ -50,6 +50,7 @@ namespace MedyxHMS.Data
         public DbSet<FhirClient> FhirClients { get; set; }
         public DbSet<FhirApp> FhirApps { get; set; }
         public DbSet<FhirAppSession> FhirAppSessions { get; set; }
+        public DbSet<InternalMessageState> InternalMessageStates { get; set; }
         public DbSet<PatientNationalDetail> PatientNationalDetails { get; set; }
         public DbSet<DoctorNationalNumber> DoctorNationalNumbers { get; set; }
         public DbSet<HospitalNationalNumber> HospitalNationalNumbers { get; set; }
@@ -111,7 +112,7 @@ namespace MedyxHMS.Data
             typeof(LabDevice), typeof(LabDeviceTest), typeof(LabDeviceMessage), typeof(LabDeviceResult), typeof(VideoVisit), typeof(PaymentOrder),
             typeof(ClaimProfile), typeof(ClaimBatch), typeof(ClaimBatchLine), typeof(ClaimResponse),
             typeof(PatientNationalDetail), typeof(DoctorNationalNumber), typeof(HospitalNationalNumber),
-            typeof(FhirApp), typeof(FhirAppSession)
+            typeof(FhirApp), typeof(FhirAppSession), typeof(InternalMessageState)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -178,6 +179,7 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => r.PatientAllergyId).IsUnique();
             modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => new { r.PatientId, r.SubstanceKey }).IsUnique().HasFilter("[IsActive] = 1");
 
+            modelBuilder.Entity<InternalMessageState>().ToTable("InternalMessageStates").HasIndex(s => new { s.InternalMessageId, s.UserId }).IsUnique();
             modelBuilder.Entity<FhirClient>().HasIndex(c => c.ClientId).IsUnique();
             modelBuilder.Entity<FhirApp>().HasIndex(a => a.FhirClientId).IsUnique();
             modelBuilder.Entity<FhirAppSession>().HasIndex(s => s.CodeHash).IsUnique();
@@ -228,6 +230,7 @@ namespace MedyxHMS.Data
             ApplyHospitalFilter<PaymentOrder>(modelBuilder);
             ApplyHospitalFilter<ClaimBatch>(modelBuilder);
             ApplyHospitalFilter<ClaimResponse>(modelBuilder);
+            modelBuilder.Entity<MedicineLink>().HasQueryFilter(l => !HospitalFilterEnabled || l.Medicine.HospitalId == HospitalFilterId);
             modelBuilder.Entity<ClaimBatchLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.ClaimBatch.HospitalId == HospitalFilterId);
             modelBuilder.Entity<VideoVisit>().HasQueryFilter(v => !HospitalFilterEnabled || v.Session.HospitalId == HospitalFilterId);
             ApplyHospitalFilter<LabDeviceMessage>(modelBuilder);

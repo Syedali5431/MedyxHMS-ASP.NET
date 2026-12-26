@@ -70,6 +70,15 @@ namespace MedyxHMS.Services.Implementations
             if (labTest == null)
                 return false;
 
+            // The database deletes the results of a test together with it, those of every patient and hospital. A test that has been
+            // used is therefore only switched off: nobody can order it any more, and all results keep their name.
+            if (await _context.LabResults.IgnoreQueryFilters().AnyAsync(r => r.LabTestId == id) || await _context.ClinicalOrders.IgnoreQueryFilters().AnyAsync(o => o.LabTestId == id))
+            {
+                labTest.IsActive = false;
+                await _context.SaveChangesAsync();
+                return false;
+            }
+
             _context.LabTests.Remove(labTest);
             await _context.SaveChangesAsync();
             return true;

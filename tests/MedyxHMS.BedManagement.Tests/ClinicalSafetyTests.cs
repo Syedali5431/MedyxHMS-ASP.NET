@@ -51,9 +51,9 @@ public class ClinicalSafetyTests
         public OperationsService Operations { get; private set; } = null!;
         public TriageScaleService Triage { get; private set; } = null!;
 
-        public World(string role)
+        public World(string role, MedyxHMS.Services.Implementations.HospitalContext? hospital = null)
         {
-            Db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+            Db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options, hospital!);
             Db.Patients.Add(new Patient { Id = 1, PatientId = "P-TEST-1", FirstName = "Synthetic", LastName = "One", Email = "one@test.local", Phone = "0", Gender = "Other", IsActive = true });
             Db.Medicines.Add(new Medicine { Id = 1, Name = "Testamycin 250", GenericName = "testamycin", IsActive = true });
             Db.SaveChanges();

@@ -188,7 +188,7 @@ namespace MedyxHMS.Services.Integration
                 case "MedicationAdministration":
                     var orders = await _db.MedicationOrders.AsNoTracking().Include(o => o.Administrations).Where(o => o.PatientId == patientId).ToListAsync();
                     var ids = orders.Select(o => o.MedicineId).ToList();
-                    var links = await _db.MedicineLinks.AsNoTracking().Where(l => ids.Contains(l.MedicineId)).ToDictionaryAsync(l => l.MedicineId);
+                    var links = await _db.MedicineLinks.IgnoreQueryFilters().AsNoTracking().Where(l => ids.Contains(l.MedicineId)).ToDictionaryAsync(l => l.MedicineId);
                     MedicineLink? Link(MedicationOrder o) => o.MedicineId is { } m ? links.GetValueOrDefault(m) : null;
                     return type == "MedicationRequest" ? orders.Select(o => FhirMapper.MedicationRequest(o, Link(o))).ToList()
                         : orders.SelectMany(o => o.Administrations.Select(a => FhirMapper.Administration(a, o, Link(o)))).ToList();

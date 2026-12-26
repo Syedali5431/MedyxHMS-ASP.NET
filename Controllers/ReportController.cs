@@ -214,7 +214,8 @@ namespace MedyxHMS.Controllers
         {
             DateTime? monthValue = null;
             if (!string.IsNullOrWhiteSpace(month)
-                && DateTime.TryParseExact(month.Trim(), new[] { "yyyy-MM", "yyyy-MM-dd", "MM/yyyy" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+                && DateTime.TryParseExact(month.Trim(), new[] { "yyyy-MM", "yyyy-MM-dd", "MM/yyyy" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)
+                && MedyxHMS.Extensions.PlainInputBinderProvider.IsPlausible(parsed, ofRecord: false))
             {
                 monthValue = parsed;
             }
@@ -321,6 +322,7 @@ namespace MedyxHMS.Controllers
                 return RedirectToAction(nameof(Builder));
             }
 
+            if (await _reportTemplateService.GetTemplateByIdAsync(templateId) == null) return NotFound();
             await _reportTemplateService.CloneTemplateAsync(templateId, newName.Trim());
             TempData["SuccessMessage"] = "Template cloned successfully.";
             return RedirectToAction(nameof(Builder));
@@ -374,6 +376,8 @@ namespace MedyxHMS.Controllers
         [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> AddField(int templateId, ReportField field)
         {
+            if (await _reportTemplateService.GetTemplateByIdAsync(templateId) == null) return NotFound();
+            field.Id = 0;
             field.TemplateId = templateId;
             if (string.IsNullOrWhiteSpace(field.FieldName))
             {

@@ -79,6 +79,15 @@ namespace MedyxHMS.Services.Implementations
             if (radiologyTest == null)
                 return false;
 
+            // The database deletes the results of a test together with it, those of every patient and hospital. A test that has been
+            // used is therefore only switched off: nobody can order it any more, and all results keep their name.
+            if (await _context.RadiologyResults.IgnoreQueryFilters().AnyAsync(r => r.RadiologyTestId == id) || await _context.ClinicalOrders.IgnoreQueryFilters().AnyAsync(o => o.RadiologyTestId == id))
+            {
+                radiologyTest.IsActive = false;
+                await _context.SaveChangesAsync();
+                return false;
+            }
+
             _context.RadiologyTests.Remove(radiologyTest);
             await _context.SaveChangesAsync();
             return true;

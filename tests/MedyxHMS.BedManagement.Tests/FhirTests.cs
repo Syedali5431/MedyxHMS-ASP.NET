@@ -55,7 +55,7 @@ namespace MedyxHMS.BedManagement.Tests
             _db.PatientProblems.Add(new PatientProblem { Id = 1, PatientId = 1, Description = "Synthetic problem", Code = "X1", CodeSystem = "ICD-10", OnsetDate = When, Notes = "Test" });
             _db.PatientProblems.Add(new PatientProblem { Id = 2, PatientId = 1, Description = "Wrong", Status = "Entered in error" });
             _db.PatientAllergies.Add(new PatientAllergy { Id = 1, PatientId = 1, Substance = "Synthetol", Reaction = "Rash", Severity = "Severe" });
-            _db.Medicines.Add(new Medicine { Id = 1, Name = "Testamycin 250", GenericName = "testamycin", IsActive = true });
+            _db.Medicines.Add(new Medicine { Id = 1, Name = "Testamycin 250", GenericName = "testamycin", HospitalId = 1, IsActive = true });
             _db.MedicineLinks.Add(new MedicineLink { MedicineId = 1, CodeSystem = "SNOMED CT-AU", Code = "123" });
             _db.MedicationOrders.Add(new MedicationOrder { Id = 1, HospitalId = 1, PatientId = 1, MedicineId = 1, MedicineName = "Testamycin 250", Dose = "1 tablet", Route = "Oral", Frequency = "Twice daily", ScheduleTimes = "08:00,20:00", StartAt = When, OrderedAt = When, PrescriberName = "Test doctor", Status = MedicationOrder.Active });
             _db.MedicationAdministrations.Add(new MedicationAdministration { Id = 1, MedicationOrderId = 1, AdministeredAt = When, Outcome = "Given", DoseGiven = "1 tablet", NurseName = "Test nurse" });

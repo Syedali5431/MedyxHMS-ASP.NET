@@ -148,6 +148,18 @@ namespace MedyxHMS.Models
         public InternalMessage? ParentMessage { get; set; }
     }
 
+    /// <summary>What one person did with an announcement to all staff.</summary>
+    public class InternalMessageState
+    {
+        public int Id { get; set; }
+        public int InternalMessageId { get; set; }
+        public InternalMessage InternalMessage { get; set; } = null!;
+        [System.ComponentModel.DataAnnotations.StringLength(450)]
+        public string UserId { get; set; } = string.Empty;
+        public DateTime? ReadAt { get; set; }
+        public bool IsDeleted { get; set; }
+    }
+
     // ── M18 · Inventory ──────────────────────────────────────────
     public class InventoryItem : IHospitalScoped
     {

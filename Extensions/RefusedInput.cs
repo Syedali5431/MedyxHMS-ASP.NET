@@ -52,6 +52,7 @@ namespace MedyxHMS.Extensions
             547 => message.Contains("DELETE") ? "This entry is used by other records, so it cannot be deleted. Make it inactive instead." : "Something this entry refers to does not exist. Choose the values from the lists.",
             2628 or 8152 => "One of the texts is too long.",
             8115 or 220 => "One of the numbers is too large.",
+            544 => "A new entry gets its number from the program. Open the page again and repeat the entry.",
             241 or 242 => "One of the dates is not possible.",
             _ => null
         };
