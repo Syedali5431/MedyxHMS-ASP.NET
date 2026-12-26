@@ -1,6 +1,7 @@
 | Interface | How it was tested | What only the partner can confirm |
 |---|---|---|
-| FHIR R4 | Over HTTP: access keys, rights, hospitals, search, wrong requests | An exchange with a real system; conformance to AU Core was not validated |
+| FHIR R4 | Over HTTP: access keys, rights, hospitals, search, wrong requests | An exchange with a real system; a sample was checked against AU Core with the HL7 validator (`docs/testing/FIREFOX_AU_CORE_REPORT.md`), conformance as a whole is not claimed |
+| Apps with SMART App Launch | `smart-app.js`: approval, codes, wrong secrets and addresses, one patient for one hour | The app itself, the official Inferno tests |
 | Mobile app | Over HTTP as patient, nurse and doctor; tokens, devices, slow-down of many sign-ins | Real telephones, push messages of Apple and Google |
 | HL7, ASTM | A simulated analyser over the network | The analyser of the hospital |
 | DICOMweb | A simulated image archive with invented pictures | The archive of the hospital |

@@ -79,6 +79,8 @@ A pathologist opens the result under **Pathology > Results**, ticks the confirma
 
 Open **Pathology > Lab Tests** and click **New Test**. Enter name, code, category, price and preparation time, and the unit and normal range. Click **Create Test**.
 
+A test that has been ordered for a patient is never deleted, because all its results would go with it. **Delete** then switches it off: nobody can order it any more, and the results stay. The same applies to imaging tests.
+
 ### How do I record laboratory quality control?
 
 1. Open **Laboratory Quality > Quality Control and Import**.

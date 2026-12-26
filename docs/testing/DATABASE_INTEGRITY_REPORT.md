@@ -1,11 +1,11 @@
 # Database integrity report
 
-> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-25. Only test copies with invented patients were used.
+> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-27. Only test copies with invented patients were used.
 
 - **`integrity.js`** only reads: relations between tables, double numbers, beds and patients, sums of bills and payments, stock, dates, hospitals.
 - **`concurrency.js`** lets several people save at the same moment. On the program before this check 8 of 9 cases failed: one bed held four patients (V42 to V47).
 - **`reliability.js`** takes the database away and gives it back, and ends the program while payments are being saved. Afterwards every bill still equals its payments.
-- **Structure:** a new database has 186 tables. The upgrade of a database of the version before was tested for release 2.2.
+- **Structure:** a new database has 189 tables. The upgrade of a database of the version before was tested for release 2.2.
 
 Existing databases are not corrected. Demo data made before this check can still contain the small mistakes of V53.
 
@@ -13,7 +13,7 @@ Existing databases are not corrected. Demo data made before this check can still
 
 | Test case (expected result) | Actual result |
 |---|---|
-| 160 of 186 tables hold records | PASSED |
+| 168 of 189 tables hold records | PASSED |
 | the database file is sound (DBCC CHECKDB) | PASSED |
 | every relation is checked by the database and holds (DBCC CHECKCONSTRAINTS) | PASSED |
 | Bills.AppointmentId always names an existing record | PASSED |
@@ -67,7 +67,7 @@ Existing databases are not corrected. Demo data made before this check can still
 | claim: not more settled than approved, not more approved than claimed | PASSED |
 | salary adds up | PASSED |
 | no stock below zero | PASSED |
-| 274 payments to compare | PASSED |
+| 281 payments to compare | PASSED |
 | an admission and its ward are in the same hospital | PASSED |
 | a medicine comes from the pharmacy of the bill | PASSED |
 | Appointments: every record names its hospital | PASSED |
@@ -103,6 +103,24 @@ Existing databases are not corrected. Demo data made before this check can still
 | one theatre and time: four bookings at the same moment, one is kept | PASSED |
 | two people open the same patient: the second one cannot wipe out what the first one saved | PASSED |
 | one patient is registered once when the button is pressed four times | PASSED |
+
+## deletions.js: 6 passed, 0 failed
+
+| Test case (expected result) | Actual result |
+|---|---|
+| Lab: a test with a result in another hospital is switched off, the result stays | PASSED |
+| Lab: a test nobody has used is deleted | PASSED |
+| Radiology: a test with a result in another hospital is switched off, the result stays | PASSED |
+| Radiology: a test nobody has used is deleted | PASSED |
+| a visit with a diagnosis and notes is not deleted by a doctor | PASSED |
+| a visit nobody has written in is deleted by a doctor | PASSED |
+
+## empty.js: 2 passed, 0 failed
+
+| Test case (expected result) | Actual result |
+|---|---|
+| the copy holds no records of patients | PASSED |
+| every page, file and list without any data (2311 requests, 1690 opened): no server error | PASSED |
 
 ## reliability.js: 9 passed, 0 failed
 

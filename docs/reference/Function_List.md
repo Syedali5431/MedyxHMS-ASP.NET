@@ -1796,6 +1796,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `Paging` | – | `Extensions/Paging.cs` | Long lists are cut into pages by the database, and forms offer the newest patients plus a search, so that a page stays as fast with 40,000 patients as with 40. |
 | `PatientChoices` | – | `Extensions/Paging.cs` | Long lists are cut into pages by the database, and forms offer the newest patients plus a search, so that a page stays as fast with 40,000 patients as with 40. |
 | `PlainErrorPage` | – | `Extensions/PlainErrorPage.cs` | The last answer when even the error page cannot be shown, for example because the database is away: the error page needs it for the menu, the licence and the hospital. |
+| `PlainInputBinderProvider` | IModelBinderProvider | `Extensions/PlainInputBinders.cs` | Two kinds of input the framework lets through to a server error: a word for a tick box (the page cannot be drawn again with it) and dates at the edge of the calendar (the day before or after them does not exist). |
 | `PostedRecordRules` | IBindingMetadataProvider | `Extensions/PostedRecordRules.cs` | What a form can never fill in when an action takes a whole database record: linked records, the hospital, and everything the program itself writes down (who signed, when a sample was received). |
 | `ProtectedFilesMiddleware` | – | `Extensions/ProtectedFilesMiddleware.cs` | Radiology images and download files lie in the web folder, where every file is public. |
 | `RecordViewAudit` | IAsyncResultFilter | `Extensions/RecordViewAudit.cs` | Notes in the audit log who opened which patient record, so the hospital can find out about curious looks and can tell after an incident whose information was seen. |
@@ -1811,6 +1812,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `ApiSecurityMiddleware` | – | `Extensions/SecurityHeadersMiddleware.cs` | Middleware for validating and enforcing API security policies. |
 | `SecurityMiddlewareExtensions` | – | `Extensions/SecurityHeadersMiddleware.cs` | Extension methods to register security middleware. |
 | `ScriptNonceExtensions` | – | `Extensions/SecurityHeadersMiddleware.cs` | script nonce extensions |
+| `StaffMessages` | – | `Extensions/StaffMessages.cs` | Who sees which message between staff: the website and the phone app ask here. |
 | `StaffRights` | – | `Extensions/StaffRights.cs` | Who looks after the records of other staff (leave, attendance, salary). |
 
 ## Summary
@@ -1819,4 +1821,4 @@ Vendors / suppliers master shared by all hospitals of the group.
 |---|---|
 | Controllers | 94 |
 | Actions | 878 |
-| Service classes | 204 |
+| Service classes | 206 |

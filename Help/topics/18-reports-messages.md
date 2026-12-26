@@ -18,7 +18,7 @@ Many lists have **Export CSV** and **Export PDF** buttons above the table. The f
 
 ## How do I send a message to a colleague?
 > url: /Messaging/Compose | keywords: message, internal mail, send message, contact colleague, inbox, broadcast
-Open **Messaging > Compose**, choose the person, enter subject and message and click **Send**. **Broadcast** sends a message to everyone. Replies arrive in the **Inbox**.
+Open **Messaging > Compose**, choose the person, enter subject and message and click **Send**. **Broadcast** sends a message to everyone; only administrators have it. Replies arrive in the **Inbox**. Deleting a message removes it from your own list only.
 
 ## Where can I download forms and files?
 > url: /DownloadCenter | keywords: download center, forms, documents, files, templates

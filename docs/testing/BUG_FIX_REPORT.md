@@ -68,5 +68,18 @@ Numbers as in the [defect register](DEFECT_REGISTER.md). Each was first reproduc
 | V64 | No limit for names; the heading of a table cannot run on to the next page of a PDF file | `ReportTemplate.LongestTitle`, `ExportService.Short` | `PdfFileTests`, `records.js` |
 | V65 | The message of the sign-in library was shown as it is | `PatientPortal/AccountController.ResetPassword` | `remaining.js` |
 | V66 | The chart was cut exactly at midnight, the ward list looks at the last 24 hours | `MedicationAdministrationService.DaySlots` | No test had run around midnight |
+| V67 | The page made its key anew at every request | The key stays until the set-up is finished or the person signs in again (`MFAService.BeginSetupAsync`) | Tests opened the page once |
+| V68 | A missing text was used without a check | Checked; spaces are left out | Nobody sent it empty |
+| V69 | The link has no hospital of its own, so the general filter did not know it | A filter for the link; a rule test looks for every record below a record of a hospital | Foreign numbers were tried with records of patients, not with reference data |
+| V70 | A missing e-mail address was used without a check | Checked | The form was sent empty in the browser only, which stops it |
+| V71 | The answer stored the number without asking whether the person may read that message, and the page showed the message it answers | `StaffMessages.For` decides at every place: list, reading, answering, deleting, mobile interface | Only the direct address of a message was tried |
+| V72 | One mark for the whole announcement | New table `InternalMessageStates`: one line for each person | One person tested alone |
+| V73 | The list took all accounts | `StaffMessages.Colleagues`; subject and text are checked with a message | Nobody looked at the names in the list |
+| V74 | The framework took any date and any word; the calculation or the database failed later | `Extensions/PlainInputBinders.cs`: years 1800 to 2199, and only yes or no for tick boxes | The test with wrong values knew the forms, not the addresses |
+| V75 | The number of a new record was taken from the form | Number set to zero; other cases are refused with a message (`RefusedInput`) | The browser never sends this number |
+| V76 | Multiplied without a limit | Limits | Only values a person would type |
+| V77 | The database is set to delete results together with their test, and the program did not ask | `LabService` and `RadiologyService` ask whether the test has a result or an order in any hospital; then it is only switched off | The test deleted a test it had just made, which had no results |
+| V78 | No rule existed | Rule in `OPDController.Delete` | Only the entry in the audit log was checked, not what was lost |
+| V79 | The next number was the highest one plus one, and there was none | Starts with version 1 (`QualityDocumentsController.UploadVersion`) | A document made on the page always has a first version |
 
 No test was removed or made weaker. One test of the page list was extended by 11 addresses that are open on purpose (sign-on, language, app sign-in).

@@ -1,6 +1,6 @@
 # Role and permission test report
 
-> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-25. Only test copies with invented patients were used.
+> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-27. Only test copies with invented patients were used.
 
 `roles.js` asks for every address of the program as eleven roles and as a visitor and compares the answer with the roles written in the code. Staff has no test account of its own among these; `trial.js` creates a person with that role and works as them.
 
@@ -13,13 +13,13 @@
 | Account switched off, rejected, switched on again | `actions.js` |
 | Change of role while the person is signed in | `sessions.js` |
 | Second step, recovery codes, switching it off | `security.js`, `sessions.js`, `actions.js` |
-| Records of another hospital | `security.js`, `fhir.js`, `mobile-api.js` |
+| Records of another hospital | `foreign-records.js`, `security.js`, `fhir.js`, `mobile-api.js` |
 
 ## roles.js: 2 passed, 0 failed
 
 | Test case (expected result) | Actual result |
 |---|---|
-| 381 pages and 395 saving actions with 12 roles: nobody opens a page that is closed to them | PASSED |
+| 384 pages and 397 saving actions with 12 roles: nobody opens a page that is closed to them | PASSED |
 | no server error | PASSED |
 
 ## permissions.js: 4 passed, 0 failed
@@ -30,6 +30,12 @@
 | an account that is switched off loses its open session within the minute | PASSED |
 | the account works again afterwards | PASSED |
 | no button leads to a closed page: confidential chart, booking for nurses, deleted appointment | PASSED |
+
+## foreign-records.js: 1 passed, 0 failed
+
+| Test case (expected result) | Actual result |
+|---|---|
+| 341 saving actions with numbers of other hospitals (24156 requests): no record of another hospital is changed | PASSED |
 
 ## sessions.js: 10 passed, 0 failed
 
@@ -43,8 +49,8 @@
 | the page notices typing and clicking | PASSED |
 | a changed role works in the open session within a minute | PASSED |
 | a changed password ends the open session and the old one no longer works | PASSED |
+| setting up two-step sign-in: a second look at the page, an empty and a wrong code do not make the scanned key worthless | PASSED |
 | a recovery code replaces the telephone once, a second time it is refused; new codes make the old ones worthless | PASSED |
-| after ten minutes without activity the page leaves for the sign-in | PASSED |
 
 ## sso.js: 40 passed, 0 failed
 

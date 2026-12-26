@@ -80,7 +80,7 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 
 ## 6. Database architecture
 
-- 188 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
+- 189 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
 - There are no EF Core migrations; version 1.0 said so wrongly.
 - Records that belong to a hospital carry its number. A filter in `ApplicationDbContext` limits every query to the hospital of the person. Patients are shared by the group.
 - Signed notes and clinical forms are not overwritten; a change makes a new version. Order, claim, bed and sample histories are separate tables.
@@ -302,7 +302,7 @@ Remaining points: section 30.
 
 ## 23. Testing
 
-xUnit tests for the rules, and browser tests that work as each role against a copy of the database. The list of all 871 addresses is read from the program: every page and saving action is asked for by eleven roles and a visitor, and a crawler opens every page a role can reach, presses its buttons and sends its forms. Numbers and gaps: [REGRESSION_TEST_REPORT.md](../testing/REGRESSION_TEST_REPORT.md), [PAGE_TEST_MATRIX.md](../testing/PAGE_TEST_MATRIX.md), [MODULE_TEST_MATRIX.md](../testing/MODULE_TEST_MATRIX.md), [ROLE_PERMISSION_TESTS.md](../testing/ROLE_PERMISSION_TESTS.md), [COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md). The complete quality check of 25 December 2026 with its open points: [FINAL_QA_CERTIFICATION_REPORT.md](../FINAL_QA_CERTIFICATION_REPORT.md).
+xUnit tests for the rules, and browser tests that work as each role against a copy of the database. The list of all 877 addresses is read from the program: every page and saving action is asked for by eleven roles and a visitor, and a crawler opens every page a role can reach, presses its buttons and sends its forms. Numbers and gaps: [REGRESSION_TEST_REPORT.md](../testing/REGRESSION_TEST_REPORT.md), [PAGE_TEST_MATRIX.md](../testing/PAGE_TEST_MATRIX.md), [MODULE_TEST_MATRIX.md](../testing/MODULE_TEST_MATRIX.md), [ROLE_PERMISSION_TESTS.md](../testing/ROLE_PERMISSION_TESTS.md), [COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md). Further suites send wrong values to every address, use records of other hospitals and check what a deletion removes. The complete quality check of 27 December 2026 with its open points: [FINAL_QA_CERTIFICATION_REPORT.md](../FINAL_QA_CERTIFICATION_REPORT.md).
 
 ## 24. Deployment
 

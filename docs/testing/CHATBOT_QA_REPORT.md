@@ -1,6 +1,6 @@
 # Help assistant: quality report
 
-> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-25. Only test copies with invented patients were used.
+> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-27. Only test copies with invented patients were used.
 
 The assistant explains how to use the program. It does not know patients and gives no medical advice. Three layers were tested:
 

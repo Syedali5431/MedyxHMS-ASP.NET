@@ -1,6 +1,6 @@
 # Screens, browsers and accessibility
 
-> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-25. Only test copies with invented patients were used.
+> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-27. Only test copies with invented patients were used.
 
 | What | How | State |
 |---|---|---|
@@ -8,98 +8,27 @@
 | WCAG 2.0, 2.1 and 2.2 A and AA rules of axe-core | `accessibility.js`: every page the eleven roles can open, also at a width of 320 points for sideways scrolling; pages of single records; the main pages in every colour theme | tested |
 | Keyboard only, focus, dialogs | `keyboard.js`, `menu.js` | tested |
 | Languages, right-to-left writing | `languages.js` | tested; the translations need a person who speaks the language |
-| Firefox 162 | the suites of [FIREFOX_AU_CORE_REPORT.md](FIREFOX_AU_CORE_REPORT.md) | tested on 26 December 2026 |
+| Firefox 162 | workflows, clinical work, portal, messages, deletions, keyboard, menu, sessions; more suites in `docs/testing/FIREFOX_AU_CORE_REPORT.md` | tested on 27 December 2026 |
+| Edge | screens, menu, workflows, portal | tested on 27 December 2026 |
 | Safari | no Apple device | BLOCKED |
 | Real telephones, a screen reader used by a person | no device, no person | BLOCKED |
 
 Automatic rules find only a part of all barriers. A person who depends on assistive technology should try the program.
 
-## accessibility-accountant1.js: 2 passed, 0 failed
-
-| Test case (expected result) | Actual result |
-|---|---|
-| no WCAG A/AA violation on 66 pages | PASSED |
-| no page scrolls sideways at 320 px | PASSED |
-
-## accessibility-admin1.js: 2 passed, 0 failed
-
-| Test case (expected result) | Actual result |
-|---|---|
-| no WCAG A/AA violation on 231 pages | PASSED |
-| no page scrolls sideways at 320 px | PASSED |
-
-## accessibility-doctor1.js: 2 passed, 0 failed
-
-| Test case (expected result) | Actual result |
-|---|---|
-| no WCAG A/AA violation on 137 pages | PASSED |
-| no page scrolls sideways at 320 px | PASSED |
-
-## accessibility-lab1.js: 3 passed, 0 failed
+## accessibility-admin1.js: 3 passed, 0 failed
 
 | Test case (expected result) | Actual result |
 |---|---|
 | there were pages to look at | PASSED |
-| no WCAG A/AA violation on 61 pages | PASSED |
+| no WCAG A/AA violation on 395 pages | PASSED |
 | no page scrolls sideways at 320 px | PASSED |
 
-## accessibility-nurse1.js: 2 passed, 0 failed
-
-| Test case (expected result) | Actual result |
-|---|---|
-| no WCAG A/AA violation on 104 pages | PASSED |
-| no page scrolls sideways at 320 px | PASSED |
-
-## accessibility-pathologist1.js: 3 passed, 0 failed
+## accessibility-records1.js: 3 passed, 0 failed
 
 | Test case (expected result) | Actual result |
 |---|---|
 | there were pages to look at | PASSED |
-| no WCAG A/AA violation on 57 pages | PASSED |
-| no page scrolls sideways at 320 px | PASSED |
-
-## accessibility-patient1.js: 3 passed, 0 failed
-
-| Test case (expected result) | Actual result |
-|---|---|
-| there were pages to look at | PASSED |
-| no WCAG A/AA violation on 22 pages | PASSED |
-| no page scrolls sideways at 320 px | PASSED |
-
-## accessibility-pharmacist1.js: 2 passed, 0 failed
-
-| Test case (expected result) | Actual result |
-|---|---|
-| no WCAG A/AA violation on 64 pages | PASSED |
-| no page scrolls sideways at 320 px | PASSED |
-
-## accessibility-radiologist1.js: 3 passed, 0 failed
-
-| Test case (expected result) | Actual result |
-|---|---|
-| there were pages to look at | PASSED |
-| no WCAG A/AA violation on 57 pages | PASSED |
-| no page scrolls sideways at 320 px | PASSED |
-
-## accessibility-receptionist1.js: 2 passed, 0 failed
-
-| Test case (expected result) | Actual result |
-|---|---|
-| no WCAG A/AA violation on 73 pages | PASSED |
-| no page scrolls sideways at 320 px | PASSED |
-
-## accessibility-records1.js: 2 passed, 0 failed
-
-| Test case (expected result) | Actual result |
-|---|---|
-| no WCAG A/AA violation on 38 pages | PASSED |
-| no page scrolls sideways at 320 px | PASSED |
-
-## accessibility-superadmin1.js: 2 passed, 0 failed
-
-| Test case (expected result) | Actual result |
-|---|---|
-| no WCAG A/AA violation on 237 pages | PASSED |
+| no WCAG A/AA violation on 39 pages | PASSED |
 | no page scrolls sideways at 320 px | PASSED |
 
 ## accessibility-themes11.js: 3 passed, 0 failed
@@ -107,18 +36,10 @@ Automatic rules find only a part of all barriers. A person who depends on assist
 | Test case (expected result) | Actual result |
 |---|---|
 | there were pages to look at | PASSED |
-| no WCAG A/AA violation on 144 pages | PASSED |
+| no WCAG A/AA violation on 276 pages | PASSED |
 | no page scrolls sideways at 320 px | PASSED |
 
-## accessibility-themes21.js: 3 passed, 0 failed
-
-| Test case (expected result) | Actual result |
-|---|---|
-| there were pages to look at | PASSED |
-| no WCAG A/AA violation on 88 pages | PASSED |
-| no page scrolls sideways at 320 px | PASSED |
-
-## screens-admin.js: 9 passed, 0 failed
+## screens.js: 18 passed, 0 failed
 
 | Test case (expected result) | Actual result |
 |---|---|
@@ -131,11 +52,6 @@ Automatic rules find only a part of all barriers. A person who depends on assist
 | admin: 1536 x 864, 20 pages | PASSED |
 | admin: 1920 x 1080, 20 pages | PASSED |
 | admin: 2560 x 1440, 20 pages | PASSED |
-
-## screens-patient.js: 9 passed, 0 failed
-
-| Test case (expected result) | Actual result |
-|---|---|
 | patient: 360 x 800, 14 pages | PASSED |
 | patient: 390 x 844, 14 pages | PASSED |
 | patient: 768 x 1024, 14 pages | PASSED |
@@ -146,14 +62,28 @@ Automatic rules find only a part of all barriers. A person who depends on assist
 | patient: 1920 x 1080, 14 pages | PASSED |
 | patient: 2560 x 1440, 14 pages | PASSED |
 
-## screens-patient-msedge.js: 4 passed, 0 failed
+## screens (edge).js: 18 passed, 0 failed
 
 | Test case (expected result) | Actual result |
 |---|---|
+| admin: 360 x 800, 20 pages | PASSED |
+| admin: 390 x 844, 20 pages | PASSED |
+| admin: 768 x 1024, 20 pages | PASSED |
+| admin: 1024 x 768, 20 pages | PASSED |
+| admin: 1280 x 720, 20 pages | PASSED |
+| admin: 1366 x 768, 20 pages | PASSED |
+| admin: 1536 x 864, 20 pages | PASSED |
+| admin: 1920 x 1080, 20 pages | PASSED |
+| admin: 2560 x 1440, 20 pages | PASSED |
 | patient: 360 x 800, 14 pages | PASSED |
+| patient: 390 x 844, 14 pages | PASSED |
 | patient: 768 x 1024, 14 pages | PASSED |
+| patient: 1024 x 768, 14 pages | PASSED |
+| patient: 1280 x 720, 14 pages | PASSED |
 | patient: 1366 x 768, 14 pages | PASSED |
+| patient: 1536 x 864, 14 pages | PASSED |
 | patient: 1920 x 1080, 14 pages | PASSED |
+| patient: 2560 x 1440, 14 pages | PASSED |
 
 ## keyboard.js: 6 passed, 0 failed
 

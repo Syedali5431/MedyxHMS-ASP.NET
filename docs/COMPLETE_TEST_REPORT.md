@@ -1,6 +1,14 @@
 # MedyxHMS test report
 
-# Complete quality check, 25 December 2026
+# Second complete quality check, 27 December 2026
+
+Branch `qa/second-complete-check`. New databases made from the scripts, with invented patients; no test ran on the live system.
+
+**676 rule tests, 1,799 browser checks and 23 checks on the emulated phone passed, 0 failed at the end.** 13 defects were found and repaired, V67 to V79. The two most serious: deleting a laboratory or imaging test deleted all its results, and private messages of staff could be read with a forged number.
+
+New suites: `foreign-records.js`, `deletions.js`, `messages.js`, `odd-values.js`, `empty.js`. Summary, limits and readiness: [Final report](FINAL_QA_CERTIFICATION_REPORT.md). The reports in the table below now show this check.
+
+# First complete quality check, 25 December 2026
 
 Branch `qa/complete-check`. New databases made from the scripts, with invented patients; the live system was not tested.
 

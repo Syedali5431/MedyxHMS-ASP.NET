@@ -1,5 +1,7 @@
 # Mobile interface and app: test report
 
+> **Repeated on 27 December 2026** with the server of the second quality check: app 23 of 23, interface 35 of 35 (one new check: the search for a colleague never shows a patient), rule tests 21 of 21.
+
 24 December 2026, test copy with invented people.
 
 | Test | What | Result |

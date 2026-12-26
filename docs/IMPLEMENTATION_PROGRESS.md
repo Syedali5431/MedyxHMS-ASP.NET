@@ -1,3 +1,11 @@
+# Second complete quality check
+
+Branch `qa/second-complete-check`, 27 December 2026. Done.
+
+- **Work:** 13 defects repaired (V67 to V79), five new browser suites, three new groups of rule tests, one new table (`InternalMessageStates`, made by the program itself when it starts).
+- **Tests:** 676 rule tests, 1,822 browser and phone checks: [report](FINAL_QA_CERTIFICATION_REPORT.md).
+- **Open:** clinical approval, independent security test, real partners and devices, acceptance by the users.
+
 # Progress of version 2.2
 
 Branch `feature/v2.2-completion`, 24 December 2026. Merged into `main` on the same day.
