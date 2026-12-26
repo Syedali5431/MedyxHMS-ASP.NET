@@ -116,7 +116,7 @@ All pictures come from the running application with invented patients.
 
 ![A video consultation with consent and history](../screenshots/telemedicine-session.png)
 
-*A video consultation with consent and history. Page `/LiveConsultation/Details/{id}`, signed in as Doctor.*
+*A video consultation with consent and history. Page `/LiveConsultation/Details/{id}`, signed in as Admin.*
 
 ![Video visits in the patient portal](../screenshots/patient-portal-video-visits.png)
 

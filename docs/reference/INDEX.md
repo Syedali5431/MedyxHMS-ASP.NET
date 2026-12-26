@@ -1,6 +1,6 @@
 # MedyxHMS documents
 
-> Last updated: 2026-12-24
+> Last updated: 2026-12-26
 
 **Start here:** using the program → [user guides](../user-guides/INDEX.md) · requirements → [PRD](PRD.md) · installing → [DEPLOYMENT-RUNBOOK](DEPLOYMENT-RUNBOOK.md) · programming → [ProgrammerTrainingGuide](../training/ProgrammerTrainingGuide.md)
 
@@ -22,8 +22,9 @@
 
 | Document | Purpose |
 |---|---|
+| [MedyxHMS-Complete-Manual.docx](../MedyxHMS-Complete-Manual.docx) | One Word document with all modules, functions, steps and pictures |
 | [user-guides](../user-guides/INDEX.md) | 11 guides by role, 27 by module, with pictures |
-| [screenshots](../screenshots) | 159 pictures of the running program (invented records) |
+| [screenshots](../screenshots) | 164 pictures of the running program (invented records) |
 | [MOBILE_USER_GUIDE.md](../mobile/MOBILE_USER_GUIDE.md) | The app for patients and staff |
 | [ADMIN-GUIDE.md](ADMIN-GUIDE.md) | Checklist for administrators |
 | [LICENCE-TOOL.md](LICENCE-TOOL.md), [LICENCE-GUIDE.md](../design/LICENCE-GUIDE.md) | Making and loading a licence |

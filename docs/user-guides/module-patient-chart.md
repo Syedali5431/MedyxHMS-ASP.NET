@@ -140,7 +140,7 @@ All pictures come from the running application with invented patients.
 
 ![A nurse decides whether an app may read a record](../screenshots/connected-app-permission.png)
 
-*A nurse decides whether an app may read a record. Page `/ConnectedApps/Authorize?response_type=code&client_id=medyx-picture&redirect_uri=https%3A%2F%2Fapp.example%2Fcallback&scope=launch%2Fpatient+patient%2F*.rs&state=picture&aud=http%3A%2F%2Flocalhost%3A5614%2Ffhir&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&patientId={id}`, signed in as Nurse.*
+*A nurse decides whether an app may read a record. Page `/ConnectedApps/Authorize`, signed in as Nurse.*
 
 ![Patient chart: the banner always shows the allergies](../screenshots/patient-chart.png)
 

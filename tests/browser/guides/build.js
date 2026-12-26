@@ -37,7 +37,7 @@ const names = list => list.length === Object.keys(roleNames).length ? 'All staff
 const cell = t => String(t).replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
 const table = (head, rows) => ['| ' + head.join(' | ') + ' |', '|' + head.map(() => '---').join('|') + '|', ...rows.map(r => '| ' + r.map(cell).join(' | ') + ' |')].join('\n');
 const list = (items, numbered) => items.map((x, i) => (numbered ? `${i + 1}. ` : '- ') + x).join('\n');
-const picture = name => { if (!shots[name] || !fs.existsSync(path.join(shotsDir, name + '.png'))) { problem('no picture ' + name); return ''; } return `![${shots[name].caption}](../screenshots/${name}.png)\n\n*${shots[name].caption}. Page \`${shots[name].page}\`, signed in as ${roleNames[shots[name].role] || shots[name].role}.*`; };
+const picture = name => { if (!shots[name] || !fs.existsSync(path.join(shotsDir, name + '.png'))) { problem('no picture ' + name); return ''; } return `![${shots[name].caption}](../screenshots/${name}.png)\n\n*${shots[name].caption}. Page \`${shots[name].page.split('?response_type')[0]}\`, signed in as ${roleNames[shots[name].role] || shots[name].role}.*`; };
 const fileOf = id => { if (!modules.some(m => m.id === id)) problem('no guide ' + id); return `module-${id}.md`; };
 const link = id => `[${modules.find(m => m.id === id)?.title}](${fileOf(id)})`;
 
