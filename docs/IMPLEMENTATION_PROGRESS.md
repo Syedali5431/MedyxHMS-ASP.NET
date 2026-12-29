@@ -184,3 +184,14 @@ Clinical approval, real partners, outside security test, acceptance by users. Th
 - **Checked on copies with this data:** all menu pages of nine roles open without errors; every button as doctor, nurse and administrator; 75 checks of record integrity; video consultations 27; both validations of the database scripts.
 - **Program code:** no change.
 - **Known:** the times in the demo data stay as they are, so waiting patients and medicine rounds of the demo grow old. Tables that need licensed data, a partner or a device stay empty on purpose.
+
+## Stage 1 of the improvement plan: blood bank safety (30 December 2026)
+
+- **Plan:** thirteen stages, made from a comparison with leading hospital systems ([stages](planning/IMPROVEMENT_STAGES.md)).
+- **Done:** numbered bags with expiry date, blood group tested by two people, cross-match, no issue of an unsuitable bag, emergency release by a doctor, check at the bedside, reactions, return of a bag (MD70, repairs V80).
+- **Database:** five new tables (`BloodUnits`, `BloodGroupTests`, `BloodCrossMatches`, `BloodTransfusions`, `TransfusionReactions`); nothing existing is changed. The program creates them at its next start.
+- **Behaviour that changes with the upgrade:** counted units stay in the stock, but only bags with a number can be issued. Enter the bags with the tick "in the counted stock already". People of the laboratory now see the blood bank.
+- **Limits:** the second person at the bedside is chosen from a list and does not sign in; a returned bag does not change the bill by itself; other antibodies than ABO and Rh D are only noted as a screen result; no link to a blood service.
+- **Open:** approval of the rules by the transfusion lead ([checklist](clinical/CLINICAL_APPROVAL_CHECKLIST.md), item 15).
+- **Tests:** rule tests 711 (559, 131 and 21), 35 of them new for the blood bank; `blood-bank.js` 44, `clinical.js` 55, `operations.js` 47, `pages.js` and `roles.js` without a failure; reports R15 to R17 compared row by row; record integrity 75; the five blood bank pages with axe-core and at 375 pixels; both validations of the database scripts.
+- **Not repeated:** the suites that do not touch the changed parts. Barcode scanners were not tried.

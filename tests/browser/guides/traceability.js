@@ -14,6 +14,7 @@ const rows = [
   ['MD8', 'Laboratory from order to signature', 'Lab', 'LabService', 'LabTests LabResults LabSampleEvents', 'operations deletions DeletionKeepsRecordsTests', 'laboratory', V],
   ['MD9', 'Radiology from order to report', 'Radiology', 'RadiologyService', 'RadiologyTests RadiologyResults', 'operations actions deletions ResultStateTests DeletionKeepsRecordsTests', 'radiology', V],
   ['MD10', 'Blood stock and issue', 'BloodBank', 'BloodBankService', 'BloodInventories BloodIssues', 'everything pages', 'blood-ambulance', V],
+  ['MD70', 'Blood bank safety: bags, tested groups, cross-match, bedside check, reactions', 'BloodBank', 'BloodSafetyService', 'BloodUnits BloodGroupTests BloodCrossMatches BloodTransfusions TransfusionReactions', 'blood-bank BloodSafetyTests', 'blood-ambulance', C, 'The transfusion lead approves the compatibility rules and the validity of the cross-match'],
   ['MD11', 'Theatre schedule without double booking', 'OperationTheatre', 'OperationTheatreService', 'OTSchedules OperationTheatres OTBlocks', 'workflows operations OperationTheatreServiceTests', 'operation-theatre', V],
   ['MD12', 'Front office, births and deaths, ambulance', 'FrontOffice BirthDeath Ambulance', 'FrontOfficeService', 'VisitorLogs ComplaintRecords BirthRecords DeathRecords AmbulanceDispatches', 'everything pages', 'patients', V],
   ['MD13', 'Attendance', 'Attendance', 'AttendanceService', 'StaffAttendances', 'everything', 'staff-roster', V],

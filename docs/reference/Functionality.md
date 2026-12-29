@@ -236,16 +236,27 @@
 ---
 
 ## 12. Blood Bank
-**Files:** `Controllers/BloodBankController.cs`, `Services/Implementations/BloodBankService.cs`
+**Files:** `Controllers/BloodBankController.cs`, `Services/Implementations/BloodBankService.cs`, `Services/Clinical/BloodSafetyService.cs`, `Models/Clinical/BloodBank.cs`
 
 ### Inventory Management
 - Blood group stock levels (A+, A-, B+, B-, AB+, AB-, O+, O-)
 - Upsert inventory counts
 - Issue history tracking
 
+### Bags, blood groups and cross-match
+- Bags with number, component, group and use-by date; discarding with a reason
+- Blood group of a patient: tested by one person of the laboratory, confirmed by a second one with an own result; results that differ block the issue until a pathologist has settled them
+- Cross-match per bag; a compatible bag is kept for the patient until the test runs out (`BloodBank:CrossMatchHours`)
+
 ### Blood Issuing
-- Issue blood units to patient
+- Issue of bags that suit the tested group (`BloodRules`), are not expired and have a valid cross-match (red cells, whole blood)
+- Emergency release by a doctor with a reason; wrong group, expired and incompatible bags stay refused
 - Auto-creates billing entry for blood charges
+
+### Transfusion
+- Check at the bedside: patient number, bag number and a second person
+- End, early stop, return of an unused bag
+- Reactions: notice to care team and laboratory, investigation, warning in the patient banner
 
 ---
 

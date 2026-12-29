@@ -36,7 +36,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | [Laboratory (pathology)](module-laboratory.md) | From the tube to a signed result, without mixing up samples. |
 | [Radiology and imaging](module-radiology.md) | Plan examinations, write reports and have them authorised. |
 | [Operation theatre](module-operation-theatre.md) | Avoid double bookings and keep the safety records of each operation together. |
-| [Blood bank and ambulance](module-blood-ambulance.md) | Know which blood is available and where the ambulances are. |
+| [Blood bank and ambulance](module-blood-ambulance.md) | Give the right blood to the right patient, and know where the ambulances are. |
 | [Billing and finance](module-billing.md) | Charge every service once and know what is unpaid. |
 | [Insurance claims (TPA)](module-insurance.md) | Follow each claim until the money has arrived. |
 | [Inventory and purchasing](module-inventory-purchasing.md) | Supplies are there when needed, and every purchase is approved. |
@@ -139,6 +139,13 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I reschedule or cancel an operation? | [Operation theatre](module-operation-theatre.md) |
 | How do I complete the surgical safety checklist and theatre records? | [Operation theatre](module-operation-theatre.md) |
 | How do I issue blood? | [Blood bank and ambulance](module-blood-ambulance.md) |
+| How do I release blood in an emergency? | [Blood bank and ambulance](module-blood-ambulance.md) |
+| How do I add a bag of blood? | [Blood bank and ambulance](module-blood-ambulance.md) |
+| How do I enter the blood group of a patient? | [Blood bank and ambulance](module-blood-ambulance.md) |
+| How do I enter a cross-match? | [Blood bank and ambulance](module-blood-ambulance.md) |
+| How do I start and end a transfusion? | [Blood bank and ambulance](module-blood-ambulance.md) |
+| How do I report a transfusion reaction? | [Blood bank and ambulance](module-blood-ambulance.md) |
+| What do I do with a bag that was not used? | [Blood bank and ambulance](module-blood-ambulance.md) |
 | How do I update the blood stock? | [Blood bank and ambulance](module-blood-ambulance.md) |
 | How do I send an ambulance? | [Blood bank and ambulance](module-blood-ambulance.md) |
 | How do I create an invoice? | [Billing and finance](module-billing.md) |

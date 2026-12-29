@@ -281,8 +281,8 @@
  },
  "blood-issue": {
   "caption": "Issuing blood",
-  "page": "/BloodBank/Issue",
-  "role": "nurse"
+  "page": "/BloodBank/Issue?patientId={id}",
+  "role": "doctor"
  },
  "ambulance-dispatches": {
   "caption": "Ambulance trips",
@@ -817,6 +817,21 @@
  "connected-app-permission": {
   "caption": "A nurse decides whether an app may read a record",
   "page": "/ConnectedApps/Authorize?response_type=code&client_id=medyx-picture&redirect_uri=https%3A%2F%2Fapp.example%2Fcallback&scope=launch%2Fpatient+patient%2F*.rs&state=picture&aud=http%3A%2F%2Flocalhost%3A5617%2Ffhir&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&patientId={id}",
+  "role": "nurse"
+ },
+ "blood-bags": {
+  "caption": "Bags of blood",
+  "page": "/BloodBank/Units",
+  "role": "lab"
+ },
+ "blood-tests": {
+  "caption": "Blood group and cross-match of a patient",
+  "page": "/BloodBank/Tests?patientId={id}",
+  "role": "lab"
+ },
+ "blood-transfusions": {
+  "caption": "Transfusions and reactions",
+  "page": "/BloodBank/Transfusions",
   "role": "nurse"
  }
 }

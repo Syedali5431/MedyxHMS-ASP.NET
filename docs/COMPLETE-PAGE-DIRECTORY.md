@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-310 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+313 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -294,17 +294,41 @@
 ### Blood Bank
 
 - **Address:** `/BloodBank`
-- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist
 - **Fields:** All Blood Groups, Units available, Minimum level
-- **Buttons:** Issue Blood, Save
+- **Buttons:** Bags, Blood groups and cross-match, Transfusions, Issue Blood, Save
 - **Table columns:** BLOOD GROUP, UNITS AVAILABLE, RESERVED, MINIMUM LEVEL, LAST UPDATED, UPDATE, DATE, PATIENT, GROUP, UNITS, CROSS MATCH, BILL
 
 ### Issue Blood
 
 - **Address:** `/BloodBank/Issue`
-- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
-- **Fields:** Patient, Blood Group \*, Units issued \*, Cross match status, Requested by, Notes
-- **Buttons:** Back, Issue and Bill
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist
+- **Fields:** Find a patient
+- **Buttons:** Back
+
+### Blood Groups and Cross-match
+
+- **Address:** `/BloodBank/Tests`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist
+- **Fields:** Find a patient, Reason for withdrawing \*
+- **Buttons:** Withdraw
+- **Table columns:** PATIENT, SAMPLE, GROUP, ANTIBODIES, STATUS, TESTED, BAG, RESULT, VALID UNTIL
+
+### Transfusions
+
+- **Address:** `/BloodBank/Transfusions`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist
+- **Fields:** Severity \*, Signs \*, Action taken \*, Noticed at \*
+- **Buttons:** Issue Blood, Report
+- **Table columns:** PATIENT, BAG, STATUS, COURSE, NEXT STEP, NOTICED, REACTION
+
+### Blood Bags
+
+- **Address:** `/BloodBank/Units`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist
+- **Fields:** Bag number \*, Blood group \*, Component, Volume (ml), Use by \*, Source, for example the blood service, This unit is in the counted stock already, Status, Reason for discarding bag DEMO-1-1 \*, Reason for discarding bag DEMO-2-1 \*, Reason for discarding bag DEMO-3-1 \*, Reason for discarding bag DEMO-4-1 \*, Reason for discarding bag DEMO-5-1 \*, Reason for discarding bag DEMO-6-1 \*, Reason for discarding bag DEMO-7-1 \*, Reason for discarding bag DEMO-8-1 \*, Reason for discarding bag DEMO-1-2 \*, Reason for discarding bag DEMO-2-2 \*, Reason for discarding bag DEMO-3-2 \*, Reason for discarding bag DEMO-4-2 \*, Reason for discarding bag DEMO-5-2 \*, Reason for discarding bag DEMO-6-2 \*, Reason for discarding bag DEMO-7-2 \*, Reason for discarding bag DEMO-8-2 \*, Reason for discarding bag DEMO-1-3 \*, Reason for discarding bag DEMO-2-3 \*, Reason for discarding bag DEMO-3-3 \*, Reason for discarding bag DEMO-4-3 \*, Reason for discarding bag DEMO-5-3 \*, Reason for discarding bag DEMO-6-3 \*, Reason for discarding bag DEMO-7-3 \*, Reason for discarding bag DEMO-8-3 \*, Reason for discarding bag DEMO-1-4 \*, Reason for discarding bag DEMO-2-4 \*, Reason for discarding bag DEMO-3-4 \*, Reason for discarding bag DEMO-4-4 \*, Reason for discarding bag DEMO-5-4 \*, Reason for discarding bag DEMO-6-4 \*, Reason for discarding bag DEMO-7-4 \*, Reason for discarding bag DEMO-8-4 \*
+- **Buttons:** Stock, Add bag, Discard
+- **Table columns:** BAG, GROUP, COMPONENT, USE BY, STATUS, RECEIVED, ACTIONS
 
 ## Certificate
 

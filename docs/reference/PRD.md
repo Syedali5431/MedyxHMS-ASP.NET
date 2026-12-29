@@ -196,6 +196,7 @@ State: **I** implemented, **P** partly (see section 29), **E** implemented, but 
 | MD67 | Interface in Spanish, French and Arabic; clinical words only after approval by a doctor | P: main pages; translations not reviewed (C) |
 | MD68 | Staff see their own leave, attendance and salary only; reports with salaries, sign-ins, diagnoses or results only for the roles that need them | I |
 | MD69 | A doctor or nurse allows another app to read one patient for an hour (SMART App Launch); read only, no confidential charts | I; not checked with a real app |
+| MD70 | Blood bank safety: numbered bags with expiry date, blood group tested by two people, cross-match, no issue of an unsuitable bag, emergency release by a doctor, check at the bedside by two people, reactions | I; rules C |
 
 ## 12. Nonfunctional requirements
 

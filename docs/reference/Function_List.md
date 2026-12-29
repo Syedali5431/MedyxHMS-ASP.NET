@@ -208,14 +208,29 @@ Staff only: the patient-portal role must not reach this staff area (it exposes o
 
 ### BloodBankController
 
-**File:** `Controllers/BloodBankController.cs` · **Roles:** Admin, SuperAdmin, Staff, Doctor, Nurse
+**File:** `Controllers/BloodBankController.cs` · **Roles:** BloodSafetyService.Everyone
 
 | Action | Kind | Roles, if different | Purpose |
 |---|---|---|---|
 | `Index` | GET | – | View blood inventory & issue history |
 | `UpdateInventory` | POST | – | Upsert blood group stock |
+| `Units` | GET | – | ── Bags ── |
+| `AddUnit` | POST | BloodSafetyService.Keepers | Saves: add unit |
+| `DiscardUnit` | POST | BloodSafetyService.Keepers | Saves: discard unit |
+| `ReleaseUnit` | POST | BloodSafetyService.Keepers | Saves: release unit |
+| `Tests` | GET | – | ── Blood groups and cross-matches ── |
+| `AddGroupTest` | POST | BloodSafetyService.Laboratory | Saves: add group test |
+| `ConfirmGroupTest` | POST | BloodSafetyService.Laboratory | Saves: confirm group test |
+| `WithdrawGroupTest` | POST | Pathologist | Saves: withdraw group test |
+| `CrossMatch` | POST | BloodSafetyService.Laboratory | Saves: cross match |
 | `Issue` | GET | – | Show blood issue form |
 | `Issue` | POST | – | Issue blood to patient |
+| `Transfusions` | GET | – | ── Transfusions ── |
+| `StartTransfusion` | POST | Doctor, Nurse | Saves: start transfusion |
+| `EndTransfusion` | POST | Doctor, Nurse | Saves: end transfusion |
+| `ReturnBag` | POST | BloodSafetyService.Keepers | Saves: return bag |
+| `ReportReaction` | POST | Doctor, Nurse | Saves: report reaction |
+| `CloseReaction` | POST | Doctor, Pathologist | Saves: close reaction |
 
 ### CertificateController
 
@@ -1617,6 +1632,8 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `AustralianNumbers` | – | `Services/Clinical/AustralianData.cs` | The form of the numbers. |
 | `AustralianCodes` | – | `Services/Clinical/AustralianData.cs` | Australian healthcare identifiers and background details: the rules of the numbers, the official codes, saving. |
 | `NationalDataService` | – | `Services/Clinical/AustralianData.cs` | Australian healthcare identifiers and background details: the rules of the numbers, the official codes, saving. |
+| `BloodRules` | – | `Services/Clinical/BloodSafetyService.cs` | ABO and Rh D compatibility. |
+| `BloodSafetyService` | – | `Services/Clinical/BloodSafetyService.cs` | Blood bank safety. |
 | `PatientChart` | – | `Services/Clinical/ChartService.cs` | The longitudinal chart of a patient: safety information, history, observations, versioned notes and forms, consent, and confidential charts with emergency ("break-glass") access. |
 | `ChartService` | – | `Services/Clinical/ChartService.cs` | The longitudinal chart of a patient: safety information, history, observations, versioned notes and forms, consent, and confidential charts with emergency ("break-glass") access. |
 | `ClinicalRoles` | – | `Services/Clinical/ClinicalCommon.cs` | Shared building blocks of the clinical services: the acting user, role lists, number generation, settings, care-team notifications and errors that are safe to show to the user. |
@@ -1820,5 +1837,5 @@ Vendors / suppliers master shared by all hospitals of the group.
 | What | Count |
 |---|---|
 | Controllers | 94 |
-| Actions | 878 |
-| Service classes | 206 |
+| Actions | 893 |
+| Service classes | 208 |

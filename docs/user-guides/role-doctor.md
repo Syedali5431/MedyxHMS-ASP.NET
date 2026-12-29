@@ -116,7 +116,7 @@ These pages are open to Doctor. Fewer pages appear when a module is switched off
 | Pharmacy | Prescriptions, Medicines |
 | Pathology | Lab Tests, Results, Specimen Tracking |
 | Radiology | Tests, Results |
-| Blood Bank | Inventory, Issue Blood |
+| Blood Bank | Inventory, Bags, Groups and Cross-match, Issue Blood, Transfusions |
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |
 | Operation Theatre | OT Schedule, Add OT Case, Theatre Availability, Theatres |
 | Staff Roster | Roster, My Shifts |

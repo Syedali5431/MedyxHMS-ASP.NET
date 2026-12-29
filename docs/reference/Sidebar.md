@@ -130,8 +130,11 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 
 | Entry | Address | Roles |
 |---|---|---|
-| Inventory | `/BloodBank` | SuperAdmin, Admin, Doctor, Nurse |
-| Issue Blood | `/BloodBank/Issue` | SuperAdmin, Admin, Doctor, Nurse |
+| Inventory | `/BloodBank` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist |
+| Bags | `/BloodBank/Units` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist |
+| Groups and Cross-match | `/BloodBank/Tests` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist |
+| Issue Blood | `/BloodBank/Issue` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist |
+| Transfusions | `/BloodBank/Transfusions` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist |
 
 ## Ambulance
 

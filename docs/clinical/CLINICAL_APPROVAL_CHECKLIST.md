@@ -18,6 +18,7 @@ For the people of the hospital who are allowed to decide. **Every line is open. 
 | 12 | Clinical words in Spanish, French, Arabic | Patient Charts > Languages | Read by a doctor who speaks the language | | | open |
 | 13 | Help texts for clinical work | Help assistant | No medical advice, right steps | | | open |
 | 14 | Paper procedure when the system is down | [Plan](../operations/DISASTER_RECOVERY_PLAN.md) | Practised | | | open |
+| 15 | Blood bank | Blood Bank; setting `BloodBank:CrossMatchHours`; rules in `BloodRules` | By the transfusion lead: which groups suit which patient for each component, which components need a cross-match, 72 hours of validity, emergency release, return of a bag, antibodies other than ABO and Rh D | | | open |
 
 ## Triage scale: what is new
 

@@ -85,12 +85,13 @@ Severity: **high** = danger for patients, money or privacy; **medium** = wrong o
 | V77 | **Deleting a laboratory or imaging test from the list deleted all results of that test, of every patient and every hospital, signed ones too, without a warning** | `foreign-records.js` | before 2.0 | High | Fixed: a test that has been used is switched off instead | `deletions.js`, `DeletionKeepsRecordsTests`, `foreign-records.js` |
 | V78 | Any doctor or employee could delete an outpatient visit with diagnosis and notes. Their text and the history of the notes were lost | Reading every deletion after V77 | before 2.0 | Medium | Fixed: only an administrator, and the audit log keeps the text | `deletions.js` |
 | V79 | A quality document without any version, as in the demo data, could not get a file: uploading one ended with a server error | `actions.js` on a database with the clinical demo data | before 2.0 | Low | Fixed | `actions.js` |
+| V80 | Blood could be issued without comparing the blood group of the patient, and with the cross-match still pending; the program also knew no bag numbers and no expiry dates | Reading the code for the comparison with other hospital systems | before 2.0 | High | Fixed | `BloodSafetyTests`, `blood-bank.js` |
 
 V66 was found on 26 December 2026 during the test with Firefox.
 
 V27 to V65 were found on 25 December 2026, after the release of 2.2; V42 to V65 in the first complete quality check. V42 to V47 were proven on the old program (8 of 9 cases failed) and pass on the repaired one. V54 and V59 to V61 were proven on the old program too.
 
-V67 to V79 were found on 26 and 27 December 2026 in the second complete check. V69, V71 to V73, V77 and V78 were proven on the old program with the same tests that pass now.
+V67 to V79 were found on 26 and 27 December 2026 in the second complete check, V80 on 30 December 2026. V69, V71 to V73, V77 and V78 were proven on the old program with the same tests that pass now.
 
 In the scale P0 to P3 of the quality brief: P0: V71 (private text shown) and V77 (loss of results), all other high ones = P1, medium = P2, low = P3. Steps to repeat a defect are the steps of the test named in the last column; the expected result is the name of the test case.
 

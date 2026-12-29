@@ -25,6 +25,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 |---|---|
 | `clinical.js` | Registration to the ward: emergency, chart, orders, alerts, medicine round, handover. Creates the patient the others use |
 | `operations.js` | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, specialist cases, and the discharge of that patient. Run `clinical.js` before it |
+| `blood-bank.js` | Bags, blood group by two people, cross-match, refusals, emergency release, bedside check, reaction, return |
 | `medication-safety.js` | Reference data, allergy verification, two people recording the same dose at once. Run `clinical.js` before it |
 | `fhir.js` | The FHIR interface over HTTP. Run `clinical.js` before it |
 | `smart-app.js` | Sign-in of a doctor or nurse from another app (SMART App Launch) with a simulated app. Run `clinical.js` before it |

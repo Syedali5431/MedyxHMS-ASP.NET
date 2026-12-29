@@ -157,8 +157,20 @@
    "url": "/BloodBank"
   },
   {
+   "menu": "Blood Bank > Bags",
+   "url": "/BloodBank/Units"
+  },
+  {
+   "menu": "Blood Bank > Groups and Cross-match",
+   "url": "/BloodBank/Tests"
+  },
+  {
    "menu": "Blood Bank > Issue Blood",
    "url": "/BloodBank/Issue"
+  },
+  {
+   "menu": "Blood Bank > Transfusions",
+   "url": "/BloodBank/Transfusions"
   },
   {
    "menu": "Ambulance > Vehicles",
@@ -939,8 +951,20 @@
    "url": "/BloodBank"
   },
   {
+   "menu": "Blood Bank > Bags",
+   "url": "/BloodBank/Units"
+  },
+  {
+   "menu": "Blood Bank > Groups and Cross-match",
+   "url": "/BloodBank/Tests"
+  },
+  {
    "menu": "Blood Bank > Issue Blood",
    "url": "/BloodBank/Issue"
+  },
+  {
+   "menu": "Blood Bank > Transfusions",
+   "url": "/BloodBank/Transfusions"
   },
   {
    "menu": "Ambulance > Vehicles",
@@ -1689,8 +1713,20 @@
    "url": "/BloodBank"
   },
   {
+   "menu": "Blood Bank > Bags",
+   "url": "/BloodBank/Units"
+  },
+  {
+   "menu": "Blood Bank > Groups and Cross-match",
+   "url": "/BloodBank/Tests"
+  },
+  {
    "menu": "Blood Bank > Issue Blood",
    "url": "/BloodBank/Issue"
+  },
+  {
+   "menu": "Blood Bank > Transfusions",
+   "url": "/BloodBank/Transfusions"
   },
   {
    "menu": "Ambulance > Vehicles",
@@ -1991,8 +2027,20 @@
    "url": "/BloodBank"
   },
   {
+   "menu": "Blood Bank > Bags",
+   "url": "/BloodBank/Units"
+  },
+  {
+   "menu": "Blood Bank > Groups and Cross-match",
+   "url": "/BloodBank/Tests"
+  },
+  {
    "menu": "Blood Bank > Issue Blood",
    "url": "/BloodBank/Issue"
+  },
+  {
+   "menu": "Blood Bank > Transfusions",
+   "url": "/BloodBank/Transfusions"
   },
   {
    "menu": "Ambulance > Vehicles",
@@ -2995,6 +3043,26 @@
    "url": "/Lab/Samples"
   },
   {
+   "menu": "Blood Bank > Inventory",
+   "url": "/BloodBank"
+  },
+  {
+   "menu": "Blood Bank > Bags",
+   "url": "/BloodBank/Units"
+  },
+  {
+   "menu": "Blood Bank > Groups and Cross-match",
+   "url": "/BloodBank/Tests"
+  },
+  {
+   "menu": "Blood Bank > Issue Blood",
+   "url": "/BloodBank/Issue"
+  },
+  {
+   "menu": "Blood Bank > Transfusions",
+   "url": "/BloodBank/Transfusions"
+  },
+  {
    "menu": "Ambulance > Vehicles",
    "url": "/Ambulance"
   },
@@ -3183,6 +3251,26 @@
   {
    "menu": "Pathology > Specimen Tracking",
    "url": "/Lab/Samples"
+  },
+  {
+   "menu": "Blood Bank > Inventory",
+   "url": "/BloodBank"
+  },
+  {
+   "menu": "Blood Bank > Bags",
+   "url": "/BloodBank/Units"
+  },
+  {
+   "menu": "Blood Bank > Groups and Cross-match",
+   "url": "/BloodBank/Tests"
+  },
+  {
+   "menu": "Blood Bank > Issue Blood",
+   "url": "/BloodBank/Issue"
+  },
+  {
+   "menu": "Blood Bank > Transfusions",
+   "url": "/BloodBank/Transfusions"
   },
   {
    "menu": "Ambulance > Vehicles",

@@ -82,6 +82,7 @@ These pages are open to Lab Technician / Pathologist. Fewer pages appear when a 
 | Laboratory Quality | Quality Control and Import, Analysers |
 | Infection and Quality | Infection Control |
 | Pathology | Lab Tests, Results, Specimen Tracking |
+| Blood Bank | Inventory, Bags, Groups and Cross-match, Issue Blood, Transfusions |
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |
 | Staff Roster | Roster, My Shifts |
 | Purchasing | Requests and Orders, Expiry Dates |
