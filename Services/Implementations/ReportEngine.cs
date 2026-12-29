@@ -846,7 +846,7 @@ namespace MedyxHMS.Services.Implementations
                 }).ToList(),
                 ShowTotals = true
             });
-            doc.Notes.Add("Blood is issued as whole units per blood group; components are recorded with the issue notes.");
+            doc.Notes.Add("Units are counted per blood group. The component of each bag is under Blood Bank > Bags.");
         }
 
         private async Task BloodStock(ReportDocument doc)

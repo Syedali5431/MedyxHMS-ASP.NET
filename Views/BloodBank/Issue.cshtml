@@ -1,67 +1,44 @@
-@model BloodIssue
+@model List<(BloodUnit Unit, string? Refusal)>
 @{
     ViewData["Title"] = "Issue Blood";
+    var patient = ViewBag.Patient as Patient; var group = ViewBag.Group as string;
+    var doctor = User.IsInRole("Doctor");
+    var rows = doctor ? Model : Model.Where(r => r.Refusal == null).ToList();
+    ViewData["PickerGo"] = "/BloodBank/Issue?patientId=";
+    if (patient != null) { ViewData["PickerId"] = patient.Id; ViewData["PickerText"] = $"{patient.FirstName} {patient.LastName} ({patient.PatientId})"; }
 }
-
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Issue Blood</h2>
-        <a class="btn btn-secondary" asp-action="Index">Back</a>
-    </div>
-
-    <div class="card">
-        <div class="card-body">
-            <form method="post" asp-action="Issue">
-                @Html.AntiForgeryToken()
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
+    <div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h4">Issue Blood</h1><a class="btn btn-secondary" asp-action="Index">Back</a></div>
+    <div class="card shadow-sm mb-3"><div class="card-body"><span class="form-label d-block">Patient</span><partial name="_PatientPicker" model='"patientId"' /></div></div>
+    @if (patient != null)
+    {
+        @await Component.InvokeAsync("PatientBanner", new { patientId = patient.Id })
+        <form method="post" asp-action="Issue" class="card shadow-sm mt-3">
+            <input type="hidden" name="patientId" value="@patient.Id" />
+            <div class="card-body">
+                @if (group == null) { <div class="alert alert-warning">The blood group of this patient is not tested and confirmed. <a asp-action="Tests" asp-route-patientId="@patient.Id">Blood groups and cross-match</a></div> }
+                <h2 class="h6">Bags for this patient@(group == null ? "" : $" (group {group})")</h2>
+                <div class="table-responsive"><table class="table align-middle">
+                    <thead class="table-light"><tr><th>Give</th><th>Bag</th><th>Group</th><th>Component</th><th>Use by</th><th>State</th></tr></thead>
+                    <tbody>
+                        @foreach (var (u, refusal) in rows)
+                        {
+                            <tr><td><input type="checkbox" class="form-check-input" name="unitIds" value="@u.Id" aria-label="Give bag @u.BagNumber" /></td><td class="fw-semibold">@u.BagNumber</td><td>@u.BloodGroup</td><td>@u.Component</td><td>@ClinicalUi.Day(u.ExpiresOn)</td><td>@if (refusal == null) { <span class="badge bg-success">Ready</span> } else { <span class="badge bg-warning text-dark">Emergency release only</span> <span class="small text-muted">@refusal</span> }</td></tr>
+                        }
+                        @if (!rows.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">No bag is ready for this patient. The laboratory confirms the blood group and cross-matches a bag first. In an emergency a doctor can release blood.</td></tr> }
+                    </tbody>
+                </table></div>
                 <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label" asp-for="PatientId">Patient</label>
-                        <select data-patient-list asp-for="PatientId" class="form-select" required>
-                            <option value="">Select patient</option>
-                            @foreach (var p in (IEnumerable<Patient>)ViewBag.Patients)
-                            {
-                                <option value="@p.Id">@p.FirstName @p.LastName - @p.PatientId</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label" asp-for="BloodGroup">Blood Group</label>
-                        <select asp-for="BloodGroup" class="form-select" required>
-                            <option value="">Select group</option>
-                            @foreach (var i in (IEnumerable<BloodInventory>)ViewBag.Inventory)
-                            {
-                                <option value="@i.BloodGroup">@i.BloodGroup (Available: @i.UnitsAvailable)</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="UnitsIssued" class="form-label"></label>
-                        <input asp-for="UnitsIssued" type="number" min="1" class="form-control" required />
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="CrossMatchStatus" class="form-label"></label>
-                        <select asp-for="CrossMatchStatus" class="form-select">
-                            <option>Pending</option>
-                            <option>Verified</option>
-                            <option>Not Required</option>
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="RequestedBy" class="form-label"></label>
-                        <input asp-for="RequestedBy" class="form-control" />
-                    </div>
-                    <div class="col-12">
-                        <label asp-for="Notes" class="form-label"></label>
-                        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
-                    </div>
+                    <div class="col-md-4"><label class="form-label" for="requestedBy">Requested by</label><input id="requestedBy" name="requestedBy" maxlength="200" class="form-control" /></div>
+                    <div class="col-md-8"><label class="form-label" for="issueNotes">Notes</label><input id="issueNotes" name="notes" maxlength="1000" class="form-control" /></div>
+                    @if (doctor)
+                    {
+                        <div class="col-12"><div class="border border-danger rounded p-3"><label class="fw-semibold"><input type="checkbox" name="emergency" value="true" class="form-check-input me-1" />Emergency release without the usual tests</label>
+                            <label class="form-label small d-block mt-2" for="emergencyReason">Reason (needed for an emergency release)</label><input id="emergencyReason" name="emergencyReason" maxlength="500" class="form-control" /></div></div>
+                    }
                 </div>
-
-                <div class="mt-3">
-                    <button class="btn btn-primary" type="submit">Issue and Bill</button>
-                </div>
-            </form>
-        </div>
-    </div>
+                @if (rows.Any()) { <button class="btn btn-primary mt-3" type="submit">Issue and Bill</button> }
+            </div>
+        </form>
+    }
 </div>

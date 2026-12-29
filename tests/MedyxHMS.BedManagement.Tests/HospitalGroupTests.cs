@@ -136,8 +136,20 @@ public class HospitalGroupTests
 
         await using (var isb = InHospital(options, 2))
         {
-            var issue = await new BloodBankService(isb).IssueBloodAsync(new BloodIssue { PatientId = 1, BloodGroup = "A+", UnitsIssued = 3, RequestedBy = "", CrossMatchStatus = "Compatible", Notes = "" });
-            Assert.Equal(2, issue.HospitalId);
+            var store = new MedyxHMS.Services.Clinical.ClinicalStore(isb, new ClinicalSafetyTests.Person("LabTechnician"), ClinicalSafetyTests.Silent.Of<MedyxHMS.Services.Interfaces.IAuditService>(), ClinicalSafetyTests.Silent.Of<MedyxHMS.Services.Interfaces.ISystemNotificationService>());
+            var blood = new MedyxHMS.Services.Clinical.BloodSafetyService(store, new MedyxHMS.Services.Clinical.ChartService(store, new MedyxHMS.Services.Clinical.DecisionSupportService(store)));
+            isb.Patients.Add(new Patient { Id = 1, PatientId = "P1", FirstName = "Synthetic", LastName = "One", Email = "one@test.local", Phone = "0", Gender = "Other", IsActive = true });
+            isb.BloodGroupTests.Add(new BloodGroupTest { PatientId = 1, SampleNumber = "S", BloodGroup = "A+", Status = BloodGroupTest.Confirmed, ConfirmedAt = DateTime.Now });
+            await isb.SaveChangesAsync();
+            var bags = new List<int>();
+            foreach (var number in new[] { "B1", "B2", "B3" })
+            {
+                var bag = await blood.AddUnitAsync(new BloodUnit { BagNumber = number, BloodGroup = "A+", ExpiresOn = DateTime.Today.AddDays(9) }, true);
+                await blood.CrossMatchAsync(1, bag.Id, "S", DateTime.Now, "Compatible");
+                bags.Add(bag.Id);
+            }
+            await blood.IssueAsync(1, bags, "", "", false, null);
+            Assert.Equal(2, (await isb.BloodIssues.SingleAsync()).HospitalId);
         }
 
         await using var check = new ApplicationDbContext(options);

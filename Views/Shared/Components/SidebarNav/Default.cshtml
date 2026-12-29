@@ -183,7 +183,7 @@
     }
 
     @* M9 · Blood Bank *@
-    @if ((Model.ModuleOn("BloodBank")) && await Nav.CanAccessAnyAsync("/BloodBank", "/BloodBank/Issue"))
+    @if ((Model.ModuleOn("BloodBank")) && await Nav.CanAccessAnyAsync("/BloodBank", "/BloodBank/Units", "/BloodBank/Tests", "/BloodBank/Issue", "/BloodBank/Transfusions"))
     {
         <li class="nav-item">
             <a href="#sb-bloodbank"
@@ -198,7 +198,10 @@
                  class="collapse @(Model.IsActive("/BloodBank") ? "show" : "")">
                 <ul class="nav flex-column ms-3">
                     @if (await Nav.CanAccessAsync("/BloodBank")) { <li><a href="/BloodBank" class="staff-sidebar-sublink">Inventory</a></li> }
+                    @if (await Nav.CanAccessAsync("/BloodBank/Units")) { <li><a href="/BloodBank/Units" class="staff-sidebar-sublink">Bags</a></li> }
+                    @if (await Nav.CanAccessAsync("/BloodBank/Tests")) { <li><a href="/BloodBank/Tests" class="staff-sidebar-sublink">Groups and Cross-match</a></li> }
                     @if (await Nav.CanAccessAsync("/BloodBank/Issue")) { <li><a href="/BloodBank/Issue" class="staff-sidebar-sublink">Issue Blood</a></li> }
+                    @if (await Nav.CanAccessAsync("/BloodBank/Transfusions")) { <li><a href="/BloodBank/Transfusions" class="staff-sidebar-sublink">Transfusions</a></li> }
                 </ul>
             </div>
         </li>

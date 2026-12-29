@@ -332,3 +332,37 @@ BEGIN
     COMMIT TRANSACTION;
     PRINT N'Demo video consultations added.';
 END;
+GO
+-- ── Blood bank: numbered bags of the counted stock, tested blood groups and transfusions of demo patients ──
+SET NOCOUNT ON; SET XACT_ABORT ON;
+IF OBJECT_ID(N'dbo.BloodUnits') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:Blood')
+BEGIN
+    DECLARE @today datetime2 = CONVERT(date, SYSDATETIME()), @now datetime2 = SYSDATETIME();
+    BEGIN TRANSACTION;
+    -- At most four bags per group and hospital; the other counted units have no number yet
+    INSERT BloodUnits (HospitalId, BagNumber, BloodGroup, Component, VolumeMl, ExpiresOn, Source, Status, ReservedForPatientId, ReceivedAt, ReceivedBy, DiscardReason, DiscardedBy, DiscardedAt)
+    SELECT ISNULL(b.HospitalId, 1), CONCAT(N'DEMO-', b.Id, N'-', n.N), b.BloodGroup, CASE n.N WHEN 4 THEN N'Plasma' ELSE N'Red cells' END, CASE n.N WHEN 4 THEN 250 ELSE 280 END,
+        DATEADD(day, CASE n.N WHEN 1 THEN 2 WHEN 2 THEN 12 WHEN 3 THEN 24 ELSE 200 END, @today), N'Demo blood service', N'Available', NULL, DATEADD(day, -6, @now), N'lab.main', N'', N'', NULL
+    FROM BloodInventories b CROSS JOIN (VALUES (1), (2), (3), (4)) n(N) WHERE n.N <= b.UnitsAvailable;
+    INSERT BloodGroupTests (PatientId, SampleNumber, BloodGroup, AntibodyScreen, Status, TestedAt, TestedByUserId, TestedBy, SecondBloodGroup, ConfirmedBy, ConfirmedAt, WithdrawnReason, WithdrawnBy)
+    SELECT p.Id, CONCAT(N'DEMO-S', p.Id), p.BloodGroup, N'Negative', N'Confirmed', DATEADD(day, -5, @now), N'', N'lab.main', p.BloodGroup, N'lab.isb', DATEADD(hour, 1, DATEADD(day, -5, @now)), N'', N''
+    FROM Patients p WHERE p.Id IN (1, 2, 3, 5, 101, 102, 104) AND p.BloodGroup IN (N'O-', N'O+', N'A-', N'A+', N'B-', N'B+', N'AB-', N'AB+');
+    -- Two transfusions of the past days with bags that are used up; the second one had a mild reaction
+    DECLARE @past TABLE (P int, Bag nvarchar(50), D int, S nvarchar(20), V int);
+    INSERT @past VALUES (1, N'DEMO-OLD-1', 3, N'Completed', 280), (3, N'DEMO-OLD-2', 2, N'Stopped', 90);
+    INSERT BloodUnits (HospitalId, BagNumber, BloodGroup, Component, VolumeMl, ExpiresOn, Source, Status, ReservedForPatientId, ReceivedAt, ReceivedBy, DiscardReason, DiscardedBy, DiscardedAt)
+    SELECT 1, x.Bag, t.BloodGroup, N'Red cells', 280, DATEADD(day, 9, @today), N'Demo blood service', N'Transfused', NULL, DATEADD(day, -6, @now), N'lab.main', N'', N'', NULL FROM @past x JOIN BloodGroupTests t ON t.PatientId = x.P;
+    INSERT BloodCrossMatches (HospitalId, PatientId, BloodUnitId, SampleNumber, SampleTakenAt, Result, TestedAt, TestedBy, ValidUntil, ReleasedAt)
+    SELECT 1, x.P, u.Id, CONCAT(N'DEMO-S', x.P), DATEADD(day, -x.D, @now), N'Compatible', DATEADD(day, -x.D, @now), N'lab.main', DATEADD(day, 3 - x.D, @now), NULL FROM @past x JOIN BloodUnits u ON u.BagNumber = x.Bag;
+    INSERT BloodIssues (HospitalId, PatientId, BloodGroup, UnitsIssued, IssueDate, RequestedBy, CrossMatchStatus, Notes, BillId, CreatedDate)
+    SELECT 1, x.P, u.BloodGroup, 1, DATEADD(day, -x.D, @now), N'doctor.main', N'Compatible', CONCAT(N'Demo ', x.Bag), NULL, DATEADD(day, -x.D, @now) FROM @past x JOIN BloodUnits u ON u.BagNumber = x.Bag;
+    INSERT BloodTransfusions (HospitalId, PatientId, BloodUnitId, BloodIssueId, Status, IssuedAt, IssuedBy, EmergencyRelease, EmergencyReason, StartedAt, StartedBy, CheckedBy, EndedAt, EndedBy, VolumeGivenMl, Notes)
+    SELECT 1, x.P, u.Id, i.Id, x.S, DATEADD(day, -x.D, @now), N'lab.main', 0, N'', DATEADD(minute, 20, DATEADD(day, -x.D, @now)), N'nurse.main', N'doctor.main', DATEADD(minute, 150, DATEADD(day, -x.D, @now)), N'nurse.main', x.V, CASE x.S WHEN N'Stopped' THEN N'Stopped because of a reaction' ELSE N'' END
+    FROM @past x JOIN BloodUnits u ON u.BagNumber = x.Bag JOIN BloodIssues i ON i.Notes = CONCAT(N'Demo ', x.Bag);
+    INSERT TransfusionReactions (HospitalId, PatientId, BloodTransfusionId, Severity, Signs, ActionTaken, NoticedAt, ReportedBy, ReportedAt, Status, Conclusion, ClosedBy, ClosedAt)
+    SELECT 1, t.PatientId, t.Id, N'Mild', N'Itching and a few hives on the arms', N'Transfusion stopped, doctor informed', t.EndedAt, N'nurse.main', t.EndedAt, N'Closed', N'Allergic reaction without danger. Demo record.', N'doctor.main', DATEADD(hour, 20, t.EndedAt)
+    FROM BloodTransfusions t JOIN BloodUnits u ON u.Id = t.BloodUnitId WHERE u.BagNumber = N'DEMO-OLD-2';
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:Blood', CONVERT(nvarchar(16), @now, 120), N'string', N'SampleData', N'The demo records of the blood bank were added on this date.', 1, @now, N'System', @now);
+    COMMIT TRANSACTION;
+    PRINT N'Demo records of the blood bank added.';
+END;

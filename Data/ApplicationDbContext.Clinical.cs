@@ -90,6 +90,13 @@ namespace MedyxHMS.Data
         public DbSet<InfectionCase> InfectionCases { get; set; }
         public DbSet<SpecialtyCase> SpecialtyCases { get; set; }
 
+        // Blood bank
+        public DbSet<BloodUnit> BloodUnits { get; set; }
+        public DbSet<BloodGroupTest> BloodGroupTests { get; set; }
+        public DbSet<BloodCrossMatch> BloodCrossMatches { get; set; }
+        public DbSet<BloodTransfusion> BloodTransfusions { get; set; }
+        public DbSet<TransfusionReaction> TransfusionReactions { get; set; }
+
         // Privacy: the patient's choices, requests about their data and the register of data breaches
         public DbSet<PatientPreference> PatientPreferences { get; set; }
         public DbSet<PrivacyRequest> PrivacyRequests { get; set; }
@@ -112,7 +119,8 @@ namespace MedyxHMS.Data
             typeof(LabDevice), typeof(LabDeviceTest), typeof(LabDeviceMessage), typeof(LabDeviceResult), typeof(VideoVisit), typeof(PaymentOrder),
             typeof(ClaimProfile), typeof(ClaimBatch), typeof(ClaimBatchLine), typeof(ClaimResponse),
             typeof(PatientNationalDetail), typeof(DoctorNationalNumber), typeof(HospitalNationalNumber),
-            typeof(FhirApp), typeof(FhirAppSession), typeof(InternalMessageState)
+            typeof(FhirApp), typeof(FhirAppSession), typeof(InternalMessageState),
+            typeof(BloodUnit), typeof(BloodGroupTest), typeof(BloodCrossMatch), typeof(BloodTransfusion), typeof(TransfusionReaction)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -169,6 +177,14 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<ImagingStudy>().HasIndex(s => s.RadiologyResultId).IsUnique();
             modelBuilder.Entity<EmergencyVisit>().HasIndex(v => v.PatientId).IsUnique()
                 .HasFilter("[DispositionAt] IS NULL").HasDatabaseName("UX_EmergencyVisits_OpenPatient");
+
+            // A bag is in the list once, and it is out for one patient at a time.
+            modelBuilder.Entity<BloodUnit>().HasIndex(u => new { u.HospitalId, u.BagNumber, u.Component }).IsUnique();
+            modelBuilder.Entity<BloodTransfusion>().HasIndex(t => t.BloodUnitId).IsUnique().HasFilter("[Status] <> N'Returned'").HasDatabaseName("UX_BloodTransfusions_OnePerBag");
+            modelBuilder.Entity<BloodUnit>().HasIndex(u => new { u.Status, u.ExpiresOn });
+            modelBuilder.Entity<BloodGroupTest>().HasIndex(t => new { t.PatientId, t.Status });
+            modelBuilder.Entity<BloodCrossMatch>().HasIndex(m => new { m.PatientId, m.BloodUnitId });
+            modelBuilder.Entity<TransfusionReaction>().HasIndex(r => new { r.PatientId, r.Status });
 
             modelBuilder.Entity<ClinicalRuleVersion>().HasIndex(v => new { v.ClinicalRuleId, v.VersionNumber }).IsUnique();
             modelBuilder.Entity<MedicineReferenceSet>().HasIndex(s => s.Name).IsUnique().HasFilter("[Status] = N'Active'").HasDatabaseName("UX_MedicineReferenceSets_OneActive");
@@ -242,6 +258,11 @@ namespace MedyxHMS.Data
             ApplyHospitalFilter<RosterEntry>(modelBuilder);
             ApplyHospitalFilter<InfectionCase>(modelBuilder);
             ApplyHospitalFilter<SpecialtyCase>(modelBuilder);
+            // The blood group belongs to the patient and is shared by the group; bags and transfusions belong to one hospital.
+            ApplyHospitalFilter<BloodUnit>(modelBuilder);
+            ApplyHospitalFilter<BloodCrossMatch>(modelBuilder);
+            ApplyHospitalFilter<BloodTransfusion>(modelBuilder);
+            ApplyHospitalFilter<TransfusionReaction>(modelBuilder);
             modelBuilder.Entity<ClinicalOrderEvent>().HasQueryFilter(e => !HospitalFilterEnabled || e.ClinicalOrder.HospitalId == HospitalFilterId);
             modelBuilder.Entity<MedicationAdministration>().HasQueryFilter(a => !HospitalFilterEnabled || a.MedicationOrder.HospitalId == HospitalFilterId);
             modelBuilder.Entity<NurseAssignment>().HasQueryFilter(a => !HospitalFilterEnabled || a.IPDAdmission.HospitalId == HospitalFilterId);

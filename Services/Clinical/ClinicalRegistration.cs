@@ -34,6 +34,7 @@ namespace MedyxHMS.Services.Clinical
             services.AddScoped<OperationsService>();
             services.AddScoped<SupplyService>();
             services.AddScoped<RosterService>();
+            services.AddScoped<BloodSafetyService>();
             services.AddHostedService<ClinicalMonitorHostedService>();
             return services;
         }

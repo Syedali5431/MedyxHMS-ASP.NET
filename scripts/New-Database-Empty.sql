@@ -6947,6 +6947,148 @@ EXEC #EnsureIndex N'InternalMessageStates', N'IX_InternalMessageStates_InternalM
 GO
 EXEC #EnsureForeignKey N'InternalMessageStates', N'FK_InternalMessageStates_InternalMessages_InternalMessageId', N'InternalMessageId', N'InternalMessages', N'Id', N'FOREIGN KEY ([InternalMessageId]) REFERENCES [dbo].[InternalMessages] ([Id])';
 GO
+IF OBJECT_ID(N'[dbo].[BloodCrossMatches]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[BloodCrossMatches] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [BloodUnitId] int NOT NULL,
+        [SampleNumber] nvarchar(50) NOT NULL,
+        [SampleTakenAt] datetime2 NOT NULL,
+        [Result] nvarchar(20) NOT NULL,
+        [TestedAt] datetime2 NOT NULL,
+        [TestedBy] nvarchar(256) NOT NULL,
+        [ValidUntil] datetime2 NOT NULL,
+        [ReleasedAt] datetime2 NULL,
+        CONSTRAINT [PK_BloodCrossMatches] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table BloodCrossMatches';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[BloodGroupTests]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[BloodGroupTests] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [SampleNumber] nvarchar(50) NOT NULL,
+        [BloodGroup] nvarchar(5) NOT NULL,
+        [AntibodyScreen] nvarchar(20) NOT NULL,
+        [Status] nvarchar(30) NOT NULL,
+        [TestedAt] datetime2 NOT NULL,
+        [TestedByUserId] nvarchar(450) NOT NULL,
+        [TestedBy] nvarchar(256) NOT NULL,
+        [SecondBloodGroup] nvarchar(5) NOT NULL,
+        [ConfirmedBy] nvarchar(256) NOT NULL,
+        [ConfirmedAt] datetime2 NULL,
+        [WithdrawnReason] nvarchar(500) NOT NULL,
+        [WithdrawnBy] nvarchar(256) NOT NULL,
+        CONSTRAINT [PK_BloodGroupTests] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table BloodGroupTests';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[BloodTransfusions]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[BloodTransfusions] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [BloodUnitId] int NOT NULL,
+        [BloodIssueId] int NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [IssuedAt] datetime2 NOT NULL,
+        [IssuedBy] nvarchar(256) NOT NULL,
+        [EmergencyRelease] bit NOT NULL,
+        [EmergencyReason] nvarchar(500) NOT NULL,
+        [StartedAt] datetime2 NULL,
+        [StartedBy] nvarchar(256) NOT NULL,
+        [CheckedBy] nvarchar(256) NOT NULL,
+        [EndedAt] datetime2 NULL,
+        [EndedBy] nvarchar(256) NOT NULL,
+        [VolumeGivenMl] int NULL,
+        [Notes] nvarchar(1000) NOT NULL,
+        CONSTRAINT [PK_BloodTransfusions] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table BloodTransfusions';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[BloodUnits]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[BloodUnits] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [BagNumber] nvarchar(50) NOT NULL,
+        [BloodGroup] nvarchar(5) NOT NULL,
+        [Component] nvarchar(30) NOT NULL,
+        [VolumeMl] int NULL,
+        [ExpiresOn] datetime2 NOT NULL,
+        [Source] nvarchar(200) NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [ReservedForPatientId] int NULL,
+        [ReceivedAt] datetime2 NOT NULL,
+        [ReceivedBy] nvarchar(256) NOT NULL,
+        [DiscardReason] nvarchar(500) NOT NULL,
+        [DiscardedBy] nvarchar(256) NOT NULL,
+        [DiscardedAt] datetime2 NULL,
+        CONSTRAINT [PK_BloodUnits] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table BloodUnits';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[TransfusionReactions]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[TransfusionReactions] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [BloodTransfusionId] int NOT NULL,
+        [Severity] nvarchar(20) NOT NULL,
+        [Signs] nvarchar(1000) NOT NULL,
+        [ActionTaken] nvarchar(1000) NOT NULL,
+        [NoticedAt] datetime2 NOT NULL,
+        [ReportedBy] nvarchar(256) NOT NULL,
+        [ReportedAt] datetime2 NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [Conclusion] nvarchar(2000) NOT NULL,
+        [ClosedBy] nvarchar(256) NOT NULL,
+        [ClosedAt] datetime2 NULL,
+        CONSTRAINT [PK_TransfusionReactions] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table TransfusionReactions';
+END;
+GO
+
+EXEC #EnsureIndex N'BloodCrossMatches', N'IX_BloodCrossMatches_BloodUnitId', N'BloodUnitId', N'CREATE INDEX [IX_BloodCrossMatches_BloodUnitId] ON [dbo].[BloodCrossMatches] ([BloodUnitId]);', 0;
+EXEC #EnsureIndex N'BloodCrossMatches', N'IX_BloodCrossMatches_HospitalId', N'HospitalId', N'CREATE INDEX [IX_BloodCrossMatches_HospitalId] ON [dbo].[BloodCrossMatches] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'BloodCrossMatches', N'IX_BloodCrossMatches_PatientId_BloodUnitId', N'PatientId,BloodUnitId', N'CREATE INDEX [IX_BloodCrossMatches_PatientId_BloodUnitId] ON [dbo].[BloodCrossMatches] ([PatientId], [BloodUnitId]);', 0;
+EXEC #EnsureIndex N'BloodGroupTests', N'IX_BloodGroupTests_PatientId_Status', N'PatientId,Status', N'CREATE INDEX [IX_BloodGroupTests_PatientId_Status] ON [dbo].[BloodGroupTests] ([PatientId], [Status]);', 0;
+EXEC #EnsureIndex N'BloodTransfusions', N'IX_BloodTransfusions_BloodIssueId', N'BloodIssueId', N'CREATE INDEX [IX_BloodTransfusions_BloodIssueId] ON [dbo].[BloodTransfusions] ([BloodIssueId]);', 0;
+EXEC #EnsureIndex N'BloodTransfusions', N'IX_BloodTransfusions_HospitalId', N'HospitalId', N'CREATE INDEX [IX_BloodTransfusions_HospitalId] ON [dbo].[BloodTransfusions] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'BloodTransfusions', N'IX_BloodTransfusions_PatientId', N'PatientId', N'CREATE INDEX [IX_BloodTransfusions_PatientId] ON [dbo].[BloodTransfusions] ([PatientId]);', 0;
+EXEC #EnsureIndex N'BloodTransfusions', N'UX_BloodTransfusions_OnePerBag', N'BloodUnitId', N'CREATE UNIQUE INDEX [UX_BloodTransfusions_OnePerBag] ON [dbo].[BloodTransfusions] ([BloodUnitId]) WHERE ([Status]<>N''Returned'');', 1, N'([Status]<>N''Returned'')';
+EXEC #EnsureIndex N'BloodUnits', N'IX_BloodUnits_HospitalId', N'HospitalId', N'CREATE INDEX [IX_BloodUnits_HospitalId] ON [dbo].[BloodUnits] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'BloodUnits', N'IX_BloodUnits_HospitalId_BagNumber_Component', N'HospitalId,BagNumber,Component', N'CREATE UNIQUE INDEX [IX_BloodUnits_HospitalId_BagNumber_Component] ON [dbo].[BloodUnits] ([HospitalId], [BagNumber], [Component]) WHERE ([HospitalId] IS NOT NULL);', 1, N'([HospitalId] IS NOT NULL)';
+EXEC #EnsureIndex N'BloodUnits', N'IX_BloodUnits_ReservedForPatientId', N'ReservedForPatientId', N'CREATE INDEX [IX_BloodUnits_ReservedForPatientId] ON [dbo].[BloodUnits] ([ReservedForPatientId]);', 0;
+EXEC #EnsureIndex N'BloodUnits', N'IX_BloodUnits_Status_ExpiresOn', N'Status,ExpiresOn', N'CREATE INDEX [IX_BloodUnits_Status_ExpiresOn] ON [dbo].[BloodUnits] ([Status], [ExpiresOn]);', 0;
+EXEC #EnsureIndex N'TransfusionReactions', N'IX_TransfusionReactions_BloodTransfusionId', N'BloodTransfusionId', N'CREATE INDEX [IX_TransfusionReactions_BloodTransfusionId] ON [dbo].[TransfusionReactions] ([BloodTransfusionId]);', 0;
+EXEC #EnsureIndex N'TransfusionReactions', N'IX_TransfusionReactions_HospitalId', N'HospitalId', N'CREATE INDEX [IX_TransfusionReactions_HospitalId] ON [dbo].[TransfusionReactions] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'TransfusionReactions', N'IX_TransfusionReactions_PatientId_Status', N'PatientId,Status', N'CREATE INDEX [IX_TransfusionReactions_PatientId_Status] ON [dbo].[TransfusionReactions] ([PatientId], [Status]);', 0;
+GO
+EXEC #EnsureForeignKey N'BloodCrossMatches', N'FK_BloodCrossMatches_BloodUnits_BloodUnitId', N'BloodUnitId', N'BloodUnits', N'Id', N'FOREIGN KEY ([BloodUnitId]) REFERENCES [dbo].[BloodUnits] ([Id])';
+EXEC #EnsureForeignKey N'BloodCrossMatches', N'FK_BloodCrossMatches_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'BloodGroupTests', N'FK_BloodGroupTests_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'BloodTransfusions', N'FK_BloodTransfusions_BloodIssues_BloodIssueId', N'BloodIssueId', N'BloodIssues', N'Id', N'FOREIGN KEY ([BloodIssueId]) REFERENCES [dbo].[BloodIssues] ([Id])';
+EXEC #EnsureForeignKey N'BloodTransfusions', N'FK_BloodTransfusions_BloodUnits_BloodUnitId', N'BloodUnitId', N'BloodUnits', N'Id', N'FOREIGN KEY ([BloodUnitId]) REFERENCES [dbo].[BloodUnits] ([Id])';
+EXEC #EnsureForeignKey N'BloodTransfusions', N'FK_BloodTransfusions_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'BloodUnits', N'FK_BloodUnits_Patients_ReservedForPatientId', N'ReservedForPatientId', N'Patients', N'Id', N'FOREIGN KEY ([ReservedForPatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'TransfusionReactions', N'FK_TransfusionReactions_BloodTransfusions_BloodTransfusionId', N'BloodTransfusionId', N'BloodTransfusions', N'Id', N'FOREIGN KEY ([BloodTransfusionId]) REFERENCES [dbo].[BloodTransfusions] ([Id])';
+EXEC #EnsureForeignKey N'TransfusionReactions', N'FK_TransfusionReactions_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+GO
 /* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]

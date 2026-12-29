@@ -76,6 +76,7 @@ namespace MedyxHMS.Services.Clinical
                 ("Clinical:ResultReviewDays", "30", "int", "Clinical", "Results completed in this many past days are placed in the review list."),
                 ("Clinical:DoseWindowMinutes", "60", "int", "Clinical", "Minutes after the due time at which a dose is shown as late."),
                 ("Clinical:EmergencyAccessMinutes", "60", "int", "Clinical", "How long emergency access to a confidential chart lasts."),
+                ("BloodBank:CrossMatchHours", "72", "int", "Clinical", "Hours after the sample was taken during which a cross-match allows the issue of a bag. To be approved by the transfusion lead."),
                 ("Emergency:VisitFee", "0", "decimal", "Clinical", "Emergency attendance charge added to the bill at disposition (0 = no charge)."),
                 ("Telemedicine:OpenMinutesBefore", "15", "int", "Clinical", "Minutes before a video consultation at which its room opens."),
                 ("Telemedicine:CloseMinutesAfter", "30", "int", "Clinical", "Minutes after the planned end at which the room closes."),
