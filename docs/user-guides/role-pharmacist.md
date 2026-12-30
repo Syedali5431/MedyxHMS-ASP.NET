@@ -80,7 +80,7 @@ These pages are open to Pharmacist. Fewer pages appear when a module is switched
 | (top level) | Dashboard, Notifications |
 | Patient Charts | Charts, Orders, Medicine Comparison, Clinical Alerts, Alert Rules, Medicine Reference |
 | Nursing | Medicine Round |
-| Pharmacy | Prescriptions, Medicines |
+| Pharmacy | Prescriptions, Medicines, Controlled Medicines |
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |
 | Staff Roster | Roster, My Shifts |
 | Purchasing | Requests and Orders, Expiry Dates |

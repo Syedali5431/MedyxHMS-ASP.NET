@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-323 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+328 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -606,6 +606,45 @@
 - **In the menu of:** opened from another page
 - **Buttons:** End access
 - **Table columns:** APP, PATIENT, UNTIL
+
+## Controlled Medicines
+
+### Controlled Medicines
+
+- **Address:** `/ControlledMedicines`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+- **Buttons:** Medicines and places, Count now
+- **Table columns:** PLACE, REGISTERS, COUNT, LAST COUNT
+
+### Count of Controlled Medicines
+
+- **Address:** `/ControlledMedicines/Count`
+- **In the menu of:** opened from another page
+- **Fields:** Counted quantity of each medicine \*, Note, Second person: user name, Second person: password
+- **Buttons:** Save the count, Back
+
+### Controlled Medicines and Places
+
+- **Address:** `/ControlledMedicines/Medicines`
+- **In the menu of:** opened from another page
+- **Fields:** Medicine of the pharmacy \*, Counted in \*, Stock counted now \*, Class in the law, Second person: user name, Second person: password, Reason \*, Ward, Name of another place, Count, Count in Pharmacy, Count in General Female Ward, Use of General Female Ward, Count in ICU, Use of ICU
+- **Buttons:** Overview, Mark as controlled, End, Add place, Save
+- **Table columns:** MEDICINE, COUNTED IN, CLASS, MARKED, PLACE, STATUS, COUNT
+
+### Place of Controlled Medicines
+
+- **Address:** `/ControlledMedicines/Place`
+- **In the menu of:** opened from another page
+- **Buttons:** All places, Open register, Count now
+- **Table columns:** MEDICINE, CLASS, BALANCE, LAST ENTRY, WHEN, COUNTED BY, RESULT
+
+### Register of a Controlled Medicine
+
+- **Address:** `/ControlledMedicines/Register`
+- **In the menu of:** opened from another page
+- **Fields:** From, To, Quantity \*, Supplier \*, Delivery note or invoice \*, Second person: user name, Second person: password, Find a patient, Prescribed by \*, Dose \*, How often \*, Days \*, Note, Reason \*, Entry no. \*, Balance changes by \*, What was wrong \*
+- **Buttons:** Pharmacy, Print, Show, Save
+- **Table columns:** NO., WHEN, WHAT, IN, OUT, DISCARDED, BALANCE, PATIENT, SIGNED BY
 
 ## Dashboard
 

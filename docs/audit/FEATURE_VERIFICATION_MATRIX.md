@@ -8,8 +8,8 @@
 |---|---:|---:|
 | VERIFIED COMPLETE | 42 | 52 |
 | IMPLEMENTED BUT BROKEN | 5 | 0 |
-| NOT IMPLEMENTED | 9 | 0 |
-| REQUIRES CLINICAL VALIDATION | 5 | 9 |
+| NOT IMPLEMENTED | 10 | 0 |
+| REQUIRES CLINICAL VALIDATION | 5 | 10 |
 | IMPLEMENTED, NOT FULLY TESTED | 5 | 5 |
 | PARTIALLY IMPLEMENTED | 2 | 1 |
 | BLOCKED BY EXTERNAL DEPENDENCY | 5 | 6 |
@@ -28,6 +28,7 @@
 | MD10 | Blood stock and issue | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
 | MD72 | Medicine comparison: home medicines, decision at admission, transfer and discharge, list in the discharge report, reminder | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | A clinical pharmacist approves how names are matched, which salts count as one medicine and the time of the reminder |
 | MD73 | Early warning score: approved scales, score with parts and course, alert with time for the answer, reminders, task to repeat | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The hospital enters the scale it has adopted; a doctor and the responsible committee approve it, its steps and its times |
+| MD74 | Register of controlled medicines: signed by two people, running balance per place, doses from the chart, counts, differences settled | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The pharmacist in charge decides which medicines are controlled and whether the register may replace the one the law asks for |
 | MD71 | One patient, one record: warning at registration, list of double records, merge and way back | NOT IMPLEMENTED | VERIFIED COMPLETE |  |
 | MD70 | Blood bank safety: bags, tested groups, cross-match, bedside check, reactions | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The transfusion lead approves the compatibility rules and the validity of the cross-match |
 | MD11 | Theatre schedule without double booking | VERIFIED COMPLETE | VERIFIED COMPLETE |  |

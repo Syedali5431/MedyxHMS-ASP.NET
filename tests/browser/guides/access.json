@@ -145,6 +145,10 @@
    "url": "/Prescription/Medicines"
   },
   {
+   "menu": "Pharmacy > Controlled Medicines",
+   "url": "/ControlledMedicines"
+  },
+  {
    "menu": "Pathology > Lab Tests",
    "url": "/Lab"
   },
@@ -955,6 +959,10 @@
    "url": "/Prescription/Medicines"
   },
   {
+   "menu": "Pharmacy > Controlled Medicines",
+   "url": "/ControlledMedicines"
+  },
+  {
    "menu": "Pathology > Lab Tests",
    "url": "/Lab"
   },
@@ -1733,6 +1741,10 @@
    "url": "/Prescription/Medicines"
   },
   {
+   "menu": "Pharmacy > Controlled Medicines",
+   "url": "/ControlledMedicines"
+  },
+  {
    "menu": "Pathology > Lab Tests",
    "url": "/Lab"
   },
@@ -2073,6 +2085,10 @@
   {
    "menu": "Pharmacy > Medicines",
    "url": "/Prescription/Medicines"
+  },
+  {
+   "menu": "Pharmacy > Controlled Medicines",
+   "url": "/ControlledMedicines"
   },
   {
    "menu": "Blood Bank > Inventory",
@@ -2899,6 +2915,10 @@
   {
    "menu": "Pharmacy > Medicines",
    "url": "/Prescription/Medicines"
+  },
+  {
+   "menu": "Pharmacy > Controlled Medicines",
+   "url": "/ControlledMedicines"
   },
   {
    "menu": "Ambulance > Vehicles",

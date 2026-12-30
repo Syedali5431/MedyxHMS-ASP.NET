@@ -35,6 +35,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | [Patient chart (electronic health record)](module-patient-chart.md) | One place to understand a patient before deciding. |
 | [Orders, results and clinical alerts](module-orders-results.md) | Every request has an owner and a status, and no critical result stays unseen. |
 | [Pharmacy](module-pharmacy.md) | Know what is in stock, what expires, and dispense against a prescription. |
+| [Controlled medicines](module-controlled-medicines.md) | Every unit can be followed from the delivery to the patient, and a missing one is noticed at the next count. |
 | [Laboratory (pathology)](module-laboratory.md) | From the tube to a signed result, without mixing up samples. |
 | [Radiology and imaging](module-radiology.md) | Plan examinations, write reports and have them authorised. |
 | [Operation theatre](module-operation-theatre.md) | Avoid double bookings and keep the safety records of each operation together. |
@@ -133,6 +134,10 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I check a medicine order as a pharmacist? | [Medication administration (eMAR)](module-medication-chart.md) |
 | How do I record a payment for medicines? | [Pharmacy](module-pharmacy.md) |
 | How do I print a pharmacy receipt? | [Pharmacy](module-pharmacy.md) |
+| How do I write in the register of controlled medicines? | [Pharmacy](module-pharmacy.md) |
+| How do I give a dose of a controlled medicine? | [Pharmacy](module-pharmacy.md) |
+| How do I count the controlled medicines? | [Pharmacy](module-pharmacy.md) |
+| How do I mark a medicine as controlled? | [Pharmacy](module-pharmacy.md) |
 | How do I request a lab test? | [Laboratory (pathology)](module-laboratory.md) |
 | How do I collect and receive a sample? | [Laboratory (pathology)](module-laboratory.md) |
 | How do I enter a lab result? | [Laboratory (pathology)](module-laboratory.md) |

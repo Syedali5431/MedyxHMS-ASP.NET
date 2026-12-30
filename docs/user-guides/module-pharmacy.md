@@ -87,6 +87,40 @@ A part of the amount is possible, more than is owed is not. Pharmacists, general
 
 Open **Pharmacy > Prescriptions**, open the prescription and click **Pharmacy Bill Receipt**. **Print** prints the prescription itself.
 
+### How do I write in the register of controlled medicines?
+
+1. Open **Pharmacy > Controlled Medicines**, then the place and the medicine.
+2. Open what you want to do: **Delivery received**, **Give out to a patient**, **Send to a ward or another place**, **Dose that is not on the medication chart** or **Discard**.
+3. Fill in the fields.
+4. The second person enters their own user name and password. Click **Save**.
+
+Each entry shows the balance after it. The pharmacy stock follows the register of the pharmacy. With the pharmacy, one of the two people must be a pharmacist. A wrong entry is never deleted: use **Correct an entry** with its number.
+
+### How do I give a dose of a controlled medicine?
+
+1. Open the medication chart of the patient and click **Record dose** or **Record as-needed dose**.
+2. Under **Taken from** choose the register. The register of the patient's ward is chosen already.
+3. Enter **Taken out** and, when a part was destroyed, **Of that discarded**.
+4. The second person enters their own user name and password. Click **Save**.
+
+The dose is on the chart and in the register at the same time. If nobody can sign, tick **Nobody can sign now** and write why. The pharmacist and the administrator are told and check the entry. For the patient's own supply choose **Not from a register** and write the reason.
+
+### How do I count the controlled medicines?
+
+1. Open **Pharmacy > Controlled Medicines** and click **Count now** beside the place.
+2. Count together with a second person and enter every number, also 0. The page does not show the expected number.
+3. The second person enters their own user name and password. Click **Save the count**.
+
+If a number differs, the pharmacist and the administrator are told and the register stays as it is. Look first for a dose that was not written down and add it. Then a pharmacist or an administrator who did not count clicks **Settle**, counts again with a second person and writes the explanation.
+
+### How do I mark a medicine as controlled?
+
+1. As a pharmacist or administrator open **Pharmacy > Controlled Medicines** and click **Medicines and places**.
+2. Under **Mark a medicine as controlled** choose the medicine, enter what is counted (tablet, ampoule) and the stock counted now. A second person signs.
+3. Under **Places** add each ward, or another place such as theatre, and choose how often it is counted.
+
+MedyxHMS brings no list of controlled medicines: the hospital decides, following the law of its country. After that the stock on the medicine page is locked.
+
 ### How do I see which items expire soon?
 
 Open **Purchasing > Expiry Dates**, enter the number of days and click **Show**. The list shows batches of supplies and medicines.

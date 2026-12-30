@@ -92,12 +92,13 @@ Severity: **high** = danger for patients, money or privacy; **medium** = wrong o
 | V84 | **Hospital medicine orders stayed active after the discharge**, so patients who had left still appeared in the medicine round as overdue, and the old orders were active again at their next stay | Reading the code for the medicine comparison | 2.0 | High | Fixed | `MedicineReconciliationTests` (discharge, and orders left from before), `medicine-comparison.js` |
 | V85 | Observations with a number of twenty digits, for example in the temperature, ended with a server error instead of a refusal. Nothing was saved. The same was possible for the transaction fee of a payment method | `odd-values.js` | before 2.0 | Low | Fixed | `RefusedInputTests`, `odd-values.js` |
 | V86 | Sending the registration of a patient without any field ended with a server error. No person could do that with the page itself | `odd-values.js` | new part (V81, V82) | Low | Fixed before release | `odd-values.js` |
+| V87 | Saving a count of controlled medicines without any number ended with a server error. No person could do that with the page itself. Nothing was saved | `odd-values.js`, `foreign-records.js` | new part (MD74) | Low | Fixed before release | `odd-values.js` |
 
 V66 was found on 26 December 2026 during the test with Firefox.
 
 V27 to V65 were found on 25 December 2026, after the release of 2.2; V42 to V65 in the first complete quality check. V42 to V47 were proven on the old program (8 of 9 cases failed) and pass on the repaired one. V54 and V59 to V61 were proven on the old program too.
 
-V67 to V79 were found on 26 and 27 December 2026 in the second complete check, V80 to V86 on 30 December 2026. V69, V71 to V73, V77 and V78 were proven on the old program with the same tests that pass now.
+V67 to V79 were found on 26 and 27 December 2026 in the second complete check, V80 to V87 on 30 December 2026. V69, V71 to V73, V77 and V78 were proven on the old program with the same tests that pass now.
 
 In the scale P0 to P3 of the quality brief: P0: V71 (private text shown) and V77 (loss of results), all other high ones = P1, medium = P2, low = P3. Steps to repeat a defect are the steps of the test named in the last column; the expected result is the name of the test case.
 

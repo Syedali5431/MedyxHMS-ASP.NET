@@ -138,6 +138,14 @@
 - List of all patients by urgency; score and course on the nursing page, the emergency page and the chart
 - A doctor can choose another scale or none for one stay
 
+### Register of controlled medicines
+- The hospital marks medicines of its pharmacy as controlled; none is marked after the installation (`Controllers/Clinical/ControlledMedicinesController.cs`, `Services/Clinical/ControlledMedicineService.cs`)
+- One register for each medicine and place (pharmacy, ward, other places) with number, running balance and the two people of every entry
+- The second person signs with their own user name and password; wrong passwords count towards the lock of the account (`Services/Clinical/SecondPersonCheck.cs`)
+- A dose on the medication chart writes the register in the same step; the usual prescription page and the medicine page cannot change the stock of a controlled medicine
+- Counts per shift, day or week; a missing count and a difference are reported; somebody who did not count settles a difference
+- Entries are never changed or deleted; a correction is a new entry
+
 ### Medicine comparison
 - List of the medicines at home with dose, route, time, reason, last intake and source; same medicine or substance twice is refused; allergy check (`Controllers/Clinical/MedicineReconciliationController.cs`, `Services/Clinical/MedicineReconciliationService.cs`)
 - Decision of a doctor for every medicine at admission, after a move to another ward and at discharge; each repetition is a new version

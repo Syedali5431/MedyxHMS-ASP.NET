@@ -12,7 +12,7 @@
 | 2 | One patient, one record | Built and tested, 30 December 2026 |
 | 3 | Medicine reconciliation | Built and tested, 30 December 2026; the matching of names needs the approval of a clinical pharmacist |
 | 4 | Early warning score | Built and tested, 30 December 2026; the hospital has to enter and approve its scale |
-| 5 | Register of controlled medicines | Planned |
+| 5 | Register of controlled medicines | Built and tested, 30 December 2026; the pharmacist in charge decides which medicines are controlled |
 | 6 | Order sets | Planned |
 | 7 | Microbiology and resistance | Planned |
 | 8 | Waiting list and reminders by SMS | Planned |

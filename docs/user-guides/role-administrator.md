@@ -124,7 +124,7 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Appointments | All Appointments, Calendar, Schedule New |
 | OPD | OPD Visits, New OPD Visit |
 | IPD | Admissions, New Admission, Discharge Reports |
-| Pharmacy | Prescriptions, Medicines |
+| Pharmacy | Prescriptions, Medicines, Controlled Medicines |
 | Pathology | Lab Tests, Results, Specimen Tracking |
 | Radiology | Tests, Results |
 | Blood Bank | Inventory, Bags, Groups and Cross-match, Issue Blood, Transfusions |

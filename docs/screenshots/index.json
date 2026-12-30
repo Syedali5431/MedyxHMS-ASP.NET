@@ -898,5 +898,30 @@
   "caption": "Entering a scale (invented values)",
   "page": "/EarlyWarning/Propose?from=2",
   "role": "doctor"
+ },
+ "controlled-medicines": {
+  "caption": "Controlled medicines: places, counts and open points",
+  "page": "/ControlledMedicines",
+  "role": "pharmacist"
+ },
+ "controlled-count": {
+  "caption": "Counting with a second person",
+  "page": "/ControlledMedicines/Count/{id}",
+  "role": "nurse"
+ },
+ "controlled-setup": {
+  "caption": "Which medicines are controlled, and where they are kept",
+  "page": "/ControlledMedicines/Medicines",
+  "role": "pharmacist"
+ },
+ "controlled-register": {
+  "caption": "Register of a ward with the balance after each entry (invented medicine)",
+  "page": "/ControlledMedicines/Register/{id}",
+  "role": "nurse"
+ },
+ "controlled-dose": {
+  "caption": "A dose of a controlled medicine on the medication chart (invented medicine)",
+  "page": "/Emar/Chart/{id}",
+  "role": "nurse"
  }
 }

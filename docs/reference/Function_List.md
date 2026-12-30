@@ -405,6 +405,31 @@ Search used by the patient pickers: name, patient number or phone, at most 15 ma
 | `Link` | POST | Pharmacist | Saves: link |
 | `Unlink` | POST | Pharmacist | Saves: unlink |
 
+### ControlledMedicinesController
+
+**File:** `Controllers/Clinical/ControlledMedicinesController.cs` · **Roles:** ControlledMedicineService.Readers
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Place` | GET | – | Shows: place |
+| `Register` | GET | – | One register for a period, newest first; it can be printed. |
+| `Receive` | POST | Pharmacist, Doctor, Nurse | Saves: receive |
+| `Move` | POST | Keepers | Saves: move |
+| `Give` | POST | Doctor, Nurse | Saves: give |
+| `Dispense` | POST | Keepers | Saves: dispense |
+| `Discard` | POST | Keepers | Saves: discard |
+| `Correct` | POST | Keepers | Saves: correct |
+| `CheckEntry` | POST | ControlledMedicineService.Supervisors | Saves: check entry |
+| `Count` | GET | Keepers | ── Counts ── |
+| `Count` | POST | Keepers | Saves: count |
+| `Settle` | POST | ControlledMedicineService.Supervisors | Saves: settle |
+| `Medicines` | GET | ControlledMedicineService.Supervisors | ── What is controlled, and where ── |
+| `Mark` | POST | ControlledMedicineService.Supervisors | Saves: mark |
+| `End` | POST | ControlledMedicineService.Supervisors | Saves: end |
+| `AddPlace` | POST | ControlledMedicineService.Supervisors | Saves: add place |
+| `ChangePlace` | POST | ControlledMedicineService.Supervisors | Saves: change place |
+
 ### BedFlowController
 
 **File:** `Controllers/Clinical/DepartmentControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Staff
@@ -1690,6 +1715,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `SpecialtyCatalog` | – | `Services/Clinical/ClinicalFormCatalog.cs` | Definitions of the structured clinical forms and of the specialist services that use them. |
 | `ClinicalRegistration` | – | `Services/Clinical/ClinicalRegistration.cs` | clinical registration |
 | `ClinicalSchema` | – | `Services/Clinical/ClinicalSchema.cs` | Brings an existing database up to the clinical model. |
+| `ControlledMedicineService` | – | `Services/Clinical/ControlledMedicineService.cs` | Register of controlled medicines: every unit that comes in, is given or destroyed is one entry signed by two people, with the balance after it. |
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.cs` | Clinical decision support. |
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.Reference.cs` | Clinical decision support. |
 | `WarningDefinition` | – | `Services/Clinical/EarlyWarningService.cs` | Early warning score. |
@@ -1714,6 +1740,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `ResultReviewService` | – | `Services/Clinical/ResultReviewService.cs` | Follow-up of completed laboratory and imaging results: every result is reviewed by a doctor, critical ones are notified at once and escalated until somebody answers. |
 | `RuleDecision` | – | `Services/Clinical/RuleGovernanceService.cs` | The life of a decision-support rule: draft, tests, approval by a second doctor for a named authority, effective and review dates, new versions, return to an earlier version, switching off and on. |
 | `RuleGovernanceService` | – | `Services/Clinical/RuleGovernanceService.cs` | The life of a decision-support rule: draft, tests, approval by a second doctor for a named authority, effective and review dates, new versions, return to an earlier version, switching off and on. |
+| `SecondPersonCheck` | – | `Services/Clinical/SecondPersonCheck.cs` | The second person signs on the same screen with their own user name and password. |
 | `SupplyService` | – | `Services/Clinical/SupplyAndRosterService.cs` | Purchase requests and orders, stock transfers between hospitals, and the staff roster. |
 | `RosterService` | – | `Services/Clinical/SupplyAndRosterService.cs` | Purchase requests and orders, stock transfers between hospitals, and the staff roster. |
 | `TriageScaleService` | – | `Services/Clinical/TriageScaleService.cs` | The life of the triage scale: draft with its source, approval by a second doctor, review date, return to an earlier version. |
@@ -1890,6 +1917,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 97 |
-| Actions | 919 |
-| Service classes | 215 |
+| Controllers | 98 |
+| Actions | 937 |
+| Service classes | 217 |

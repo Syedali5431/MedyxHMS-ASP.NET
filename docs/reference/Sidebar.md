@@ -113,6 +113,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 |---|---|---|
 | Prescriptions | `/Prescription` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Medicines | `/Prescription/Medicines` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Controlled Medicines | `/ControlledMedicines` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 
 ## Pathology
 

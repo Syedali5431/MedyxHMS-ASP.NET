@@ -97,7 +97,7 @@ These pages are open to Nurse. Fewer pages appear when a module is switched off.
 | Infection and Quality | Infection Control |
 | Appointments | All Appointments, Calendar |
 | IPD | Admissions, New Admission, Discharge Reports |
-| Pharmacy | Prescriptions, Medicines |
+| Pharmacy | Prescriptions, Medicines, Controlled Medicines |
 | Blood Bank | Inventory, Bags, Groups and Cross-match, Issue Blood, Transfusions |
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |
 | Operation Theatre | OT Schedule, Add OT Case, Theatre Availability, Theatres |
