@@ -94,12 +94,13 @@ Severity: **high** = danger for patients, money or privacy; **medium** = wrong o
 | V86 | Sending the registration of a patient without any field ended with a server error. No person could do that with the page itself | `odd-values.js` | new part (V81, V82) | Low | Fixed before release | `odd-values.js` |
 | V87 | Saving a count of controlled medicines without any number ended with a server error. No person could do that with the page itself. Nothing was saved | `odd-values.js`, `foreign-records.js` | new part (MD74) | Low | Fixed before release | `odd-values.js` |
 | V88 | The form that places an order set was sent without its security token, so the program refused it and no set could be placed. Nothing was saved | `order-sets.js` | new part (MD75) | High | Fixed before release | `order-sets.js` |
+| V89 | After a booking request of the public website was confirmed, the patient got no e-mail and no SMS: the format of the time caused an error, which was only written to the log. The line of the log that follows would also have held the name, phone number and e-mail address of the patient | Reading the code for the reminders | before 2.0 | Medium | Fixed: right format, and the log names the number of the request only | `WaitingListTests.ConfirmedPublicBooking_IsToldBySms` |
 
 V66 was found on 26 December 2026 during the test with Firefox.
 
 V27 to V65 were found on 25 December 2026, after the release of 2.2; V42 to V65 in the first complete quality check. V42 to V47 were proven on the old program (8 of 9 cases failed) and pass on the repaired one. V54 and V59 to V61 were proven on the old program too.
 
-V67 to V79 were found on 26 and 27 December 2026 in the second complete check, V80 to V88 on 30 December 2026. V69, V71 to V73, V77 and V78 were proven on the old program with the same tests that pass now.
+V67 to V79 were found on 26 and 27 December 2026 in the second complete check, V80 to V89 on 30 December 2026. V69, V71 to V73, V77 and V78 were proven on the old program with the same tests that pass now.
 
 In the scale P0 to P3 of the quality brief: P0: V71 (private text shown) and V77 (loss of results), all other high ones = P1, medium = P2, low = P3. Steps to repeat a defect are the steps of the test named in the last column; the expected result is the name of the test case.
 
