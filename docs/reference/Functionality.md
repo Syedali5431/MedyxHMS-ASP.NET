@@ -131,6 +131,13 @@
 - Diagnosis, treatment plan, attending doctor
 - Daily charges tracking
 
+### Medicine comparison
+- List of the medicines at home with dose, route, time, reason, last intake and source; same medicine or substance twice is refused; allergy check (`Controllers/Clinical/MedicineReconciliationController.cs`, `Services/Clinical/MedicineReconciliationService.cs`)
+- Decision of a doctor for every medicine at admission, after a move to another ward and at discharge; each repetition is a new version
+- Pause and Stop end the hospital order; what goes on but is not ordered is marked, with a filled order form
+- The discharge report lists new, changed, unchanged, paused and stopped medicines; the home list is brought up to date and the hospital orders end when the patient leaves
+- One clinical alert per stay when nothing was compared in time (`Clinical:ReconciliationHours`)
+
 ### Discharge
 - Generate final IPD bill on discharge
 - Update bed status to cleaning

@@ -30,6 +30,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | [Emergency department](module-emergency.md) | See the most urgent patients first and lose nobody in the waiting room. |
 | [Nursing](module-nursing.md) | Everything a nurse needs for the assigned patients on one page per patient. |
 | [Medication administration (eMAR)](module-medication-chart.md) | The right patient gets the right medicine, dose, route and time, and it is recorded once. |
+| [Home medicines and medicine comparison](module-home-medicines.md) | No medicine gets lost or is taken twice when a patient comes, moves or goes. |
 | [Patient chart (electronic health record)](module-patient-chart.md) | One place to understand a patient before deciding. |
 | [Orders, results and clinical alerts](module-orders-results.md) | Every request has an owner and a status, and no critical result stays unseen. |
 | [Pharmacy](module-pharmacy.md) | Know what is in stock, what expires, and dispense against a prescription. |
@@ -114,6 +115,9 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I open another app for a patient? | [Patient chart (electronic health record)](module-patient-chart.md) |
 | How do I write a clinical note? | [Patient chart (electronic health record)](module-patient-chart.md) |
 | How do I order a lab test, an X-ray, a medicine or a procedure? | [Orders, results and clinical alerts](module-orders-results.md) |
+| How do I record the medicines a patient takes at home? | [Home medicines and medicine comparison](module-home-medicines.md) |
+| How do I compare home medicines with the hospital orders? | [Home medicines and medicine comparison](module-home-medicines.md) |
+| How do I decide which medicines a patient takes after discharge? | [Home medicines and medicine comparison](module-home-medicines.md) |
 | How do I authorise or cancel an order? | [Medication administration (eMAR)](module-medication-chart.md) |
 | How do I review laboratory and imaging results? | [Orders, results and clinical alerts](module-orders-results.md) |
 | What are clinical alerts? | [Orders, results and clinical alerts](module-orders-results.md) |

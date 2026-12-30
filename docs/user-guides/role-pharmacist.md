@@ -78,7 +78,7 @@ These pages are open to Pharmacist. Fewer pages appear when a module is switched
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Notifications |
-| Patient Charts | Charts, Orders, Clinical Alerts, Alert Rules, Medicine Reference |
+| Patient Charts | Charts, Orders, Medicine Comparison, Clinical Alerts, Alert Rules, Medicine Reference |
 | Nursing | Medicine Round |
 | Pharmacy | Prescriptions, Medicines |
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |

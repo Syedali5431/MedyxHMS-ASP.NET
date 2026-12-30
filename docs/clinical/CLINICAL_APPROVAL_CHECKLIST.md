@@ -19,6 +19,7 @@ For the people of the hospital who are allowed to decide. **Every line is open. 
 | 13 | Help texts for clinical work | Help assistant | No medical advice, right steps | | | open |
 | 14 | Paper procedure when the system is down | [Plan](../operations/DISASTER_RECOVERY_PLAN.md) | Practised | | | open |
 | 15 | Blood bank | Blood Bank; setting `BloodBank:CrossMatchHours`; rules in `BloodRules` | By the transfusion lead: which groups suit which patient for each component, which components need a cross-match, 72 hours of validity, emergency release, return of a bag, antibodies other than ABO and Rh D | | | open |
+| 16 | Medicine comparison | Patient Charts > Medicine Comparison; setting `Clinical:ReconciliationHours` | By a clinical pharmacist: names and substances that count as the same medicine (the salt is ignored when only one side names it), what Pause and Stop do to the hospital order, 24 hours until the reminder, words in the discharge report | | | open |
 
 ## Triage scale: what is new
 

@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-315 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+319 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -1270,6 +1270,38 @@
 - **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist
 - **Fields:** Find a patient, Doctor \*, Date and time \*, Duration (minutes) \*, Platform, Meeting link, Meeting number, Meeting password, Notes for staff
 - **Buttons:** Plan consultation, Cancel
+
+## Medicine Reconciliation
+
+### Medicine Comparison
+
+- **Address:** `/MedicineReconciliation`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+- **Buttons:** To do, All patients in the hospital, Compare
+- **Table columns:** PATIENT, WARD, ADMITTED, HOME MEDICINES, COMPARISON
+
+### Compare Medicines
+
+- **Address:** `/MedicineReconciliation/Compare`
+- **In the menu of:** opened from another page
+- **Fields:** Decision \*, New dose, New route, How often, Reason, The home list was checked with \*, Notes
+- **Buttons:** Chart, Save decisions, Home medicines
+- **Table columns:** MEDICINE, AT HOME, IN THE HOSPITAL, DECISION
+
+### Compared Medicines
+
+- **Address:** `/MedicineReconciliation/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** Chart, Home medicines, Hospital stay, Order now, Medication chart, Discharge patient
+- **Table columns:** MEDICINE, AT HOME, IN THE HOSPITAL, DECISION, FROM NOW ON, REASON, HOSPITAL ORDER NOW
+
+### Home Medicines
+
+- **Address:** `/MedicineReconciliation/Patient`
+- **In the menu of:** opened from another page
+- **Fields:** Dose, Route, How often, Last taken, Reason for the change \*, Why the entry ends \*, What happened, Medicine and strength \*, Taken for, Who or what says so?
+- **Buttons:** Chart, Compare now, At admission, After a move, Before going home, Save, Close entry, Add
+- **Table columns:** MEDICINE, HOW IT IS TAKEN, FOR, LAST TAKEN, SOURCE
 
 ## Medicine Reference
 

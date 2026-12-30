@@ -20,6 +20,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 |---|---|---|
 | Charts | `/ClinicalChart` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist |
 | Orders | `/Orders` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist |
+| Medicine Comparison | `/MedicineReconciliation` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Results to Review | `/Results` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist, Radiologist |
 | Clinical Alerts | `/DecisionSupport` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Alert Rules | `/DecisionSupport/Rules` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |

@@ -89,12 +89,13 @@ Severity: **high** = danger for patients, money or privacy; **medium** = wrong o
 | V81 | **A booking on the public website was put on the record of another person** when only the phone number or the e-mail was the same, for example in a family; closed records were used too | Reading the code for double records | before 2.0 | High | Fixed | `PatientIdentityTests` (names, not the website form itself) |
 | V82 | The registration form put in a birth date of 30 years ago, also after an error message, where it replaced the date that had been typed. A wrong birth date was saved easily | Reading the page | before 2.0 | Medium | Fixed | `double-records.js` |
 | V83 | The forms for stock items, laboratory tests, imaging tests, beds and leave types saved amounts below zero, for example a price of -5, which would have lowered a bill | `integrity.js` after `inputs.js` on the same database | before 2.0 | Medium | Fixed | `inputs.js` (searches the database after sending -5 everywhere) |
+| V84 | **Hospital medicine orders stayed active after the discharge**, so patients who had left still appeared in the medicine round as overdue, and the old orders were active again at their next stay | Reading the code for the medicine comparison | 2.0 | High | Fixed | `MedicineReconciliationTests` (discharge, and orders left from before), `medicine-comparison.js` |
 
 V66 was found on 26 December 2026 during the test with Firefox.
 
 V27 to V65 were found on 25 December 2026, after the release of 2.2; V42 to V65 in the first complete quality check. V42 to V47 were proven on the old program (8 of 9 cases failed) and pass on the repaired one. V54 and V59 to V61 were proven on the old program too.
 
-V67 to V79 were found on 26 and 27 December 2026 in the second complete check, V80 to V83 on 30 December 2026. V69, V71 to V73, V77 and V78 were proven on the old program with the same tests that pass now.
+V67 to V79 were found on 26 and 27 December 2026 in the second complete check, V80 to V84 on 30 December 2026. V69, V71 to V73, V77 and V78 were proven on the old program with the same tests that pass now.
 
 In the scale P0 to P3 of the quality brief: P0: V71 (private text shown) and V77 (loss of results), all other high ones = P1, medium = P2, low = P3. Steps to repeat a defect are the steps of the test named in the last column; the expected result is the name of the test case.
 

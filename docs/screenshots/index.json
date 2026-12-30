@@ -848,5 +848,30 @@
   "caption": "Comparing two records before a merge",
   "page": "/DuplicatePatients",
   "role": "admin"
+ },
+ "medicine-comparison": {
+  "caption": "Medicine comparison: who still needs one",
+  "page": "/MedicineReconciliation?show=all",
+  "role": "doctor"
+ },
+ "home-medicines": {
+  "caption": "Home medicines of a patient",
+  "page": "/MedicineReconciliation/Patient/{id}",
+  "role": "nurse"
+ },
+ "medicine-compare": {
+  "caption": "Deciding about the medicines for home",
+  "page": "/MedicineReconciliation/Compare?stage=Discharge&admissionId={id}",
+  "role": "doctor"
+ },
+ "discharge-medicines": {
+  "caption": "The discharge page says whether the medicines are decided",
+  "page": "/Discharge/Patient?admissionId={id}",
+  "role": "doctor"
+ },
+ "medicine-decisions": {
+  "caption": "Decisions at admission and what is ordered",
+  "page": "/MedicineReconciliation/Details/{id}",
+  "role": "doctor"
  }
 }

@@ -517,6 +517,21 @@ The language list at the top of every page. Also works before the sign-in.
 |---|---|---|---|
 | `Choose` | POST | – | Saves: choose |
 
+### MedicineReconciliationController
+
+**File:** `Controllers/Clinical/MedicineReconciliationController.cs` · **Roles:** MedicineReconciliationService.Readers
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | All open stays of the hospital; those with something to do come first. |
+| `Patient` | GET | – | Shows: patient |
+| `Add` | POST | MedicineReconciliationService.Recorders | Saves: add |
+| `Change` | POST | MedicineReconciliationService.Recorders | Saves: change |
+| `End` | POST | MedicineReconciliationService.Recorders | Saves: end |
+| `Compare` | GET | – | Shows: compare |
+| `Compare` | POST | ClinicalRoles.Doctor | Saves: compare |
+| `Details` | GET | – | Shows: details |
+
 ### NationalDataController
 
 **File:** `Controllers/Clinical/NationalDataController.cs` · **Roles:** SuperAdmin, Admin, Receptionist
@@ -1662,6 +1677,8 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `EmergencyService` | – | `Services/Clinical/EmergencyService.cs` | Emergency visits from arrival and triage to discharge, admission or transfer. |
 | `ChartDoseRequest` | – | `Services/Clinical/MedicationAdministrationService.cs` | Electronic medication administration record (eMAR): which doses are due, and what happened to each of them. |
 | `MedicationAdministrationService` | – | `Services/Clinical/MedicationAdministrationService.cs` | Electronic medication administration record (eMAR): which doses are due, and what happened to each of them. |
+| `MedicineComparison` | – | `Services/Clinical/MedicineReconciliationService.cs` | The list of medicines a patient takes at home, and the comparison of it with the hospital orders at admission, at a move to another ward and at discharge. |
+| `MedicineReconciliationService` | – | `Services/Clinical/MedicineReconciliationService.cs` | The list of medicines a patient takes at home, and the comparison of it with the hospital orders at admission, at a move to another ward and at discharge. |
 | `ReferenceFile` | – | `Services/Clinical/MedicineReferenceService.cs` | Imports medicine reference data that the hospital has obtained (docs/clinical/MEDICATION_SAFETY_DESIGN.md describes the file), keeps every edition with its licence and approval, and links the hospital's medicines to it. |
 | `Item` | – | `Services/Clinical/MedicineReferenceService.cs` | Imports medicine reference data that the hospital has obtained (docs/clinical/MEDICATION_SAFETY_DESIGN.md describes the file), keeps every edition with its licence and approval, and links the hospital's medicines to it. |
 | `Fact` | – | `Services/Clinical/MedicineReferenceService.cs` | Imports medicine reference data that the hospital has obtained (docs/clinical/MEDICATION_SAFETY_DESIGN.md describes the file), keeps every edition with its licence and approval, and links the hospital's medicines to it. |
@@ -1853,6 +1870,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 95 |
-| Actions | 900 |
-| Service classes | 211 |
+| Controllers | 96 |
+| Actions | 908 |
+| Service classes | 213 |

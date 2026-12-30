@@ -53,6 +53,15 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 A doctor's order goes straight to the laboratory, radiology or the ward. An order entered by a nurse waits until a doctor authorises it. If an alert appears, choose another medicine or, as a doctor, enter the reason why you continue.
 
+### How do I compare home medicines with the hospital orders?
+
+1. As a doctor open **Patient Charts > Medicine Comparison** and click **Compare** in the row of the patient.
+2. Choose for each medicine: continue, change, pause or stop. A reason is needed unless it goes on as before, and always when a critical alert is shown.
+3. Choose with whom the home list was checked and click **Save decisions**.
+4. The next page shows which medicines are **Not ordered** yet. Click **Order now** to order them.
+
+**Pause** and **Stop** end the hospital order at once. Nothing is ordered by itself. The comparison is due at admission, after a move to another ward and before discharge. If it was not done 24 hours after the admission, a clinical alert reminds the care team; the hospital can change this time.
+
 ### How do I authorise or cancel an order?
 
 Open **Patient Charts > Orders**. **To authorise** lists orders that wait for a doctor. Open one with a click and authorise or reject it. To cancel an open order, open it, enter the reason and click **Cancel order**. A running medicine is stopped on the medication chart with **Stop** and a reason.
