@@ -131,6 +131,13 @@
 - Diagnosis, treatment plan, attending doctor
 - Daily charges tracking
 
+### Early warning score
+- Scales of the hospital with points, ages and steps, as versions; a second doctor approves, rejects, goes back or ends; nothing is scored without an approved scale (`Controllers/Clinical/EarlyWarningController.cs`, `Services/Clinical/EarlyWarningService.cs`)
+- Every set of observations of a patient on a ward or in the emergency department gets a score with its points; a missing value is named and never counted as normal
+- An alert with a time for the answer, reminders when nobody answers (from the second one also to the managers), a task to repeat the observations, one notice when they are late
+- List of all patients by urgency; score and course on the nursing page, the emergency page and the chart
+- A doctor can choose another scale or none for one stay
+
 ### Medicine comparison
 - List of the medicines at home with dose, route, time, reason, last intake and source; same medicine or substance twice is refused; allergy check (`Controllers/Clinical/MedicineReconciliationController.cs`, `Services/Clinical/MedicineReconciliationService.cs`)
 - Decision of a doctor for every medicine at admission, after a move to another ward and at discharge; each repetition is a new version

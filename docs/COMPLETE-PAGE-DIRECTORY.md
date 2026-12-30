@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-319 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+323 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -705,6 +705,38 @@
 - **Fields:** Reason: how do you know it is the same person? \*, I have compared both records. They belong to the same person., Reason, for example twins \*
 - **Buttons:** Back to the list, Open record, Keep this one instead, Do not show this pair again
 - **Table columns:** Stays, Is closed, Kind, Is moved
+
+## Early Warning
+
+### Early Warning
+
+- **Address:** `/EarlyWarning`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** Ward
+- **Buttons:** Scales, Show
+- **Table columns:** PATIENT, PLACE, SCORE, WHAT TO DO, NEXT OBSERVATIONS
+
+### New Early Warning Scale
+
+- **Address:** `/EarlyWarning/Propose`
+- **In the menu of:** opened from another page
+- **Fields:** Name \*, From age (years) \*, Under age (years), Only when a doctor chooses it for a patient, Respirations (/min), Oxygen saturation (%), Oxygen saturation while on oxygen (%), Systolic BP (mmHg), Pulse (/min), Temperature (°C), Points for being on oxygen, Alert, Confused, Voice, Pain, Unresponsive, From total, Or one measurement, Name of step 1, Severity, Repeat after (min), Answer within (min), What to do, A doctor must answer, Name of step 2, Name of step 3, Name of step 4, Name of step 5, Name of step 6, Name of step 7, Name of step 8, Source (published scale or policy, with its edition) \*, Reason \*
+- **Buttons:** Save the draft
+
+### Early Warning Scale
+
+- **Address:** `/EarlyWarning/Scale`
+- **In the menu of:** opened from another page
+- **Fields:** Respirations, Oxygen %, Systolic BP, Pulse, Temperature, Consciousness, On oxygen, Approving authority \*, Next review \*, Note, Reason for the rejection \*
+- **Buttons:** All scales, Use as a template, Calculate, Approve, Reject
+- **Table columns:** Respirations (/min), Oxygen saturation (%), Systolic BP (mmHg), Pulse (/min), Temperature (°C), On oxygen, Consciousness, FROM, STEP, REPEAT AFTER, ANSWER WITHIN
+
+### Early Warning Scales
+
+- **Address:** `/EarlyWarning/Scales`
+- **In the menu of:** SuperAdmin, Admin, Doctor
+- **Buttons:** Patients, New scale
+- **Table columns:** SCALE, VERSION, FOR, STATUS, ENTERED, NEXT REVIEW
 
 ## Emar
 

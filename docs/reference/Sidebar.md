@@ -42,7 +42,9 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Entry | Address | Roles |
 |---|---|---|
 | Ward Nursing | `/Nursing` | SuperAdmin, Admin, Doctor, Nurse |
+| Early Warning | `/EarlyWarning` | SuperAdmin, Admin, Doctor, Nurse |
 | Medicine Round | `/Emar` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Warning Scales | `/EarlyWarning/Scales` | SuperAdmin, Admin, Doctor |
 
 ## Specialist Services
 

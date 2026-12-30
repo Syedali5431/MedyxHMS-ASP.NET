@@ -493,6 +493,24 @@ Search used by the patient pickers: name, patient number or phone, at most 15 ma
 | `MoveLate` | POST | – | Saves: move late |
 | `Undo` | POST | – | Saves: undo |
 
+### EarlyWarningController
+
+**File:** `Controllers/Clinical/EarlyWarningController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Choose` | POST | ClinicalRoles.Doctor | Saves: choose |
+| `EndChoice` | POST | ClinicalRoles.Doctor | Saves: end choice |
+| `Scales` | GET | Authors | ── Scales ── |
+| `Scale` | GET | Authors | Shows: scale |
+| `Propose` | GET | Authors | An empty form, or the values of an earlier version to change. |
+| `Propose` | POST | Authors | Saves: propose |
+| `Approve` | POST | ClinicalRoles.Doctor | Saves: approve |
+| `Reject` | POST | ClinicalRoles.Doctor | Saves: reject |
+| `EndScale` | POST | ClinicalRoles.Doctor | Saves: end scale |
+| `RollBack` | POST | ClinicalRoles.Doctor | Saves: roll back |
+
 ### LanguagesController
 
 **File:** `Controllers/Clinical/LanguagesController.cs` · **Roles:** SuperAdmin, Admin, Doctor
@@ -1674,6 +1692,8 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `ClinicalSchema` | – | `Services/Clinical/ClinicalSchema.cs` | Brings an existing database up to the clinical model. |
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.cs` | Clinical decision support. |
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.Reference.cs` | Clinical decision support. |
+| `WarningDefinition` | – | `Services/Clinical/EarlyWarningService.cs` | Early warning score. |
+| `EarlyWarningService` | – | `Services/Clinical/EarlyWarningService.cs` | Early warning score. |
 | `EmergencyService` | – | `Services/Clinical/EmergencyService.cs` | Emergency visits from arrival and triage to discharge, admission or transfer. |
 | `ChartDoseRequest` | – | `Services/Clinical/MedicationAdministrationService.cs` | Electronic medication administration record (eMAR): which doses are due, and what happened to each of them. |
 | `MedicationAdministrationService` | – | `Services/Clinical/MedicationAdministrationService.cs` | Electronic medication administration record (eMAR): which doses are due, and what happened to each of them. |
@@ -1870,6 +1890,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 96 |
-| Actions | 908 |
-| Service classes | 213 |
+| Controllers | 97 |
+| Actions | 919 |
+| Service classes | 215 |

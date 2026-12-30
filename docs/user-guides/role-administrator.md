@@ -114,7 +114,7 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | (top level) | Dashboard, Finance, Notifications, Audit Logs |
 | Patient Charts | Charts, Orders, Medicine Comparison, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Emergency Access Review, Languages |
 | Emergency | Emergency Board, Register Arrival, Visits and Report, Triage Scale |
-| Nursing | Ward Nursing, Medicine Round |
+| Nursing | Ward Nursing, Early Warning, Medicine Round, Warning Scales |
 | Specialist Services | Specialist Services |
 | Bed Flow | Reservations and History |
 | Laboratory Quality | Quality Control and Import, Analysers |

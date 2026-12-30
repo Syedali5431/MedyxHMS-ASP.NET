@@ -61,8 +61,16 @@
    "url": "/Nursing"
   },
   {
+   "menu": "Nursing > Early Warning",
+   "url": "/EarlyWarning"
+  },
+  {
    "menu": "Nursing > Medicine Round",
    "url": "/Emar"
+  },
+  {
+   "menu": "Nursing > Warning Scales",
+   "url": "/EarlyWarning/Scales"
   },
   {
    "menu": "Specialist Services > Specialist Services",
@@ -863,8 +871,16 @@
    "url": "/Nursing"
   },
   {
+   "menu": "Nursing > Early Warning",
+   "url": "/EarlyWarning"
+  },
+  {
    "menu": "Nursing > Medicine Round",
    "url": "/Emar"
+  },
+  {
+   "menu": "Nursing > Warning Scales",
+   "url": "/EarlyWarning/Scales"
   },
   {
    "menu": "Specialist Services > Specialist Services",
@@ -1641,8 +1657,16 @@
    "url": "/Nursing"
   },
   {
+   "menu": "Nursing > Early Warning",
+   "url": "/EarlyWarning"
+  },
+  {
    "menu": "Nursing > Medicine Round",
    "url": "/Emar"
+  },
+  {
+   "menu": "Nursing > Warning Scales",
+   "url": "/EarlyWarning/Scales"
   },
   {
    "menu": "Specialist Services > Specialist Services",
@@ -1997,6 +2021,10 @@
   {
    "menu": "Nursing > Ward Nursing",
    "url": "/Nursing"
+  },
+  {
+   "menu": "Nursing > Early Warning",
+   "url": "/EarlyWarning"
   },
   {
    "menu": "Nursing > Medicine Round",

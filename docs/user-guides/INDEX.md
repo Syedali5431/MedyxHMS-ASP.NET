@@ -28,6 +28,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | [Outpatients (OPD) and referrals](module-outpatients.md) | Record symptoms, diagnosis, treatment and fee of a visit in one place. |
 | [Inpatients, beds and discharge](module-inpatients.md) | Know at any time who lies where, which beds are free, and send patients home with a complete report. |
 | [Emergency department](module-emergency.md) | See the most urgent patients first and lose nobody in the waiting room. |
+| [Early warning score](module-early-warning.md) | Nobody overlooks a patient whose condition gets worse, and an alert is answered in time. |
 | [Nursing](module-nursing.md) | Everything a nurse needs for the assigned patients on one page per patient. |
 | [Medication administration (eMAR)](module-medication-chart.md) | The right patient gets the right medicine, dose, route and time, and it is recorded once. |
 | [Home medicines and medicine comparison](module-home-medicines.md) | No medicine gets lost or is taken twice when a patient comes, moves or goes. |
@@ -103,6 +104,8 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | Why does the emergency board say that the triage scale has not been approved? | [Emergency department](module-emergency.md) |
 | How do I assign a nurse to a patient? | [Nursing](module-nursing.md) |
 | How do I record vital signs? | [Nursing](module-nursing.md) |
+| What does the early warning score show? | [Early warning score](module-early-warning.md) |
+| How do I set up the early warning scale? | [Early warning score](module-early-warning.md) |
 | How do I add and finish nursing tasks? | [Nursing](module-nursing.md) |
 | How do I record fluid balance? | [Nursing](module-nursing.md) |
 | How do I write a care plan? | [Nursing](module-nursing.md) |

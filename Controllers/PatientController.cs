@@ -221,6 +221,13 @@ namespace MedyxHMS.Controllers
                 return View(model);
             }
 
+            if (model.Patient == null) // a request without any field
+            {
+                ModelState.AddModelError("", "Enter the details of the patient.");
+                model.Patient = new PatientCreateDto();
+                return View(model);
+            }
+
             // The person may have a record already: whoever registers looks at it first.
             var similar = await HttpContext.RequestServices.GetRequiredService<PatientIdentityService>()
                 .FindAsync(model.Patient.FirstName, model.Patient.LastName, model.Patient.DateOfBirth, model.Patient.Phone, model.Patient.Email);

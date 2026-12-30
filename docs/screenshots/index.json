@@ -873,5 +873,30 @@
   "caption": "Decisions at admission and what is ordered",
   "page": "/MedicineReconciliation/Details/{id}",
   "role": "doctor"
+ },
+ "early-warning": {
+  "caption": "Early warning: the most urgent patients first",
+  "page": "/EarlyWarning",
+  "role": "doctor"
+ },
+ "early-warning-patient": {
+  "caption": "Score of a patient with its points, the alert and the course",
+  "page": "/Nursing/Patient/{id}",
+  "role": "nurse"
+ },
+ "early-warning-scales": {
+  "caption": "The scales of the hospital with their versions",
+  "page": "/EarlyWarning/Scales",
+  "role": "doctor"
+ },
+ "early-warning-scale": {
+  "caption": "A draft: try it, then a second doctor decides (invented values)",
+  "page": "/EarlyWarning/Scale/{id}?tried=true&Pulse=134&RespiratoryRate=28",
+  "role": "doctor"
+ },
+ "early-warning-new": {
+  "caption": "Entering a scale (invented values)",
+  "page": "/EarlyWarning/Propose?from=2",
+  "role": "doctor"
  }
 }

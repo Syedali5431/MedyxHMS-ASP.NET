@@ -245,7 +245,7 @@ namespace MedyxHMS.DTOs
         [StringLength(500, ErrorMessage = "Webhook secret cannot exceed 500 characters")]
         public string WebhookSecret { get; set; }
 
-        [Range(0, 100, ErrorMessage = "Transaction fee must be between 0 and 100")]
+        [Range(0.0, 100.0, ErrorMessage = "Transaction fee must be between 0 and 100")]
         public decimal TransactionFee { get; set; }
 
         [StringLength(10, ErrorMessage = "Currency cannot exceed 10 characters")]

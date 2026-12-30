@@ -11,7 +11,7 @@
 | 1 | Blood bank safety | Built and tested, 30 December 2026; the rules need the approval of the transfusion lead |
 | 2 | One patient, one record | Built and tested, 30 December 2026 |
 | 3 | Medicine reconciliation | Built and tested, 30 December 2026; the matching of names needs the approval of a clinical pharmacist |
-| 4 | Early warning score | Planned |
+| 4 | Early warning score | Built and tested, 30 December 2026; the hospital has to enter and approve its scale |
 | 5 | Register of controlled medicines | Planned |
 | 6 | Order sets | Planned |
 | 7 | Microbiology and resistance | Planned |

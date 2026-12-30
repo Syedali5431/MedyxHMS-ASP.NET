@@ -80,7 +80,7 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 
 ## 6. Database architecture
 
-- 199 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
+- 202 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
 - There are no EF Core migrations; version 1.0 said so wrongly.
 - Records that belong to a hospital carry its number. A filter in `ApplicationDbContext` limits every query to the hospital of the person. Patients are shared by the group.
 - Signed notes and clinical forms are not overwritten; a change makes a new version. Order, claim, bed and sample histories are separate tables.
@@ -199,6 +199,7 @@ State: **I** implemented, **P** partly (see section 29), **E** implemented, but 
 | MD70 | Blood bank safety: numbered bags with expiry date, blood group tested by two people, cross-match, no issue of an unsuitable bag, emergency release by a doctor, check at the bedside by two people, reactions | I; rules C |
 | MD71 | One patient, one record: warning about a similar patient at registration, list of possible double records, merge by an administrator with preview, reason and audit entry, search by the old number, taking a merge back | I |
 | MD72 | Medicine comparison: list of the medicines at home with source, decision for each medicine at admission, after a move and at discharge (continue, change, pause, stop), list of new, changed and stopped medicines in the discharge report, end of the hospital orders at discharge, reminder when an admission has no comparison | I; matching of names C |
+| MD73 | Early warning score: scales of the hospital as versions with the approval of a second doctor (none after the installation), score of each set of observations with its points, missing values and course, alert with a time for the answer, reminders up to the managers, task to repeat the observations, list of all patients by urgency, another scale or none for one patient | I; the scale C |
 
 ## 12. Nonfunctional requirements
 
