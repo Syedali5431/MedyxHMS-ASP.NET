@@ -73,6 +73,9 @@ namespace MedyxHMS.Services.Integration
         private readonly ClinicalStore _store;
         private ClinicalUser Me => _store.User;
 
+        /// <summary>Set by the portal when a parent or carer has the record of this patient open.</summary>
+        public int? CarerFor { get; set; }
+
         public TelemedicineService(ClinicalStore store)
         {
             _store = store;
@@ -136,14 +139,14 @@ namespace MedyxHMS.Services.Integration
         public async Task<VideoVisit?> ForPatientAsync(int id)
         {
             var user = Me.Id;
-            var session = user.Length == 0 ? null : await _db.LiveConsultationSessions.IgnoreQueryFilters().Include(s => s.Patient).FirstOrDefaultAsync(s => s.Id == id && s.Patient != null && s.Patient.UserId == user);
+            var session = user.Length == 0 ? null : await _db.LiveConsultationSessions.IgnoreQueryFilters().Include(s => s.Patient).FirstOrDefaultAsync(s => s.Id == id && s.Patient != null && (CarerFor == null ? s.Patient.UserId == user : s.PatientId == CarerFor));
             return session == null ? null : await VisitAsync(session);
         }
 
         public async Task<List<VideoVisit>> ListForPatientAsync()
         {
             var user = Me.Id;
-            var sessions = await _db.LiveConsultationSessions.IgnoreQueryFilters().AsNoTracking().Where(s => s.Patient != null && s.Patient.UserId == user && user != "").OrderByDescending(s => s.ScheduledAt).Take(100).ToListAsync();
+            var sessions = await _db.LiveConsultationSessions.IgnoreQueryFilters().AsNoTracking().Where(s => s.Patient != null && user != "" && (CarerFor == null ? s.Patient.UserId == user : s.PatientId == CarerFor)).OrderByDescending(s => s.ScheduledAt).Take(100).ToListAsync();
             var ids = sessions.Select(s => s.Id).ToList();
             var visits = await _db.VideoVisits.AsNoTracking().Where(v => ids.Contains(v.LiveConsultationSessionId)).ToDictionaryAsync(v => v.LiveConsultationSessionId);
             return sessions.Select(s => { var v = visits.GetValueOrDefault(s.Id) ?? new VideoVisit { LiveConsultationSessionId = s.Id }; v.Session = s; return v; }).ToList();
@@ -183,7 +186,7 @@ namespace MedyxHMS.Services.Integration
             visit.ConsentAt = DateTime.Now;
             visit.ConsentText = Consent;
             await _db.SaveChangesAsync();
-            await _store.AuditAsync("CONSENT", "LiveConsultation", id, "Video consultation, given by the patient in the portal");
+            await _store.AuditAsync("CONSENT", "LiveConsultation", id, CarerFor == null ? "Video consultation, given by the patient in the portal" : "Video consultation, given in the portal by a parent or carer");
         }
 
         /// <summary>Lets the patient into the waiting room. For an outside platform this is the moment the link is shown.</summary>

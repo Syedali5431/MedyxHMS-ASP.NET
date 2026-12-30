@@ -1,0 +1,14 @@
+@{ ViewData["Title"] = "Write to a Patient"; Patient? patient = ViewBag.Patient; var people = (List<(string UserId, string Name, bool Carer)>)ViewBag.People; }
+<div class="container mt-3" style="max-width:900px"><h1 class="h4 mb-3">Write to a patient</h1>
+    @if (patient == null) { ViewData["PickerGo"] = "/PatientMessages/Create?patientId="; <div class="card card-body shadow-sm"><span class="form-label d-block">Patient</span><partial name="_PatientPicker" model='"patientId"' /></div> }
+    else if (people.Count == 0) { <div class="alert alert-warning">@patient.FirstName @patient.LastName has no active account in the portal, and no parent or carer with messages. Please call: @(string.IsNullOrWhiteSpace(patient.Phone) ? "no phone recorded" : patient.Phone).</div><a class="btn btn-outline-secondary" href="/PatientMessages/Create">Another patient</a> }
+    else
+    {
+        <form method="post" asp-action="Create" asp-route-patientId="@patient.Id" class="card shadow-sm"><div class="card-body row g-3"><div class="col-12"><strong>@patient.FirstName @patient.LastName</strong> <span class="text-muted">@patient.PatientId</span></div>
+            <div class="col-md-6"><label class="form-label" for="pw">To</label><select id="pw" name="toUserId" class="form-select">@foreach (var p in people) { <option value="@p.UserId">@p.Name@(p.Carer ? " (parent or carer)" : " (patient)")</option> }</select></div>
+            <div class="col-md-6"><label class="form-label" for="pa">Subject area</label><select id="pa" name="topic" class="form-select" required><option value="">Choose</option>@foreach (MedyxHMS.Services.Clinical.MessageTopic t in ViewBag.Topics) { <option>@t.Name</option> }</select></div>
+            <div class="col-12"><label class="form-label" for="ps">Subject</label><input id="ps" name="subject" maxlength="200" required class="form-control" /></div>
+            <div class="col-12"><label class="form-label" for="pb">Message</label><textarea id="pb" name="body" rows="7" maxlength="4000" required class="form-control"></textarea><div class="form-text">Do not send urgent or upsetting news in a message. Call the patient.</div></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">Send</button> <a class="btn btn-outline-secondary" href="/PatientMessages">Back</a></div></div></form>
+    }
+</div>

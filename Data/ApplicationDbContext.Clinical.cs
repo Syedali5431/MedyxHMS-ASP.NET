@@ -123,6 +123,9 @@ namespace MedyxHMS.Data
         public DbSet<WaitingListEntry> WaitingListEntries { get; set; }
         public DbSet<WaitingListOffer> WaitingListOffers { get; set; }
         public DbSet<WaitingListEvent> WaitingListEvents { get; set; }
+        public DbSet<PatientConversation> PatientConversations { get; set; }
+        public DbSet<PatientMessage> PatientMessages { get; set; }
+        public DbSet<PortalAccess> PortalAccesses { get; set; }
         public DbSet<PatientSmsChoice> PatientSmsChoices { get; set; }
         public DbSet<AppointmentSms> AppointmentSms { get; set; }
 
@@ -170,7 +173,8 @@ namespace MedyxHMS.Data
             typeof(ControlledMedicine), typeof(ControlledPlace), typeof(ControlledRegister), typeof(ControlledEntry), typeof(ControlledCount), typeof(ControlledCountLine),
             typeof(OrderSet), typeof(OrderSetVersion), typeof(OrderSetLine), typeof(OrderSetUse), typeof(OrderSetUseLine),
             typeof(MicroOrganism), typeof(Antibiotic), typeof(AntibioticMedicine), typeof(CultureAlertRule), typeof(CultureReport), typeof(CultureIsolate), typeof(CultureSensitivity), typeof(CultureRelease),
-            typeof(WaitingListEntry), typeof(WaitingListOffer), typeof(WaitingListEvent), typeof(PatientSmsChoice), typeof(AppointmentSms)
+            typeof(WaitingListEntry), typeof(WaitingListOffer), typeof(WaitingListEvent), typeof(PatientSmsChoice), typeof(AppointmentSms),
+            typeof(PatientConversation), typeof(PatientMessage), typeof(PortalAccess)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -370,6 +374,14 @@ namespace MedyxHMS.Data
             ApplyHospitalFilter<AppointmentSms>(modelBuilder);
             modelBuilder.Entity<WaitingListOffer>().HasQueryFilter(o => !HospitalFilterEnabled || o.WaitingListEntry.HospitalId == HospitalFilterId);
             modelBuilder.Entity<WaitingListEvent>().HasQueryFilter(e => !HospitalFilterEnabled || e.WaitingListEntry.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<PatientConversation>().HasIndex(c => new { c.Status, c.WaitingSince });
+            modelBuilder.Entity<PatientConversation>().HasIndex(c => new { c.WithUserId, c.PatientId });
+            modelBuilder.Entity<PatientMessage>().HasIndex(m => m.PatientId);
+            modelBuilder.Entity<PatientMessage>().HasIndex(m => new { m.SenderUserId, m.SentAt });
+            // The access belongs to the patient and counts in the whole group, as the portal shows the records of all hospitals.
+            modelBuilder.Entity<PortalAccess>().HasIndex(a => new { a.CarerUserId, a.EndedAt });
+            ApplyHospitalFilter<PatientConversation>(modelBuilder);
+            modelBuilder.Entity<PatientMessage>().HasQueryFilter(m => !HospitalFilterEnabled || m.PatientConversation.HospitalId == HospitalFilterId);
             ApplyHospitalFilter<MicroOrganism>(modelBuilder);
             ApplyHospitalFilter<Antibiotic>(modelBuilder);
             ApplyHospitalFilter<CultureAlertRule>(modelBuilder);

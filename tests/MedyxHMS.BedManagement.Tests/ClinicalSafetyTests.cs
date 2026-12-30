@@ -66,6 +66,8 @@ public class ClinicalSafetyTests
         public MicrobiologyService Micro { get; private set; } = null!;
         public WaitingListService Waiting { get; private set; } = null!;
         public PatientSmsService Sms { get; private set; } = null!;
+        public PortalAccessService Access { get; private set; } = null!;
+        public PatientMessageService Letters { get; private set; } = null!;
         /// <summary>The SMS that would have been sent.</summary>
         public WaitingListTests.Phone Phone { get; } = new();
 
@@ -95,6 +97,8 @@ public class ClinicalSafetyTests
             Micro = new MicrobiologyService(store, Chart, Support, Operations, new MedyxHMS.Services.Implementations.LabTraceabilityService(Db, new Microsoft.AspNetCore.Http.HttpContextAccessor()));
             Sms = new PatientSmsService(Db, Phone, new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), Microsoft.Extensions.Logging.Abstractions.NullLogger<PatientSmsService>.Instance) { Clock = () => DateTime.Today.AddHours(12) };
             Waiting = new WaitingListService(store, Sms);
+            Access = new PortalAccessService(store);
+            Letters = new PatientMessageService(store, Chart, Access);
             return this;
         }
 

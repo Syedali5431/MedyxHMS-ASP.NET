@@ -10,6 +10,7 @@ namespace MedyxHMS.Controllers.PatientPortal
     [Area("PatientPortal")]
     [Authorize(Roles = "Patient")]
     [Route("PatientPortal/[controller]/[action]")]
+    [MedyxHMS.Services.Clinical.PortalPart(MedyxHMS.Models.PortalAccess.Records)]
     public class DischargeReportsController : Controller
     {
         private readonly IPatientPortalService _patientPortalService;
@@ -56,11 +57,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             return File(pdf, "application/pdf", fileName);
         }
 
-        private async Task<int?> ResolveCurrentPatientIdAsync()
-        {
-            if (string.IsNullOrWhiteSpace(UserId)) return null;
-            var patient = await _patientPortalService.GetPatientByUserIdAsync(UserId);
-            return patient?.Id;
-        }
+        // The own record, or that of the person a parent or carer has open.
+        private Task<int?> ResolveCurrentPatientIdAsync() => HttpContext.RequestServices.GetRequiredService<MedyxHMS.Services.Clinical.PortalPerson>().PatientIdAsync();
     }
 }

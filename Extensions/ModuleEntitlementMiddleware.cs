@@ -32,6 +32,8 @@ namespace MedyxHMS.Extensions
             ("/Referral", "Referral"),
             ("/Report", "Report"),
             ("/PatientPortal", "PatientPortal"),
+            ("/PatientMessages", "PatientPortal"),
+            ("/PortalAccess", "PatientPortal"),
             ("/api/mobile/v1/patient", "PatientPortal"),
             ("/api/mobile/v1/staff/appointments", "Appointment"),
             ("/api/mobile/v1/staff/patients", "Patient"),

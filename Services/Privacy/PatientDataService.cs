@@ -43,12 +43,12 @@ namespace MedyxHMS.Services.Privacy
         {
             ("Australian details", typeof(PatientNationalDetail)), ("Appointments", typeof(Appointment)), ("Visits", typeof(OPDVisit)), ("Hospital stays", typeof(IPDAdmission)), ("Medical records", typeof(MedicalRecord)),
             ("Laboratory", typeof(LabResult)), ("Imaging", typeof(RadiologyResult)), ("Allergies", typeof(PatientAllergy)), ("Vaccinations", typeof(Immunization)),
-            ("Consents", typeof(PatientConsent)), ("Bills", typeof(Bill)), ("Documents", typeof(PatientDocument)), ("Privacy requests", typeof(PrivacyRequest))
+            ("Consents", typeof(PatientConsent)), ("Bills", typeof(Bill)), ("Documents", typeof(PatientDocument)), ("Privacy requests", typeof(PrivacyRequest)), ("Messages", typeof(PatientMessage))
         };
         private static readonly (string Title, Type Type)[] HospitalPart =
         {
             ("Problems", typeof(PatientProblem)), ("History", typeof(PatientHistoryEntry)), ("Vital signs", typeof(VitalSign)), ("Notes", typeof(ClinicalNote)),
-            ("Forms", typeof(ClinicalFormEntry)), ("Emergency visits", typeof(EmergencyVisit)), ("Orders", typeof(ClinicalOrder)), ("Order sets placed", typeof(OrderSetUse)), ("Waiting list", typeof(WaitingListEntry)), ("Choice about SMS", typeof(PatientSmsChoice)), ("SMS about appointments", typeof(AppointmentSms)), ("Medication orders", typeof(MedicationOrder)), ("Home medicines", typeof(HomeMedicine)), ("Controlled medicines", typeof(ControlledEntry)), ("Early warning scores", typeof(EarlyWarningScore)),
+            ("Forms", typeof(ClinicalFormEntry)), ("Emergency visits", typeof(EmergencyVisit)), ("Orders", typeof(ClinicalOrder)), ("Order sets placed", typeof(OrderSetUse)), ("Waiting list", typeof(WaitingListEntry)), ("Conversations", typeof(PatientConversation)), ("Parents and carers", typeof(PortalAccess)), ("Choice about SMS", typeof(PatientSmsChoice)), ("SMS about appointments", typeof(AppointmentSms)), ("Medication orders", typeof(MedicationOrder)), ("Home medicines", typeof(HomeMedicine)), ("Controlled medicines", typeof(ControlledEntry)), ("Early warning scores", typeof(EarlyWarningScore)),
             ("Fluids", typeof(FluidRecord)), ("Care plans", typeof(NursingCarePlan)), ("Specialty", typeof(SpecialtyCase)), ("Insurance", typeof(PatientInsurance)),
             ("Blood group tests", typeof(BloodGroupTest)), ("Transfusions", typeof(BloodTransfusion)), ("Transfusion reactions", typeof(TransfusionReaction))
         };
@@ -80,6 +80,12 @@ namespace MedyxHMS.Services.Privacy
                 // The copy the patient makes alone holds released results only. In the answer of the hospital a doctor has checked everything.
                 if (!everything && type == typeof(LabResult)) rows = (await new ReleasedResults(_db).LabsAsync(patientId)).Where(r => r.Status != ReleasedResults.Waiting).Cast<object>().ToList();
                 if (!everything && type == typeof(RadiologyResult)) rows = (await new ReleasedResults(_db).ImagingAsync(patientId)).Where(r => r.Status != ReleasedResults.Waiting).Cast<object>().ToList();
+                // Notes of the staff and what a carer wrote may concern another person: only in the checked answer of the hospital.
+                if (!everything && type == typeof(PatientMessage))
+                {
+                    var own = (await _db.PatientConversations.IgnoreQueryFilters().Where(c => c.PatientId == patientId && !c.WithCarer).Select(c => c.Id).ToListAsync()).ToHashSet();
+                    rows = rows.Cast<PatientMessage>().Where(m => m.Kind != PatientMessage.Note && own.Contains(m.PatientConversationId)).Cast<object>().ToList();
+                }
                 if (rows.Count == 0) continue;
                 var columns = _db.Model.FindEntityType(type)!.GetProperties().Where(p => p.PropertyInfo != null && p.Name != "Id" && p.Name != "PatientId" && !Internal.Contains(p.Name)
                     && (p.Name == "DoctorId" || !p.IsForeignKey()) && !p.Name.EndsWith("UserId") && p.ClrType != typeof(byte[])).ToList();

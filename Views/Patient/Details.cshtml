@@ -205,6 +205,10 @@
         <p><a href="/WaitingList/Create?patientId=@Model.Patient.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-hourglass-half me-1"></i>Add to the waiting list</a></p>
     }
 
+    <p class="d-flex flex-wrap gap-2">
+        @if (await Nav.CanAccessAsync("/PatientMessages")) { <a href="/PatientMessages?show=all&patientId=@Model.Patient.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-comments me-1"></i>Messages of the portal</a> }
+        @if (await Nav.CanAccessAsync("/PortalAccess")) { <a href="/PortalAccess?patientId=@Model.Patient.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-people-roof me-1"></i>Parents and carers</a> }
+    </p>
     <div class="row">
         <div class="col-lg-6">
             <div class="card shadow mb-4">

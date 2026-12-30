@@ -29,6 +29,9 @@ namespace MedyxHMS.Services.Clinical
             services.AddScoped<MicrobiologyService>();
             services.AddScoped<PatientSmsService>();
             services.AddScoped<WaitingListService>();
+            services.AddScoped<PortalAccessService>();
+            services.AddScoped<PortalPerson>();
+            services.AddScoped<PatientMessageService>();
             services.AddHostedService<WaitingListWorker>();
             services.AddScoped<SecondPersonCheck>();
             services.AddScoped<ControlledMedicineService>();

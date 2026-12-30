@@ -147,7 +147,7 @@ namespace MedyxHMS.Services.Clinical
         }
     }
 
-    /// <summary>Ends offers that nobody answered and sends the reminders by SMS.</summary>
+    /// <summary>Ends offers that nobody answered, sends the reminders by SMS and reports messages of patients that wait too long.</summary>
     public sealed class WaitingListWorker : BackgroundService
     {
         private readonly IServiceScopeFactory _scopes;
@@ -168,6 +168,7 @@ namespace MedyxHMS.Services.Clinical
                 {
                     await RunAsync("Offers of the waiting list could not be ended", s => s.GetRequiredService<WaitingListService>().ExpireAsync());
                     await RunAsync("Reminders by SMS could not be sent", s => s.GetRequiredService<PatientSmsService>().RemindAsync(DateTime.Now));
+                    await RunAsync("Messages of patients without an answer could not be reported", s => s.GetRequiredService<PatientMessageService>().OverdueAsync(DateTime.Now));
                 } while (await timer.WaitForNextTickAsync(stop));
             }
             catch (OperationCanceledException) { }

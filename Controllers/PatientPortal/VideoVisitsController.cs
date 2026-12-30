@@ -6,11 +6,21 @@ using Microsoft.AspNetCore.Mvc;
 // Purpose: Patient portal "Video Visits": the patient's own video consultations, the waiting room and released summaries.
 namespace MedyxHMS.Controllers.PatientPortal
 {
-    [Area("PatientPortal"), Authorize(Roles = "Patient"), AutoValidateAntiforgeryToken, Route("PatientPortal/[controller]/[action]")]
+    [Area("PatientPortal"), Authorize(Roles = "Patient"), AutoValidateAntiforgeryToken, Route("PatientPortal/[controller]/[action]"), PortalPart(MedyxHMS.Models.PortalAccess.Appointments, SamePerson = false)]
     public class VideoVisitsController : Controller
     {
         private readonly TelemedicineService _video;
-        public VideoVisitsController(TelemedicineService video) => _video = video;
+        private readonly PortalPerson _person;
+        public VideoVisitsController(TelemedicineService video, PortalPerson person) => (_video, _person) = (video, person);
+
+        public override async Task OnActionExecutionAsync(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context, Microsoft.AspNetCore.Mvc.Filters.ActionExecutionDelegate next)
+        {
+            var carer = await _person.ActingAsync();
+            _video.CarerFor = carer?.PatientId;
+            // The summary is a part of the record, not of the appointment.
+            ViewBag.NoSummary = carer is { MayRecords: false };
+            await base.OnActionExecutionAsync(context, next);
+        }
 
         [HttpGet, HttpGet("/PatientPortal/VideoVisits")]
         public async Task<IActionResult> Index() => View(await _video.ListForPatientAsync());

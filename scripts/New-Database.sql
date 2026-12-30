@@ -7905,6 +7905,89 @@ EXEC #EnsureForeignKey N'WaitingListEvents', N'FK_WaitingListEvents_WaitingListE
 EXEC #EnsureForeignKey N'WaitingListOffers', N'FK_WaitingListOffers_Doctors_DoctorId', N'DoctorId', N'Doctors', N'Id', N'FOREIGN KEY ([DoctorId]) REFERENCES [dbo].[Doctors] ([Id])';
 EXEC #EnsureForeignKey N'WaitingListOffers', N'FK_WaitingListOffers_WaitingListEntries_WaitingListEntryId', N'WaitingListEntryId', N'WaitingListEntries', N'Id', N'FOREIGN KEY ([WaitingListEntryId]) REFERENCES [dbo].[WaitingListEntries] ([Id])';
 GO
+IF OBJECT_ID(N'[dbo].[PatientConversations]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PatientConversations] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [Topic] nvarchar(50) NOT NULL,
+        [Subject] nvarchar(200) NOT NULL,
+        [WithUserId] nvarchar(450) NOT NULL,
+        [WithName] nvarchar(256) NOT NULL,
+        [WithCarer] bit NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [StartedAt] datetime2 NOT NULL,
+        [LastAt] datetime2 NOT NULL,
+        [WaitingSince] datetime2 NULL,
+        [OverdueToldAt] datetime2 NULL,
+        [TakenByUserId] nvarchar(450) NOT NULL,
+        [TakenBy] nvarchar(256) NOT NULL,
+        CONSTRAINT [PK_PatientConversations] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PatientConversations';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PatientMessages]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PatientMessages] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientConversationId] int NOT NULL,
+        [PatientId] int NOT NULL,
+        [Kind] nvarchar(10) NOT NULL,
+        [Body] nvarchar(4000) NOT NULL,
+        [SenderUserId] nvarchar(450) NOT NULL,
+        [SenderName] nvarchar(256) NOT NULL,
+        [SentAt] datetime2 NOT NULL,
+        [ReadAt] datetime2 NULL,
+        [ReadBy] nvarchar(256) NOT NULL,
+        CONSTRAINT [PK_PatientMessages] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PatientMessages';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PortalAccesses]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PortalAccesses] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [CarerUserId] nvarchar(450) NOT NULL,
+        [CarerName] nvarchar(256) NOT NULL,
+        [Basis] nvarchar(40) NOT NULL,
+        [Evidence] nvarchar(500) NOT NULL,
+        [MayAppointments] bit NOT NULL,
+        [MayRecords] bit NOT NULL,
+        [MayBills] bit NOT NULL,
+        [MayMessages] bit NOT NULL,
+        [GrantedBy] nvarchar(256) NOT NULL,
+        [GrantedAt] datetime2 NOT NULL,
+        [EndsAt] datetime2 NOT NULL,
+        [LastUsedAt] datetime2 NULL,
+        [EndedAt] datetime2 NULL,
+        [EndedBy] nvarchar(256) NOT NULL,
+        [EndReason] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_PortalAccesses] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PortalAccesses';
+END;
+GO
+
+EXEC #EnsureIndex N'PatientConversations', N'IX_PatientConversations_HospitalId', N'HospitalId', N'CREATE INDEX [IX_PatientConversations_HospitalId] ON [dbo].[PatientConversations] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'PatientConversations', N'IX_PatientConversations_PatientId', N'PatientId', N'CREATE INDEX [IX_PatientConversations_PatientId] ON [dbo].[PatientConversations] ([PatientId]);', 0;
+EXEC #EnsureIndex N'PatientConversations', N'IX_PatientConversations_Status_WaitingSince', N'Status,WaitingSince', N'CREATE INDEX [IX_PatientConversations_Status_WaitingSince] ON [dbo].[PatientConversations] ([Status], [WaitingSince]);', 0;
+EXEC #EnsureIndex N'PatientConversations', N'IX_PatientConversations_WithUserId_PatientId', N'WithUserId,PatientId', N'CREATE INDEX [IX_PatientConversations_WithUserId_PatientId] ON [dbo].[PatientConversations] ([WithUserId], [PatientId]);', 0;
+EXEC #EnsureIndex N'PatientMessages', N'IX_PatientMessages_PatientConversationId', N'PatientConversationId', N'CREATE INDEX [IX_PatientMessages_PatientConversationId] ON [dbo].[PatientMessages] ([PatientConversationId]);', 0;
+EXEC #EnsureIndex N'PatientMessages', N'IX_PatientMessages_PatientId', N'PatientId', N'CREATE INDEX [IX_PatientMessages_PatientId] ON [dbo].[PatientMessages] ([PatientId]);', 0;
+EXEC #EnsureIndex N'PatientMessages', N'IX_PatientMessages_SenderUserId_SentAt', N'SenderUserId,SentAt', N'CREATE INDEX [IX_PatientMessages_SenderUserId_SentAt] ON [dbo].[PatientMessages] ([SenderUserId], [SentAt]);', 0;
+EXEC #EnsureIndex N'PortalAccesses', N'IX_PortalAccesses_CarerUserId_EndedAt', N'CarerUserId,EndedAt', N'CREATE INDEX [IX_PortalAccesses_CarerUserId_EndedAt] ON [dbo].[PortalAccesses] ([CarerUserId], [EndedAt]);', 0;
+EXEC #EnsureIndex N'PortalAccesses', N'IX_PortalAccesses_PatientId', N'PatientId', N'CREATE INDEX [IX_PortalAccesses_PatientId] ON [dbo].[PortalAccesses] ([PatientId]);', 0;
+GO
+EXEC #EnsureForeignKey N'PatientConversations', N'FK_PatientConversations_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'PatientMessages', N'FK_PatientMessages_PatientConversations_PatientConversationId', N'PatientConversationId', N'PatientConversations', N'Id', N'FOREIGN KEY ([PatientConversationId]) REFERENCES [dbo].[PatientConversations] ([Id])';
+EXEC #EnsureForeignKey N'PortalAccesses', N'FK_PortalAccesses_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+GO
 /* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]

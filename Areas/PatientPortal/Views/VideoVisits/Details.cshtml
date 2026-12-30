@@ -23,6 +23,6 @@ else if (state == "closed") { <div class="alert alert-warning">The time of this 
 else if (state == "cancelled") { <div class="alert alert-warning">This visit did not take place. Please contact us for a new time.</div> }
 @if (state == "ended")
 {
-    <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Summary from your doctor</div><div class="card-body">@if (Model.SummaryReleasedAt != null) { <div style="white-space:pre-line">@Model.PatientSummary</div> } else { <span class="text-muted">Your doctor has not written a summary for the portal.</span> }</div></div>
+    <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Summary from your doctor</div><div class="card-body">@if (ViewBag.NoSummary == true) { <span class="text-muted">The hospital has not opened medical records for you.</span> } else if (Model.SummaryReleasedAt != null) { <div style="white-space:pre-line">@Model.PatientSummary</div> } else { <span class="text-muted">Your doctor has not written a summary for the portal.</span> }</div></div>
     @if (Model.FollowUpOn != null) { <div class="alert alert-info">Your doctor would like to see you again on @ClinicalUi.Day(Model.FollowUpOn). <a href="/PatientPortal/Appointments/Book">Book an appointment</a></div> }
 }

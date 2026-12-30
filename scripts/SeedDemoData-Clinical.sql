@@ -606,3 +606,68 @@ BEGIN
     PRINT N'Demo waiting list added.';
 END;
 GO
+
+-- Patient portal: messages of patients and a parent who may open the portal of a child. The two demo accounts have no password, so nobody
+-- can sign in with them. A patient of the portal who has an account already also gets a child and a conversation, to show both sides.
+IF OBJECT_ID(N'dbo.PatientConversations') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:PortalCare')
+BEGIN
+    SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @now datetime2 = SYSDATETIME(), @role nvarchar(450) = (SELECT Id FROM AspNetRoles WHERE Name = N'Patient'), @age int = 14, @member int, @memberUser nvarchar(450), @nurse nvarchar(450), @doctor nvarchar(450), @desk nvarchar(450);
+    SELECT @nurse = Id FROM AspNetUsers WHERE UserName = N'nurse.main';
+    SELECT @doctor = Id FROM AspNetUsers WHERE UserName = N'doctor.main';
+    SELECT @desk = Id FROM AspNetUsers WHERE UserName = N'admin.main';
+    -- An account that somebody can sign in with, when there is one.
+    SELECT TOP 1 @member = p.Id, @memberUser = p.UserId FROM Patients p JOIN AspNetUsers u ON u.Id = p.UserId WHERE p.IsActive = 1 AND u.IsActive = 1 AND u.PasswordHash IS NOT NULL AND p.DateOfBirth <= DATEADD(year, -18, @now) ORDER BY p.Id;
+    DECLARE @grown TABLE (Place int, PatientId int); DECLARE @children TABLE (Place int, PatientId int);
+    INSERT @grown SELECT TOP 4 ROW_NUMBER() OVER (ORDER BY Id), Id FROM Patients p WHERE IsActive = 1 AND ISNULL(UserId, N'') = N'' AND DateOfBirth <= DATEADD(year, -25, @now) AND NOT EXISTS (SELECT 1 FROM DeathRecords r WHERE r.PatientId = p.Id) AND NOT EXISTS (SELECT 1 FROM PatientRestrictions r WHERE r.PatientId = p.Id AND r.IsActive = 1);
+    INSERT @children SELECT TOP 2 ROW_NUMBER() OVER (ORDER BY DateOfBirth DESC), Id FROM Patients p WHERE IsActive = 1 AND ISNULL(UserId, N'') = N'' AND DateOfBirth > DATEADD(year, -(@age - 1), @now) AND NOT EXISTS (SELECT 1 FROM DeathRecords r WHERE r.PatientId = p.Id) AND NOT EXISTS (SELECT 1 FROM PatientRestrictions r WHERE r.PatientId = p.Id AND r.IsActive = 1);
+    IF @role IS NOT NULL AND @nurse IS NOT NULL AND @doctor IS NOT NULL AND @desk IS NOT NULL AND (SELECT COUNT(*) FROM @grown) = 4
+    BEGIN
+        INSERT AspNetUsers (Id, EmployeeId, FirstName, LastName, IsActive, CreatedDate, MFAEnabled, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, SecurityStamp, ConcurrencyStamp, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled, AccessFailedCount)
+        SELECT CONVERT(nvarchar(36), NEWID()), CONCAT(N'DEMO-PORTAL-', g.Place), p.FirstName, p.LastName, 1, @now, 0, CONCAT(N'demo.portal', g.Place), CONCAT(N'DEMO.PORTAL', g.Place), CONCAT(N'demo.portal', g.Place, N'@example.invalid'), CONCAT(N'DEMO.PORTAL', g.Place, N'@EXAMPLE.INVALID'), 1, CONVERT(nvarchar(36), NEWID()), CONVERT(nvarchar(36), NEWID()), 0, 0, 1, 0
+        FROM @grown g JOIN Patients p ON p.Id = g.PatientId WHERE NOT EXISTS (SELECT 1 FROM AspNetUsers u WHERE u.NormalizedUserName = CONCAT(N'DEMO.PORTAL', g.Place));
+        INSERT AspNetUserRoles (UserId, RoleId) SELECT u.Id, @role FROM AspNetUsers u WHERE u.UserName LIKE N'demo.portal_' AND NOT EXISTS (SELECT 1 FROM AspNetUserRoles r WHERE r.UserId = u.Id);
+        UPDATE p SET UserId = u.Id FROM Patients p JOIN @grown g ON g.PatientId = p.Id JOIN AspNetUsers u ON u.UserName = CONCAT(N'demo.portal', g.Place);
+
+        INSERT PortalAccesses (PatientId, CarerUserId, CarerName, Basis, Evidence, MayAppointments, MayRecords, MayBills, MayMessages, GrantedBy, GrantedAt, EndsAt, LastUsedAt, EndedBy, EndReason)
+        SELECT c.PatientId, p.UserId, CONCAT(p.FirstName, N' ', p.LastName), N'Parent of a child', N'Demo: identity card and birth certificate', 1, 1, 1, 1, N'admin.main', DATEADD(day, -20, @now), DATEADD(year, @age, CONVERT(datetime2, CONVERT(date, k.DateOfBirth))), CASE WHEN c.Place = 1 THEN DATEADD(day, -2, @now) END, N'', N''
+        FROM @children c JOIN Patients k ON k.Id = c.PatientId JOIN Patients p ON p.Id = CASE WHEN c.Place = 1 THEN (SELECT PatientId FROM @grown WHERE Place = 1) ELSE ISNULL(@member, (SELECT PatientId FROM @grown WHERE Place = 2)) END;
+        INSERT PortalAccesses (PatientId, CarerUserId, CarerName, Basis, Evidence, MayAppointments, MayRecords, MayBills, MayMessages, GrantedBy, GrantedAt, EndsAt, EndedAt, EndedBy, EndReason)
+        SELECT a.PatientId, p.UserId, CONCAT(p.FirstName, N' ', p.LastName), N'Agreement of the patient', N'Demo: written agreement, both people were at the desk', 1, 0, 1, 0, N'admin.main', DATEADD(day, -40, @now), DATEADD(month, 6, CONVERT(datetime2, CONVERT(date, @now))), CASE WHEN a.Place = 4 THEN DATEADD(day, -3, @now) END, CASE WHEN a.Place = 4 THEN N'nurse.main' ELSE N'' END, CASE WHEN a.Place = 4 THEN N'Demo: the patient asked for it' ELSE N'' END
+        FROM @grown a JOIN @grown b ON b.Place = CASE a.Place WHEN 3 THEN 2 ELSE 1 END JOIN Patients p ON p.Id = b.PatientId WHERE a.Place IN (3, 4);
+
+        DECLARE @talk TABLE (Id int IDENTITY, PatientId int, WithPatient int, Topic nvarchar(50), Subject nvarchar(200), Question nvarchar(500), Answer nvarchar(500), Hours int, ByNurse bit, Closed bit);
+        INSERT @talk (PatientId, WithPatient, Topic, Subject, Question, Answer, Hours, ByNurse, Closed)
+        SELECT g.PatientId, g.PatientId, v.Topic, v.Subject, v.Question, v.Answer, v.Hours, v.ByNurse, v.Closed
+        FROM (VALUES (1, N'My health', N'Demo: dressing after the operation', N'Demo: may I have a shower with the dressing?', NULL, 5, 1, 0),
+                     (2, N'Medicines', N'Demo: tablets are nearly finished', N'Demo: I have tablets for three more days. How do I get new ones?', NULL, 70, 0, 0),
+                     (3, N'Appointments', N'Demo: another day', N'Demo: can I come on another day next week?', N'Demo: yes. Please choose a new time under My Appointments.', 26, 0, 0),
+                     (4, N'Test results', N'Demo: question about my results', N'Demo: what does the mark next to the result mean?', N'Demo: the doctor explains it at your visit on Monday.', 90, 0, 1)) v(Place, Topic, Subject, Question, Answer, Hours, ByNurse, Closed)
+        JOIN @grown g ON g.Place = v.Place;
+        INSERT @talk (PatientId, WithPatient, Topic, Subject, Question, Answer, Hours, ByNurse, Closed)
+        SELECT c.PatientId, (SELECT PatientId FROM @grown WHERE Place = 1), N'My health', N'Demo: vaccination of my child', N'Demo: is the next vaccination due this month?', N'Demo: yes. Bring the vaccination record, please.', 50, 1, 0 FROM @children c WHERE c.Place = 1;
+        IF @member IS NOT NULL INSERT @talk (PatientId, WithPatient, Topic, Subject, Question, Answer, Hours, ByNurse, Closed) VALUES (@member, @member, N'My health', N'Demo: exercises at home', N'Demo: how often should I do the exercises?', N'Demo: twice a day. Stop when it hurts, and call us.', 30, 1, 0);
+
+        DECLARE @i int = 1, @last int = (SELECT MAX(Id) FROM @talk), @new int;
+        WHILE @i <= @last
+        BEGIN
+            INSERT PatientConversations (HospitalId, PatientId, Topic, Subject, WithUserId, WithName, WithCarer, Status, StartedAt, LastAt, WaitingSince, TakenByUserId, TakenBy)
+            SELECT 1, t.PatientId, t.Topic, t.Subject, p.UserId, CONCAT(p.FirstName, N' ', p.LastName), CASE WHEN t.PatientId <> t.WithPatient THEN 1 ELSE 0 END, CASE WHEN t.Closed = 1 THEN N'Closed' WHEN t.Answer IS NULL THEN N'Open' ELSE N'Answered' END, DATEADD(hour, -t.Hours, @now), DATEADD(hour, CASE WHEN t.Answer IS NULL THEN -t.Hours ELSE 3 - t.Hours END, @now), CASE WHEN t.Answer IS NULL THEN DATEADD(hour, -t.Hours, @now) END,
+                CASE WHEN t.Answer IS NULL THEN N'' WHEN t.Topic = N'Appointments' THEN @desk WHEN t.ByNurse = 1 THEN @nurse ELSE @doctor END, CASE WHEN t.Answer IS NULL THEN N'' WHEN t.Topic = N'Appointments' THEN N'admin.main' WHEN t.ByNurse = 1 THEN N'nurse.main' ELSE N'doctor.main' END
+            FROM @talk t JOIN Patients p ON p.Id = t.WithPatient WHERE t.Id = @i;
+            SET @new = SCOPE_IDENTITY();
+            INSERT PatientMessages (PatientConversationId, PatientId, Kind, Body, SenderUserId, SenderName, SentAt, ReadAt, ReadBy)
+            SELECT @new, t.PatientId, N'Patient', t.Question, c.WithUserId, c.WithName, c.StartedAt, CASE WHEN t.Answer IS NOT NULL THEN DATEADD(hour, 2, c.StartedAt) END, c.TakenBy FROM @talk t JOIN PatientConversations c ON c.Id = @new WHERE t.Id = @i;
+            INSERT PatientMessages (PatientConversationId, PatientId, Kind, Body, SenderUserId, SenderName, SentAt, ReadBy)
+            SELECT @new, t.PatientId, N'Staff', t.Answer, c.TakenByUserId, ISNULL(NULLIF(LTRIM(RTRIM(CONCAT(u.FirstName, N' ', u.LastName))), N''), N'Hospital staff'), c.LastAt, N'' FROM @talk t JOIN PatientConversations c ON c.Id = @new JOIN AspNetUsers u ON u.Id = c.TakenByUserId WHERE t.Id = @i AND t.Answer IS NOT NULL;
+            INSERT PatientMessages (PatientConversationId, PatientId, Kind, Body, SenderUserId, SenderName, SentAt, ReadBy)
+            SELECT @new, t.PatientId, N'Note', CASE WHEN t.Closed = 1 THEN N'Finished.' ELSE N'Demo: told the ward as well.' END, c.TakenByUserId, c.TakenBy, DATEADD(minute, 5, c.LastAt), N'' FROM @talk t JOIN PatientConversations c ON c.Id = @new WHERE t.Id = @i AND (t.Closed = 1 OR t.PatientId <> t.WithPatient);
+            SET @i += 1;
+        END;
+    END;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:PortalCare', CONVERT(nvarchar(16), @now, 120), N'string', N'SampleData', N'The demo messages and carers of the portal were added.', 1, SYSDATETIME(), N'demo', SYSDATETIME());
+    COMMIT TRANSACTION;
+    PRINT N'Demo messages and carers of the portal added.';
+END;
+GO

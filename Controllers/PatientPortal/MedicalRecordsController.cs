@@ -13,6 +13,7 @@ namespace MedyxHMS.Controllers.PatientPortal
     [Area("PatientPortal")]
     [Authorize(Roles = "Patient")]
     [Route("PatientPortal/[controller]/[action]")]
+    [MedyxHMS.Services.Clinical.PortalPart(MedyxHMS.Models.PortalAccess.Records)]
     public class MedicalRecordsController : Controller
     {
         private readonly IPatientPortalService _patientPortalService;
@@ -289,16 +290,8 @@ namespace MedyxHMS.Controllers.PatientPortal
             }
         }
 
-        private async Task<int?> ResolveCurrentPatientIdAsync()
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrWhiteSpace(userId))
-            {
-                return null;
-            }
-
-            return (await _patientPortalService.GetPatientByUserIdAsync(userId))?.Id;
-        }
+        // The own record, or that of the person a parent or carer has open.
+        private Task<int?> ResolveCurrentPatientIdAsync() => HttpContext.RequestServices.GetRequiredService<MedyxHMS.Services.Clinical.PortalPerson>().PatientIdAsync();
 
         [HttpGet]
         public async Task<IActionResult> DownloadReport(DateTime? startDate = null, DateTime? endDate = null, string format = "pdf")

@@ -1,0 +1,27 @@
+@model List<PortalAccess>
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
+@{ ViewData["Title"] = "Parents and Carers"; var state = (Dictionary<int, string?>)ViewBag.State; string? show = ViewBag.Show; int? pid = ViewBag.PatientId; var grant = await Nav.CanAccessAsync("/PortalAccess/Create"); }
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4"><i class="fas fa-people-roof text-primary me-2"></i>Parents and carers in the portal</h1><div class="d-flex gap-2 align-self-start">
+        <a class="btn btn-sm btn-outline-secondary" href="/PortalAccess?show=@(show == "all" ? "" : "all")@(pid > 0 ? "&patientId=" + pid : "")">@(show == "all" ? "Only the present ones" : "Also the ended ones")</a>@if (pid > 0) { <a class="btn btn-sm btn-outline-secondary" href="/PortalAccess">All patients</a> }
+        @if (grant) { <a class="btn btn-sm btn-primary" href="/PortalAccess/Create@(pid > 0 ? "?patientId=" + pid : "")"><i class="fas fa-plus me-1"></i>Give access</a> }</div></div>
+    <p>The access of a parent or guardian to the portal of a child ends on the day the child turns @ViewBag.Age. Access to the portal of an adult lasts @ViewBag.Months months at most.</p>
+    <div class="card shadow-sm table-responsive mb-3"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Patient</th><th>Parent or carer</th><th>Basis</th><th>Can open</th><th>State</th><th></th></tr></thead><tbody>
+        @foreach (var a in Model)
+        {
+            <tr data-access="@a.Id"><td>@a.Patient.FirstName @a.Patient.LastName<div class="small text-muted">@a.Patient.PatientId</div></td><td>@a.CarerName<div class="small text-muted">@(a.LastUsedAt == null ? "Not used yet" : "Last used " + ClinicalUi.When(a.LastUsedAt))</div></td><td>@a.Basis<div class="small text-muted">@a.Evidence (@a.GrantedBy, @a.GrantedAt.ToString("dd-MMM-yyyy"))</div></td><td>@string.Join(", ", a.Parts)</td>
+                <td>@if (state[a.Id] == null) { @ClinicalUi.Badge("Active") <div class="small text-muted">Until @a.EndsAt.AddDays(-1).ToString("dd-MMM-yyyy")</div> } else { @ClinicalUi.Badge(a.EndedAt != null ? "Ended" : "Not working") <div class="small text-muted">@(a.EndedAt != null ? $"{a.EndReason} ({a.EndedBy}, {ClinicalUi.When(a.EndedAt)})" : state[a.Id])</div> }</td>
+                <td>@if (a.EndedAt == null) { <details><summary class="text-nowrap">End</summary><form method="post" asp-action="End" class="mt-2"><input type="hidden" name="id" value="@a.Id" /><input name="reason" required maxlength="500" class="form-control form-control-sm mb-1" placeholder="Reason" aria-label="Reason for ending the access of @a.CarerName" /><button class="btn btn-sm btn-outline-danger" type="submit">End the access</button></form></details> }</td></tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">No access in this list.</td></tr> }
+    </tbody></table></div>
+    @if (grant)
+    {
+        <form method="post" asp-action="Rules" class="card shadow-sm mb-4"><div class="card-body"><h2 class="h5">Rules of the hospital</h2><div class="row g-3 align-items-end">
+            <div class="col-md-3"><label class="form-label" for="ra">Access of parents ends at the age of</label><input id="ra" name="age" type="number" min="1" max="18" required value="@ViewBag.Age" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label" for="rm">Longest access of other carers (months)</label><input id="rm" name="months" type="number" min="1" max="60" required value="@ViewBag.Months" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label" for="rh">Report messages without an answer after (hours)</label><input id="rh" name="hours" type="number" min="1" max="336" required value="@ViewBag.Hours" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label" for="re">Emergency number shown to patients</label><input id="re" name="emergency" required maxlength="20" value="@ViewBag.Emergency" class="form-control" /></div></div>
+            <p class="small text-muted mt-2">A lower age ends the access of parents at once where the child has reached it. The age must be approved by the hospital: the law differs between places.</p><button class="btn btn-primary" type="submit">Save</button></div></form>
+    }
+</div>

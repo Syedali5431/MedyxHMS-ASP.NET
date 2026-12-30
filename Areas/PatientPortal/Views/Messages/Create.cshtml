@@ -1,0 +1,12 @@
+@{ ViewData["Title"] = "Write to the Hospital"; Layout = "~/Areas/PatientPortal/Views/Shared/_Layout.cshtml"; var hospitals = (List<MedyxHMS.Services.Interfaces.HospitalOption>)ViewBag.Hospitals; int? hospital = ViewBag.HospitalId; string? topic = ViewBag.Topic; }
+<h1 class="page-title my-3">Write to the hospital</h1>
+<partial name="_Notice" />
+<form method="post" asp-action="Create" class="card shadow-sm"><div class="card-body row g-3">
+    @if (hospitals.Count > 1) { <div class="col-md-6"><label class="form-label" for="mh">Hospital</label><select id="mh" name="hospitalId" class="form-select" required><option value="">Choose</option>@foreach (var h in hospitals) { <option value="@h.Id" selected="@(h.Id == hospital)">@h.Name</option> }</select></div> }
+    <div class="col-md-6"><label class="form-label" for="mt">What is it about?</label><select id="mt" name="topic" class="form-select" required><option value="">Choose</option>@foreach (var t in MedyxHMS.Services.Clinical.PatientMessageService.Topics) { <option selected="@(t.Name == topic)">@t.Name</option> }</select></div>
+    <div class="col-12"><label class="form-label" for="ms">Subject</label><input id="ms" name="subject" value="@ViewBag.Subject" maxlength="200" required class="form-control" /></div>
+    <div class="col-12"><label class="form-label" for="mb">Message</label><textarea id="mb" name="body" rows="7" maxlength="4000" required class="form-control">@ViewBag.Body</textarea>
+        <div class="form-text">The staff who look after this subject can read the message. It becomes part of the hospital's records. Send pictures and papers in My Documents.</div></div>
+    <div class="col-12"><div class="form-check"><input type="checkbox" id="me" name="noEmergency" value="true" required class="form-check-input" /><label class="form-check-label" for="me">This is not an emergency, and I can wait for the answer.</label></div></div>
+    <div class="col-12"><button type="submit" class="btn btn-primary">Send</button> <a class="btn btn-outline-secondary" href="/PatientPortal/Messages">Back</a></div>
+</div></form>

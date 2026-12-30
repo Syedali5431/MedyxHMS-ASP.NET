@@ -16,6 +16,7 @@ namespace MedyxHMS.Controllers.PatientPortal
     [Area("PatientPortal")]
     [Authorize(Roles = "Patient")]
     [Route("PatientPortal/[controller]/[action]")]
+    [MedyxHMS.Services.Clinical.PortalPart()]
     public class SettingsController : Controller
     {
         private readonly IPatientPortalService _patientPortalService;
