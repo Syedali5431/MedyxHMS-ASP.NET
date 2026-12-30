@@ -9,7 +9,7 @@
 | Stage | Subject | State |
 |---|---|---|
 | 1 | Blood bank safety | Built and tested, 30 December 2026; the rules need the approval of the transfusion lead |
-| 2 | One patient, one record | Planned |
+| 2 | One patient, one record | Built and tested, 30 December 2026 |
 | 3 | Medicine reconciliation | Planned |
 | 4 | Early warning score | Planned |
 | 5 | Register of controlled medicines | Planned |

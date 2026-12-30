@@ -204,6 +204,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 |---|---|---|
 | Patient List | `/Patient` | All staff |
 | Add Patient | `/Patient/Create` | SuperAdmin, Admin, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Pathologist, Radiologist |
+| Double Records | `/DuplicatePatients` | SuperAdmin, Admin |
 
 ## Birth / Death
 

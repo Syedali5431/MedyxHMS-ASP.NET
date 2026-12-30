@@ -479,6 +479,20 @@ Search used by the patient pickers: name, patient number or phone, at most 15 ma
 | `Update` | POST | Doctor, Nurse | Saves: update |
 | `Indicators` | GET | SuperAdmin, Admin, Doctor | Indicators calculated from the records of a period. |
 
+### DuplicatePatientsController
+
+**File:** `Controllers/Clinical/DuplicatePatientsController.cs` · **Roles:** SuperAdmin, Admin
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Compare` | GET | – | Shows: compare |
+| `Merge` | POST | – | Saves: merge |
+| `NotSame` | POST | – | Saves: not same |
+| `Details` | GET | – | Shows: details |
+| `MoveLate` | POST | – | Saves: move late |
+| `Undo` | POST | – | Saves: undo |
+
 ### LanguagesController
 
 **File:** `Controllers/Clinical/LanguagesController.cs` · **Roles:** SuperAdmin, Admin, Doctor
@@ -1657,6 +1671,9 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `OperationsService` | – | `Services/Clinical/OperationsService.cs` | Rules of the operational extensions: bed reservations, theatre team, laboratory quality control and analyser import, imaging workflow with PACS lookup, claim progress, infection surveillance and specialist cases. |
 | `OrderRequest` | – | `Services/Clinical/OrderService.cs` | Clinical orders. |
 | `OrderService` | – | `Services/Clinical/OrderService.cs` | Clinical orders. |
+| `PatientMatch` | – | `Services/Clinical/PatientIdentityService.cs` | The comparison itself, without a database. |
+| `MergePreview` | – | `Services/Clinical/PatientIdentityService.cs` | One person, one record. |
+| `PatientIdentityService` | – | `Services/Clinical/PatientIdentityService.cs` | One person, one record. |
 | `ResultReviewService` | – | `Services/Clinical/ResultReviewService.cs` | Follow-up of completed laboratory and imaging results: every result is reviewed by a doctor, critical ones are notified at once and escalated until somebody answers. |
 | `RuleDecision` | – | `Services/Clinical/RuleGovernanceService.cs` | The life of a decision-support rule: draft, tests, approval by a second doctor for a named authority, effective and review dates, new versions, return to an earlier version, switching off and on. |
 | `RuleGovernanceService` | – | `Services/Clinical/RuleGovernanceService.cs` | The life of a decision-support rule: draft, tests, approval by a second doctor for a named authority, effective and review dates, new versions, return to an earlier version, switching off and on. |
@@ -1836,6 +1853,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 94 |
-| Actions | 893 |
-| Service classes | 208 |
+| Controllers | 95 |
+| Actions | 900 |
+| Service classes | 211 |

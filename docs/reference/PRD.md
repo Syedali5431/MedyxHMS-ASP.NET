@@ -80,7 +80,7 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 
 ## 6. Database architecture
 
-- 189 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
+- 196 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
 - There are no EF Core migrations; version 1.0 said so wrongly.
 - Records that belong to a hospital carry its number. A filter in `ApplicationDbContext` limits every query to the hospital of the person. Patients are shared by the group.
 - Signed notes and clinical forms are not overwritten; a change makes a new version. Order, claim, bed and sample histories are separate tables.
@@ -197,6 +197,7 @@ State: **I** implemented, **P** partly (see section 29), **E** implemented, but 
 | MD68 | Staff see their own leave, attendance and salary only; reports with salaries, sign-ins, diagnoses or results only for the roles that need them | I |
 | MD69 | A doctor or nurse allows another app to read one patient for an hour (SMART App Launch); read only, no confidential charts | I; not checked with a real app |
 | MD70 | Blood bank safety: numbered bags with expiry date, blood group tested by two people, cross-match, no issue of an unsuitable bag, emergency release by a doctor, check at the bedside by two people, reactions | I; rules C |
+| MD71 | One patient, one record: warning about a similar patient at registration, list of possible double records, merge by an administrator with preview, reason and audit entry, search by the old number, taking a merge back | I |
 
 ## 12. Nonfunctional requirements
 

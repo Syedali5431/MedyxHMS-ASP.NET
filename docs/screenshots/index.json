@@ -833,5 +833,20 @@
   "caption": "Transfusions and reactions",
   "page": "/BloodBank/Transfusions",
   "role": "nurse"
+ },
+ "patient-similar": {
+  "caption": "A similar patient exists already: nothing is saved yet",
+  "page": "/Patient/Create",
+  "role": "receptionist"
+ },
+ "double-records": {
+  "caption": "Possible double records",
+  "page": "/DuplicatePatients",
+  "role": "admin"
+ },
+ "double-records-compare": {
+  "caption": "Comparing two records before a merge",
+  "page": "/DuplicatePatients",
+  "role": "admin"
  }
 }

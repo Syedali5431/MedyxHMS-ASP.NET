@@ -18,6 +18,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 |---|---|---|
 | Patient Management | Patients > Patient List | All staff |
 | Add New Patient | Patients > Add Patient | SuperAdmin, Admin, Nurse, Receptionist, Accountant, Pharmacist, Lab Technician, Pathologist, Radiologist |
+| Double Records | Patients > Double Records | SuperAdmin, Admin |
 | Birth Records | Birth / Death > Birth Records | All staff |
 | New Birth Record | Birth / Death > New Birth | All staff |
 | Death Records | Birth / Death > Death Records | All staff |
@@ -28,6 +29,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 - A role from the table above.
 - The module is switched on for the hospital and for you, and is part of the licence.
 - Access to the hospital whose records you want to see.
+- **Double Records** (compare, merge, take back): Admin and SuperAdmin.
 - Insurance and Australian details: Receptionist, Admin or SuperAdmin. Doctors and nurses see the answers and the last four digits of the numbers on the patient page.
 - Registering and editing patients needs the patient permission of your role. Without it the buttons are hidden.
 
@@ -53,13 +55,28 @@ These roles have the pages in their menu. Your hospital can give one person seve
 3. Add address, blood group, allergies, medical history and the emergency contact if you know them.
 4. Click **Create Patient**.
 
-The system gives the patient an ID. Search the patient list first, so that nobody is registered twice. For someone who arrives in an emergency, use **Emergency > Register Arrival** instead.
+The system gives the patient an ID. Search the patient list first, so that nobody is registered twice. When a similar patient exists, the page shows the record before anything is saved: click **Use this record**, or tick that it is another person. For someone who arrives in an emergency, use **Emergency > Register Arrival** instead.
 
 ### How do I find a patient?
 
 1. Open **Patients > Patient List**.
 2. Type a name, email, phone number or patient ID in the search box and click **Search**.
 3. Click **View Details** to open the patient.
+
+### How do I merge two records of the same patient?
+
+Only an administrator can do this.
+1. Open **Patients > Double Records**. The list shows similar records, the most likely first.
+2. Click **Compare**. Look at every line marked **differs** and at the warnings.
+3. Choose the record that stays. **Keep this one instead** exchanges the two.
+4. Enter how you know that it is the same person, tick that you have compared both, and click **Merge**.
+
+Visits, results, bills and documents move to the kept record. The old number still finds the patient. Is the patient in the hospital? Print a new wristband.
+
+### The two records belong to different people. What do I do?
+
+- **Before a merge:** open **Compare**, enter the reason under **Different people** and click **Do not show this pair again**.
+- **After a wrong merge:** open **Double Records**, click **Open** in the row under **Merged records**, open **These are two people: take the merge back**, enter the reason and confirm. What was moved goes back. Entries written after the merge stay: look through them and tell the care team.
 
 ### How do I change a patient's details?
 
@@ -112,6 +129,8 @@ The program checks the form of a number only. It does not ask the Healthcare Ide
 | **Cancel** | Add New Patient | Leaves the page without saving. |
 | **Delete** | Patient Details | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
 | **Update Patient** | Edit Patient | Opens the entry so that you can change it, or saves the change. |
+| **Back to the list** | Compare Two Records | Goes to the list. |
+| **Open record** | Compare Two Records | Opens the entry. |
 | **All** | Records | Goes to the list. |
 | **Upload** | Records | Sends a file to the system. |
 | **Add Insurance** | Insurance | Opens the form for a new entry, or saves it when you are already on the form. |
@@ -121,7 +140,6 @@ The program checks the form of a number only. It does not ask the Healthcare Ide
 | **View** | Birth Records | Opens the entry. |
 | **Save Birth Record** | New Birth Record | Saves this step with your name and the time. |
 | **New Death Record** | Death Records | Opens the form for a new entry, or saves it when you are already on the form. |
-| **Save Death Record** | New Death Record | Saves this step with your name and the time. |
 
 ## 9. Important form fields
 
@@ -167,6 +185,14 @@ The form has 2 more optional or less used fields.
 
 The form has 3 more optional or less used fields.
 
+**Compare Two Records**
+
+| Field | Required | Kind |
+|---|---|---|
+| Reason: how do you know it is the same person? | Yes | text |
+| Reason, for example twins | Yes | text |
+| I have compared both records. They belong to the same person. | No | tick box |
+
 **Records**
 
 | Field | Required | Kind |
@@ -195,21 +221,6 @@ The form has 3 more optional or less used fields.
 | Yes, issue certificate | No | tick box |
 | Notes | No | text |
 
-**New Death Record**
-
-| Field | Required | Kind |
-|---|---|---|
-| Patient Name | Yes | text |
-| Date of Death | Yes | date |
-| Cause of Death | Yes | text |
-| Gender | No | choose from a list |
-| Time of Death | No | time |
-| Attending Doctor | No | text |
-| Next of Kin Name | No | text |
-| Next of Kin Contact | No | text |
-| Yes, issue death certificate | No | tick box |
-| Notes | No | text |
-
 ## 10. Example
 
 1. A patient comes to the desk. The receptionist searches the phone number: no match.
@@ -228,6 +239,18 @@ All pictures come from the running application with invented patients.
 ![Registering a patient](../screenshots/patient-registration-form.png)
 
 *Registering a patient. Page `/Patient/Create`, signed in as Receptionist.*
+
+![A similar patient exists already: nothing is saved yet](../screenshots/patient-similar.png)
+
+*A similar patient exists already: nothing is saved yet. Page `/Patient/Create`, signed in as Receptionist.*
+
+![Possible double records](../screenshots/double-records.png)
+
+*Possible double records. Page `/DuplicatePatients`, signed in as Admin.*
+
+![Comparing two records before a merge](../screenshots/double-records-compare.png)
+
+*Comparing two records before a merge. Page `/DuplicatePatients`, signed in as Admin.*
 
 ![Details of a patient](../screenshots/patient-details.png)
 
@@ -250,6 +273,9 @@ All pictures come from the running application with invented patients.
 | Message or problem | What to do |
 |---|---|
 | A field is marked red | It is required or not valid. Nothing is saved until it is corrected. |
+| "This person may have a record already" | Compare the records shown. Open the right one, or tick that this is another person. |
+| Not possible: ... different blood groups | The two records may belong to two people. A pathologist clears the blood group first. |
+| "This record was merged into" | The page belongs to a closed record. Open the patient again. |
 | The patient is not found | Check the hospital at the top of the page and search by phone or ID. |
 | The file was refused | Only PDF, JPG, PNG and DOCX up to 10 MB can be uploaded. |
 
@@ -262,6 +288,18 @@ All pictures come from the running application with invented patients.
 
 ## 14. Frequently asked questions
 
+**Does the program merge records by itself?**
+
+No. It only shows similar records. An administrator compares and decides.
+
+**Can a merge be taken back?**
+
+Yes, under **Merged records**. Entries written after the merge stay at the kept record.
+
+**What happens to the portal account?**
+
+The kept record has at most one. A second account is switched off; the comparison says which.
+
 **Can I delete a patient?**
 
 Prefer unticking **Active Patient**. The record then stays for the history.
@@ -270,7 +308,7 @@ Prefer unticking **Active Patient**. The record then stays for the history.
 
 Text at registration already raises alerts. Clinical staff should also record each allergy on the patient chart, with reaction and severity.
 
-> **Safety:** Two records for one person are dangerous: allergies may be on the record nobody opens. Always search first.
+> **Safety:** Two records for one person are dangerous: allergies may be on the record nobody opens. Always search first. A wrong merge is just as dangerous: compare birth date, address and identifiers, and ask the patient.
 
 ## 15. Related modules
 

@@ -136,7 +136,7 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Billing | Bills, Online Payments, New Bill |
 | Front Office | Overview, Visitors, Complaints |
 | Referral | Referrals, Create Referral |
-| Patients | Patient List, Add Patient |
+| Patients | Patient List, Add Patient, Double Records |
 | Birth / Death | Birth Records, Death Records, New Birth, New Death |
 | Human Resource | Staff, Attendance, Leave, Leave Types, Balances, Payroll, Generate Payroll |
 | Certificates | Overview, Birth Certificate, Death Certificate, Generate Certificate, Patient / Staff ID Card |

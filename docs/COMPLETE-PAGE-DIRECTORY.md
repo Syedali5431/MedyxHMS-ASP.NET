@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-313 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+315 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -687,6 +687,24 @@
 - **In the menu of:** SuperAdmin, Admin
 - **Fields:** Title \*, Description, Category, Visible to all users (not just admins), File \*
 - **Buttons:** Upload, Cancel
+
+## Duplicate Patients
+
+### Double Records
+
+- **Address:** `/DuplicatePatients`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Find a patient
+- **Buttons:** Compare
+- **Table columns:** FIRST RECORD, SECOND RECORD, WHY
+
+### Compare Two Records
+
+- **Address:** `/DuplicatePatients/Compare`
+- **In the menu of:** opened from another page
+- **Fields:** Reason: how do you know it is the same person? \*, I have compared both records. They belong to the same person., Reason, for example twins \*
+- **Buttons:** Back to the list, Open record, Keep this one instead, Do not show this pair again
+- **Table columns:** Stays, Is closed, Kind, Is moved
 
 ## Emar
 

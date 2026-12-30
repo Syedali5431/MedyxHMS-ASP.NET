@@ -73,8 +73,14 @@
 - Insurance information
 - Guardian details
 
+### One patient, one record
+- Registration compares name (typing errors, exchanged and short names, accents), birth date, phone and e-mail with the existing patients and shows similar ones before anything is saved
+- **Double Records** (`Controllers/Clinical/DuplicatePatientsController.cs`, `Services/Clinical/PatientIdentityService.cs`): list, comparison, merge, "different people", way back
+- A merge moves everything that names the patient, in all hospitals of the group; new modules are included by the data model
+- Refused: different tested blood groups or healthcare identifiers, two open stays or emergency visits, blood on its way
+
 ### Patient Records
-- Searchable patient list with pagination
+- Searchable patient list with pagination; the number of a merged record still finds the patient
 - Edit/update patient information
 - Patient detail view with:
   - Appointment history

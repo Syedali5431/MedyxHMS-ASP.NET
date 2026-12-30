@@ -70,6 +70,8 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | Where do I see my notifications? | [Getting started](module-getting-started.md) |
 | How do I register a patient? | [Patients and registration](module-patients.md) |
 | How do I find a patient? | [Patients and registration](module-patients.md) |
+| How do I merge two records of the same patient? | [Patients and registration](module-patients.md) |
+| The two records belong to different people. What do I do? | [Patients and registration](module-patients.md) |
 | How do I change a patient's details? | [Patients and registration](module-patients.md) |
 | How do I add a patient's insurance? | [Patients and registration](module-patients.md) |
 | How do I record Medicare, IHI, DVA number, Indigenous status or pronouns? | [Patients and registration](module-patients.md) |
