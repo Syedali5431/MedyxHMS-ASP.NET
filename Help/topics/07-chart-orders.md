@@ -47,6 +47,31 @@ A signed note cannot be changed. Corrections are added as a new version, and the
 
 A doctor's order goes straight to the laboratory, radiology or the ward. An order entered by a nurse waits until a doctor authorises it. If an alert appears, choose another medicine or, as a doctor, enter the reason why you continue.
 
+## How do I record the medicines a patient takes at home?
+> url: /MedicineReconciliation/Patient | open: /MedicineReconciliation | keywords: home medicines, medicines at home, own medicines, medication history, medicine list, takes at home, current medication, regular medicines
+1. Open **Patient Charts > Medicine Comparison** and click the patient. **All patients in the hospital** also shows those with nothing to do. For other patients open the chart, tab **Medicines**, and click **Open list**.
+2. Under **Add a medicine** enter the name and strength, the dose, how often it is taken, when it was last taken and who says so. Click **Add**.
+3. Medicines from your own pharmacy of the last six months are offered below the form. Click **The patient takes it: add** when that is true.
+
+Use **Change** in the row to correct a dose or to close an entry. A reason is needed. Doctors, nurses and pharmacists can do this. An allergy to the medicine is shown at once.
+
+## How do I compare home medicines with the hospital orders?
+> url: /MedicineReconciliation/Compare | open: /MedicineReconciliation | keywords: medicine reconciliation, medication reconciliation, compare medicines, medicines at admission, medicines after transfer, continue change stop, home medicines forgotten
+1. As a doctor open **Patient Charts > Medicine Comparison** and click **Compare** in the row of the patient.
+2. Choose for each medicine: continue, change, pause or stop. A reason is needed unless it goes on as before, and always when a critical alert is shown.
+3. Choose with whom the home list was checked and click **Save decisions**.
+4. The next page shows which medicines are **Not ordered** yet. Click **Order now** to order them.
+
+**Pause** and **Stop** end the hospital order at once. Nothing is ordered by itself. The comparison is due at admission, after a move to another ward and before discharge. If it was not done 24 hours after the admission, a clinical alert reminds the care team; the hospital can change this time.
+
+## How do I decide which medicines a patient takes after discharge?
+> url: /MedicineReconciliation/Compare | open: /MedicineReconciliation | keywords: medicines for home, discharge medicines, medicines after discharge, take home medicines, medicines on discharge report
+1. On the page **Discharge Patient** click **Decide now** in the line about the medicines.
+2. Decide for each medicine: as before, change, pause or stop. A medicine that was new in the hospital can be taken on at home or marked **Only in the hospital**.
+3. Click **Save decisions**, then **Discharge patient**.
+
+The discharge report prints the list with the words new, changed, unchanged, paused and stopped. At the discharge the home list is brought up to date and all hospital orders end. You can discharge without this list, but the report then has only the free text.
+
 ## How do I authorise or cancel an order?
 > url: /Orders | keywords: authorise, approve order, verbal order, cancel order, pending order, stop medicine
 Open **Patient Charts > Orders**. **To authorise** lists orders that wait for a doctor. Open one with a click and authorise or reject it. To cancel an open order, open it, enter the reason and click **Cancel order**. A running medicine is stopped on the medication chart with **Stop** and a reason.

@@ -8,6 +8,7 @@
 }
 <div class="container-fluid mt-3">
     @await Component.InvokeAsync("PatientBanner", new { patientId })
+    @await Component.InvokeAsync("MedicineCheck", new { patientId })
     <div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h1 class="h4 mb-0">Medication chart, @day.ToString("dddd dd-MMM-yyyy")</h1>
         <div class="d-flex gap-2 no-print"><a class="btn btn-sm btn-outline-secondary" href="?day=@day.AddDays(-1).ToString("yyyy-MM-dd")">Previous day</a><a class="btn btn-sm btn-outline-secondary" href="?">Today</a><a class="btn btn-sm btn-outline-secondary" href="?day=@day.AddDays(1).ToString("yyyy-MM-dd")">Next day</a><a class="btn btn-sm btn-outline-primary" href="/Emar/Labels/@patientId">Labels</a>@if (clinician) { <a class="btn btn-sm btn-primary" href="/Orders/Create?patientId=@patientId&orderType=Medication">Order medicine</a> }</div></div>
     <div class="card shadow-sm mb-4"><div class="card-header bg-light fw-semibold">Scheduled doses</div><div class="table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Time</th><th>Medicine</th><th>State</th><th style="min-width:320px">Record</th></tr></thead><tbody>

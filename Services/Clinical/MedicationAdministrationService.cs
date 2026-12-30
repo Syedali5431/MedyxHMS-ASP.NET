@@ -84,6 +84,8 @@ namespace MedyxHMS.Services.Clinical
             var now = DateTime.Now;
             var query = _db.MedicationOrders.AsNoTracking().Include(o => o.Patient).Include(o => o.Administrations.Where(a => a.AdministeredAt > now.AddDays(-2)))
                 .Where(o => o.Status == MedicationOrder.Active && !o.IsPrn && o.StartAt <= now.AddHours(hoursAhead) && (o.EndAt == null || o.EndAt > now.AddDays(-1)));
+            // Orders of a stay that has ended are not part of the round, also those from before the discharge ended them.
+            query = query.Where(o => o.EncounterType != EncounterTypes.Ipd || !_db.IPDAdmissions.Any(a => a.Id == o.EncounterId && a.Status == "Discharged"));
             if (patientIds != null) query = query.Where(o => patientIds.Contains(o.PatientId));
             return Slots(await query.ToListAsync(), now.AddHours(-24), now.AddHours(hoursAhead), now, await WindowMinutesAsync()).Where(s => s.State != "Charted").ToList();
         }

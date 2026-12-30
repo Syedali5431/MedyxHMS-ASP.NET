@@ -13,7 +13,7 @@ namespace MedyxHMS.Extensions
 
         private static readonly string[] CarePaths =
         {
-            "/ClinicalChart", "/PatientRecords", "/Patient", "/PatientLookup", "/Emergency", "/OPD", "/IPD", "/Discharge", "/Nursing", "/Emar",
+            "/ClinicalChart", "/PatientRecords", "/Patient", "/PatientLookup", "/Emergency", "/OPD", "/IPD", "/Discharge", "/Nursing", "/Emar", "/MedicineReconciliation",
             "/Orders", "/Results", "/DecisionSupport", "/Prescription", "/Lab", "/LabQuality", "/LabDevices", "/Radiology", "/Imaging", "/BloodBank",
             "/OperationTheatre", "/TheatreRecords", "/BedManagement", "/BedFlow", "/Specialty", "/InfectionControl", "/Appointment", "/Ambulance"
         };

@@ -24,6 +24,7 @@ namespace MedyxHMS.Services.Clinical
         public List<ClinicalFormEntry> Forms { get; init; } = new();
         public List<PatientConsent> Consents { get; init; } = new();
         public List<MedicationOrder> Medications { get; init; } = new();
+        public List<HomeMedicine> HomeMedicines { get; init; } = new();
         public List<Prescription> Prescriptions { get; init; } = new();
         public List<ClinicalOrder> Orders { get; init; } = new();
         public List<LabResult> LabResults { get; init; } = new();
@@ -168,6 +169,7 @@ namespace MedyxHMS.Services.Clinical
                 Forms = await _db.ClinicalFormEntries.AsNoTracking().Where(a => a.PatientId == patientId && a.IsCurrent).OrderByDescending(a => a.WrittenAt).Take(100).ToListAsync(),
                 Consents = await _db.PatientConsents.AsNoTracking().Where(a => a.PatientId == patientId).OrderByDescending(a => a.RecordedAt).ToListAsync(),
                 Medications = await _db.MedicationOrders.IgnoreQueryFilters().AsNoTracking().Where(a => a.PatientId == patientId).OrderByDescending(a => a.OrderedAt).ToListAsync(),
+                HomeMedicines = await _db.HomeMedicines.AsNoTracking().Where(h => h.PatientId == patientId && (h.Status == HomeMedicine.Taken || h.Status == HomeMedicine.Paused)).OrderBy(h => h.MedicineName).ToListAsync(),
                 Prescriptions = await _db.Prescriptions.IgnoreQueryFilters().AsNoTracking().Include(p => p.Medicine).Include(p => p.PharmacyBill)
                     .Where(p => p.PharmacyBill.PatientId == patientId).OrderByDescending(p => p.Id).Take(50).ToListAsync(),
                 Orders = await _db.ClinicalOrders.IgnoreQueryFilters().AsNoTracking().Where(a => a.PatientId == patientId).OrderByDescending(a => a.OrderedAt).Take(100).ToListAsync(),

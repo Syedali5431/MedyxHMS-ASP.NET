@@ -270,8 +270,8 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpGet, Authorize(Roles = ClinicalRoles.Clinicians)]
-        public Task<IActionResult> Create(int? patientId, string? encounterType, int? encounterId, string? orderType) =>
-            CreateViewAsync(new OrderRequest { PatientId = patientId ?? 0, EncounterType = encounterType ?? EncounterTypes.Chart, EncounterId = encounterId, OrderType = orderType ?? ClinicalOrder.Laboratory, StartAt = DateTime.Now });
+        public Task<IActionResult> Create(int? patientId, string? encounterType, int? encounterId, string? orderType, int? medicineId, string? dose, string? route, string? frequency, string? clinicalReason) =>
+            CreateViewAsync(new OrderRequest { PatientId = patientId ?? 0, EncounterType = encounterType ?? EncounterTypes.Chart, EncounterId = encounterId, OrderType = orderType ?? ClinicalOrder.Laboratory, MedicineId = medicineId, Dose = dose, Route = route, Frequency = frequency, ClinicalReason = clinicalReason, StartAt = DateTime.Now });
 
         [HttpPost, Authorize(Roles = ClinicalRoles.Clinicians)]
         public async Task<IActionResult> Create(OrderRequest request)

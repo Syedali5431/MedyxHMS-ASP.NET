@@ -384,3 +384,36 @@ BEGIN
     COMMIT TRANSACTION;
     PRINT N'Demo double records added.';
 END;
+GO
+
+-- ── Medicines at home: one stay is compared, one is waiting with a filled list, the others have no list yet ──
+SET NOCOUNT ON; SET XACT_ABORT ON;
+IF OBJECT_ID(N'dbo.HomeMedicines') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:HomeMedicines')
+BEGIN
+    BEGIN TRANSACTION;
+    DECLARE @now datetime2 = SYSDATETIME();
+    INSERT HomeMedicines (PatientId, MedicineId, MedicineName, GenericName, Dose, Route, Frequency, Reason, LastTaken, Source, Status, StatusReason, RecordedBy, RecordedAt, ChangedBy, ChangedAt)
+    SELECT p.Id, (SELECT MIN(m.Id) FROM Medicines m WHERE m.Name = d.Name), d.Name, d.Generic, d.Dose, CASE d.Name WHEN N'Sorbitrate 5' THEN N'Sublingual' ELSE N'Oral' END, d.Often, d.Why, d.Last, d.Source, N'Taken', N'', N'nurse.main', DATEADD(hour, -20, @now), N'', NULL
+    FROM (VALUES (5, N'Atenolol 50', N'Atenolol', N'50 mg', N'Once daily', N'Blood pressure', N'This morning', N'Medicine packs brought along'),
+        (5, N'Sorbitrate 5', N'Isosorbide Dinitrate', N'5 mg', N'As needed', N'Chest pain', N'Two days ago', N'Patient'),
+        (5, N'Demo vitamin D3', N'', N'1000 units', N'Once daily', N'', N'Yesterday', N'Family or carer'),
+        (105, N'Glycomet 500', N'Metformin HCl', N'500 mg', N'Three times daily', N'Diabetes', N'This morning', N'Medicine packs brought along'),
+        (105, N'Atenolol 50', N'Atenolol', N'25 mg', N'Once daily', N'Blood pressure', N'Yesterday', N'Patient'),
+        (1, N'Cetirizine 10', N'Cetirizine HCl', N'10 mg', N'At night', N'Hay fever', N'Last night', N'Patient')) d(P, Name, Generic, Dose, Often, Why, Last, Source)
+    JOIN Patients p ON p.Id = d.P;
+    DECLARE @stay int = (SELECT TOP 1 Id FROM IPDAdmissions WHERE PatientId = 5 AND Status = N'Admitted' ORDER BY Id DESC), @r int;
+    IF @stay IS NOT NULL
+    BEGIN
+        INSERT MedicineReconciliations (HospitalId, PatientId, IPDAdmissionId, Stage, Version, WardId, WardName, NoHomeMedicines, CheckedWith, Notes, CompletedByUserId, CompletedBy, CompletedAt)
+        SELECT ISNULL(a.HospitalId, 1), 5, a.Id, N'Admission', 1, w.Id, ISNULL(w.Name, N''), 0, N'Medicine packs brought along', N'', N'', N'doctor.main', DATEADD(hour, -19, @now)
+        FROM IPDAdmissions a LEFT JOIN Beds b ON b.Id = a.BedId LEFT JOIN Wards w ON w.Id = b.WardId WHERE a.Id = @stay;
+        SET @r = SCOPE_IDENTITY();
+        INSERT MedicineDecisions (MedicineReconciliationId, HomeMedicineId, MedicationOrderId, MedicineName, AtHome, InHospital, Decision, Dose, Route, Frequency, Reason)
+        SELECT @r, h.Id, o.Id, h.MedicineName, CONCAT(h.Dose, N', ', LOWER(h.Route), N', ', h.Frequency), CASE WHEN o.Id IS NULL THEN N'' ELSE CONCAT(o.Dose, N', ', LOWER(o.Route), N', ', o.Frequency) END,
+            CASE WHEN o.Id IS NULL THEN N'Pause' ELSE N'Continue' END, h.Dose, h.Route, h.Frequency, CASE WHEN o.Id IS NULL THEN N'Not needed during the short stay. Demo record.' ELSE N'' END
+        FROM HomeMedicines h OUTER APPLY (SELECT TOP 1 * FROM MedicationOrders x WHERE x.PatientId = 5 AND x.MedicineName = h.MedicineName AND x.Status = N'Active' ORDER BY x.Id) o WHERE h.PatientId = 5;
+    END;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:HomeMedicines', CONVERT(nvarchar(16), @now, 120), N'string', N'SampleData', N'The demo home medicines were added.', 0, @now, N'', NULL);
+    COMMIT TRANSACTION;
+    PRINT N'Demo home medicines added.';
+END;

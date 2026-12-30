@@ -7142,6 +7142,92 @@ EXEC #EnsureForeignKey N'NotSamePatients', N'FK_NotSamePatients_Patients_SecondP
 EXEC #EnsureForeignKey N'PatientMerges', N'FK_PatientMerges_Patients_KeptPatientId', N'KeptPatientId', N'Patients', N'Id', N'FOREIGN KEY ([KeptPatientId]) REFERENCES [dbo].[Patients] ([Id])';
 EXEC #EnsureForeignKey N'PatientMerges', N'FK_PatientMerges_Patients_RemovedPatientId', N'RemovedPatientId', N'Patients', N'Id', N'FOREIGN KEY ([RemovedPatientId]) REFERENCES [dbo].[Patients] ([Id])';
 GO
+IF OBJECT_ID(N'[dbo].[HomeMedicines]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[HomeMedicines] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [MedicineId] int NULL,
+        [MedicineName] nvarchar(250) NOT NULL,
+        [GenericName] nvarchar(250) NOT NULL,
+        [Dose] nvarchar(100) NOT NULL,
+        [Route] nvarchar(30) NOT NULL,
+        [Frequency] nvarchar(60) NOT NULL,
+        [Reason] nvarchar(200) NOT NULL,
+        [LastTaken] nvarchar(100) NOT NULL,
+        [Source] nvarchar(40) NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [StatusReason] nvarchar(500) NOT NULL,
+        [RecordedBy] nvarchar(256) NOT NULL,
+        [RecordedAt] datetime2 NOT NULL,
+        [ChangedBy] nvarchar(256) NOT NULL,
+        [ChangedAt] datetime2 NULL,
+        CONSTRAINT [PK_HomeMedicines] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table HomeMedicines';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[MedicineDecisions]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[MedicineDecisions] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [MedicineReconciliationId] int NOT NULL,
+        [HomeMedicineId] int NULL,
+        [MedicationOrderId] int NULL,
+        [MedicineName] nvarchar(250) NOT NULL,
+        [AtHome] nvarchar(200) NOT NULL,
+        [InHospital] nvarchar(200) NOT NULL,
+        [Decision] nvarchar(20) NOT NULL,
+        [Dose] nvarchar(100) NOT NULL,
+        [Route] nvarchar(30) NOT NULL,
+        [Frequency] nvarchar(60) NOT NULL,
+        [Reason] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_MedicineDecisions] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table MedicineDecisions';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[MedicineReconciliations]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[MedicineReconciliations] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [IPDAdmissionId] int NOT NULL,
+        [Stage] nvarchar(20) NOT NULL,
+        [Version] int NOT NULL,
+        [WardId] int NULL,
+        [WardName] nvarchar(150) NOT NULL,
+        [NoHomeMedicines] bit NOT NULL,
+        [CheckedWith] nvarchar(40) NOT NULL,
+        [Notes] nvarchar(1000) NOT NULL,
+        [CompletedByUserId] nvarchar(450) NOT NULL,
+        [CompletedBy] nvarchar(256) NOT NULL,
+        [CompletedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_MedicineReconciliations] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table MedicineReconciliations';
+END;
+GO
+
+EXEC #EnsureIndex N'HomeMedicines', N'IX_HomeMedicines_PatientId_Status', N'PatientId,Status', N'CREATE INDEX [IX_HomeMedicines_PatientId_Status] ON [dbo].[HomeMedicines] ([PatientId], [Status]);', 0;
+EXEC #EnsureIndex N'MedicineDecisions', N'IX_MedicineDecisions_HomeMedicineId', N'HomeMedicineId', N'CREATE INDEX [IX_MedicineDecisions_HomeMedicineId] ON [dbo].[MedicineDecisions] ([HomeMedicineId]);', 0;
+EXEC #EnsureIndex N'MedicineDecisions', N'IX_MedicineDecisions_MedicationOrderId', N'MedicationOrderId', N'CREATE INDEX [IX_MedicineDecisions_MedicationOrderId] ON [dbo].[MedicineDecisions] ([MedicationOrderId]);', 0;
+EXEC #EnsureIndex N'MedicineDecisions', N'IX_MedicineDecisions_MedicineReconciliationId', N'MedicineReconciliationId', N'CREATE INDEX [IX_MedicineDecisions_MedicineReconciliationId] ON [dbo].[MedicineDecisions] ([MedicineReconciliationId]);', 0;
+EXEC #EnsureIndex N'MedicineReconciliations', N'IX_MedicineReconciliations_HospitalId', N'HospitalId', N'CREATE INDEX [IX_MedicineReconciliations_HospitalId] ON [dbo].[MedicineReconciliations] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'MedicineReconciliations', N'IX_MedicineReconciliations_IPDAdmissionId_Stage_Version', N'IPDAdmissionId,Stage,Version', N'CREATE UNIQUE INDEX [IX_MedicineReconciliations_IPDAdmissionId_Stage_Version] ON [dbo].[MedicineReconciliations] ([IPDAdmissionId], [Stage], [Version]);', 1;
+EXEC #EnsureIndex N'MedicineReconciliations', N'IX_MedicineReconciliations_PatientId', N'PatientId', N'CREATE INDEX [IX_MedicineReconciliations_PatientId] ON [dbo].[MedicineReconciliations] ([PatientId]);', 0;
+GO
+EXEC #EnsureForeignKey N'HomeMedicines', N'FK_HomeMedicines_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'MedicineDecisions', N'FK_MedicineDecisions_HomeMedicines_HomeMedicineId', N'HomeMedicineId', N'HomeMedicines', N'Id', N'FOREIGN KEY ([HomeMedicineId]) REFERENCES [dbo].[HomeMedicines] ([Id])';
+EXEC #EnsureForeignKey N'MedicineDecisions', N'FK_MedicineDecisions_MedicationOrders_MedicationOrderId', N'MedicationOrderId', N'MedicationOrders', N'Id', N'FOREIGN KEY ([MedicationOrderId]) REFERENCES [dbo].[MedicationOrders] ([Id])';
+EXEC #EnsureForeignKey N'MedicineDecisions', N'FK_MedicineDecisions_MedicineReconciliations_MedicineReconciliationId', N'MedicineReconciliationId', N'MedicineReconciliations', N'Id', N'FOREIGN KEY ([MedicineReconciliationId]) REFERENCES [dbo].[MedicineReconciliations] ([Id])';
+EXEC #EnsureForeignKey N'MedicineReconciliations', N'FK_MedicineReconciliations_Hospitals_HospitalId', N'HospitalId', N'Hospitals', N'Id', N'FOREIGN KEY ([HospitalId]) REFERENCES [dbo].[Hospitals] ([Id])';
+EXEC #EnsureForeignKey N'MedicineReconciliations', N'FK_MedicineReconciliations_IPDAdmissions_IPDAdmissionId', N'IPDAdmissionId', N'IPDAdmissions', N'Id', N'FOREIGN KEY ([IPDAdmissionId]) REFERENCES [dbo].[IPDAdmissions] ([Id])';
+EXEC #EnsureForeignKey N'MedicineReconciliations', N'FK_MedicineReconciliations_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+GO
 /* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]

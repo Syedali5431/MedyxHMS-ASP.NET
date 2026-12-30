@@ -26,6 +26,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `clinical.js` | Registration to the ward: emergency, chart, orders, alerts, medicine round, handover. Creates the patient the others use |
 | `operations.js` | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, specialist cases, and the discharge of that patient. Run `clinical.js` before it |
 | `blood-bank.js` | Bags, blood group by two people, cross-match, refusals, emergency release, bedside check, reaction, return |
+| `medicine-comparison.js` | Home medicines, comparison at admission, after a move and at discharge, order form, two doctors at once, list in the discharge report, end of the hospital orders |
 | `double-records.js` | Warning at registration, list of double records, merge, old number, records saved late, taking a merge back. Searches every table of the database for the closed record |
 | `medication-safety.js` | Reference data, allergy verification, two people recording the same dose at once. Run `clinical.js` before it |
 | `fhir.js` | The FHIR interface over HTTP. Run `clinical.js` before it |
