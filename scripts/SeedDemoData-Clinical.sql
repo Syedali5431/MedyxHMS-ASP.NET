@@ -570,3 +570,39 @@ BEGIN
     PRINT N'Demo cultures added.';
 END;
 GO
+
+-- Waiting list: five patients who wait for one department, a time that a cancelled appointment has left free, and answers about SMS.
+IF OBJECT_ID(N'dbo.WaitingListEntries') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:WaitingList')
+BEGIN
+    SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @now datetime2 = SYSDATETIME(), @doctor int, @department int, @other int, @free datetime2;
+    SELECT TOP 1 @doctor = d.Id, @department = d.DepartmentId FROM Doctors d WHERE d.IsActive = 1 ORDER BY d.Id;
+    SELECT TOP 1 @other = Id FROM Doctors WHERE IsActive = 1 AND DepartmentId <> @department ORDER BY Id;
+    IF @doctor IS NOT NULL
+    BEGIN
+        DECLARE @people TABLE (Place int, PatientId int);
+        INSERT @people SELECT ROW_NUMBER() OVER (ORDER BY Id), Id FROM Patients p WHERE IsActive = 1 AND NOT EXISTS (SELECT 1 FROM DeathRecords r WHERE r.PatientId = p.Id);
+        INSERT WaitingListEntries (HospitalId, PatientId, DepartmentId, DoctorId, Urgency, SeeBy, Reason, Availability, ShortNotice, Status, AddedBy, AddedAt, ChangedAt, CloseReason)
+        SELECT 1, p.PatientId, CASE WHEN v.OtherDoctor = 1 THEN d.DepartmentId ELSE @department END, CASE WHEN v.OtherDoctor = 1 THEN @other WHEN v.Own = 1 THEN @doctor END, v.Urgency, DATEADD(day, v.SeeBy, CONVERT(date, @now)), v.Reason, v.Availability, v.ShortNotice, N'Waiting', N'demo', DATEADD(day, -v.Waited, @now), DATEADD(day, -v.Waited, @now), N''
+        FROM (VALUES (3, 1, 0, N'Urgent', 10, N'Demo: new complaint, letter of the family doctor', N'', 1, 4),
+                     (5, 0, 0, N'Soon', 21, N'Demo: check after a change of treatment', N'Only in the morning', 0, 12),
+                     (7, 0, 0, N'Routine', -3, N'Demo: yearly check', N'', 1, 48),
+                     (9, 1, 0, N'Routine', NULL, N'Demo: second opinion', N'Not on Fridays', 0, 30),
+                     (11, 0, 1, N'Soon', 14, N'Demo: review of results', N'', 1, 6)) v(Place, Own, OtherDoctor, Urgency, SeeBy, Reason, Availability, ShortNotice, Waited)
+        JOIN @people p ON p.Place = v.Place LEFT JOIN Doctors d ON d.Id = @other
+        WHERE v.OtherDoctor = 0 OR @other IS NOT NULL;
+        INSERT WaitingListEvents (WaitingListEntryId, At, [By], [Text])
+        SELECT Id, AddedAt, N'demo', CONCAT(N'Added: ', Urgency, CASE WHEN SeeBy IS NOT NULL THEN CONCAT(N', latest day ', FORMAT(SeeBy, 'dd-MMM-yyyy', 'en-US')) END) FROM WaitingListEntries WHERE AddedBy = N'demo';
+        INSERT PatientSmsChoices (PatientId, Allowed, How, RecordedBy, RecordedAt)
+        SELECT PatientId, CASE WHEN Place = 5 THEN 0 ELSE 1 END, N'Told the staff', N'demo', DATEADD(day, -4, @now) FROM @people WHERE Place IN (3, 5, 7);
+        -- A free time in one week. Not taken by another appointment of the demo data.
+        SET @free = DATEADD(minute, 16 * 60 + 40, CONVERT(datetime2, CONVERT(date, DATEADD(day, 7, @now))));
+        INSERT Appointments (HospitalId, PatientId, DoctorId, StaffId, AppointmentDate, AppointmentTime, Status, AppointmentType, Priority, Symptoms, Notes, CreatedDate, CreatedBy, UpdatedDate, UpdatedBy)
+        SELECT 1, PatientId, @doctor, CONVERT(nvarchar(20), @doctor), CONVERT(date, @free), CONVERT(time, @free), N'Cancelled', N'Consultation', N'Normal', N'', N'Demo: cancelled by the patient', DATEADD(day, -10, @now), N'demo', DATEADD(day, -1, @now), N'demo' FROM @people WHERE Place = 13;
+    END;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:WaitingList', CONVERT(nvarchar(16), @now, 120), N'string', N'SampleData', N'The demo waiting list was added.', 1, SYSDATETIME(), N'demo', SYSDATETIME());
+    COMMIT TRANSACTION;
+    PRINT N'Demo waiting list added.';
+END;
+GO

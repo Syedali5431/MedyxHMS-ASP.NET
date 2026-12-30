@@ -517,6 +517,10 @@ namespace MedyxHMS.Controllers
                     ?? "Hello {{PatientName}},\n\nYour appointment request has been confirmed.\nDoctor: {{DoctorName}}\nDate: {{Date}}\nTime: {{Time}}\n\nPlease arrive 15 minutes before your scheduled time.\nIf you need to reschedule, contact the hospital front desk at {{SupportPhone}}.\n\nRegards,\n{{HospitalName}}",
                 AppointmentConfirmedSmsBodyTemplate = await GetSettingValueAsync("Notification:Templates:AppointmentConfirmed:SmsBody")
                     ?? "Medyx: Appointment confirmed for {{PatientName}} with {{DoctorName}} on {{Date}} at {{Time}}.",
+                SmsAppointmentReminders = bool.TryParse(await GetSettingValueAsync(MedyxHMS.Services.Clinical.PatientSmsService.Switch), out var remind) && remind,
+                SmsCountryCode = await GetSettingValueAsync(MedyxHMS.Services.Clinical.PatientSmsService.CountryCode),
+                AppointmentReminderSmsTemplate = await GetSettingValueAsync(MedyxHMS.Services.Clinical.PatientSmsService.ReminderTemplate) is { Length: > 0 } reminder ? reminder : MedyxHMS.Services.Clinical.PatientSmsService.DefaultReminder,
+                WaitingListOfferSmsTemplate = await GetSettingValueAsync(MedyxHMS.Services.Clinical.PatientSmsService.OfferTemplate) is { Length: > 0 } offer ? offer : MedyxHMS.Services.Clinical.PatientSmsService.DefaultOffer,
                 LastSmsTestStatus = await GetSettingValueAsync("Notification:Test:Sms:LastStatus"),
                 LastSmsTestMessage = await GetSettingValueAsync("Notification:Test:Sms:LastMessage"),
                 LastSmsTestTarget = await GetSettingValueAsync("Notification:Test:Sms:LastTarget"),
@@ -566,6 +570,11 @@ namespace MedyxHMS.Controllers
             await UpsertSettingAsync("Notification:Templates:AppointmentConfirmed:EmailBody", (vm.AppointmentConfirmedEmailBodyTemplate ?? string.Empty).Trim(), "string", "Notification", "Template body for appointment confirmation emails.");
             await UpsertSettingAsync("Notification:Templates:AppointmentConfirmed:SmsBody", (vm.AppointmentConfirmedSmsBodyTemplate ?? string.Empty).Trim(), "string", "Notification", "Template body for appointment confirmation SMS messages.");
 
+            await UpsertSettingAsync(MedyxHMS.Services.Clinical.PatientSmsService.Switch, vm.SmsAppointmentReminders ? "true" : "false", "bool", "Notification", "SMS to patients who agreed: reminder on the day before, free times of the waiting list.");
+            await UpsertSettingAsync(MedyxHMS.Services.Clinical.PatientSmsService.CountryCode, (vm.SmsCountryCode ?? string.Empty).Trim(), "string", "Notification", "Country code for phone numbers that begin with 0.");
+            await UpsertSettingAsync(MedyxHMS.Services.Clinical.PatientSmsService.ReminderTemplate, (vm.AppointmentReminderSmsTemplate ?? string.Empty).Trim(), "string", "Notification", "Text of the SMS on the day before an appointment.");
+            await UpsertSettingAsync(MedyxHMS.Services.Clinical.PatientSmsService.OfferTemplate, (vm.WaitingListOfferSmsTemplate ?? string.Empty).Trim(), "string", "Notification", "Text of the SMS that offers a free time.");
+
             if (!string.IsNullOrWhiteSpace(vm.TwilioAuthToken))
             {
                 await UpsertSettingAsync("Notification:Sms:Twilio:AuthToken", vm.TwilioAuthToken.Trim(), "string", "Notification", "Twilio auth token for SMS provider.");
@@ -594,7 +603,12 @@ namespace MedyxHMS.Controllers
 
             try
             {
-                await _smsNotificationProvider.SendAsync(phone, testMessage);
+                if (!await _smsNotificationProvider.SendAsync(phone, testMessage))
+                {
+                    await RecordNotificationTestResultAsync("Sms", "Failed", phone, "The SMS was not sent. The delivery log names the reason.");
+                    TempData["Error"] = "The SMS was not sent. Look for the reason in the delivery log.";
+                    return RedirectToAction(nameof(NotificationSettings));
+                }
                 await RecordNotificationTestResultAsync("Sms", "Success", phone,
                     "Test SMS request submitted to provider.");
                 TempData["Success"] = "Test SMS request submitted. Check logs/provider dashboard for delivery status.";

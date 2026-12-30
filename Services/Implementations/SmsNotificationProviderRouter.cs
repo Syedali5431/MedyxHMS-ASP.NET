@@ -33,7 +33,7 @@ namespace MedyxHMS.Services.Implementations
             _logger = logger;
         }
 
-        public async Task SendAsync(string toPhone, string message)
+        public async Task<bool> SendAsync(string toPhone, string message)
         {
             if (await IsPhoneOptedOutAsync(toPhone))
             {
@@ -47,15 +47,14 @@ namespace MedyxHMS.Services.Implementations
                     status: "Skipped",
                     providerResponse: "Recipient is in SMS opt-out list.",
                     isTest: IsTestMessage(message));
-                return;
+                return false;
             }
 
             var provider = await ResolveProviderAsync();
 
             if (string.Equals(provider, "AfricaTalking", StringComparison.OrdinalIgnoreCase))
             {
-                await _africaTalkingProvider.SendAsync(toPhone, message);
-                return;
+                return await _africaTalkingProvider.SendAsync(toPhone, message);
             }
 
             if (!string.Equals(provider, "Twilio", StringComparison.OrdinalIgnoreCase))
@@ -63,7 +62,7 @@ namespace MedyxHMS.Services.Implementations
                 _logger.LogWarning("Unknown SMS provider '{Provider}'. Falling back to Twilio.", provider);
             }
 
-            await _twilioProvider.SendAsync(toPhone, message);
+            return await _twilioProvider.SendAsync(toPhone, message);
         }
 
         private async Task<string> ResolveProviderAsync()

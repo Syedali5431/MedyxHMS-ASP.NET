@@ -7786,6 +7786,125 @@ EXEC #EnsureForeignKey N'CultureReports', N'FK_CultureReports_LabResults_LabResu
 EXEC #EnsureForeignKey N'CultureSensitivities', N'FK_CultureSensitivities_Antibiotics_AntibioticId', N'AntibioticId', N'Antibiotics', N'Id', N'FOREIGN KEY ([AntibioticId]) REFERENCES [dbo].[Antibiotics] ([Id])';
 EXEC #EnsureForeignKey N'CultureSensitivities', N'FK_CultureSensitivities_CultureIsolates_CultureIsolateId', N'CultureIsolateId', N'CultureIsolates', N'Id', N'FOREIGN KEY ([CultureIsolateId]) REFERENCES [dbo].[CultureIsolates] ([Id])';
 GO
+IF OBJECT_ID(N'[dbo].[AppointmentSms]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[AppointmentSms] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [MessageKey] nvarchar(80) NOT NULL,
+        [Kind] nvarchar(30) NOT NULL,
+        [AppointmentAt] datetime2 NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [Attempts] int NOT NULL,
+        [LastTriedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_AppointmentSms] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table AppointmentSms';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PatientSmsChoices]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PatientSmsChoices] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [PatientId] int NOT NULL,
+        [Allowed] bit NOT NULL,
+        [How] nvarchar(100) NOT NULL,
+        [RecordedBy] nvarchar(256) NOT NULL,
+        [RecordedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_PatientSmsChoices] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PatientSmsChoices';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[WaitingListEntries]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[WaitingListEntries] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [DepartmentId] int NOT NULL,
+        [DoctorId] int NULL,
+        [Urgency] nvarchar(20) NOT NULL,
+        [SeeBy] datetime2 NULL,
+        [Reason] nvarchar(500) NOT NULL,
+        [Availability] nvarchar(300) NOT NULL,
+        [ShortNotice] bit NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [AddedBy] nvarchar(256) NOT NULL,
+        [AddedAt] datetime2 NOT NULL,
+        [ChangedAt] datetime2 NOT NULL,
+        [ClosedAt] datetime2 NULL,
+        [CloseReason] nvarchar(500) NOT NULL,
+        [AppointmentId] int NULL,
+        CONSTRAINT [PK_WaitingListEntries] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table WaitingListEntries';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[WaitingListEvents]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[WaitingListEvents] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [WaitingListEntryId] int NOT NULL,
+        [At] datetime2 NOT NULL,
+        [By] nvarchar(256) NOT NULL,
+        [Text] nvarchar(1000) NOT NULL,
+        CONSTRAINT [PK_WaitingListEvents] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table WaitingListEvents';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[WaitingListOffers]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[WaitingListOffers] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [WaitingListEntryId] int NOT NULL,
+        [DoctorId] int NOT NULL,
+        [StartsAt] datetime2 NOT NULL,
+        [AnswerBy] datetime2 NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [OfferedBy] nvarchar(256) NOT NULL,
+        [OfferedAt] datetime2 NOT NULL,
+        [PassedOverReason] nvarchar(500) NOT NULL,
+        [ToldBy] nvarchar(100) NOT NULL,
+        [AnsweredAt] datetime2 NULL,
+        [AnsweredBy] nvarchar(256) NOT NULL,
+        [AnswerNote] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_WaitingListOffers] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table WaitingListOffers';
+END;
+GO
+
+EXEC #EnsureIndex N'AppointmentSms', N'IX_AppointmentSms_HospitalId', N'HospitalId', N'CREATE INDEX [IX_AppointmentSms_HospitalId] ON [dbo].[AppointmentSms] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'AppointmentSms', N'IX_AppointmentSms_MessageKey', N'MessageKey', N'CREATE UNIQUE INDEX [IX_AppointmentSms_MessageKey] ON [dbo].[AppointmentSms] ([MessageKey]);', 1;
+EXEC #EnsureIndex N'AppointmentSms', N'IX_AppointmentSms_PatientId', N'PatientId', N'CREATE INDEX [IX_AppointmentSms_PatientId] ON [dbo].[AppointmentSms] ([PatientId]);', 0;
+EXEC #EnsureIndex N'PatientSmsChoices', N'IX_PatientSmsChoices_PatientId_RecordedAt', N'PatientId,RecordedAt', N'CREATE INDEX [IX_PatientSmsChoices_PatientId_RecordedAt] ON [dbo].[PatientSmsChoices] ([PatientId], [RecordedAt]);', 0;
+EXEC #EnsureIndex N'WaitingListEntries', N'IX_WaitingListEntries_AppointmentId', N'AppointmentId', N'CREATE INDEX [IX_WaitingListEntries_AppointmentId] ON [dbo].[WaitingListEntries] ([AppointmentId]);', 0;
+EXEC #EnsureIndex N'WaitingListEntries', N'IX_WaitingListEntries_DepartmentId_Status', N'DepartmentId,Status', N'CREATE INDEX [IX_WaitingListEntries_DepartmentId_Status] ON [dbo].[WaitingListEntries] ([DepartmentId], [Status]);', 0;
+EXEC #EnsureIndex N'WaitingListEntries', N'IX_WaitingListEntries_DoctorId', N'DoctorId', N'CREATE INDEX [IX_WaitingListEntries_DoctorId] ON [dbo].[WaitingListEntries] ([DoctorId]);', 0;
+EXEC #EnsureIndex N'WaitingListEntries', N'IX_WaitingListEntries_HospitalId', N'HospitalId', N'CREATE INDEX [IX_WaitingListEntries_HospitalId] ON [dbo].[WaitingListEntries] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'WaitingListEntries', N'IX_WaitingListEntries_PatientId', N'PatientId', N'CREATE INDEX [IX_WaitingListEntries_PatientId] ON [dbo].[WaitingListEntries] ([PatientId]);', 0;
+EXEC #EnsureIndex N'WaitingListEvents', N'IX_WaitingListEvents_WaitingListEntryId', N'WaitingListEntryId', N'CREATE INDEX [IX_WaitingListEvents_WaitingListEntryId] ON [dbo].[WaitingListEvents] ([WaitingListEntryId]);', 0;
+EXEC #EnsureIndex N'WaitingListOffers', N'IX_WaitingListOffers_DoctorId_StartsAt', N'DoctorId,StartsAt', N'CREATE INDEX [IX_WaitingListOffers_DoctorId_StartsAt] ON [dbo].[WaitingListOffers] ([DoctorId], [StartsAt]);', 0;
+EXEC #EnsureIndex N'WaitingListOffers', N'IX_WaitingListOffers_Status_AnswerBy', N'Status,AnswerBy', N'CREATE INDEX [IX_WaitingListOffers_Status_AnswerBy] ON [dbo].[WaitingListOffers] ([Status], [AnswerBy]);', 0;
+EXEC #EnsureIndex N'WaitingListOffers', N'IX_WaitingListOffers_WaitingListEntryId', N'WaitingListEntryId', N'CREATE INDEX [IX_WaitingListOffers_WaitingListEntryId] ON [dbo].[WaitingListOffers] ([WaitingListEntryId]);', 0;
+GO
+EXEC #EnsureForeignKey N'AppointmentSms', N'FK_AppointmentSms_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'PatientSmsChoices', N'FK_PatientSmsChoices_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'WaitingListEntries', N'FK_WaitingListEntries_Appointments_AppointmentId', N'AppointmentId', N'Appointments', N'Id', N'FOREIGN KEY ([AppointmentId]) REFERENCES [dbo].[Appointments] ([Id])';
+EXEC #EnsureForeignKey N'WaitingListEntries', N'FK_WaitingListEntries_Departments_DepartmentId', N'DepartmentId', N'Departments', N'Id', N'FOREIGN KEY ([DepartmentId]) REFERENCES [dbo].[Departments] ([Id])';
+EXEC #EnsureForeignKey N'WaitingListEntries', N'FK_WaitingListEntries_Doctors_DoctorId', N'DoctorId', N'Doctors', N'Id', N'FOREIGN KEY ([DoctorId]) REFERENCES [dbo].[Doctors] ([Id])';
+EXEC #EnsureForeignKey N'WaitingListEntries', N'FK_WaitingListEntries_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'WaitingListEvents', N'FK_WaitingListEvents_WaitingListEntries_WaitingListEntryId', N'WaitingListEntryId', N'WaitingListEntries', N'Id', N'FOREIGN KEY ([WaitingListEntryId]) REFERENCES [dbo].[WaitingListEntries] ([Id])';
+EXEC #EnsureForeignKey N'WaitingListOffers', N'FK_WaitingListOffers_Doctors_DoctorId', N'DoctorId', N'Doctors', N'Id', N'FOREIGN KEY ([DoctorId]) REFERENCES [dbo].[Doctors] ([Id])';
+EXEC #EnsureForeignKey N'WaitingListOffers', N'FK_WaitingListOffers_WaitingListEntries_WaitingListEntryId', N'WaitingListEntryId', N'WaitingListEntries', N'Id', N'FOREIGN KEY ([WaitingListEntryId]) REFERENCES [dbo].[WaitingListEntries] ([Id])';
+GO
 /* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]

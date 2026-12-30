@@ -21,6 +21,22 @@
     </div>
 </div>
 
+@if (ViewBag.Waiting is List<WaitingListEntry> { Count: > 0 } waiting)
+{
+    <div class="card mb-4" id="waiting-list"><div class="card-body"><h2 class="h5">Waiting list</h2>
+        @foreach (var e in waiting)
+        {
+            <div class="border-top py-3"><div>@e.Department.Name, @(e.Doctor == null ? "any doctor" : "Dr. " + e.Doctor.Name). On the list since @e.AddedAt.ToString("dd MMM yyyy").</div>
+            @foreach (var o in e.Offers)
+            {
+                <div class="alert alert-info mt-2 mb-0" data-offer="@o.Id"><strong>A time is free for you: @o.StartsAt.ToString("dddd, dd MMM yyyy") at @o.StartsAt.ToString("HH:mm") with Dr. @o.Doctor.Name.</strong>
+                    <div>Please answer until @o.AnswerBy.ToString("dd MMM yyyy HH:mm"). After that the time goes to another patient.</div>
+                    <form method="post" asp-action="AnswerOffer" class="d-flex flex-wrap gap-2 mt-2"><input type="hidden" name="offerId" value="@o.Id" /><button class="btn btn-primary" name="accepted" value="true" type="submit">Take this time</button><button class="btn btn-outline-secondary" name="accepted" value="false" type="submit">I cannot come</button></form></div>
+            }</div>
+        }
+        <p class="small text-muted mb-0">If you feel worse while you wait, do not wait for an offer: call the hospital or go to the emergency department.</p></div></div>
+}
+
 <!-- Filter Options -->
 <div class="card mb-4">
     <div class="card-body">

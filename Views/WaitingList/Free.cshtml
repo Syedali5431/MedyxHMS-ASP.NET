@@ -1,0 +1,19 @@
+@model List<MedyxHMS.Services.Clinical.FreeTime>
+@{ ViewData["Title"] = "Free Times"; var open = (List<WaitingListOffer>)ViewBag.Open; }
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4"><i class="fas fa-calendar-plus text-primary me-2"></i>Free times</h1><a class="btn btn-sm btn-outline-secondary align-self-start" href="/WaitingList">Waiting list</a></div>
+    <h2 class="h5">Free after a cancellation</h2>
+    <div class="card shadow-sm table-responsive mb-3"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Time</th><th>Doctor</th><th>Department</th><th>Waiting</th><th></th></tr></thead><tbody>
+        @foreach (var f in Model) { <tr><td>@f.StartsAt.ToString("ddd dd-MMM-yyyy HH:mm")</td><td>Dr. @f.Doctor</td><td>@f.Department</td><td>@f.Waiting</td><td class="text-end">@if (f.Waiting > 0) { <a class="btn btn-sm btn-primary" href="/WaitingList/Offer?doctorId=@f.DoctorId&startsAt=@f.StartsAt.ToString("yyyy-MM-ddTHH:mm")" aria-label="Offer @f.StartsAt.ToString("dd-MMM HH:mm") with Dr. @f.Doctor">Offer</a> }</td></tr> }
+        @if (!Model.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">No cancelled time is free in the next 60 days.</td></tr> }
+    </tbody></table></div>
+    <form method="get" action="/WaitingList/Offer" class="card card-body shadow-sm mb-3"><h2 class="h5">Another free time</h2><div class="row g-2 align-items-end">
+        <div class="col-md-5"><label class="form-label" for="od">Doctor</label><select id="od" name="doctorId" class="form-select" required><option value="">Choose</option>@foreach (Doctor d in ViewBag.Doctors) { <option value="@d.Id">@d.Name (@d.Department?.Name)</option> }</select></div>
+        <div class="col-md-4"><label class="form-label" for="os">Date and time</label><input id="os" type="datetime-local" name="startsAt" required class="form-control" /></div>
+        <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Who is next?</button></div></div></form>
+    <h2 class="h5">Waiting for an answer</h2>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Offered time</th><th>Doctor</th><th>Patient</th><th>Answer until</th><th></th></tr></thead><tbody>
+        @foreach (var o in open) { <tr><td>@o.StartsAt.ToString("ddd dd-MMM-yyyy HH:mm")</td><td>Dr. @o.Doctor.Name</td><td>@o.WaitingListEntry.Patient.FirstName @o.WaitingListEntry.Patient.LastName</td><td>@o.AnswerBy.ToString("dd-MMM HH:mm")</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/WaitingList/Details/@o.WaitingListEntryId" aria-label="Open the offer to @o.WaitingListEntry.Patient.FirstName @o.WaitingListEntry.Patient.LastName">Open</a></td></tr> }
+        @if (!open.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">No open offers.</td></tr> }
+    </tbody></table></div>
+</div>

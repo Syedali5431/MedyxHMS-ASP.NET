@@ -33,7 +33,7 @@ namespace MedyxHMS.Services.Implementations
             _logger = logger;
         }
 
-        public async Task SendAsync(string toPhone, string message)
+        public async Task<bool> SendAsync(string toPhone, string message)
         {
             var accountSid = await GetSettingOrConfigAsync("Notification:Sms:Twilio:AccountSid");
             var authToken = await GetSettingOrConfigAsync("Notification:Sms:Twilio:AuthToken");
@@ -57,7 +57,7 @@ namespace MedyxHMS.Services.Implementations
                     status: "Failed",
                     providerResponse: "Twilio live send disabled.",
                     isTest: IsTestMessage(message));
-                return;
+                return false;
             }
 
             if (string.IsNullOrWhiteSpace(accountSid)
@@ -77,7 +77,7 @@ namespace MedyxHMS.Services.Implementations
                     status: "Failed",
                     providerResponse: "Twilio configuration incomplete.",
                     isTest: IsTestMessage(message));
-                return;
+                return false;
             }
 
             var endpoint = $"https://api.twilio.com/2010-04-01/Accounts/{accountSid}/Messages.json";
@@ -116,7 +116,7 @@ namespace MedyxHMS.Services.Implementations
                     status: "Failed",
                     providerResponse: responseBody,
                     isTest: IsTestMessage(message));
-                return;
+                return false;
             }
 
             _logger.LogInformation("Twilio SMS sent successfully. To={Phone}", toPhone);
@@ -130,6 +130,7 @@ namespace MedyxHMS.Services.Implementations
                 status: "Sent",
                 providerResponse: "Accepted by Twilio API.",
                 isTest: IsTestMessage(message));
+            return true;
         }
 
         private async Task<string> GetSettingOrConfigAsync(string key)

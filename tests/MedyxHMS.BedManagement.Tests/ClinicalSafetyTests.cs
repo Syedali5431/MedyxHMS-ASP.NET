@@ -64,6 +64,10 @@ public class ClinicalSafetyTests
         public ControlledMedicineService Controlled { get; private set; } = null!;
         public OrderSetService Sets { get; private set; } = null!;
         public MicrobiologyService Micro { get; private set; } = null!;
+        public WaitingListService Waiting { get; private set; } = null!;
+        public PatientSmsService Sms { get; private set; } = null!;
+        /// <summary>The SMS that would have been sent.</summary>
+        public WaitingListTests.Phone Phone { get; } = new();
 
         public World(string role, MedyxHMS.Services.Implementations.HospitalContext? hospital = null)
         {
@@ -89,6 +93,8 @@ public class ClinicalSafetyTests
             Doses = new MedicationAdministrationService(store, Chart, Support, Controlled);
             Operations = new OperationsService(store, Chart, Silent.Of<ILabService>(), Silent.Of<IBillingService>(), null!);
             Micro = new MicrobiologyService(store, Chart, Support, Operations, new MedyxHMS.Services.Implementations.LabTraceabilityService(Db, new Microsoft.AspNetCore.Http.HttpContextAccessor()));
+            Sms = new PatientSmsService(Db, Phone, new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), Microsoft.Extensions.Logging.Abstractions.NullLogger<PatientSmsService>.Instance) { Clock = () => DateTime.Today.AddHours(12) };
+            Waiting = new WaitingListService(store, Sms);
             return this;
         }
 

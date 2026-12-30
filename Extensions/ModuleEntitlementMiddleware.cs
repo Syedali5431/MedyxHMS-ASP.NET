@@ -12,6 +12,7 @@ namespace MedyxHMS.Extensions
             ("/Dashboard", "Dashboard"),
             ("/Patient", "Patient"),
             ("/Appointment", "Appointment"),
+            ("/WaitingList", "Appointment"),
             ("/OPD", "OPD"),
             ("/IPD", "IPD"),
             ("/Discharge", "IPD"),

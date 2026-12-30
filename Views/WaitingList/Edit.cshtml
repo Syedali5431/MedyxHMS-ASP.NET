@@ -1,0 +1,23 @@
+@model MedyxHMS.Services.Clinical.WaitingListInput
+@{
+    WaitingListEntry? entry = ViewBag.Entry; Patient? patient = ViewBag.Patient; ViewData["Title"] = entry == null ? "Add to the Waiting List" : "Change a Waiting List Entry";
+    if (patient != null) { ViewData["PickerId"] = patient.Id; ViewData["PickerText"] = $"{patient.FirstName} {patient.LastName} ({patient.PatientId})"; }
+}
+<div class="container mt-3" style="max-width:900px">
+    <h1 class="h4 mb-3">@(entry == null ? "Add to the waiting list" : "Change the entry")</h1>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <form method="post" asp-action="@(entry == null ? "Create" : "Edit")" asp-route-id="@entry?.Id" class="card shadow-sm"><div class="card-body row g-3">
+        @if (entry != null) { <input type="hidden" name="seen" value="@entry.ChangedAt.Ticks" /><div class="col-12"><strong>@patient?.FirstName @patient?.LastName</strong> <span class="text-muted">@patient?.PatientId</span></div> }
+        else { <div class="col-12"><span class="form-label d-block">Patient</span><partial name="_PatientPicker" model='"PatientId"' /></div> }
+        <div class="col-md-6"><label class="form-label" for="wd">Department</label><select id="wd" name="DepartmentId" class="form-select" required><option value="">Choose</option>@foreach (Department d in ViewBag.Departments) { <option value="@d.Id" selected="@(d.Id == Model.DepartmentId)">@d.Name</option> }</select></div>
+        <div class="col-md-6"><label class="form-label" for="wo">Doctor</label><select id="wo" name="DoctorId" class="form-select"><option value="">Any doctor of the department</option>@foreach (Doctor d in ViewBag.Doctors) { <option value="@d.Id" selected="@(d.Id == Model.DoctorId)">@d.Name (@d.Department?.Name)</option> }</select></div>
+        <div class="col-12"><label class="form-label" for="wr">Reason for the appointment</label><input id="wr" name="Reason" value="@Model.Reason" maxlength="500" required class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label" for="wu">Urgency</label><select id="wu" name="Urgency" class="form-select">@foreach (var u in WaitingListEntry.Urgencies) { <option selected="@(u == Model.Urgency)">@u</option> }</select></div>
+        <div class="col-md-4"><label class="form-label" for="ws">Latest day (optional)</label><input id="ws" type="date" name="SeeBy" value="@Model.SeeBy?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <div class="col-md-4"><div class="form-check mt-md-4 pt-md-2"><input type="checkbox" id="wn" name="ShortNotice" value="true" checked="@Model.ShortNotice" class="form-check-input" /><label class="form-check-label" for="wn">Can come at short notice</label></div></div>
+        <div class="col-12"><label class="form-label" for="wa">When can the patient come? (optional)</label><input id="wa" name="Availability" value="@Model.Availability" maxlength="300" class="form-control" placeholder="For example: only in the morning" /></div>
+        @if (entry != null) { <div class="col-12"><label class="form-label" for="wy">Reason for the change (needed for the urgency and the latest day)</label><input id="wy" name="Why" value="@Model.Why" maxlength="300" class="form-control" /></div> }
+        <div class="col-12 small text-muted">The doctor decides how urgent the appointment is. The program does not judge it.</div>
+        <div class="col-12"><button class="btn btn-primary" type="submit">@(entry == null ? "Add to the list" : "Save")</button> <a class="btn btn-outline-secondary" href="@(entry == null ? "/WaitingList" : "/WaitingList/Details/" + entry.Id)">Back</a></div>
+    </div></form>
+</div>

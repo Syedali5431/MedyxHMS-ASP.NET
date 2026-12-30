@@ -29,7 +29,7 @@ namespace MedyxHMS.Services.Implementations
             _logger = logger;
         }
 
-        public async Task SendAsync(string toPhone, string message)
+        public async Task<bool> SendAsync(string toPhone, string message)
         {
             var username = await GetSettingOrConfigAsync("Notification:Sms:AfricaTalking:Username");
             var apiKey = await GetSettingOrConfigAsync("Notification:Sms:AfricaTalking:ApiKey");
@@ -53,7 +53,7 @@ namespace MedyxHMS.Services.Implementations
                     status: "Failed",
                     providerResponse: "Africa's Talking live send disabled.",
                     isTest: IsTestMessage(message));
-                return;
+                return false;
             }
 
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(apiKey))
@@ -68,7 +68,7 @@ namespace MedyxHMS.Services.Implementations
                     status: "Failed",
                     providerResponse: "Africa's Talking configuration incomplete.",
                     isTest: IsTestMessage(message));
-                return;
+                return false;
             }
 
             using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.africastalking.com/version1/messaging");
@@ -110,7 +110,7 @@ namespace MedyxHMS.Services.Implementations
                     status: "Failed",
                     providerResponse: responseBody,
                     isTest: IsTestMessage(message));
-                return;
+                return false;
             }
 
             await _notificationDeliveryAuditService.LogAsync(
@@ -122,6 +122,7 @@ namespace MedyxHMS.Services.Implementations
                 status: "Sent",
                 providerResponse: "Accepted by Africa's Talking API.",
                 isTest: IsTestMessage(message));
+            return true;
         }
 
         private async Task<string?> GetSettingOrConfigAsync(string key)

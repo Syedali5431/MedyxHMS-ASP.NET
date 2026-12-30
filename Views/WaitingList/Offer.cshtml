@@ -1,0 +1,27 @@
+@model List<MedyxHMS.Services.Clinical.WaitingCandidate>
+@{ ViewData["Title"] = "Offer a Free Time"; Doctor doctor = ViewBag.Doctor; DateTime at = ViewBag.StartsAt, due = ViewBag.AnswerBy; string? taken = ViewBag.Taken; var first = true; }
+<div class="container mt-3" style="max-width:1000px">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4">Offer @at.ToString("dddd, dd-MMM-yyyy HH:mm")</h1><a class="btn btn-sm btn-outline-secondary align-self-start" href="/WaitingList/Free">Free times</a></div>
+    <p>Dr. @doctor.Name, @doctor.Department?.Name</p>
+    @if (taken != null) { <div class="alert alert-warning">@taken</div> }
+    else
+    {
+        @foreach (var c in Model)
+        {
+            var e = c.Entry; var next = first; first = false;
+            <div class="card shadow-sm mb-2 @(next ? "border-primary" : "")" data-entry="@e.Id"><div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between gap-2"><div><strong>@e.Patient.FirstName @e.Patient.LastName</strong> <span class="text-muted">@e.Patient.PatientId</span> @if (next) { <span class="badge bg-primary">Next</span> } @ClinicalUi.Badge(e.Urgency)
+                    <div class="small">@e.DaysWaited @(e.DaysWaited == 1 ? "day" : "days") waited@(e.SeeBy == null ? "" : $", {(e.IsLate ? "was due" : "latest day")} {e.SeeBy:dd-MMM-yyyy}")@(e.Availability == "" ? "" : ". " + e.Availability)</div>@if (c.Obstacle != "") { <div class="small text-danger">@c.Obstacle</div> }</div>
+                    <a class="btn btn-sm btn-outline-secondary align-self-start" href="/WaitingList/Details/@e.Id" aria-label="Open the entry of @e.Patient.FirstName @e.Patient.LastName">Open</a></div>
+                @if (!c.Obstacle.StartsWith("Has another"))
+                {
+                    <form method="post" asp-action="Offer" class="row g-2 align-items-end mt-1"><input type="hidden" name="entryId" value="@e.Id" /><input type="hidden" name="doctorId" value="@doctor.Id" /><input type="hidden" name="startsAt" value="@at.ToString("yyyy-MM-ddTHH:mm")" />
+                        <div class="col-md-4"><label class="form-label small" for="a@(e.Id)">Answer until</label><input id="a@(e.Id)" type="datetime-local" name="answerBy" required value="@due.ToString("yyyy-MM-ddTHH:mm")" class="form-control" /></div>
+                        @if (!next) { <div class="col-md-5"><label class="form-label small" for="p@(e.Id)">Why not the next patient?</label><input id="p@(e.Id)" name="passedOver" required maxlength="500" class="form-control" /></div> }
+                        <div class="col-md-3"><button class="btn @(next ? "btn-primary" : "btn-outline-primary") w-100" type="submit">Offer the time</button></div></form>
+                }</div></div>
+        }
+        @if (!Model.Any()) { <p class="text-muted">Nobody waits for this doctor or this department.</p> }
+        <p class="small text-muted">The time is kept until the answer is due. Nobody else can book it before that.</p>
+    }
+</div>

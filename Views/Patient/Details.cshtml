@@ -199,6 +199,12 @@
     </div>
 
     <!-- Recent Activity -->
+    @if (await Nav.CanAccessAsync("/WaitingList/Free"))
+    {
+        <partial name="_SmsChoice" model="Model.Patient.Id" />
+        <p><a href="/WaitingList/Create?patientId=@Model.Patient.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-hourglass-half me-1"></i>Add to the waiting list</a></p>
+    }
+
     <div class="row">
         <div class="col-lg-6">
             <div class="card shadow mb-4">

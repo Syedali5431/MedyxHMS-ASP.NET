@@ -119,6 +119,13 @@ namespace MedyxHMS.Data
         public DbSet<OrderSetUse> OrderSetUses { get; set; }
         public DbSet<OrderSetUseLine> OrderSetUseLines { get; set; }
 
+        // Waiting list and SMS about appointments
+        public DbSet<WaitingListEntry> WaitingListEntries { get; set; }
+        public DbSet<WaitingListOffer> WaitingListOffers { get; set; }
+        public DbSet<WaitingListEvent> WaitingListEvents { get; set; }
+        public DbSet<PatientSmsChoice> PatientSmsChoices { get; set; }
+        public DbSet<AppointmentSms> AppointmentSms { get; set; }
+
         // Microbiology
         public DbSet<MicroOrganism> MicroOrganisms { get; set; }
         public DbSet<Antibiotic> Antibiotics { get; set; }
@@ -162,7 +169,8 @@ namespace MedyxHMS.Data
             typeof(EarlyWarningScale), typeof(EarlyWarningScore), typeof(EarlyWarningChoice),
             typeof(ControlledMedicine), typeof(ControlledPlace), typeof(ControlledRegister), typeof(ControlledEntry), typeof(ControlledCount), typeof(ControlledCountLine),
             typeof(OrderSet), typeof(OrderSetVersion), typeof(OrderSetLine), typeof(OrderSetUse), typeof(OrderSetUseLine),
-            typeof(MicroOrganism), typeof(Antibiotic), typeof(AntibioticMedicine), typeof(CultureAlertRule), typeof(CultureReport), typeof(CultureIsolate), typeof(CultureSensitivity), typeof(CultureRelease)
+            typeof(MicroOrganism), typeof(Antibiotic), typeof(AntibioticMedicine), typeof(CultureAlertRule), typeof(CultureReport), typeof(CultureIsolate), typeof(CultureSensitivity), typeof(CultureRelease),
+            typeof(WaitingListEntry), typeof(WaitingListOffer), typeof(WaitingListEvent), typeof(PatientSmsChoice), typeof(AppointmentSms)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -353,6 +361,15 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<OrderSetVersion>().HasQueryFilter(v => !HospitalFilterEnabled || v.OrderSet.HospitalId == HospitalFilterId);
             modelBuilder.Entity<OrderSetLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.OrderSetVersion.OrderSet.HospitalId == HospitalFilterId);
             modelBuilder.Entity<OrderSetUseLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.OrderSetUse.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<WaitingListEntry>().HasIndex(e => new { e.DepartmentId, e.Status });
+            modelBuilder.Entity<WaitingListOffer>().HasIndex(o => new { o.DoctorId, o.StartsAt });
+            modelBuilder.Entity<WaitingListOffer>().HasIndex(o => new { o.Status, o.AnswerBy });
+            modelBuilder.Entity<PatientSmsChoice>().HasIndex(c => new { c.PatientId, c.RecordedAt });
+            modelBuilder.Entity<AppointmentSms>().HasIndex(m => m.MessageKey).IsUnique();
+            ApplyHospitalFilter<WaitingListEntry>(modelBuilder);
+            ApplyHospitalFilter<AppointmentSms>(modelBuilder);
+            modelBuilder.Entity<WaitingListOffer>().HasQueryFilter(o => !HospitalFilterEnabled || o.WaitingListEntry.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<WaitingListEvent>().HasQueryFilter(e => !HospitalFilterEnabled || e.WaitingListEntry.HospitalId == HospitalFilterId);
             ApplyHospitalFilter<MicroOrganism>(modelBuilder);
             ApplyHospitalFilter<Antibiotic>(modelBuilder);
             ApplyHospitalFilter<CultureAlertRule>(modelBuilder);

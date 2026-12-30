@@ -31,6 +31,7 @@ namespace MedyxHMS.Controllers.PatientPortal
             _audit = audit;
         }
 
+        private MedyxHMS.Services.Clinical.PatientSmsService Sms => HttpContext.RequestServices.GetRequiredService<MedyxHMS.Services.Clinical.PatientSmsService>();
         private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
 
         // GET: /PatientPortal/Settings/Index
@@ -42,7 +43,8 @@ namespace MedyxHMS.Controllers.PatientPortal
             return View(new PatientPortalSettingsViewModel
             {
                 Patient = new PatientPortalDto { Id = patient.Id.ToString(), Email = patient.Email, Phone = patient.Phone, ProfileImagePath = patient.ProfileImagePath },
-                Notices = await _data.PreferencesAsync(UserId)
+                Notices = await _data.PreferencesAsync(UserId),
+                Sms = (await Sms.ChoiceAsync(patient.Id))?.Allowed == true
             });
         }
 
@@ -67,6 +69,9 @@ namespace MedyxHMS.Controllers.PatientPortal
                     await _patientPortalService.UpdatePatientProfileAsync(patient);
                 }
                 await _data.SavePreferencesAsync(UserId, viewModel.Notices);
+                // An empty box of a patient who was never asked is no answer.
+                if ((viewModel.Sms || await Sms.ChoiceAsync(patient.Id) != null) && await Sms.SaveChoiceAsync(patient.Id, viewModel.Sms, "Patient portal", "Patient (portal)"))
+                    await _audit.LogActivityAsync(UserId, "SMS_CHOICE", nameof(Patient), patient.Id.ToString(), null, viewModel.Sms ? "Agrees to SMS about appointments" : "No SMS about appointments");
                 TempData["SuccessMessage"] = "Settings updated successfully!";
             }
             catch (Exception ex)

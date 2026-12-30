@@ -160,7 +160,8 @@ namespace MedyxHMS.Services.Interfaces
 
     public interface ISmsNotificationProvider
     {
-        Task SendAsync(string toPhone, string message);
+        /// <returns>True when the provider has accepted the message. The reason of a refusal is in the delivery log.</returns>
+        Task<bool> SendAsync(string toPhone, string message);
     }
 
     public interface INotificationDeliveryAuditService

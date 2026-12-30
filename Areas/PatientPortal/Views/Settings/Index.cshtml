@@ -40,7 +40,9 @@
                 <div class="form-check form-switch mb-3"><input asp-for="Notices.AppointmentReminders" class="form-check-input" /><label asp-for="Notices.AppointmentReminders" class="form-check-label"></label></div>
                 <div class="form-check form-switch mb-3"><input asp-for="Notices.TestResultNotifications" class="form-check-input" /><label asp-for="Notices.TestResultNotifications" class="form-check-label"></label></div>
                 <div class="form-check form-switch mb-3"><input asp-for="Notices.BillNotifications" class="form-check-input" /><label asp-for="Notices.BillNotifications" class="form-check-label"></label></div>
-                <div class="form-check form-switch mb-0"><input asp-for="Notices.EmailNotifications" class="form-check-input" /><label asp-for="Notices.EmailNotifications" class="form-check-label"></label></div>
+                <div class="form-check form-switch mb-3"><input asp-for="Notices.EmailNotifications" class="form-check-input" /><label asp-for="Notices.EmailNotifications" class="form-check-label"></label></div>
+                <div class="form-check form-switch mb-0"><input asp-for="Sms" class="form-check-input" /><label asp-for="Sms" class="form-check-label"></label></div>
+                <small class="text-muted">A reminder on the day before, and free times if you are on a waiting list. The text names the hospital, the date and the time. Other people who see your phone can read it. You can switch it off here at any time; an answer to the SMS is not read.</small>
             </div>
         </div>
 

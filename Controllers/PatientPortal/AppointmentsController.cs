@@ -1,6 +1,7 @@
 ﻿using MedyxHMS.Extensions;
 using MedyxHMS.DTOs;
 using MedyxHMS.Models;
+using MedyxHMS.Services.Clinical;
 using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -41,6 +42,7 @@ namespace MedyxHMS.Controllers.PatientPortal
                 return LocalRedirect("/PatientPortal/Account/Login");
             }
 
+            ViewBag.Waiting = await HttpContext.RequestServices.GetRequiredService<WaitingListService>().OfPatientAsync(patientId.Value);
             try
             {
                 var appointments = await _patientPortalService.GetPatientAppointmentsAsync(patientId.Value.ToString(), filter);
@@ -77,6 +79,22 @@ namespace MedyxHMS.Controllers.PatientPortal
                 TempData["ErrorMessage"] = $"Error loading appointments: {ex.ForUser()}";
                 return View(new PatientPortalAppointmentsViewModel());
             }
+        }
+
+        // POST: /PatientPortal/Appointments/AnswerOffer – a free time from the waiting list
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AnswerOffer(int offerId, bool accepted)
+        {
+            var patientId = await ResolveCurrentPatientIdAsync();
+            if (!patientId.HasValue) return LocalRedirect("/PatientPortal/Account/Login");
+            try
+            {
+                await HttpContext.RequestServices.GetRequiredService<WaitingListService>().AnswerAsync(offerId, accepted, null, patientId.Value);
+                TempData["SuccessMessage"] = accepted ? "Your appointment is booked." : "Thank you. You keep your place on the waiting list.";
+            }
+            catch (ClinicalException ex) { TempData["ErrorMessage"] = ex.Message; }
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: /PatientPortal/Appointments/Details/5

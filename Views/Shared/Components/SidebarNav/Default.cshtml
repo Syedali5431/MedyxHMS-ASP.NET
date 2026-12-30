@@ -52,23 +52,25 @@
     }
 
     @* M3 · Appointments *@
-    @if ((Model.ModuleOn("Appointment")) && await Nav.CanAccessAnyAsync("/Appointment", "/Appointment/Calendar", "/Appointment/Create"))
+    @if ((Model.ModuleOn("Appointment")) && await Nav.CanAccessAnyAsync("/Appointment", "/Appointment/Calendar", "/Appointment/Create", "/WaitingList"))
     {
         <li class="nav-item">
             <a href="#sb-appointment"
                data-bs-toggle="collapse"
-               class="staff-sidebar-link @(Model.IsActive("/Appointment") ? "" : "collapsed")"
-               aria-expanded="@(Model.IsActive("/Appointment") ? "true" : "false")">
+               class="staff-sidebar-link @((Model.IsActive("/Appointment") || Model.IsActive("/WaitingList")) ? "" : "collapsed")"
+               aria-expanded="@((Model.IsActive("/Appointment") || Model.IsActive("/WaitingList")) ? "true" : "false")">
                 <i class="fas fa-calendar-check staff-sidebar-icon"></i>
                 <span class="flex-grow-1">Appointments</span>
                 <i class="fas fa-chevron-down staff-sidebar-chevron"></i>
             </a>
             <div id="sb-appointment"
-                 class="collapse @(Model.IsActive("/Appointment") ? "show" : "")">
+                 class="collapse @((Model.IsActive("/Appointment") || Model.IsActive("/WaitingList")) ? "show" : "")">
                 <ul class="nav flex-column ms-3">
                     @if (await Nav.CanAccessAsync("/Appointment")) { <li><a href="/Appointment" class="staff-sidebar-sublink">All Appointments</a></li> }
                     @if (await Nav.CanAccessAsync("/Appointment/Calendar")) { <li><a href="/Appointment/Calendar" class="staff-sidebar-sublink">Calendar</a></li> }
                     @if (await Nav.CanAccessAsync("/Appointment/Create")) { <li><a href="/Appointment/Create" class="staff-sidebar-sublink">Schedule New</a></li> }
+                    @if (await Nav.CanAccessAsync("/WaitingList")) { <li><a href="/WaitingList" class="staff-sidebar-sublink">Waiting List</a></li> }
+                    @if (await Nav.CanAccessAsync("/WaitingList/Free")) { <li><a href="/WaitingList/Free" class="staff-sidebar-sublink">Free Times</a></li> }
                 </ul>
             </div>
         </li>
