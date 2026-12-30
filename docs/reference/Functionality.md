@@ -107,6 +107,12 @@
 ### Export
 - CSV and PDF export of appointment lists
 
+### Patient messages, parents and carers
+- Patients write to the hospital in the portal by subject; every page says that messages are not for emergencies (`Services/Clinical/PatientMessageService.cs`)
+- Clinical subjects are answered by clinical staff only; reception passes such questions on. Notes stay with the staff. A question without an answer is reported once after the time the hospital has set
+- Parents and carers open the portal of a patient with an own account, for chosen parts and until a day; the access of parents ends at the age limit (`Services/Clinical/PortalAccessService.cs`)
+- Basis, papers, age, period, confidential chart and death record are checked at every request. Every page a carer opens is in the audit trail. Settings, password and profile stay with the own account
+
 ### Waiting list
 - Patients who wait for a doctor or a department, with urgency, latest day, availability and history (`Controllers/Clinical/WaitingListController.cs`, `Services/Clinical/WaitingListService.cs`)
 - Free times after a cancellation are offered to the next patient; the offer holds the time until the answer is due

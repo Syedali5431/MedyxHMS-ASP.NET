@@ -1013,5 +1013,50 @@
   "caption": "A free time offered in the portal",
   "page": "/PatientPortal/Appointments",
   "role": "patient"
+ },
+ "patient-messages": {
+  "caption": "Messages of patients that wait for an answer",
+  "page": "/PatientMessages",
+  "role": "nurse"
+ },
+ "patient-conversation": {
+  "caption": "A conversation with a parent, with a note for the staff",
+  "page": "/PatientMessages/Conversation/{id}",
+  "role": "nurse"
+ },
+ "patient-message-new": {
+  "caption": "Writing to a parent",
+  "page": "/PatientMessages/Create?patientId={id}",
+  "role": "nurse"
+ },
+ "portal-access": {
+  "caption": "Parents and carers with access to the portal, and the rules",
+  "page": "/PortalAccess",
+  "role": "admin"
+ },
+ "portal-access-give": {
+  "caption": "Giving a parent or carer access",
+  "page": "/PortalAccess/Create",
+  "role": "admin"
+ },
+ "portal-messages": {
+  "caption": "Messages in the patient portal",
+  "page": "/PatientPortal/Messages",
+  "role": "patient"
+ },
+ "portal-message-write": {
+  "caption": "Writing to the hospital",
+  "page": "/PatientPortal/Messages/Create",
+  "role": "patient"
+ },
+ "portal-people": {
+  "caption": "People you care for",
+  "page": "/PatientPortal/People",
+  "role": "patient"
+ },
+ "portal-acting": {
+  "caption": "The record of a child is open",
+  "page": "/PatientPortal/People",
+  "role": "patient"
  }
 }

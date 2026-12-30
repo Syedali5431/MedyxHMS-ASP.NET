@@ -79,6 +79,7 @@ These pages are open to Receptionist. Fewer pages appear when a module is switch
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Notifications |
+| Patient Portal | Patient Messages, Parents and Carers |
 | Emergency | Emergency Board, Register Arrival |
 | Bed Flow | Reservations and History |
 | Appointments | All Appointments, Calendar, Schedule New, Waiting List, Free Times |

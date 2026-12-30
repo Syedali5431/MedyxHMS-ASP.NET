@@ -15,6 +15,22 @@ function smartLink() {
   return '/ConnectedApps/Authorize?' + new URLSearchParams({ response_type: 'code', client_id: 'medyx-picture', redirect_uri: 'https://app.example/callback', scope: 'launch/patient patient/*.rs', state: 'picture', aud: base + '/fhir', code_challenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM', code_challenge_method: 'S256', patientId: patient });
 }
 
+// The portal account of the tests is made at the first start, after the demo data: it gets its child and its message here, in the test copy only.
+function portalPage(address) {
+  sql(`DECLARE @u nvarchar(450) = (SELECT Id FROM AspNetUsers WHERE Email = 'patient.uat@hospital.com'), @p int, @child int = (SELECT Id FROM Patients WHERE PatientId = 'DEMO-D3'), @c int;
+SELECT TOP 1 @p = Id FROM Patients WHERE UserId = @u;
+IF @p IS NOT NULL AND @child IS NOT NULL AND NOT EXISTS (SELECT 1 FROM PortalAccesses WHERE CarerUserId = @u)
+  INSERT PortalAccesses (PatientId, CarerUserId, CarerName, Basis, Evidence, MayAppointments, MayRecords, MayBills, MayMessages, GrantedBy, GrantedAt, EndsAt, EndedBy, EndReason)
+  SELECT Id, @u, 'Uat Patient', 'Parent of a child', 'Demo: identity card and birth certificate', 1, 1, 1, 1, 'demo', GETDATE(), DATEADD(year, 14, CAST(DateOfBirth AS date)), '', '' FROM Patients WHERE Id = @child;
+IF @p IS NOT NULL AND NOT EXISTS (SELECT 1 FROM PatientConversations WHERE PatientId = @p)
+BEGIN
+  INSERT PatientConversations (HospitalId, PatientId, Topic, Subject, WithUserId, WithName, WithCarer, Status, StartedAt, LastAt, TakenByUserId, TakenBy) VALUES (1, @p, 'My health', 'Demo: exercises at home', @u, 'Uat Patient', 0, 'Answered', DATEADD(hour, -30, GETDATE()), DATEADD(hour, -27, GETDATE()), '', '');
+  SET @c = SCOPE_IDENTITY();
+  INSERT PatientMessages (PatientConversationId, PatientId, Kind, Body, SenderUserId, SenderName, SentAt, ReadBy) VALUES (@c, @p, 'Patient', 'Demo: how often should I do the exercises?', @u, 'Uat Patient', DATEADD(hour, -30, GETDATE()), ''), (@c, @p, 'Staff', 'Demo: twice a day. Stop when it hurts, and call us.', @u, 'Sana Malik', DATEADD(hour, -27, GETDATE()), '');
+END`);
+  return address;
+}
+
 // name, role, address, caption, [something to do first]
 const shots = [
   ['login', null, '/Account/Login', 'The sign-in page'],
@@ -143,6 +159,11 @@ const shots = [
   ['certificates', 'admin', '/Certificate', 'Certificates and ID cards'],
   ['quality-dashboard', 'admin', '/Quality', 'Quality dashboard'],
   ['incident-report-form', 'nurse', '/Quality/ReportIncident', 'Reporting an incident', null, 'full'],
+  ['patient-messages', 'nurse', '/PatientMessages', 'Messages of patients that wait for an answer'],
+  ['patient-conversation', 'nurse', `/PatientMessages/Conversation/${one("SELECT ISNULL(MIN(Id), 0) FROM PatientConversations WHERE WithCarer = 1")}`, 'A conversation with a parent, with a note for the staff', null, 'full'],
+  ['patient-message-new', 'nurse', `/PatientMessages/Create?patientId=${one("SELECT ISNULL(MIN(PatientId), 0) FROM PatientConversations WHERE WithCarer = 1")}`, 'Writing to a parent', null, 'full'],
+  ['portal-access', 'admin', '/PortalAccess', 'Parents and carers with access to the portal, and the rules', null, 'full'],
+  ['portal-access-give', 'admin', '/PortalAccess/Create', 'Giving a parent or carer access', null, 'full'],
   ['waiting-list', 'receptionist', '/WaitingList', 'Patients who wait for an appointment'],
   ['waiting-list-add', 'receptionist', '/WaitingList/Create', 'Adding a patient to the waiting list', null, 'full'],
   ['free-times', 'receptionist', '/WaitingList/Free', 'Free times and open offers', null, 'full'],
@@ -197,6 +218,10 @@ const shots = [
   ['patient-portal-dashboard', 'patient', '/PatientPortal/Dashboard', 'Patient portal: start page'],
   ['patient-portal-booking', 'patient', '/PatientPortal/Appointments/Book', 'Booking in the patient portal', null, 'full'],
   ['portal-offer', 'patient', '/PatientPortal/Appointments', 'A free time offered in the portal', async p => { sql(`DECLARE @p int = (SELECT TOP 1 p.Id FROM Patients p JOIN AspNetUsers u ON u.Id = p.UserId WHERE u.Email = 'patient.uat@hospital.com'); IF NOT EXISTS (SELECT 1 FROM WaitingListEntries WHERE PatientId = @p) BEGIN INSERT WaitingListEntries (HospitalId, PatientId, DepartmentId, Urgency, Reason, Availability, ShortNotice, Status, AddedBy, AddedAt, ChangedAt, CloseReason) SELECT TOP 1 1, @p, DepartmentId, 'Routine', 'Demo: check', '', 1, 'Offered', 'demo', DATEADD(day, -20, GETDATE()), GETDATE(), '' FROM Doctors WHERE IsActive = 1 ORDER BY Id; INSERT WaitingListOffers (WaitingListEntryId, DoctorId, StartsAt, AnswerBy, Status, OfferedBy, OfferedAt, PassedOverReason, ToldBy, AnsweredBy, AnswerNote) SELECT TOP 1 SCOPE_IDENTITY(), Id, DATEADD(minute, 910, CONVERT(datetime, CONVERT(date, DATEADD(day, 9, GETDATE())))), DATEADD(hour, 24, GETDATE()), 'Open', 'demo', GETDATE(), '', '', '', '' FROM Doctors WHERE IsActive = 1 ORDER BY Id; END`); await p.reload(); await p.waitForTimeout(900); }],
+  ['portal-messages', 'patient', portalPage('/PatientPortal/Messages'), 'Messages in the patient portal'],
+  ['portal-message-write', 'patient', '/PatientPortal/Messages/Create', 'Writing to the hospital', null, 'full'],
+  ['portal-people', 'patient', '/PatientPortal/People', 'People you care for'],
+  ['portal-acting', 'patient', '/PatientPortal/People', 'The record of a child is open', async p => { await Promise.all([p.waitForNavigation(), p.locator('[data-person] button').first().click()]); await p.waitForTimeout(1200); }],
   ['patient-portal-records', 'patient', '/PatientPortal/MedicalRecords', 'Medical records in the patient portal'],
   ['patient-portal-bills', 'patient', '/PatientPortal/Bills', 'Bills in the patient portal'],
   ['patient-portal-settings', 'patient', '/PatientPortal/Settings', 'Choosing which messages to get'],

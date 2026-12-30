@@ -47,6 +47,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | [Staff, roster, attendance and leave](module-staff-roster.md) | The right people work at the right time with the right rights. |
 | [Payroll](module-payroll.md) | Record what each person is paid and when. |
 | [Reports, messages and files](module-reports.md) | Get figures out of the system and reach colleagues inside it. |
+| [Patient messages, parents and carers](module-patient-messages.md) | Simple questions do not need a call, no question is forgotten, and a parent uses an own account instead of the password of somebody else. |
 | [Waiting list and SMS](module-waiting-list.md) | A cancelled time does not stay empty, the most urgent patient is asked first, and fewer patients forget their appointment. |
 | [Microbiology and resistance](module-microbiology.md) | The ward learns early which medicine will not work, and infection control hears of organisms that need a decision. |
 | [Quality, safety and infection control](module-quality-safety.md) | Learn from what went wrong and show that the hospital follows its rules. |
@@ -83,6 +84,8 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I record Medicare, IHI, DVA number, Indigenous status or pronouns? | [Patients and registration](module-patients.md) |
 | How do I add a document to a patient's record? | [Patients and registration](module-patients.md) |
 | How do I record a birth or a death? | [Patients and registration](module-patients.md) |
+| How do I let a parent or carer use the portal for a patient? | [Patients and registration](module-patients.md) |
+| How do I end the access of a parent or carer? | [Patients and registration](module-patients.md) |
 | How do I book an appointment? | [Appointments](module-appointments.md) |
 | How do I reschedule or cancel an appointment? | [Appointments](module-appointments.md) |
 | How do I see the appointments of a day? | [Appointments](module-appointments.md) |
@@ -242,6 +245,8 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I print certificates and ID cards? | [Reports, messages and files](module-reports.md) |
 | How do I record visitors, complaints or post? | [Reports, messages and files](module-reports.md) |
 | How do I get a report automatically every week or month? | [Reports, messages and files](module-reports.md) |
+| How do I answer a message from a patient? | [Reports, messages and files](module-reports.md) |
+| How do I write to a patient in the portal? | [Reports, messages and files](module-reports.md) |
 | How do I book an appointment in the patient portal? | [Patient portal](module-patient-portal.md) |
 | How do I cancel or move my appointment? | [Patient portal](module-patient-portal.md) |
 | Where are my test results? | [Patient portal](module-patient-portal.md) |
@@ -257,6 +262,9 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I join my video visit? | [Patient portal](module-patient-portal.md) |
 | How do I answer when a free appointment time is offered to me? | [Patient portal](module-patient-portal.md) |
 | How do I switch SMS about my appointments on or off? | [Patient portal](module-patient-portal.md) |
+| How do I write a message to the hospital? | [Patient portal](module-patient-portal.md) |
+| How do I see the record of my child or of a person I care for? | [Patient portal](module-patient-portal.md) |
+| Who else can open my record in the portal? | [Patient portal](module-patient-portal.md) |
 | Why is this form not saving? | [Getting started](module-getting-started.md) |
 | Why can't I open a page? | [Getting started](module-getting-started.md) |
 | The page says "Too many requests". What does that mean? | [Getting started](module-getting-started.md) |

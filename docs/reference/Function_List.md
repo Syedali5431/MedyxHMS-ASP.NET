@@ -641,6 +641,35 @@ The language list at the top of every page. Also works before the sign-in.
 | `Placed` | GET | – | Shows: placed |
 | `Authorise` | POST | ClinicalRoles.Doctor | Saves: authorise |
 
+### PatientMessagesController
+
+**File:** `Controllers/Clinical/PatientMessagesController.cs` · **Roles:** PatientMessageService.Users
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Conversation` | GET | – | Shows: conversation |
+| `Create` | GET | – | Shows: create |
+| `Create` | POST | – | Saves: create |
+| `Answer` | POST | – | A refused answer keeps its text: nobody should write it twice. |
+| `Note` | POST | – | Saves: note |
+| `Take` | POST | – | Saves: take |
+| `PassOn` | POST | – | Saves: pass on |
+| `Close` | POST | – | Saves: close |
+| `Reopen` | POST | – | Saves: reopen |
+
+### PortalAccessController
+
+**File:** `Controllers/Clinical/PatientMessagesController.cs` · **Roles:** PortalAccessService.Ending
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Create` | GET | PortalAccessService.Granting | Shows: create |
+| `Create` | POST | PortalAccessService.Granting | Saves: create |
+| `End` | POST | – | Saves: end |
+| `Rules` | POST | PortalAccessService.Granting | Saves: rules |
+
 ### WaitingListController
 
 **File:** `Controllers/Clinical/WaitingListController.cs` · **Roles:** WaitingListService.Users
@@ -1372,6 +1401,31 @@ Everybody can see on the website which phones are signed in with the own account
 | `DownloadLabResultsReport` | GET | – | Shows: download lab results report |
 | `DownloadRadiologyResultsReport` | GET | – | Shows: download radiology results report |
 
+### MessagesController (patient portal)
+
+**File:** `Controllers/PatientPortal/MessagesController.cs` · **Roles:** Patient
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Conversation` | GET | – | Shows: conversation |
+| `Create` | GET | – | Shows: create |
+| `Create` | POST | – | Saves: create |
+| `Write` | POST | – | Saves: write |
+
+### PeopleController (patient portal)
+
+**File:** `Controllers/PatientPortal/MessagesController.cs` · **Roles:** Patient
+
+Has no PortalPart: this page must open for the own account and for another person alike.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Open` | POST | – | Saves: open |
+| `Back` | POST | – | Saves: back |
+| `End` | POST | – | Saves: end |
+
 ### SettingsController (patient portal)
 
 **File:** `Controllers/PatientPortal/SettingsController.cs` · **Roles:** Patient
@@ -1820,8 +1874,12 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `PatientMatch` | – | `Services/Clinical/PatientIdentityService.cs` | The comparison itself, without a database. |
 | `MergePreview` | – | `Services/Clinical/PatientIdentityService.cs` | One person, one record. |
 | `PatientIdentityService` | – | `Services/Clinical/PatientIdentityService.cs` | One person, one record. |
+| `PatientMessageService` | – | `Services/Clinical/PatientMessageService.cs` | Messages between patients (or their carers) and the hospital: who reads which subject, answers, overdue messages. |
 | `PatientSmsService` | – | `Services/Clinical/PatientSmsService.cs` | SMS to patients about appointments: only when the hospital has switched them on, the patient has agreed and the number can be used. |
 | `WaitingListWorker` | background job | `Services/Clinical/PatientSmsService.cs` | Ends offers that nobody answered and sends the reminders by SMS. |
+| `PortalAccessService` | – | `Services/Clinical/PortalAccessService.cs` | Parents and carers in the portal: who may open which part of whose record, checked at every request. |
+| `PortalPerson` | – | `Services/Clinical/PortalAccessService.cs` | Whose record the portal shows in this request: the own one, or that of a person the account cares for. |
+| `PortalPartAttribute` | IAsyncActionFilter | `Services/Clinical/PortalAccessService.cs` | Parents and carers in the portal: who may open which part of whose record, checked at every request. |
 | `ResultReviewService` | – | `Services/Clinical/ResultReviewService.cs` | Follow-up of completed laboratory and imaging results: every result is reviewed by a doctor, critical ones are notified at once and escalated until somebody answers. |
 | `RuleDecision` | – | `Services/Clinical/RuleGovernanceService.cs` | The life of a decision-support rule: draft, tests, approval by a second doctor for a named authority, effective and review dates, new versions, return to an earlier version, switching off and on. |
 | `RuleGovernanceService` | – | `Services/Clinical/RuleGovernanceService.cs` | The life of a decision-support rule: draft, tests, approval by a second doctor for a named authority, effective and review dates, new versions, return to an earlier version, switching off and on. |
@@ -2003,6 +2061,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 101 |
-| Actions | 992 |
-| Service classes | 227 |
+| Controllers | 105 |
+| Actions | 1016 |
+| Service classes | 231 |

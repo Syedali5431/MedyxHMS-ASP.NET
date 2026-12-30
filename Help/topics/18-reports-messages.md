@@ -39,3 +39,21 @@ Open **Front Office** and choose **Visitors**, **Complaints** or **Dispatch/Rece
 3. When it is ready you get a notification. Open **Generated Reports** and click **Download**.
 
 The report covers the last completed day, week, month, quarter or year of your hospital. People listed under **Email Recipients** only get a notice, without figures.
+
+## How do I answer a message from a patient?
+> url: /PatientMessages | open: Patient Portal > Patient Messages | keywords: patient message, answer patient, portal message, question from patient, reply to patient, patient wrote, overdue message
+1. Open **Patient Portal > Patient Messages**. The list shows what waits for an answer, the oldest first.
+2. Open the conversation. **Take it** tells your colleagues that you look after it.
+3. Write the answer and click **Send the answer**. The patient gets a notice without the content.
+4. For something only colleagues should read use **Note for the staff**. If somebody else must answer, choose the subject area at **Pass on to**.
+5. Click **Finish** when nothing is open. If you called instead of writing, enter that as the reason.
+
+Questions about health, medicines and test results are answered by clinical staff only. If a yellow box says that you write with a parent or carer, the answer does not go to the patient. Do not send urgent or upsetting news in a message: call.
+
+## How do I write to a patient in the portal?
+> url: /PatientMessages/Create | open: Patient Portal > Patient Messages | keywords: write to patient, contact patient, send patient a message, inform patient, message to parent
+1. Open **Patient Portal > Patient Messages** and click **Write to a patient**.
+2. Choose the patient, then who gets the message: the patient, or a parent or carer.
+3. Choose the subject area, enter the subject and the message, and click **Send**.
+
+The person needs an active account in the portal. Without one the page shows the phone number.

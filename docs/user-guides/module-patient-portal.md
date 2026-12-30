@@ -25,7 +25,7 @@ Open the address your hospital gave you, click **Patient sign in** and enter you
 ## 6. The main screen
 
 - The dashboard shows the next appointments and open bills.
-- The menu leads to appointments, medical records, bills, documents and settings.
+- The menu leads to appointments, medical records, bills, documents, messages, people and settings.
 
 ## 7. Step by step
 
@@ -110,6 +110,26 @@ Answer before the time that is written there. After that the time goes to anothe
 
 The hospital sends SMS only if it uses this service. An answer to the SMS is not read.
 
+### How do I write a message to the hospital?
+
+1. Open **Messages** and click **Write to the hospital**.
+2. Choose what it is about, enter a subject and your message.
+3. Tick that it is not an emergency and click **Send**.
+
+You get a notice when there is an answer. **Messages are not for emergencies.** Nobody reads them day and night. If you feel very unwell, call the emergency number or go to the emergency department.
+
+### How do I see the record of my child or of a person I care for?
+
+1. Ask the hospital for access. Bring your identity document and the papers that show that you may do this.
+2. Open **People** and click **Open the record**.
+3. A blue line at the top says whose record is open. Click **Back to my own record** when you are done.
+
+You see only the parts the hospital has opened. The access to the record of a child ends at the age the hospital has set.
+
+### Who else can open my record in the portal?
+
+Open **People**. **Who else can open my record** shows the person, the parts, the last day and the last use. If the access rests on your agreement, click **End the access**. It works at once. For other access talk to the hospital.
+
 ## 8. Important buttons
 
 | Button | On the page | What it does |
@@ -169,33 +189,21 @@ The hospital sends SMS only if it uses this service. An answer to the SMS is not
 | Date on the document | No | date |
 | Description | No | text |
 
-**My Profile**
+**Write to the Hospital**
 
 | Field | Required | Kind |
 |---|---|---|
-| Profile picture (JPG or PNG, at most 2 MB) | Yes | file |
-| First name | Yes | text |
-| Last name | Yes | text |
-| Phone | Yes | text |
-| Date of birth | Yes | date |
-| Gender | Yes | choose from a list |
-| Blood group | No | choose from a list |
-| Marital status | No | choose from a list |
-| Occupation | No | text |
-| Address | No | text |
-| Guardian name | No | text |
-| Guardian phone | No | text |
-| Emergency contact | No | text |
-| Emergency phone | No | text |
+| What is it about? | Yes | choose from a list |
+| Subject | Yes | text |
+| Message | Yes | text |
+| This is not an emergency, and I can wait for the answer. | Yes | tick box |
+| Hospital | No | choose from a list |
 
-The form has 1 more optional or less used fields.
-
-**Privacy**
+**Conversation**
 
 | Field | Required | Kind |
 |---|---|---|
-| Describe it, for example what is wrong and what is right | Yes | text |
-| What do you need? | No | choose from a list |
+| Your message | Yes | text |
 
 ## 10. Example
 
@@ -298,7 +306,7 @@ Yes, if there is a language list at the top.
 
 **Can I see the record of my child?**
 
-The portal shows the record of the person whose account it is.
+Yes, when the hospital has given you access. Open **People**.
 
 **Who can read my record?**
 

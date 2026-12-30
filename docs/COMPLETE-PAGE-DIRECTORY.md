@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-347 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+356 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -1758,7 +1758,7 @@
 
 - **Address:** `/Patient/Details`
 - **In the menu of:** opened from another page
-- **Buttons:** Edit Patient, Insurance, Patient chart, Records & Documents, Back to Patients, Delete, Patient agrees, Patient does not want it, Add to the waiting list
+- **Buttons:** Edit Patient, Insurance, Patient chart, Records & Documents, Back to Patients, Delete, Patient agrees, Patient does not want it, Add to the waiting list, Messages of the portal, Parents and carers
 
 ### Edit Patient
 
@@ -1786,6 +1786,30 @@
 - **Address:** `/Patient/InsuranceList`
 - **In the menu of:** opened from another page
 - **Buttons:** Add Insurance, Back to Patient
+
+## Patient Messages
+
+### Patient Messages
+
+- **Address:** `/PatientMessages`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist
+- **Fields:** Show, Subject area
+- **Buttons:** Show, Write to a patient, Open
+- **Table columns:** PATIENT, SUBJECT, WRITTEN BY, STATE, LOOKED AFTER BY
+
+### Conversation
+
+- **Address:** `/PatientMessages/Conversation`
+- **In the menu of:** opened from another page
+- **Fields:** Answer \*, Note for the staff \*, Pass on to, Reason (optional), Finish (remark optional)
+- **Buttons:** Patient messages, Open the chart, Take it, Give back, Send the answer, Save the note, Pass on, Finish, Open again
+
+### Write to a Patient
+
+- **Address:** `/PatientMessages/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Patient \*, To, Subject area \*, Subject \*, Message \*
+- **Buttons:** Send, Back
 
 ## Patient portal
 
@@ -1922,6 +1946,32 @@
 - **Buttons:** Download Excel, Download PDF, Back to Medical Records, Filter, Reset
 - **Table columns:** Date, Test, Findings, Status, Report
 
+### Messages
+
+- **Address:** `/PatientPortal/Messages`
+- **In the menu of:** Patient
+- **Buttons:** Write to the hospital
+
+### Conversation
+
+- **Address:** `/PatientPortal/Messages/Conversation`
+- **In the menu of:** Patient
+- **Fields:** Your message \*
+- **Buttons:** All messages, Send
+
+### Write to the Hospital
+
+- **Address:** `/PatientPortal/Messages/Create`
+- **In the menu of:** Patient
+- **Fields:** Hospital, What is it about? \*, Subject \*, Message \*, This is not an emergency, and I can wait for the answer. \*
+- **Buttons:** Send, Back
+
+### People
+
+- **Address:** `/PatientPortal/People`
+- **In the menu of:** Patient
+- **Buttons:** Open the record, Back to my own record, End the access
+
 ### Settings
 
 - **Address:** `/PatientPortal/Settings`
@@ -1981,6 +2031,23 @@
 - **In the menu of:** SuperAdmin, Admin
 - **Fields:** Staff \*, Payroll Month \*, Allowances \*, Deductions \*, Notes
 - **Buttons:** Back, Generate Payroll
+
+## Portal Access
+
+### Parents and Carers
+
+- **Address:** `/PortalAccess`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist
+- **Fields:** Reason \*, Access of parents ends at the age of \*, Longest access of other carers (months) \*, Report messages without an answer after (hours) \*, Emergency number shown to patients \*
+- **Buttons:** Also the ended ones, Only the present ones, Give access, End the access, Save
+- **Table columns:** PATIENT, PARENT OR CARER, BASIS, CAN OPEN, STATE
+
+### Give Access to the Portal
+
+- **Address:** `/PortalAccess/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Patient whose record is opened \*, Parent or carer \*, Basis \*, Last day, Appointments and video visits, Medical records, results, documents and discharge reports, Bills, Messages with the hospital, What was checked? \*, I checked the identity of this person and the right to see this record. I know of no court order or danger against it. \*
+- **Buttons:** Give access, Back
 
 ## Prescription
 

@@ -79,6 +79,7 @@ These pages are open to Pharmacist. Fewer pages appear when a module is switched
 |---|---|
 | (top level) | Dashboard, Notifications |
 | Patient Charts | Charts, Orders, Order Sets, Medicine Comparison, Clinical Alerts, Alert Rules, Medicine Reference |
+| Patient Portal | Patient Messages |
 | Nursing | Medicine Round |
 | Microbiology | Resistance, Organisms and Antibiotics |
 | Pharmacy | Prescriptions, Medicines, Controlled Medicines |

@@ -45,6 +45,14 @@
    "url": "/Languages"
   },
   {
+   "menu": "Patient Portal > Patient Messages",
+   "url": "/PatientMessages"
+  },
+  {
+   "menu": "Patient Portal > Parents and Carers",
+   "url": "/PortalAccess"
+  },
+  {
    "menu": "Emergency > Emergency Board",
    "url": "/Emergency"
   },
@@ -883,6 +891,14 @@
    "url": "/Languages"
   },
   {
+   "menu": "Patient Portal > Patient Messages",
+   "url": "/PatientMessages"
+  },
+  {
+   "menu": "Patient Portal > Parents and Carers",
+   "url": "/PortalAccess"
+  },
+  {
    "menu": "Emergency > Emergency Board",
    "url": "/Emergency"
   },
@@ -1697,6 +1713,14 @@
    "url": "/Languages"
   },
   {
+   "menu": "Patient Portal > Patient Messages",
+   "url": "/PatientMessages"
+  },
+  {
+   "menu": "Patient Portal > Parents and Carers",
+   "url": "/PortalAccess"
+  },
+  {
    "menu": "Emergency > Emergency Board",
    "url": "/Emergency"
   },
@@ -2091,6 +2115,14 @@
    "url": "/DecisionSupport/Rules"
   },
   {
+   "menu": "Patient Portal > Patient Messages",
+   "url": "/PatientMessages"
+  },
+  {
+   "menu": "Patient Portal > Parents and Carers",
+   "url": "/PortalAccess"
+  },
+  {
    "menu": "Emergency > Emergency Board",
    "url": "/Emergency"
   },
@@ -2385,6 +2417,14 @@
    "url": "/Dashboard"
   },
   {
+   "menu": "Patient Portal > Patient Messages",
+   "url": "/PatientMessages"
+  },
+  {
+   "menu": "Patient Portal > Parents and Carers",
+   "url": "/PortalAccess"
+  },
+  {
    "menu": "Emergency > Emergency Board",
    "url": "/Emergency"
   },
@@ -2617,6 +2657,10 @@
   {
    "menu": "Dashboard",
    "url": "/Dashboard"
+  },
+  {
+   "menu": "Patient Portal > Patient Messages",
+   "url": "/PatientMessages"
   },
   {
    "menu": "Ambulance > Vehicles",
@@ -2991,6 +3035,10 @@
   {
    "menu": "Patient Charts > Medicine Reference",
    "url": "/MedicineReference"
+  },
+  {
+   "menu": "Patient Portal > Patient Messages",
+   "url": "/PatientMessages"
   },
   {
    "menu": "Nursing > Medicine Round",

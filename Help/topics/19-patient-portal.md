@@ -80,3 +80,23 @@ Answer before the time that is written there. After that the time goes to anothe
 2. Switch **Send me SMS about my appointments** on or off and click **Save Settings**.
 
 The hospital sends SMS only if it uses this service. An answer to the SMS is not read.
+
+## How do I write a message to the hospital?
+> url: /PatientPortal/Messages/Create | for: Patient | keywords: message to doctor, write to hospital, ask a question, contact nurse, answer from hospital, ask doctor
+1. Open **Messages** and click **Write to the hospital**.
+2. Choose what it is about, enter a subject and your message.
+3. Tick that it is not an emergency and click **Send**.
+
+You get a notice when there is an answer. **Messages are not for emergencies.** Nobody reads them day and night. If you feel very unwell, call the emergency number or go to the emergency department.
+
+## How do I see the record of my child or of a person I care for?
+> url: /PatientPortal/People | for: Patient | keywords: my child, son, daughter, parent, carer, care for my mother, family member, another person, switch person
+1. Ask the hospital for access. Bring your identity document and the papers that show that you may do this.
+2. Open **People** and click **Open the record**.
+3. A blue line at the top says whose record is open. Click **Back to my own record** when you are done.
+
+You see only the parts the hospital has opened. The access to the record of a child ends at the age the hospital has set.
+
+## Who else can open my record in the portal?
+> url: /PatientPortal/People | for: Patient | keywords: who has access, carer access, end access, remove carer, my parents see, family can see
+Open **People**. **Who else can open my record** shows the person, the parts, the last day and the last use. If the access rests on your agreement, click **End the access**. It works at once. For other access talk to the hospital.

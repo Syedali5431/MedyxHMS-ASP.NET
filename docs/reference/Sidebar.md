@@ -29,6 +29,13 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Emergency Access Review | `/ClinicalChart/AccessReview` | SuperAdmin, Admin |
 | Languages | `/Languages` | SuperAdmin, Admin, Doctor |
 
+## Patient Portal
+
+| Entry | Address | Roles |
+|---|---|---|
+| Patient Messages | `/PatientMessages` | SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist |
+| Parents and Carers | `/PortalAccess` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
+
 ## Emergency
 
 | Entry | Address | Roles |

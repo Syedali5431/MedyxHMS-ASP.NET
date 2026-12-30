@@ -32,6 +32,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `order-sets.js` | Order sets: writing, approval by another doctor, placing with allergy, double medicine and open dose, orders of a nurse authorised together, new version, switching off, the same page sent twice, phone (about one minute) |
 | `microbiology.js` | Cultures: lists, alert rule approved by another person, table of antibiotics, preliminary and final report, signature and seal, warning about a current and a new medicine, infection control, correction, resistance overview and CSV, phone (about half a minute) |
 | `waiting-list.js` | Waiting list: rights, order, change with a reason, free time after a cancellation, offer to the next patient, kept time, answers at the desk, in the portal and by two people at once, withdrawal, SMS choice and settings; sends no SMS (about half a minute) |
+| `portal-care.js` | Patient portal: messages with the no-emergency notice, rights by subject, notes, an old page, passing on, finishing; access of a parent with age limit, opened parts, two windows, confidential chart, end of the access (just under a minute) |
 | `double-records.js` | Warning at registration, list of double records, merge, old number, records saved late, taking a merge back. Searches every table of the database for the closed record |
 | `medication-safety.js` | Reference data, allergy verification, two people recording the same dose at once. Run `clinical.js` before it |
 | `fhir.js` | The FHIR interface over HTTP. Run `clinical.js` before it |

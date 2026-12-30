@@ -89,6 +89,7 @@ These pages are open to Nurse. Fewer pages appear when a module is switched off.
 |---|---|
 | (top level) | Dashboard, Notifications |
 | Patient Charts | Charts, Orders, Order Sets, Medicine Comparison, Results to Review, Clinical Alerts, Alert Rules |
+| Patient Portal | Patient Messages, Parents and Carers |
 | Emergency | Emergency Board, Register Arrival, Visits and Report |
 | Nursing | Ward Nursing, Early Warning, Medicine Round |
 | Specialist Services | Specialist Services |
