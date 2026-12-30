@@ -1,7 +1,7 @@
 @model List<ClinicalOrder>
 @{ ViewData["Title"] = "Clinical Orders"; string status = ViewBag.Status; string? type = ViewBag.Type; int waiting = ViewBag.Waiting; var clinician = User.IsInRole("Doctor") || User.IsInRole("Nurse"); }
 <div class="container-fluid mt-3">
-    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3"><h1 class="h4 mb-0"><i class="fas fa-clipboard-list text-primary me-2"></i>Clinical orders</h1>@if (clinician) { <a class="btn btn-primary" href="/Orders/Create"><i class="fas fa-plus me-1"></i>New order</a> }</div>
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3"><h1 class="h4 mb-0"><i class="fas fa-clipboard-list text-primary me-2"></i>Clinical orders</h1>@if (clinician) { <span class="d-flex flex-wrap gap-2"><a class="btn btn-outline-primary" href="/OrderSets">Order sets</a><a class="btn btn-primary" href="/Orders/Create"><i class="fas fa-plus me-1"></i>New order</a></span> }</div>
     <div class="d-flex flex-wrap gap-2 mb-3">
         @foreach (var s in new[] { ("open", "Open"), ("waiting", $"To authorise ({waiting})"), ("closed", "Finished") }) { <a class="btn btn-sm @(status == s.Item1 ? "btn-primary" : "btn-outline-primary")" href="?status=@s.Item1&type=@type">@s.Item2</a> }
         <span class="vr"></span><a class="btn btn-sm @(string.IsNullOrEmpty(type) ? "btn-secondary" : "btn-outline-secondary")" href="?status=@status">All types</a>@foreach (var t in ClinicalOrder.Types) { <a class="btn btn-sm @(type == t ? "btn-secondary" : "btn-outline-secondary")" href="?status=@status&type=@t">@t</a> }

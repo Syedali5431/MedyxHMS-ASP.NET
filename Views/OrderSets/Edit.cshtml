@@ -1,0 +1,31 @@
+@model OrderSetVersion
+@using MedyxHMS.Services.Clinical
+@{ ViewData["Title"] = "Draft of " + Model.Name; var lines = Model.Lines.OrderBy(l => l.Position).ToList(); }
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><h1 class="h4 mb-0">@Model.Name @ClinicalUi.Badge(Model.Status)</h1><a class="btn btn-sm btn-outline-secondary" href="/OrderSets/Details/@Model.OrderSetId">All versions</a></div>
+    @if (Model.DecisionNote != "") { <div class="alert alert-warning">Sent back by @Model.DecidedBy: @Model.DecisionNote</div> }
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="card shadow-sm mb-3"><div class="card-header bg-light d-flex justify-content-between align-items-center"><h2 class="h6 mb-0">Lines</h2><a class="btn btn-sm btn-primary" href="/OrderSets/Line/@Model.Id"><i class="fas fa-plus me-1"></i>Add a line</a></div>
+                <div class="table-responsive"><table class="table align-middle mb-0 stack-phone" id="lines"><thead class="table-light"><tr><th>Order</th><th>Priority</th><th>When the set is opened</th><th></th></tr></thead><tbody>
+                    @foreach (var l in lines)
+                    {
+                        var name = OrderSetService.NameOf(l);
+                        <tr><td><strong>@name</strong> <span class="small text-muted">@l.OrderType</span> @if (OrderSetService.DetailsOf(l) is { Length: > 0 } d) { <div>@d</div> } @if (l.Advice != "") { <div class="small text-muted">@l.Advice</div> } @if (OrderSetService.BlockedBecause(l) is { Length: > 0 } b) { <div class="small text-danger">@b</div> }</td>
+                            <td data-label="Priority">@ClinicalUi.Badge(l.Priority)</td><td data-label="When the set is opened">@(l.IsPreselected ? "Ticked" : "To be chosen")</td>
+                            <td><div class="d-flex flex-wrap gap-2"><a class="btn btn-sm btn-outline-primary" href="/OrderSets/Line/@Model.Id?lineId=@l.Id" aria-label="Change @name">Change</a>
+                                @if (l != lines[0]) { <form method="post" asp-action="MoveUp"><input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="lineId" value="@l.Id" /><button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Move @name up">Up</button></form> }
+                                <form method="post" asp-action="RemoveLine"><input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="lineId" value="@l.Id" /><button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Remove @name">Remove</button></form></div></td></tr>
+                    }
+                    @if (lines.Count == 0) { <tr><td colspan="4" class="text-muted text-center py-4">No lines yet.</td></tr> }
+                </tbody></table></div></div>
+            <form method="post" asp-action="Edit" class="card shadow-sm mb-3"><div class="card-header bg-light"><h2 class="h6 mb-0">Name, purpose and source</h2></div><div class="card-body row g-3"><input type="hidden" name="id" value="@Model.Id" /><partial name="_Head" model="Model" /><div class="col-12"><button class="btn btn-outline-primary" type="submit">Save</button></div></div></form>
+        </div>
+        <div class="col-xl-4">
+            <div class="card shadow-sm mb-3"><div class="card-header bg-light"><h2 class="h6 mb-0">When the draft is ready</h2></div><div class="card-body">
+                <p class="small">A doctor who did not write on this draft reads it and approves it or sends it back. Until then nobody can order with it.</p>
+                <form method="post" asp-action="Submit"><input type="hidden" name="id" value="@Model.Id" /><button class="btn btn-success w-100" type="submit" disabled="@(lines.Count == 0)">Send for approval</button></form></div></div>
+            <form method="post" asp-action="Withdraw" class="card shadow-sm"><div class="card-body"><input type="hidden" name="id" value="@Model.Id" /><label class="form-label" for="wr">Give up this draft, because</label><input id="wr" name="reason" required maxlength="500" class="form-control mb-2" /><button class="btn btn-outline-danger btn-sm" type="submit">Withdraw the draft</button></div></form>
+        </div>
+    </div>
+</div>

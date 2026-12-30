@@ -474,3 +474,40 @@ BEGIN
     PRINT N'Demo register of controlled medicines added.';
 END;
 GO
+
+/* Order sets with invented content: one that can be used, and one that waits for the approval of a doctor. */
+IF OBJECT_ID(N'dbo.OrderSets') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:OrderSets')
+BEGIN
+    BEGIN TRANSACTION;
+    DECLARE @at datetime2 = SYSDATETIME(), @by nvarchar(256) = N'Demo data', @set int, @version int, @tablet int;
+    IF NOT EXISTS (SELECT 1 FROM OrderSets)
+    BEGIN
+        SELECT TOP 1 @tablet = Id FROM Medicines WHERE Name = N'Demonstrol (invented)' AND HospitalId = 1 AND IsActive = 1;
+        INSERT OrderSets (HospitalId, Name, IsActive, SwitchedBy, SwitchReason, CreatedBy, CreatedAt) VALUES (1, N'Demonstration set (invented)', 1, N'', N'', @by, DATEADD(day, -5, @at));
+        SET @set = SCOPE_IDENTITY();
+        INSERT OrderSetVersions (OrderSetId, VersionNumber, Status, Name, Purpose, SourceReference, ChangeReason, CreatedBy, CreatedAt, WriterIds, SubmittedBy, SubmittedAt, DecidedByUserId, DecidedBy, DecidedAt, DecisionNote, ReviewOn)
+        VALUES (@set, 1, N'Approved', N'Demonstration set (invented)', N'Shows how an order set works. It is not a treatment and must never be used for patients.', N'Invented for the demonstration', N'', @by, DATEADD(day, -5, @at), N';demo;', @by, DATEADD(day, -4, @at), N'', @by, DATEADD(day, -3, @at), N'Only for the demonstration.', CAST(DATEADD(year, 1, @at) AS date));
+        SET @version = SCOPE_IDENTITY();
+        INSERT OrderSetLines (OrderSetVersionId, Position, OrderType, Priority, IsPreselected, Advice, LabTestId, Description, Dose, Route, Frequency, ScheduleTimes, IsPrn, Instructions)
+        SELECT @version, ROW_NUMBER() OVER (ORDER BY Id), N'Laboratory', N'Routine', 1, N'', Id, N'', N'', N'', N'', N'', 0, N'' FROM (SELECT TOP 2 Id FROM LabTests WHERE IsActive = 1 ORDER BY Id) t;
+        INSERT OrderSetLines (OrderSetVersionId, Position, OrderType, Priority, IsPreselected, Advice, RadiologyTestId, Description, Dose, Route, Frequency, ScheduleTimes, IsPrn, Instructions)
+        SELECT TOP 1 @version, 3, N'Imaging', N'Routine', 0, N'Demo advice: choose it only when it is needed.', Id, N'', N'', N'', N'', N'', 0, N'' FROM RadiologyTests WHERE IsActive = 1 ORDER BY Id;
+        IF @tablet IS NOT NULL
+            INSERT OrderSetLines (OrderSetVersionId, Position, OrderType, Priority, IsPreselected, Advice, MedicineId, Description, Dose, Route, Frequency, ScheduleTimes, IsPrn, DurationDays, Instructions)
+            VALUES (@version, 4, N'Medication', N'Routine', 1, N'Demo advice: the dose is decided for each patient.', @tablet, N'', N'', N'Oral', N'Twice a day', N'08:00,20:00', 0, 3, N'Demonstration only');
+        INSERT OrderSetLines (OrderSetVersionId, Position, OrderType, Priority, IsPreselected, Advice, Description, Dose, Route, Frequency, ScheduleTimes, IsPrn, Instructions)
+        VALUES (@version, 5, N'Procedure', N'Urgent', 1, N'', N'Demo care: explain the plan to the patient', N'', N'', N'', N'', 0, N'');
+
+        INSERT OrderSets (HospitalId, Name, IsActive, SwitchedBy, SwitchReason, CreatedBy, CreatedAt) VALUES (1, N'Demonstration set to approve (invented)', 1, N'', N'', @by, DATEADD(day, -1, @at));
+        SET @set = SCOPE_IDENTITY();
+        INSERT OrderSetVersions (OrderSetId, VersionNumber, Status, Name, Purpose, SourceReference, ChangeReason, CreatedBy, CreatedAt, WriterIds, SubmittedBy, SubmittedAt, DecidedByUserId, DecidedBy, DecisionNote)
+        VALUES (@set, 1, N'Awaiting approval', N'Demonstration set to approve (invented)', N'Shows how a doctor approves a set or sends it back. Never use it for patients.', N'Invented for the demonstration', N'', @by, DATEADD(day, -1, @at), N';demo;', @by, @at, N'', N'', N'');
+        SET @version = SCOPE_IDENTITY();
+        INSERT OrderSetLines (OrderSetVersionId, Position, OrderType, Priority, IsPreselected, Advice, Description, Dose, Route, Frequency, ScheduleTimes, IsPrn, Instructions)
+        VALUES (@version, 1, N'Procedure', N'Routine', 1, N'', N'Demo care: show the patient the ward', N'', N'', N'', N'', 0, N'');
+    END;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:OrderSets', CONVERT(nvarchar(16), @at, 120), N'string', N'SampleData', N'The demo order sets were added.', 0, @at, N'', NULL);
+    COMMIT TRANSACTION;
+    PRINT N'Demo order sets added.';
+END;
+GO

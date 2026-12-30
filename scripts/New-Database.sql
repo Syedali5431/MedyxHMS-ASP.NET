@@ -7481,6 +7481,139 @@ EXEC #EnsureForeignKey N'ControlledPlaces', N'FK_ControlledPlaces_Wards_WardId',
 EXEC #EnsureForeignKey N'ControlledRegisters', N'FK_ControlledRegisters_ControlledMedicines_ControlledMedicineId', N'ControlledMedicineId', N'ControlledMedicines', N'Id', N'FOREIGN KEY ([ControlledMedicineId]) REFERENCES [dbo].[ControlledMedicines] ([Id])';
 EXEC #EnsureForeignKey N'ControlledRegisters', N'FK_ControlledRegisters_ControlledPlaces_ControlledPlaceId', N'ControlledPlaceId', N'ControlledPlaces', N'Id', N'FOREIGN KEY ([ControlledPlaceId]) REFERENCES [dbo].[ControlledPlaces] ([Id])';
 GO
+IF OBJECT_ID(N'[dbo].[OrderSetLines]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[OrderSetLines] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [OrderSetVersionId] int NOT NULL,
+        [Position] int NOT NULL,
+        [OrderType] nvarchar(20) NOT NULL,
+        [Priority] nvarchar(20) NOT NULL,
+        [IsPreselected] bit NOT NULL,
+        [Advice] nvarchar(500) NOT NULL,
+        [LabTestId] int NULL,
+        [RadiologyTestId] int NULL,
+        [Description] nvarchar(300) NOT NULL,
+        [MedicineId] int NULL,
+        [Dose] nvarchar(100) NOT NULL,
+        [Route] nvarchar(30) NOT NULL,
+        [Frequency] nvarchar(60) NOT NULL,
+        [ScheduleTimes] nvarchar(200) NOT NULL,
+        [IsPrn] bit NOT NULL,
+        [DurationDays] int NULL,
+        [Instructions] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_OrderSetLines] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table OrderSetLines';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[OrderSets]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[OrderSets] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [Name] nvarchar(150) NOT NULL,
+        [IsActive] bit NOT NULL,
+        [SwitchedBy] nvarchar(256) NOT NULL,
+        [SwitchedAt] datetime2 NULL,
+        [SwitchReason] nvarchar(500) NOT NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_OrderSets] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table OrderSets';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[OrderSetUseLines]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[OrderSetUseLines] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [OrderSetUseId] int NOT NULL,
+        [OrderSetLineId] int NOT NULL,
+        [ClinicalOrderId] int NULL,
+        [Changes] nvarchar(1000) NOT NULL,
+        CONSTRAINT [PK_OrderSetUseLines] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table OrderSetUseLines';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[OrderSetUses]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[OrderSetUses] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [OrderSetVersionId] int NOT NULL,
+        [PatientId] int NOT NULL,
+        [EncounterType] nvarchar(20) NOT NULL,
+        [EncounterId] int NULL,
+        [ClinicalReason] nvarchar(1000) NOT NULL,
+        [PlacedByUserId] nvarchar(450) NOT NULL,
+        [PlacedBy] nvarchar(256) NOT NULL,
+        [PlacedAt] datetime2 NOT NULL,
+        [FormKey] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_OrderSetUses] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table OrderSetUses';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[OrderSetVersions]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[OrderSetVersions] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [OrderSetId] int NOT NULL,
+        [VersionNumber] int NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [Name] nvarchar(150) NOT NULL,
+        [Purpose] nvarchar(1000) NOT NULL,
+        [SourceReference] nvarchar(500) NOT NULL,
+        [ChangeReason] nvarchar(500) NOT NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [WriterIds] nvarchar(4000) NOT NULL,
+        [SubmittedBy] nvarchar(256) NOT NULL,
+        [SubmittedAt] datetime2 NULL,
+        [DecidedByUserId] nvarchar(450) NOT NULL,
+        [DecidedBy] nvarchar(256) NOT NULL,
+        [DecidedAt] datetime2 NULL,
+        [DecisionNote] nvarchar(1000) NOT NULL,
+        [ReviewOn] datetime2 NULL,
+        [ReviewNoticeAt] datetime2 NULL,
+        CONSTRAINT [PK_OrderSetVersions] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table OrderSetVersions';
+END;
+GO
+
+EXEC #EnsureIndex N'OrderSetLines', N'IX_OrderSetLines_LabTestId', N'LabTestId', N'CREATE INDEX [IX_OrderSetLines_LabTestId] ON [dbo].[OrderSetLines] ([LabTestId]);', 0;
+EXEC #EnsureIndex N'OrderSetLines', N'IX_OrderSetLines_MedicineId', N'MedicineId', N'CREATE INDEX [IX_OrderSetLines_MedicineId] ON [dbo].[OrderSetLines] ([MedicineId]);', 0;
+EXEC #EnsureIndex N'OrderSetLines', N'IX_OrderSetLines_OrderSetVersionId_Position', N'OrderSetVersionId,Position', N'CREATE INDEX [IX_OrderSetLines_OrderSetVersionId_Position] ON [dbo].[OrderSetLines] ([OrderSetVersionId], [Position]);', 0;
+EXEC #EnsureIndex N'OrderSetLines', N'IX_OrderSetLines_RadiologyTestId', N'RadiologyTestId', N'CREATE INDEX [IX_OrderSetLines_RadiologyTestId] ON [dbo].[OrderSetLines] ([RadiologyTestId]);', 0;
+EXEC #EnsureIndex N'OrderSets', N'IX_OrderSets_HospitalId', N'HospitalId', N'CREATE INDEX [IX_OrderSets_HospitalId] ON [dbo].[OrderSets] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'OrderSetUseLines', N'IX_OrderSetUseLines_ClinicalOrderId', N'ClinicalOrderId', N'CREATE INDEX [IX_OrderSetUseLines_ClinicalOrderId] ON [dbo].[OrderSetUseLines] ([ClinicalOrderId]);', 0;
+EXEC #EnsureIndex N'OrderSetUseLines', N'IX_OrderSetUseLines_OrderSetLineId', N'OrderSetLineId', N'CREATE INDEX [IX_OrderSetUseLines_OrderSetLineId] ON [dbo].[OrderSetUseLines] ([OrderSetLineId]);', 0;
+EXEC #EnsureIndex N'OrderSetUseLines', N'IX_OrderSetUseLines_OrderSetUseId', N'OrderSetUseId', N'CREATE INDEX [IX_OrderSetUseLines_OrderSetUseId] ON [dbo].[OrderSetUseLines] ([OrderSetUseId]);', 0;
+EXEC #EnsureIndex N'OrderSetUses', N'IX_OrderSetUses_FormKey', N'FormKey', N'CREATE UNIQUE INDEX [IX_OrderSetUses_FormKey] ON [dbo].[OrderSetUses] ([FormKey]);', 1;
+EXEC #EnsureIndex N'OrderSetUses', N'IX_OrderSetUses_HospitalId', N'HospitalId', N'CREATE INDEX [IX_OrderSetUses_HospitalId] ON [dbo].[OrderSetUses] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'OrderSetUses', N'IX_OrderSetUses_OrderSetVersionId', N'OrderSetVersionId', N'CREATE INDEX [IX_OrderSetUses_OrderSetVersionId] ON [dbo].[OrderSetUses] ([OrderSetVersionId]);', 0;
+EXEC #EnsureIndex N'OrderSetUses', N'IX_OrderSetUses_PatientId_PlacedAt', N'PatientId,PlacedAt', N'CREATE INDEX [IX_OrderSetUses_PatientId_PlacedAt] ON [dbo].[OrderSetUses] ([PatientId], [PlacedAt]);', 0;
+EXEC #EnsureIndex N'OrderSetVersions', N'IX_OrderSetVersions_OrderSetId', N'OrderSetId', N'CREATE UNIQUE INDEX [IX_OrderSetVersions_OrderSetId] ON [dbo].[OrderSetVersions] ([OrderSetId]) WHERE ([Status]=N''Approved'');', 1, N'([Status]=N''Approved'')';
+EXEC #EnsureIndex N'OrderSetVersions', N'IX_OrderSetVersions_OrderSetId_VersionNumber', N'OrderSetId,VersionNumber', N'CREATE UNIQUE INDEX [IX_OrderSetVersions_OrderSetId_VersionNumber] ON [dbo].[OrderSetVersions] ([OrderSetId], [VersionNumber]);', 1;
+GO
+EXEC #EnsureForeignKey N'OrderSetLines', N'FK_OrderSetLines_LabTests_LabTestId', N'LabTestId', N'LabTests', N'Id', N'FOREIGN KEY ([LabTestId]) REFERENCES [dbo].[LabTests] ([Id])';
+EXEC #EnsureForeignKey N'OrderSetLines', N'FK_OrderSetLines_Medicines_MedicineId', N'MedicineId', N'Medicines', N'Id', N'FOREIGN KEY ([MedicineId]) REFERENCES [dbo].[Medicines] ([Id])';
+EXEC #EnsureForeignKey N'OrderSetLines', N'FK_OrderSetLines_OrderSetVersions_OrderSetVersionId', N'OrderSetVersionId', N'OrderSetVersions', N'Id', N'FOREIGN KEY ([OrderSetVersionId]) REFERENCES [dbo].[OrderSetVersions] ([Id])';
+EXEC #EnsureForeignKey N'OrderSetLines', N'FK_OrderSetLines_RadiologyTests_RadiologyTestId', N'RadiologyTestId', N'RadiologyTests', N'Id', N'FOREIGN KEY ([RadiologyTestId]) REFERENCES [dbo].[RadiologyTests] ([Id])';
+EXEC #EnsureForeignKey N'OrderSetUseLines', N'FK_OrderSetUseLines_ClinicalOrders_ClinicalOrderId', N'ClinicalOrderId', N'ClinicalOrders', N'Id', N'FOREIGN KEY ([ClinicalOrderId]) REFERENCES [dbo].[ClinicalOrders] ([Id])';
+EXEC #EnsureForeignKey N'OrderSetUseLines', N'FK_OrderSetUseLines_OrderSetLines_OrderSetLineId', N'OrderSetLineId', N'OrderSetLines', N'Id', N'FOREIGN KEY ([OrderSetLineId]) REFERENCES [dbo].[OrderSetLines] ([Id])';
+EXEC #EnsureForeignKey N'OrderSetUseLines', N'FK_OrderSetUseLines_OrderSetUses_OrderSetUseId', N'OrderSetUseId', N'OrderSetUses', N'Id', N'FOREIGN KEY ([OrderSetUseId]) REFERENCES [dbo].[OrderSetUses] ([Id])';
+EXEC #EnsureForeignKey N'OrderSetUses', N'FK_OrderSetUses_OrderSetVersions_OrderSetVersionId', N'OrderSetVersionId', N'OrderSetVersions', N'Id', N'FOREIGN KEY ([OrderSetVersionId]) REFERENCES [dbo].[OrderSetVersions] ([Id])';
+EXEC #EnsureForeignKey N'OrderSetUses', N'FK_OrderSetUses_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'OrderSetVersions', N'FK_OrderSetVersions_OrderSets_OrderSetId', N'OrderSetId', N'OrderSets', N'Id', N'FOREIGN KEY ([OrderSetId]) REFERENCES [dbo].[OrderSets] ([Id])';
+GO
 /* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]

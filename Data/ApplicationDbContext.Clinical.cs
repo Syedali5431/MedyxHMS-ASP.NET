@@ -111,6 +111,14 @@ namespace MedyxHMS.Data
         public DbSet<ControlledEntry> ControlledEntries { get; set; }
         public DbSet<ControlledCount> ControlledCounts { get; set; }
         public DbSet<ControlledCountLine> ControlledCountLines { get; set; }
+
+        // Order sets
+        public DbSet<OrderSet> OrderSets { get; set; }
+        public DbSet<OrderSetVersion> OrderSetVersions { get; set; }
+        public DbSet<OrderSetLine> OrderSetLines { get; set; }
+        public DbSet<OrderSetUse> OrderSetUses { get; set; }
+        public DbSet<OrderSetUseLine> OrderSetUseLines { get; set; }
+
         public DbSet<HomeMedicine> HomeMedicines { get; set; }
         public DbSet<MedicineReconciliation> MedicineReconciliations { get; set; }
         public DbSet<MedicineDecision> MedicineDecisions { get; set; }
@@ -142,7 +150,8 @@ namespace MedyxHMS.Data
             typeof(PatientMerge), typeof(NotSamePatient),
             typeof(HomeMedicine), typeof(MedicineReconciliation), typeof(MedicineDecision),
             typeof(EarlyWarningScale), typeof(EarlyWarningScore), typeof(EarlyWarningChoice),
-            typeof(ControlledMedicine), typeof(ControlledPlace), typeof(ControlledRegister), typeof(ControlledEntry), typeof(ControlledCount), typeof(ControlledCountLine)
+            typeof(ControlledMedicine), typeof(ControlledPlace), typeof(ControlledRegister), typeof(ControlledEntry), typeof(ControlledCount), typeof(ControlledCountLine),
+            typeof(OrderSet), typeof(OrderSetVersion), typeof(OrderSetLine), typeof(OrderSetUse), typeof(OrderSetUseLine)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -218,6 +227,12 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<ControlledCount>().HasIndex(c => new { c.ControlledPlaceId, c.CountedAt });
             modelBuilder.Entity<ControlledCountLine>().HasIndex(l => l.Status);
             modelBuilder.Entity<ControlledCountLine>().Ignore(l => l.Difference);
+            // One version is in use, and one is being written, at most.
+            modelBuilder.Entity<OrderSetVersion>().HasIndex(v => new { v.OrderSetId, v.VersionNumber }).IsUnique();
+            modelBuilder.Entity<OrderSetVersion>().HasIndex(v => v.OrderSetId).IsUnique().HasFilter("[Status] = N'Approved'");
+            modelBuilder.Entity<OrderSetLine>().HasIndex(l => new { l.OrderSetVersionId, l.Position });
+            modelBuilder.Entity<OrderSetUse>().HasIndex(u => u.FormKey).IsUnique();
+            modelBuilder.Entity<OrderSetUse>().HasIndex(u => new { u.PatientId, u.PlacedAt });
             modelBuilder.Entity<HomeMedicine>().HasIndex(h => new { h.PatientId, h.Status });
 
             // A bag is in the list once, and it is out for one patient at a time.
@@ -314,6 +329,11 @@ namespace MedyxHMS.Data
             ApplyHospitalFilter<ControlledEntry>(modelBuilder);
             ApplyHospitalFilter<ControlledCount>(modelBuilder);
             modelBuilder.Entity<ControlledCountLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.ControlledCount.HospitalId == HospitalFilterId);
+            ApplyHospitalFilter<OrderSet>(modelBuilder);
+            ApplyHospitalFilter<OrderSetUse>(modelBuilder);
+            modelBuilder.Entity<OrderSetVersion>().HasQueryFilter(v => !HospitalFilterEnabled || v.OrderSet.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<OrderSetLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.OrderSetVersion.OrderSet.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<OrderSetUseLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.OrderSetUse.HospitalId == HospitalFilterId);
             modelBuilder.Entity<EarlyWarningChoice>().HasQueryFilter(c => !HospitalFilterEnabled || c.IPDAdmission.HospitalId == HospitalFilterId);
             modelBuilder.Entity<ClinicalOrderEvent>().HasQueryFilter(e => !HospitalFilterEnabled || e.ClinicalOrder.HospitalId == HospitalFilterId);
             modelBuilder.Entity<MedicationAdministration>().HasQueryFilter(a => !HospitalFilterEnabled || a.MedicationOrder.HospitalId == HospitalFilterId);

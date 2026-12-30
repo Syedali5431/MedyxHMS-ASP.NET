@@ -33,7 +33,7 @@ public class ClinicalSafetyTests
     {
         private readonly string _role, _name;
         public Person(string role, string? name = null) : base(new HttpContextAccessor()) { _role = role; _name = name ?? role; }
-        public override string Id => "user-" + _role;
+        public override string Id => "user-" + _name;
         public override string Email => _role + "@test.local";
         public override string Name => "Test " + _name;
         public override bool IsInRole(string role) => role == _role;
@@ -62,6 +62,7 @@ public class ClinicalSafetyTests
         public TriageScaleService Triage { get; private set; } = null!;
         public EarlyWarningService Warning { get; private set; } = null!;
         public ControlledMedicineService Controlled { get; private set; } = null!;
+        public OrderSetService Sets { get; private set; } = null!;
 
         public World(string role, MedyxHMS.Services.Implementations.HospitalContext? hospital = null)
         {
@@ -82,6 +83,7 @@ public class ClinicalSafetyTests
             Reference = new MedicineReferenceService(store);
             Chart = new ChartService(store, Support);
             Orders = new OrderService(store, Chart, Support, Silent.Of<ILabService>(), Silent.Of<IRadiologyService>());
+            Sets = new OrderSetService(store, Chart, Support, Orders);
             Controlled = new ControlledMedicineService(store, Chart, new Second(store), new MedyxHMS.Services.Implementations.PrescriptionService(Db));
             Doses = new MedicationAdministrationService(store, Chart, Support, Controlled);
             Operations = new OperationsService(store, Chart, Silent.Of<ILabService>(), Silent.Of<IBillingService>(), null!);

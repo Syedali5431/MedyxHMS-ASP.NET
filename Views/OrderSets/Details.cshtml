@@ -1,0 +1,47 @@
+@model OrderSet
+@{
+    ViewData["Title"] = "Order Set " + Model.Name; var versions = (List<OrderSetVersion>)ViewBag.Versions; var mine = (HashSet<int>)ViewBag.Me; int uses = ViewBag.Uses;
+    var doctor = User.IsInRole("Doctor"); var clinician = doctor || User.IsInRole("Nurse"); var manager = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+    var current = versions.FirstOrDefault(v => v.Status == OrderSetVersion.Approved); var open = versions.FirstOrDefault(v => v.Status is OrderSetVersion.Draft or OrderSetVersion.Waiting);
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><h1 class="h4 mb-0">@Model.Name</h1><div class="d-flex flex-wrap gap-2">@if (clinician && current != null && Model.IsActive) { <a class="btn btn-sm btn-primary" href="/OrderSets/Place/@current.Id">Use this set</a> }<a class="btn btn-sm btn-outline-secondary" href="/OrderSets">All sets</a></div></div>
+    <p class="text-muted">@(!Model.IsActive ? $"Switched off by {Model.SwitchedBy} on {ClinicalUi.Day(Model.SwitchedAt)}: {Model.SwitchReason}" : current == null ? "Not approved yet: nobody can order with it." : $"Version {current.VersionNumber} is in use.") Placed @(uses == 1 ? "once" : $"{uses} times") in the last 90 days.</p>
+    @if (Model.IsActive && current?.ReviewOn < DateTime.Today) { <div class="alert alert-warning">The review was due on @ClinicalUi.Day(current!.ReviewOn). Read the set, and start a new version if something has to change.</div> }
+    @if (doctor || manager)
+    {
+        <div class="row g-3 mb-3">
+            @if (doctor && open == null) { <div class="col-lg-6"><form method="post" asp-action="NewVersion"><input type="hidden" name="id" value="@Model.Id" /><label class="form-label small" for="nv">Start a new version, because</label><div class="input-group"><input id="nv" name="reason" required maxlength="500" class="form-control" /><button class="btn btn-outline-primary" type="submit">Start</button></div></form></div> }
+            @if (current != null && (Model.IsActive || doctor)) { <div class="col-lg-6"><form method="post" asp-action="Switch"><input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="on" value="@(Model.IsActive ? "false" : "true")" /><label class="form-label small" for="sw">@(Model.IsActive ? "Switch the set off, because" : "Switch the set on again, because")</label><div class="input-group"><input id="sw" name="reason" required maxlength="500" class="form-control" /><button class="btn @(Model.IsActive ? "btn-outline-danger" : "btn-success")" type="submit">@(Model.IsActive ? "Switch off" : "Switch on")</button></div></form></div> }
+        </div>
+    }
+    @foreach (var v in versions)
+    {
+        var usable = v.Status == OrderSetVersion.Approved;
+        <section class="card shadow-sm mb-3" id="v@(v.VersionNumber)"><div class="card-header bg-light d-flex justify-content-between flex-wrap gap-2"><h2 class="h6 mb-0">Version @v.VersionNumber@(v.Name == Model.Name ? "" : ": " + v.Name)</h2><span>@ClinicalUi.Badge(v.Status)</span></div>
+            <div class="card-body"><dl class="row mb-2">
+                <dt class="col-sm-3">For which patients</dt><dd class="col-sm-9">@v.Purpose</dd>
+                <dt class="col-sm-3">Clinical source</dt><dd class="col-sm-9">@v.SourceReference</dd>
+                <dt class="col-sm-3">Written</dt><dd class="col-sm-9">@v.CreatedBy, @ClinicalUi.When(v.CreatedAt)@(v.ChangeReason == "" ? "" : ". " + v.ChangeReason)</dd>
+                @if (v.DecidedAt != null && v.Status != OrderSetVersion.Waiting) { <dt class="col-sm-3">@(v.Status == OrderSetVersion.Draft ? "Sent back" : v.Status == OrderSetVersion.Withdrawn ? "Withdrawn" : "Approved")</dt><dd class="col-sm-9">@v.DecidedBy, @ClinicalUi.When(v.DecidedAt). @v.DecisionNote@(v.ReviewOn == null ? "" : $" Review by {ClinicalUi.Day(v.ReviewOn)}.")</dd> }
+            </dl>
+            @if (usable || v.Status is OrderSetVersion.Draft or OrderSetVersion.Waiting) { <partial name="_Lines" model="v" view-data='new ViewDataDictionary(ViewData) { ["Left"] = usable ? (object)ViewBag.Left : null }' /> }
+            else { <details><summary>Lines of this version (@v.Lines.Count)</summary><partial name="_Lines" model="v" view-data='new ViewDataDictionary(ViewData) { ["Left"] = null }' /></details> }
+            @if (doctor && v.Status == OrderSetVersion.Draft) { <a class="btn btn-sm btn-primary mt-3" href="/OrderSets/Edit/@v.Id">Go on writing</a> }
+            @if (doctor && v.Status == OrderSetVersion.Waiting)
+            {
+                <div class="row g-3 mt-1">
+                    @if (mine.Contains(v.Id)) { <div class="col-12"><div class="alert alert-info mb-0">You wrote on this version. A doctor who did not must approve it.</div></div> }
+                    else
+                    {
+                        <div class="col-lg-7"><form method="post" asp-action="Approve" class="row g-2"><input type="hidden" name="id" value="@v.Id" /><input type="hidden" name="seen" value="@v.SubmittedAt?.Ticks" />
+                            <div class="col-sm-8"><label class="form-label small" for="ap">What did you check?</label><input id="ap" name="note" required maxlength="1000" class="form-control" /></div>
+                            <div class="col-sm-4"><label class="form-label small" for="rv">Next review by</label><input id="rv" type="date" name="reviewOn" required min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" max="@DateTime.Today.AddYears(3).ToString("yyyy-MM-dd")" class="form-control" /></div>
+                            <div class="col-12"><button class="btn btn-success" type="submit">Approve</button></div></form></div>
+                    }
+                    <div class="col-lg-5"><form method="post" asp-action="SendBack"><input type="hidden" name="id" value="@v.Id" /><label class="form-label small" for="sb">Back to a draft, because</label><input id="sb" name="note" required maxlength="1000" class="form-control mb-2" /><button class="btn btn-outline-danger" type="submit">Send back</button></form></div>
+                </div>
+            }
+            </div></section>
+    }
+</div>

@@ -1,0 +1,7 @@
+@model OrderSetVersion
+@{ ViewData["Title"] = "Write an Order Set"; }
+<div class="container mt-3" style="max-width:800px">
+    <h1 class="h4">Write an order set</h1>
+    @if (!ViewData.ModelState.IsValid) { <div class="alert alert-danger" role="alert">@Html.ValidationSummary(false)</div> }
+    <form method="post" class="card shadow-sm"><div class="card-body row g-3"><partial name="_Head" model="Model" /><div class="col-12"><button class="btn btn-primary" type="submit">Start the draft</button> <a class="btn btn-outline-secondary" href="/OrderSets">Back</a></div></div></form>
+</div>

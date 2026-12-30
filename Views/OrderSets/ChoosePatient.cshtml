@@ -1,0 +1,6 @@
+@model int
+@{ var version = (OrderSetVersion)ViewBag.Version; ViewData["Title"] = "Choose the Patient"; }
+<div class="container mt-3" style="max-width:700px">
+    <h1 class="h4">@version.Name</h1><p class="text-muted">@version.Purpose</p>
+    <div class="card shadow-sm"><div class="card-body"><p class="fw-semibold mb-2">For which patient?</p><partial name="_PatientPicker" model='"patientId"' view-data='new ViewDataDictionary(ViewData) { ["PickerGo"] = $"/OrderSets/Place/{Model}?patientId=" }' /></div></div>
+</div>
