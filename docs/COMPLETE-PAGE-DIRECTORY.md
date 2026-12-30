@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-335 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+341 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -1435,6 +1435,52 @@
 - **In the menu of:** All staff
 - **Buttons:** Inbox, Delete
 - **Table columns:** SUBJECT, TO, SENT, READ
+
+## Microbiology
+
+### Cultures
+
+- **Address:** `/Microbiology`
+- **In the menu of:** SuperAdmin, Admin, LabTechnician, Pathologist
+- **Buttons:** Open, Read and sign
+- **Table columns:** SAMPLE, PATIENT, TEST, RECEIVED, STATE
+
+### Culture
+
+- **Address:** `/Microbiology/Culture`
+- **In the menu of:** opened from another page
+- **Fields:** Growth, Site of the sample, Microscopy, Comment on the report, Reason for the correction \*
+- **Buttons:** Save, Add an organism, Change, Remove, Give out a preliminary report, Give out the final report, Open again, Reports given out, All cultures
+
+### Organism of a Culture
+
+- **Address:** `/Microbiology/Isolate`
+- **In the menu of:** opened from another page
+- **Fields:** Organism \*, Amount, Meaning, Comment
+- **Buttons:** Save the organism, Back
+- **Table columns:** ANTIBIOTIC, RESULT, MIC, LABORATORY ONLY
+
+### Organisms and Antibiotics
+
+- **Address:** `/Microbiology/Lists`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Pharmacist, LabTechnician, Pathologist
+- **Fields:** New organism \*, New antibiotic \*, Group, Standard and edition used for S, I and R \*, Meaning of I, Name of the rule \*, Organism \*, Resistant to, Source \*, Isolation advised, Critical alert to the doctor
+- **Buttons:** Add, Save, Link a medicine, Add the rule, Approve, Switch off
+
+### Culture Report
+
+- **Address:** `/Microbiology/Report`
+- **In the menu of:** opened from another page
+- **Buttons:** Culture, Sample and signature, Chart
+- **Table columns:** ANTIBIOTIC, RESULT, MIC
+
+### Resistance
+
+- **Address:** `/Microbiology/Resistance`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Pharmacist, LabTechnician, Pathologist
+- **Fields:** From, To, Material, Count
+- **Buttons:** Show, Download as CSV
+- **Table columns:** ANTIBIOTIC, TESTED, S, I, R, SENSITIVE
 
 ## Module Management
 

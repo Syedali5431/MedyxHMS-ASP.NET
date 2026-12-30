@@ -59,6 +59,14 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 |---|---|---|
 | Reservations and History | `/BedFlow` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 
+## Microbiology
+
+| Entry | Address | Roles |
+|---|---|---|
+| Cultures | `/Microbiology` | SuperAdmin, Admin, LabTechnician, Pathologist |
+| Resistance | `/Microbiology/Resistance` | SuperAdmin, Admin, Doctor, Pharmacist, LabTechnician, Pathologist |
+| Organisms and Antibiotics | `/Microbiology/Lists` | SuperAdmin, Admin, Doctor, Pharmacist, LabTechnician, Pathologist |
+
 ## Laboratory Quality
 
 | Entry | Address | Roles |

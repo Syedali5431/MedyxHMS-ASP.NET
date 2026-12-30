@@ -30,6 +30,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `early-warning.js` | Early warning score: scale from draft to approval, score with missing values, alert, reminder, late observations, strike-out, choice for one patient, way back (runs two to three minutes, because it waits for the reminders) |
 | `controlled-medicines.js` | Register of controlled medicines: marking, second person, deliveries, movements, dose on the chart, giving out with the bill, counts, differences, two people at the same moment, end (about one and a half minutes, because it waits for a reminder) |
 | `order-sets.js` | Order sets: writing, approval by another doctor, placing with allergy, double medicine and open dose, orders of a nurse authorised together, new version, switching off, the same page sent twice, phone (about one minute) |
+| `microbiology.js` | Cultures: lists, alert rule approved by another person, table of antibiotics, preliminary and final report, signature and seal, warning about a current and a new medicine, infection control, correction, resistance overview and CSV, phone (about half a minute) |
 | `double-records.js` | Warning at registration, list of double records, merge, old number, records saved late, taking a merge back. Searches every table of the database for the closed record |
 | `medication-safety.js` | Reference data, allergy verification, two people recording the same dose at once. Run `clinical.js` before it |
 | `fhir.js` | The FHIR interface over HTTP. Run `clinical.js` before it |

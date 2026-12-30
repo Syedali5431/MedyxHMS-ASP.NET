@@ -8,8 +8,8 @@
 |---|---:|---:|
 | VERIFIED COMPLETE | 42 | 52 |
 | IMPLEMENTED BUT BROKEN | 5 | 0 |
-| NOT IMPLEMENTED | 11 | 0 |
-| REQUIRES CLINICAL VALIDATION | 5 | 11 |
+| NOT IMPLEMENTED | 12 | 0 |
+| REQUIRES CLINICAL VALIDATION | 5 | 12 |
 | IMPLEMENTED, NOT FULLY TESTED | 5 | 5 |
 | PARTIALLY IMPLEMENTED | 2 | 1 |
 | BLOCKED BY EXTERNAL DEPENDENCY | 5 | 6 |
@@ -30,6 +30,7 @@
 | MD73 | Early warning score: approved scales, score with parts and course, alert with time for the answer, reminders, task to repeat | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The hospital enters the scale it has adopted; a doctor and the responsible committee approve it, its steps and its times |
 | MD74 | Register of controlled medicines: signed by two people, running balance per place, doses from the chart, counts, differences settled | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The pharmacist in charge decides which medicines are controlled and whether the register may replace the one the law asks for |
 | MD75 | Order sets: written by one doctor and approved by another, versions, every line can be left out and is checked, orders of a nurse authorised together | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The hospital writes and approves the content of every set |
+| MD76 | Microbiology: cultures with growth, organisms and table of antibiotics, reports that are never changed, signature, warning about resistant medicines, decision of infection control, overview of resistance | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The hospital enters its organisms, antibiotics, standard and alert rules |
 | MD71 | One patient, one record: warning at registration, list of double records, merge and way back | NOT IMPLEMENTED | VERIFIED COMPLETE |  |
 | MD70 | Blood bank safety: bags, tested groups, cross-match, bedside check, reactions | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The transfusion lead approves the compatibility rules and the validity of the cross-match |
 | MD11 | Theatre schedule without double booking | VERIFIED COMPLETE | VERIFIED COMPLETE |  |

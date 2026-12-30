@@ -430,7 +430,7 @@
   "role": "nurse"
  },
  "infection-control": {
-  "caption": "Infection control",
+  "caption": "Infection control; a culture that needs a decision stands at the top",
   "page": "/InfectionControl",
   "role": "nurse"
  },
@@ -948,5 +948,35 @@
   "caption": "A second doctor approves a set or sends it back",
   "page": "/OrderSets/Details/{id}",
   "role": "doctor"
+ },
+ "cultures": {
+  "caption": "Cultures in work",
+  "page": "/Microbiology",
+  "role": "lab"
+ },
+ "culture-entry": {
+  "caption": "Entering a culture",
+  "page": "/Microbiology/Culture/{id}",
+  "role": "lab"
+ },
+ "culture-isolate": {
+  "caption": "An organism with its table of antibiotics (invented content)",
+  "page": "/Microbiology/Isolate/{id}",
+  "role": "lab"
+ },
+ "culture-report": {
+  "caption": "The report as the ward reads it (invented content)",
+  "page": "/Microbiology/Report/{id}",
+  "role": "doctor"
+ },
+ "resistance": {
+  "caption": "Resistance in a period (invented content)",
+  "page": "/Microbiology/Resistance",
+  "role": "doctor"
+ },
+ "microbiology-lists": {
+  "caption": "Organisms, antibiotics, standard and alert rules of the hospital (invented content)",
+  "page": "/Microbiology/Lists",
+  "role": "pathologist"
  }
 }

@@ -249,6 +249,14 @@
 - Result notes with patient notification
 - AJAX endpoints: patient results, pending count
 
+### Cultures and resistance
+- Tests of the category Microbiology are entered as cultures: growth, site, microscopy, organisms and a table of antibiotics (`Controllers/Clinical/MicrobiologyController.cs`, `Services/Clinical/MicrobiologyService.cs`)
+- Preliminary, final and corrected reports; each is kept as it was given out, and the pathologist signs the final one with a seal over its content
+- "Resistant" can never be kept off a report; other lines can be marked "laboratory only"
+- A current or new medicine that is linked to a resistant antibiotic gives a critical note (`Services/Clinical/DecisionSupportService.Cultures.cs`)
+- Alert rules, approved by a second person, ask infection control to open a case, join one or write down why there is none
+- Overview of resistance for a period, first organism of each patient, with CSV
+
 ---
 
 ## 11. Radiology

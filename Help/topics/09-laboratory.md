@@ -30,6 +30,35 @@ Values outside the limits your hospital has approved raise a critical alert for 
 > url: /Lab/ResultDetails | open: /Lab/Results | keywords: authorise result, release result, signature, pathologist, validate result, locked result, release report, approve result
 A pathologist opens the result under **Pathology > Results**, ticks the confirmation, enters their password and clicks **Sign off result**. The result is then locked. To correct it, the pathologist first revokes the sign-off with a reason.
 
+## How do I enter a culture?
+> url: /Microbiology/Culture | open: /Microbiology | keywords: culture, microbiology, growth, organism, isolate, bacteria, antibiogram, blood culture, wound swab, no growth
+1. Open **Microbiology > Cultures** and open the received sample.
+2. Choose the growth, add site, microscopy or a comment, and click **Save**.
+3. Click **Add an organism**, choose it and enter S, I or R for each antibiotic that was tested. Click **Save the organism**.
+4. Click **Give out a preliminary report** or **Give out the final report**. The ward sees nothing before that.
+
+"Laboratory only" keeps a line off the report. That is not possible for a resistant one. The pathologist signs the final report.
+
+## How do I correct a culture report?
+> url: /Microbiology/Culture | open: /Microbiology | keywords: corrected culture, wrong organism, wrong antibiogram, reopen culture
+1. If the report is signed, the pathologist revokes the signature first.
+2. Open the culture, write the reason and click **Open again**.
+3. Correct the entry, write in the comment what was corrected, and give out the final report again.
+
+The earlier report stays readable.
+
+## How do I read a culture report?
+> url: /Microbiology/Report | open: /Results | keywords: read culture, antibiogram meaning, sensitive intermediate resistant, s i r, which antibiotic is resistant
+Open **Culture report** at the result, in the chart or at the order. S means sensitive, I intermediate and R resistant; the report names the standard of your laboratory. When a medicine of the patient is resistant, the doctor gets a critical alert, and a new order of it needs a reason. The report does not recommend a treatment.
+
+## How do I see resistance over a period?
+> url: /Microbiology/Resistance | keywords: resistance overview, resistance statistics, cumulative antibiogram, resistance rate
+Open **Microbiology > Resistance**, choose dates and material and click **Show**. Only the first organism of each patient is counted, unless you choose all. "Few tests" marks a percentage that says little. **Download as CSV** saves the table.
+
+## How do I maintain organisms and antibiotics?
+> url: /Microbiology/Lists | keywords: list of organisms, list of antibiotics, link antibiotic to medicine, alert rule, alert organism, microbiology standard
+Open **Microbiology > Organisms and Antibiotics**. The laboratory adds entries and the pathologist enters the standard. A pharmacist or pathologist clicks **Link a medicine** at an antibiotic; without a link there is no warning about resistance. An alert rule must be approved by a doctor or pathologist who did not write it.
+
 ## How do I add a lab test to the catalogue?
 > url: /Lab/CreateTest | open: /Lab | keywords: new test, test catalog, normal range, test price
 Open **Pathology > Lab Tests** and click **New Test**. Enter name, code, category, price and preparation time, and the unit and normal range. Click **Create Test**.

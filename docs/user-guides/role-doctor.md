@@ -107,6 +107,7 @@ These pages are open to Doctor. Fewer pages appear when a module is switched off
 | Nursing | Ward Nursing, Early Warning, Medicine Round, Warning Scales |
 | Specialist Services | Specialist Services |
 | Bed Flow | Reservations and History |
+| Microbiology | Resistance, Organisms and Antibiotics |
 | Imaging Worklist | Imaging Worklist |
 | Theatre Records | Theatre Records |
 | Infection and Quality | Infection Control, Quality Indicators |

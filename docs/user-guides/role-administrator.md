@@ -117,6 +117,7 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Nursing | Ward Nursing, Early Warning, Medicine Round, Warning Scales |
 | Specialist Services | Specialist Services |
 | Bed Flow | Reservations and History |
+| Microbiology | Cultures, Resistance, Organisms and Antibiotics |
 | Laboratory Quality | Quality Control and Import, Analysers |
 | Imaging Worklist | Imaging Worklist |
 | Theatre Records | Theatre Records |

@@ -575,6 +575,33 @@ The language list at the top of every page. Also works before the sign-in.
 | `Compare` | POST | ClinicalRoles.Doctor | Saves: compare |
 | `Details` | GET | – | Shows: details |
 
+### MicrobiologyController
+
+**File:** `Controllers/Clinical/MicrobiologyController.cs` · **Roles:** MicrobiologyService.Readers
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | MicrobiologyService.Workers | ── Work list ── |
+| `Culture` | GET | MicrobiologyService.Laboratory | Shows: culture |
+| `Culture` | POST | MicrobiologyService.Laboratory | Saves: culture |
+| `Isolate` | GET | MicrobiologyService.Laboratory | One organism with its table of antibiotics. |
+| `Isolate` | POST | MicrobiologyService.Laboratory | Saves: isolate |
+| `RemoveIsolate` | POST | MicrobiologyService.Laboratory | Saves: remove isolate |
+| `Release` | POST | MicrobiologyService.Laboratory | Saves: release |
+| `Reopen` | POST | MicrobiologyService.Laboratory | Saves: reopen |
+| `Report` | GET | – | The report as it was given out, with all earlier ones. |
+| `Decide` | POST | Doctor, Nurse | ── Infection control ── |
+| `Resistance` | GET | MicrobiologyService.Overview | ── Resistance ── |
+| `Lists` | GET | MicrobiologyService.Overview | ── Lists of the hospital ── |
+| `SaveOrganism` | POST | MicrobiologyService.Laboratory | Saves: save organism |
+| `SaveAntibiotic` | POST | MicrobiologyService.Laboratory | Saves: save antibiotic |
+| `Link` | POST | MicrobiologyService.Linkers | Saves: link |
+| `Unlink` | POST | MicrobiologyService.Linkers | Saves: unlink |
+| `AddRule` | POST | Doctor, MicrobiologyService.Laboratory | Saves: add rule |
+| `ApproveRule` | POST | MicrobiologyService.Approvers | Saves: approve rule |
+| `EndRule` | POST | Doctor, MicrobiologyService.Laboratory | Saves: end rule |
+| `SaveStandard` | POST | Pathologist | Saves: save standard |
+
 ### NationalDataController
 
 **File:** `Controllers/Clinical/NationalDataController.cs` · **Roles:** SuperAdmin, Admin, Receptionist
@@ -1744,6 +1771,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `ClinicalSchema` | – | `Services/Clinical/ClinicalSchema.cs` | Brings an existing database up to the clinical model. |
 | `ControlledMedicineService` | – | `Services/Clinical/ControlledMedicineService.cs` | Register of controlled medicines: every unit that comes in, is given or destroyed is one entry signed by two people, with the balance after it. |
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.cs` | Clinical decision support. |
+| `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.Cultures.cs` | Clinical decision support. |
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.Reference.cs` | Clinical decision support. |
 | `WarningDefinition` | – | `Services/Clinical/EarlyWarningService.cs` | Early warning score. |
 | `EarlyWarningService` | – | `Services/Clinical/EarlyWarningService.cs` | Early warning score. |
@@ -1756,6 +1784,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `Item` | – | `Services/Clinical/MedicineReferenceService.cs` | Imports medicine reference data that the hospital has obtained (docs/clinical/MEDICATION_SAFETY_DESIGN.md describes the file), keeps every edition with its licence and approval, and links the hospital's medicines to it. |
 | `Fact` | – | `Services/Clinical/MedicineReferenceService.cs` | Imports medicine reference data that the hospital has obtained (docs/clinical/MEDICATION_SAFETY_DESIGN.md describes the file), keeps every edition with its licence and approval, and links the hospital's medicines to it. |
 | `MedicineReferenceService` | – | `Services/Clinical/MedicineReferenceService.cs` | Imports medicine reference data that the hospital has obtained (docs/clinical/MEDICATION_SAFETY_DESIGN.md describes the file), keeps every edition with its licence and approval, and links the hospital's medicines to it. |
+| `MicrobiologyService` | – | `Services/Clinical/MicrobiologyService.cs` | Cultures: the laboratory enters growth, organisms and the table of antibiotics and gives out preliminary and final reports; every report given out stays as it was. |
 | `NursingService` | – | `Services/Clinical/NursingService.cs` | Ward nursing: who looks after whom, tasks, care plans, fluid balance and handovers. |
 | `ClinicalMonitorHostedService` | background job | `Services/Clinical/NursingService.cs` | Runs the safety checks every minute: new results, unanswered critical results and emergency waits. |
 | `OperationsService` | – | `Services/Clinical/OperationsService.cs` | Rules of the operational extensions: bed reservations, theatre team, laboratory quality control and analyser import, imaging workflow with PACS lookup, claim progress, infection surveillance and specialist cases. |
@@ -1948,6 +1977,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 99 |
-| Actions | 957 |
-| Service classes | 221 |
+| Controllers | 100 |
+| Actions | 977 |
+| Service classes | 223 |

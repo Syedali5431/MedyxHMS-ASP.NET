@@ -47,6 +47,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | [Staff, roster, attendance and leave](module-staff-roster.md) | The right people work at the right time with the right rights. |
 | [Payroll](module-payroll.md) | Record what each person is paid and when. |
 | [Reports, messages and files](module-reports.md) | Get figures out of the system and reach colleagues inside it. |
+| [Microbiology and resistance](module-microbiology.md) | The ward learns early which medicine will not work, and infection control hears of organisms that need a decision. |
 | [Quality, safety and infection control](module-quality-safety.md) | Learn from what went wrong and show that the hospital follows its rules. |
 | [Specialist services](module-specialist-services.md) | Follow a patient over months with the forms that fit the specialty. |
 | [Telemedicine (live consultation)](module-telemedicine.md) | See a patient by video without another program. |
@@ -145,6 +146,11 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I collect and receive a sample? | [Laboratory (pathology)](module-laboratory.md) |
 | How do I enter a lab result? | [Laboratory (pathology)](module-laboratory.md) |
 | How do I sign off a lab result? | [Laboratory (pathology)](module-laboratory.md) |
+| How do I enter a culture? | [Laboratory (pathology)](module-laboratory.md) |
+| How do I correct a culture report? | [Laboratory (pathology)](module-laboratory.md) |
+| How do I read a culture report? | [Laboratory (pathology)](module-laboratory.md) |
+| How do I see resistance over a period? | [Laboratory (pathology)](module-laboratory.md) |
+| How do I maintain organisms and antibiotics? | [Laboratory (pathology)](module-laboratory.md) |
 | How do I add a lab test to the catalogue? | [Laboratory (pathology)](module-laboratory.md) |
 | How do I record laboratory quality control? | [Laboratory (pathology)](module-laboratory.md) |
 | How do I import results from an analyser? | [Laboratory (pathology)](module-laboratory.md) |
@@ -218,6 +224,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I report an incident? | [Quality, safety and infection control](module-quality-safety.md) |
 | How do I investigate an incident and follow up actions? | [Quality, safety and infection control](module-quality-safety.md) |
 | How do I report an infection? | [Quality, safety and infection control](module-quality-safety.md) |
+| How do I decide about an organism found by a culture? | [Microbiology and resistance](module-microbiology.md) |
 | Where are the quality indicators? | [Quality, safety and infection control](module-quality-safety.md) |
 | How do I manage policies, audits, training and equipment? | [Quality, safety and infection control](module-quality-safety.md) |
 | How do I open a case in a specialist service? | [Specialist services](module-specialist-services.md) |

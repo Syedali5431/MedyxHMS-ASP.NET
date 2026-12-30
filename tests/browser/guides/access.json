@@ -85,6 +85,18 @@
    "url": "/BedFlow"
   },
   {
+   "menu": "Microbiology > Cultures",
+   "url": "/Microbiology"
+  },
+  {
+   "menu": "Microbiology > Resistance",
+   "url": "/Microbiology/Resistance"
+  },
+  {
+   "menu": "Microbiology > Organisms and Antibiotics",
+   "url": "/Microbiology/Lists"
+  },
+  {
    "menu": "Laboratory Quality > Quality Control and Import",
    "url": "/LabQuality"
   },
@@ -903,6 +915,18 @@
    "url": "/BedFlow"
   },
   {
+   "menu": "Microbiology > Cultures",
+   "url": "/Microbiology"
+  },
+  {
+   "menu": "Microbiology > Resistance",
+   "url": "/Microbiology/Resistance"
+  },
+  {
+   "menu": "Microbiology > Organisms and Antibiotics",
+   "url": "/Microbiology/Lists"
+  },
+  {
    "menu": "Laboratory Quality > Quality Control and Import",
    "url": "/LabQuality"
   },
@@ -1695,6 +1719,14 @@
   {
    "menu": "Bed Flow > Reservations and History",
    "url": "/BedFlow"
+  },
+  {
+   "menu": "Microbiology > Resistance",
+   "url": "/Microbiology/Resistance"
+  },
+  {
+   "menu": "Microbiology > Organisms and Antibiotics",
+   "url": "/Microbiology/Lists"
   },
   {
    "menu": "Imaging Worklist > Imaging Worklist",
@@ -2929,6 +2961,14 @@
    "url": "/Emar"
   },
   {
+   "menu": "Microbiology > Resistance",
+   "url": "/Microbiology/Resistance"
+  },
+  {
+   "menu": "Microbiology > Organisms and Antibiotics",
+   "url": "/Microbiology/Lists"
+  },
+  {
    "menu": "Pharmacy > Prescriptions",
    "url": "/Prescription"
   },
@@ -3113,6 +3153,18 @@
   {
    "menu": "Patient Charts > Results to Review",
    "url": "/Results"
+  },
+  {
+   "menu": "Microbiology > Cultures",
+   "url": "/Microbiology"
+  },
+  {
+   "menu": "Microbiology > Resistance",
+   "url": "/Microbiology/Resistance"
+  },
+  {
+   "menu": "Microbiology > Organisms and Antibiotics",
+   "url": "/Microbiology/Lists"
   },
   {
    "menu": "Laboratory Quality > Quality Control and Import",
@@ -3323,6 +3375,18 @@
   {
    "menu": "Patient Charts > Results to Review",
    "url": "/Results"
+  },
+  {
+   "menu": "Microbiology > Cultures",
+   "url": "/Microbiology"
+  },
+  {
+   "menu": "Microbiology > Resistance",
+   "url": "/Microbiology/Resistance"
+  },
+  {
+   "menu": "Microbiology > Organisms and Antibiotics",
+   "url": "/Microbiology/Lists"
   },
   {
    "menu": "Laboratory Quality > Quality Control and Import",

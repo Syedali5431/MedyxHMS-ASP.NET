@@ -21,6 +21,10 @@ First make sure the patient is safe and inform the person in charge. The report 
 2. Find the patient and enter type, organism, date and where it was acquired. Tick **Isolation needed** if it applies.
 3. Click **Report infection**. Close the case when it is over.
 
+## How do I decide about an organism found by a culture?
+> url: /InfectionControl | keywords: cultures that need a decision, alert organism decision, open a case from a culture
+Open **Infection and Quality > Infection Control**. **Cultures that need a decision** stands at the top. Click **Open a case**, join an open case of the patient, or write the reason and click **No case**.
+
 ## Where are the quality indicators?
 > url: /InfectionControl/Indicators | keywords: indicators, kpi, infection rate, falls rate, readmission, quality dashboard, statistics
 Open **Infection and Quality > Quality Indicators** and choose the period. Every figure shows the counts it is made of. **Quality Dashboard** gives an overview of incidents and actions.
