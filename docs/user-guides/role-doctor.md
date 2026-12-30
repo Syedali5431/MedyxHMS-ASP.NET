@@ -102,7 +102,7 @@ These pages are open to Doctor. Fewer pages appear when a module is switched off
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Notifications |
-| Patient Charts | Charts, Orders, Medicine Comparison, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Languages |
+| Patient Charts | Charts, Orders, Order Sets, Medicine Comparison, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Languages |
 | Emergency | Emergency Board, Register Arrival, Visits and Report, Triage Scale |
 | Nursing | Ward Nursing, Early Warning, Medicine Round, Warning Scales |
 | Specialist Services | Specialist Services |

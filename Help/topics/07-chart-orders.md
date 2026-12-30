@@ -104,3 +104,21 @@ The chart is marked confidential. It opens for the staff who treat the patient. 
 ## How do I make a chart confidential?
 > url: /ClinicalChart/Chart | open: /ClinicalChart | keywords: restrict, privacy, vip, sensitive, protect record
 A doctor or administrator opens the patient's chart, opens **Confidentiality**, enters the reason and saves it. **Open to all clinical staff** ends it again.
+
+## How do I use an order set?
+> url: /OrderSets/Place | open: /OrderSets | keywords: order set, order sets, use a set, group of orders, bundle of orders, order several things together, standard orders, place set
+1. Open the ward page, the emergency visit or the chart of the patient and click **Order set**. Then click **Use this set**.
+2. Remove the tick from every line this patient does not need. Lines that are ordered already cannot be ticked.
+3. Read the notes under the medicines. Enter each dose marked **to be decided**.
+4. Write the reason and click **Place the ticked orders**.
+
+Every line goes through the same checks as a single order. If one line needs a correction, nothing is ordered yet and what you typed stays. Only a doctor can continue in spite of an alert, with a reason. The set of a nurse waits for a doctor, who can authorise all its lines together.
+
+## How do I write or approve an order set?
+> url: /OrderSets/Edit | open: /OrderSets | keywords: write order set, create order set, change order set, approve order set, new version of set, switch off set, review of set, send set back
+1. As a doctor open **Patient Charts > Order Sets** and click **Write a set**. Enter the name, for which patients it is meant and the clinical source.
+2. Click **Add a line** for each test, examination, medicine or procedure.
+3. Click **Send for approval**.
+4. A doctor who did not write on it opens the set, reads it, enters the date of the next review and clicks **Approve**, or **Send back** with a reason.
+
+An approved set is not changed: start a new version. The old one stays in use until the new one is approved. An administrator or a doctor can switch a set off at once. MedyxHMS brings no sets of its own.

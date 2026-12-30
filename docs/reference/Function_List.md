@@ -587,6 +587,33 @@ The language list at the top of every page. Also works before the sign-in.
 | `Patient` | GET | – | Shows: patient |
 | `Patient` | POST | – | Saves: patient |
 
+### OrderSetsController
+
+**File:** `Controllers/Clinical/OrderSetsController.cs` · **Roles:** OrderSetService.Readers
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | ── Lists ── |
+| `Details` | GET | – | A set with all its versions, and how often it was used. |
+| `Create` | GET | ClinicalRoles.Doctor | ── Writing ── |
+| `Create` | POST | ClinicalRoles.Doctor | Saves: create |
+| `Edit` | GET | ClinicalRoles.Doctor | Shows: edit |
+| `Edit` | POST | ClinicalRoles.Doctor | Saves: edit |
+| `Line` | GET | ClinicalRoles.Doctor | Shows: line |
+| `Line` | POST | ClinicalRoles.Doctor | Saves: line |
+| `RemoveLine` | POST | ClinicalRoles.Doctor | Saves: remove line |
+| `MoveUp` | POST | ClinicalRoles.Doctor | Saves: move up |
+| `NewVersion` | POST | ClinicalRoles.Doctor | Saves: new version |
+| `Submit` | POST | ClinicalRoles.Doctor | ── Approval ── |
+| `Approve` | POST | ClinicalRoles.Doctor | Saves: approve |
+| `SendBack` | POST | ClinicalRoles.Doctor | Saves: send back |
+| `Withdraw` | POST | ClinicalRoles.Doctor | Saves: withdraw |
+| `Switch` | POST | SuperAdmin, Admin, Doctor | Saves: switch |
+| `Place` | GET | Doctor, Nurse | Shows: place |
+| `Place` | POST | Doctor, Nurse | Saves: place |
+| `Placed` | GET | – | Shows: placed |
+| `Authorise` | POST | ClinicalRoles.Doctor | Saves: authorise |
+
 ### EmergencyController
 
 **File:** `Controllers/Clinical/WardControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Staff
@@ -1734,6 +1761,10 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `OperationsService` | – | `Services/Clinical/OperationsService.cs` | Rules of the operational extensions: bed reservations, theatre team, laboratory quality control and analyser import, imaging workflow with PACS lookup, claim progress, infection surveillance and specialist cases. |
 | `OrderRequest` | – | `Services/Clinical/OrderService.cs` | Clinical orders. |
 | `OrderService` | – | `Services/Clinical/OrderService.cs` | Clinical orders. |
+| `Prepared` | – | `Services/Clinical/OrderService.cs` | An order that is checked but not saved yet. |
+| `SetPlacement` | – | `Services/Clinical/OrderSetService.cs` | Order sets. |
+| `LineState` | – | `Services/Clinical/OrderSetService.cs` | What the page has to show at one line. |
+| `OrderSetService` | – | `Services/Clinical/OrderSetService.cs` | Order sets. |
 | `PatientMatch` | – | `Services/Clinical/PatientIdentityService.cs` | The comparison itself, without a database. |
 | `MergePreview` | – | `Services/Clinical/PatientIdentityService.cs` | One person, one record. |
 | `PatientIdentityService` | – | `Services/Clinical/PatientIdentityService.cs` | One person, one record. |
@@ -1917,6 +1948,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 98 |
-| Actions | 937 |
-| Service classes | 217 |
+| Controllers | 99 |
+| Actions | 957 |
+| Service classes | 221 |

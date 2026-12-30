@@ -138,6 +138,13 @@
 - List of all patients by urgency; score and course on the nursing page, the emergency page and the chart
 - A doctor can choose another scale or none for one stay
 
+### Order sets
+- Doctors write sets of laboratory, imaging, medicine and procedure orders; a doctor who did not write on a version approves it (`Controllers/Clinical/OrderSetsController.cs`, `Services/Clinical/OrderSetService.cs`)
+- An approved version is never changed; a new version replaces it when it is approved. A set can be switched off at once
+- Placing a set makes ordinary orders through `Services/Clinical/OrderService.cs`: every line is checked like a single order, also against the other medicines of the set, and all or nothing is saved
+- Each use keeps which lines were changed or left out; the page of the set counts them for 90 days
+- The orders of a nurse are authorised by a doctor, together or one by one
+
 ### Register of controlled medicines
 - The hospital marks medicines of its pharmacy as controlled; none is marked after the installation (`Controllers/Clinical/ControlledMedicinesController.cs`, `Services/Clinical/ControlledMedicineService.cs`)
 - One register for each medicine and place (pharmacy, ward, other places) with number, running balance and the two people of every entry

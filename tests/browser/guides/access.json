@@ -13,6 +13,10 @@
    "url": "/Orders"
   },
   {
+   "menu": "Patient Charts > Order Sets",
+   "url": "/OrderSets"
+  },
+  {
    "menu": "Patient Charts > Medicine Comparison",
    "url": "/MedicineReconciliation"
   },
@@ -827,6 +831,10 @@
    "url": "/Orders"
   },
   {
+   "menu": "Patient Charts > Order Sets",
+   "url": "/OrderSets"
+  },
+  {
    "menu": "Patient Charts > Medicine Comparison",
    "url": "/MedicineReconciliation"
   },
@@ -1621,6 +1629,10 @@
    "url": "/Orders"
   },
   {
+   "menu": "Patient Charts > Order Sets",
+   "url": "/OrderSets"
+  },
+  {
    "menu": "Patient Charts > Medicine Comparison",
    "url": "/MedicineReconciliation"
   },
@@ -2001,6 +2013,10 @@
   {
    "menu": "Patient Charts > Orders",
    "url": "/Orders"
+  },
+  {
+   "menu": "Patient Charts > Order Sets",
+   "url": "/OrderSets"
   },
   {
    "menu": "Patient Charts > Medicine Comparison",
@@ -2887,6 +2903,10 @@
   {
    "menu": "Patient Charts > Orders",
    "url": "/Orders"
+  },
+  {
+   "menu": "Patient Charts > Order Sets",
+   "url": "/OrderSets"
   },
   {
    "menu": "Patient Charts > Medicine Comparison",

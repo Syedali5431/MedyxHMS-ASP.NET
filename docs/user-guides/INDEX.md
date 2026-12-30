@@ -35,6 +35,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | [Patient chart (electronic health record)](module-patient-chart.md) | One place to understand a patient before deciding. |
 | [Orders, results and clinical alerts](module-orders-results.md) | Every request has an owner and a status, and no critical result stays unseen. |
 | [Pharmacy](module-pharmacy.md) | Know what is in stock, what expires, and dispense against a prescription. |
+| [Order sets](module-order-sets.md) | Nothing that belongs to a treatment is forgotten, and each line is still decided for the patient. |
 | [Controlled medicines](module-controlled-medicines.md) | Every unit can be followed from the delivery to the patient, and a missing one is noticed at the next count. |
 | [Laboratory (pathology)](module-laboratory.md) | From the tube to a signed result, without mixing up samples. |
 | [Radiology and imaging](module-radiology.md) | Plan examinations, write reports and have them authorised. |
@@ -128,6 +129,8 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I add a clinical alert rule? | [Orders, results and clinical alerts](module-orders-results.md) |
 | Why is a patient's chart closed to me? | [Patient chart (electronic health record)](module-patient-chart.md) |
 | How do I make a chart confidential? | [Patient chart (electronic health record)](module-patient-chart.md) |
+| How do I use an order set? | [Orders, results and clinical alerts](module-orders-results.md) |
+| How do I write or approve an order set? | [Orders, results and clinical alerts](module-orders-results.md) |
 | How do I check pharmacy stock? | [Pharmacy](module-pharmacy.md) |
 | How do I add a medicine or change its stock? | [Pharmacy](module-pharmacy.md) |
 | How do I create a prescription? | [Pharmacy](module-pharmacy.md) |

@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-328 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+335 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -1608,6 +1608,59 @@
 - **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
 - **Buttons:** OT schedule, Availability, Add Theatre
 - **Table columns:** CODE, NAME, TYPE, LOCATION, HOURS, TURNOVER, UPCOMING CASES, BLOCKS, STATUS
+
+## Order Sets
+
+### Order Sets
+
+- **Address:** `/OrderSets`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+- **Buttons:** Write a set, Use this set
+- **Table columns:** SET, STATUS, WRITTEN BY
+
+### Write an Order Set
+
+- **Address:** `/OrderSets/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Name \*, For which patients, and for which not \*, Clinical source \*
+- **Buttons:** Start the draft, Back
+
+### Versions of an Order Set
+
+- **Address:** `/OrderSets/Details`
+- **In the menu of:** opened from another page
+- **Fields:** Start a new version, because \*, Switch the set off, because \*, What did you check? \*, Next review by \*, Back to a draft, because \*
+- **Buttons:** Use this set, All sets, Start, Switch off, Go on writing, Approve, Send back
+- **Table columns:** ORDER, TYPE, PRIORITY, WHEN THE SET IS OPENED, LEFT OUT (90 DAYS)
+
+### Draft of an Order Set
+
+- **Address:** `/OrderSets/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Name \*, For which patients, and for which not \*, Clinical source \*, Give up this draft, because \*
+- **Buttons:** All versions, Add a line, Change, Up, Remove, Save, Send for approval, Withdraw the draft
+- **Table columns:** ORDER, PRIORITY, WHEN THE SET IS OPENED
+
+### Line of an Order Set
+
+- **Address:** `/OrderSets/Line`
+- **In the menu of:** opened from another page
+- **Fields:** What is ordered?, Priority, Laboratory test \*, Examination \*, Procedure or care \*, Medicine \*, Route, Days (empty: until stopped), Dose, How often, At which times, Only as needed, without fixed times, Instructions for the nurse, Advice for the person who orders (optional), Already ticked when the set is opened
+- **Buttons:** Save the line, Back
+
+### Place an Order Set
+
+- **Address:** `/OrderSets/Place`
+- **In the menu of:** opened from another page
+- **Fields:** Dose, How often, Times, Priority, Reason for ordering it in spite of the alert, Reason for the orders \*, Start of the medicines
+- **Buttons:** Place the ticked orders, Cancel
+
+### Orders of a Set
+
+- **Address:** `/OrderSets/Placed`
+- **In the menu of:** opened from another page
+- **Buttons:** Authorise the waiting orders, All orders of the patient
+- **Table columns:** ORDER, WHAT, PRIORITY, STATUS, CHANGED FROM THE SET
 
 ## Orders
 

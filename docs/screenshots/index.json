@@ -923,5 +923,30 @@
   "caption": "A dose of a controlled medicine on the medication chart (invented medicine)",
   "page": "/Emar/Chart/{id}",
   "role": "nurse"
+ },
+ "order-sets": {
+  "caption": "Order sets that can be used, and those that wait for an approval (invented content)",
+  "page": "/OrderSets",
+  "role": "doctor"
+ },
+ "order-set-place": {
+  "caption": "Placing a set: every line can be left out, the notes of the checks are at the line",
+  "page": "/OrderSets/Place/{id}?patientId={id}",
+  "role": "doctor"
+ },
+ "order-set-placed": {
+  "caption": "The orders of a set, with what was changed and left out",
+  "page": "/OrderSets/Placed/{id}",
+  "role": "doctor"
+ },
+ "order-set-draft": {
+  "caption": "Writing a set",
+  "page": "/OrderSets/Edit/{id}",
+  "role": "doctor"
+ },
+ "order-set-approve": {
+  "caption": "A second doctor approves a set or sends it back",
+  "page": "/OrderSets/Details/{id}",
+  "role": "doctor"
  }
 }
