@@ -300,41 +300,9 @@ namespace MedyxHMS.Controllers
             return View(model);
         }
 
-        /// <summary>The patient's open pharmacy bill of today, or a new one (RXBILL-yyyy-nnnn).</summary>
-        private async Task<PharmacyBill> GetOrOpenPharmacyBillAsync(int patientId)
-        {
-            var today = DateTime.Today;
-            // The open bill of the hospital whose pharmacy dispenses (matters when all hospitals are shown).
-            var hospitalId = await _context.HospitalForNewRecordsAsync();
-            var bill = await _context.PharmacyBills
-                .Where(b => b.PatientId == patientId && b.Status == "Pending" && b.BillDate >= today && (hospitalId == null || b.HospitalId == hospitalId))
-                .OrderByDescending(b => b.Id)
-                .FirstOrDefaultAsync();
-            if (bill != null) return bill;
-
-            var prefix = $"RXBILL-{today.Year}-";
-            var numbers = await _context.PharmacyBills.IgnoreQueryFilters()
-                .Where(b => b.BillNumber.StartsWith(prefix))
-                .Select(b => b.BillNumber)
-                .ToListAsync();
-            var next = numbers.Select(n => int.TryParse(n.Substring(prefix.Length, Math.Min(4, n.Length - prefix.Length)), out var x) ? x : 0)
-                .DefaultIfEmpty(0).Max() + 1;
-            bill = new PharmacyBill
-            {
-                PatientId = patientId,
-                BillNumber = $"{prefix}{next:D4}",
-                BillDate = DateTime.Now,
-                TotalAmount = 0,
-                PaidAmount = 0,
-                Status = "Pending",
-                PaymentMethod = string.Empty,
-                Notes = string.Empty,
-                CreatedBy = User.Identity?.Name ?? string.Empty
-            };
-            _context.PharmacyBills.Add(bill);
-            await _context.SaveChangesAsync();
-            return bill;
-        }
+        /// <summary>The bill of the hospital whose pharmacy dispenses (matters when all hospitals are shown).</summary>
+        private async Task<PharmacyBill> GetOrOpenPharmacyBillAsync(int patientId) =>
+            await _prescriptionService.GetOrOpenPharmacyBillAsync(patientId, await _context.HospitalForNewRecordsAsync(), User.Identity?.Name ?? string.Empty);
 
         private async Task<List<Patient>> GetPatientOptionsAsync() =>
             await HttpContext.PatientChoicesAsync();
@@ -347,6 +315,8 @@ namespace MedyxHMS.Controllers
         {
             try
             {
+                var medicineId = await _context.Prescriptions.Where(p => p.Id == id).Select(p => p.MedicineId).FirstOrDefaultAsync();
+                var controlled = await _prescriptionService.IsControlledAsync(medicineId);
                 var result = await _prescriptionService.DeletePrescriptionAsync(id);
                 if (result)
                 {
@@ -359,7 +329,9 @@ namespace MedyxHMS.Controllers
                         ""
                     );
 
-                    TempData["Success"] = "Prescription deleted successfully.";
+                    TempData["Success"] = controlled
+                        ? "Prescription deleted and the bill reduced. The register of the controlled medicine was not changed: correct the entry there if it was wrong."
+                        : "Prescription deleted successfully.";
                 }
                 else
                 {
@@ -421,6 +393,8 @@ namespace MedyxHMS.Controllers
                 }).ToList()
             };
 
+            var shown = medicineList.Select(m => m.Id).ToList();
+            ViewBag.Controlled = (await _context.ControlledMedicines.Where(c => c.EndedAt == null && shown.Contains(c.MedicineId)).Select(c => c.MedicineId).ToListAsync()).ToHashSet();
             return View(viewModel);
         }
 
@@ -517,6 +491,7 @@ namespace MedyxHMS.Controllers
                 return NotFound();
             }
 
+            ViewBag.Controlled = await _prescriptionService.IsControlledAsync(id);
             var model = new MedicineUpdateDto
             {
                 Id = medicine.Id,
@@ -548,6 +523,16 @@ namespace MedyxHMS.Controllers
             if (medicine == null)
             {
                 return NotFound();
+            }
+
+            ViewBag.Controlled = await _prescriptionService.IsControlledAsync(model.Id);
+            if (ViewBag.Controlled)
+            {
+                // The number in the pharmacy is the balance of the register, signed by two people.
+                if (model.StockQuantity.HasValue && model.StockQuantity != medicine.StockQuantity)
+                    ModelState.AddModelError(nameof(model.StockQuantity), "This is a controlled medicine. Its stock only changes through the register under Controlled Medicines.");
+                if (model.IsActive == false)
+                    ModelState.AddModelError(nameof(model.IsActive), "This is a controlled medicine. End the control under Controlled Medicines first.");
             }
 
             if (ModelState.IsValid)

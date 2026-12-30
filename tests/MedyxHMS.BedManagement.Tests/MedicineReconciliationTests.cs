@@ -272,7 +272,7 @@ public class MedicineReconciliationTests
         {
             _db.ChangeTracker.Clear();
             var store = new ClinicalStore(_db, new ClinicalSafetyTests.Person("Nurse"), ClinicalSafetyTests.Silent.Of<IAuditService>(), ClinicalSafetyTests.Silent.Of<ISystemNotificationService>()); var support = new DecisionSupportService(store);
-            return (await new MedicationAdministrationService(store, new ChartService(store, support), support).DueListAsync(null, 24)).Count;
+            return (await new MedicationAdministrationService(store, new ChartService(store, support), support, null!).DueListAsync(null, 24)).Count;
         }
         Assert.NotEqual(0, await Round());
         _db.IPDAdmissions.Single().Status = "Discharged"; _db.SaveChanges(); // as it was left by the version before

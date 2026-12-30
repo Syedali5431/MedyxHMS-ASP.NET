@@ -103,6 +103,14 @@ namespace MedyxHMS.Data
         public DbSet<EarlyWarningScale> EarlyWarningScales { get; set; }
         public DbSet<EarlyWarningScore> EarlyWarningScores { get; set; }
         public DbSet<EarlyWarningChoice> EarlyWarningChoices { get; set; }
+
+        // Register of controlled medicines
+        public DbSet<ControlledMedicine> ControlledMedicines { get; set; }
+        public DbSet<ControlledPlace> ControlledPlaces { get; set; }
+        public DbSet<ControlledRegister> ControlledRegisters { get; set; }
+        public DbSet<ControlledEntry> ControlledEntries { get; set; }
+        public DbSet<ControlledCount> ControlledCounts { get; set; }
+        public DbSet<ControlledCountLine> ControlledCountLines { get; set; }
         public DbSet<HomeMedicine> HomeMedicines { get; set; }
         public DbSet<MedicineReconciliation> MedicineReconciliations { get; set; }
         public DbSet<MedicineDecision> MedicineDecisions { get; set; }
@@ -133,7 +141,8 @@ namespace MedyxHMS.Data
             typeof(BloodUnit), typeof(BloodGroupTest), typeof(BloodCrossMatch), typeof(BloodTransfusion), typeof(TransfusionReaction),
             typeof(PatientMerge), typeof(NotSamePatient),
             typeof(HomeMedicine), typeof(MedicineReconciliation), typeof(MedicineDecision),
-            typeof(EarlyWarningScale), typeof(EarlyWarningScore), typeof(EarlyWarningChoice)
+            typeof(EarlyWarningScale), typeof(EarlyWarningScore), typeof(EarlyWarningChoice),
+            typeof(ControlledMedicine), typeof(ControlledPlace), typeof(ControlledRegister), typeof(ControlledEntry), typeof(ControlledCount), typeof(ControlledCountLine)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -202,6 +211,13 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<EarlyWarningScore>().HasIndex(s => s.VitalSignId).IsUnique();
             modelBuilder.Entity<EarlyWarningScore>().HasIndex(s => new { s.PatientId, s.TakenAt });
             modelBuilder.Entity<EarlyWarningScore>().HasIndex(s => s.NextDueAt);
+            modelBuilder.Entity<ControlledMedicine>().HasIndex(m => m.MedicineId).IsUnique().HasFilter("[EndedAt] IS NULL");
+            modelBuilder.Entity<ControlledPlace>().HasIndex(p => new { p.HospitalId, p.Name }).IsUnique();
+            modelBuilder.Entity<ControlledRegister>().HasIndex(r => new { r.ControlledMedicineId, r.ControlledPlaceId }).IsUnique();
+            modelBuilder.Entity<ControlledEntry>().HasIndex(e => new { e.ControlledRegisterId, e.EntryNumber }).IsUnique();
+            modelBuilder.Entity<ControlledCount>().HasIndex(c => new { c.ControlledPlaceId, c.CountedAt });
+            modelBuilder.Entity<ControlledCountLine>().HasIndex(l => l.Status);
+            modelBuilder.Entity<ControlledCountLine>().Ignore(l => l.Difference);
             modelBuilder.Entity<HomeMedicine>().HasIndex(h => new { h.PatientId, h.Status });
 
             // A bag is in the list once, and it is out for one patient at a time.
@@ -292,6 +308,12 @@ namespace MedyxHMS.Data
             // The list of the medicines at home belongs to the patient and is shared; the comparisons belong to the stay.
             ApplyHospitalFilter<MedicineReconciliation>(modelBuilder);
             ApplyHospitalFilter<EarlyWarningScore>(modelBuilder);
+            ApplyHospitalFilter<ControlledMedicine>(modelBuilder);
+            ApplyHospitalFilter<ControlledPlace>(modelBuilder);
+            ApplyHospitalFilter<ControlledRegister>(modelBuilder);
+            ApplyHospitalFilter<ControlledEntry>(modelBuilder);
+            ApplyHospitalFilter<ControlledCount>(modelBuilder);
+            modelBuilder.Entity<ControlledCountLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.ControlledCount.HospitalId == HospitalFilterId);
             modelBuilder.Entity<EarlyWarningChoice>().HasQueryFilter(c => !HospitalFilterEnabled || c.IPDAdmission.HospitalId == HospitalFilterId);
             modelBuilder.Entity<ClinicalOrderEvent>().HasQueryFilter(e => !HospitalFilterEnabled || e.ClinicalOrder.HospitalId == HospitalFilterId);
             modelBuilder.Entity<MedicationAdministration>().HasQueryFilter(a => !HospitalFilterEnabled || a.MedicationOrder.HospitalId == HospitalFilterId);

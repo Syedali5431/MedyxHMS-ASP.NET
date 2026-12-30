@@ -1,0 +1,57 @@
+@model ControlledRegister
+@using MedyxHMS.Services.Clinical
+@{
+    var c = Model.ControlledMedicine; var place = Model.ControlledPlace; ViewData["Title"] = $"Register, {c.Medicine.Name}"; var entries = (List<ControlledEntry>)ViewBag.Entries; DateTime from = ViewBag.From, to = ViewBag.To;
+    var places = (List<ControlledPlace>)ViewBag.Places; var restricted = (HashSet<int>)ViewBag.Restricted; var open = c.EndedAt == null && place.IsActive; var step = place.IsPharmacy ? "1" : "0.01";
+    var keeper = open && SecondPersonCheck.Roles.Any(User.IsInRole); var clinician = User.IsInRole("Doctor") || User.IsInRole("Nurse"); string N(decimal n) => ControlledMedicineService.Number(n);
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0">Register: @c.Medicine.Name @c.Medicine.Strength</h1><div class="d-flex gap-2 no-print"><a class="btn btn-sm btn-outline-secondary" href="/ControlledMedicines/Place/@place.Id">@place.Name</a><button type="button" class="btn btn-sm btn-outline-primary" data-do="print">Print</button></div></div>
+    <p>@place.Name · counted in @c.Unit@(c.LegalClass == "" ? "" : $" · {c.LegalClass}") · Balance <strong class="fs-5" id="balance">@N(Model.Balance)</strong> @if (!open) { <span class="badge bg-secondary">Closed</span> }</p>
+    @if (keeper)
+    {
+        <div class="d-grid gap-2 mb-3 no-print" id="actions">
+            @if (place.IsPharmacy)
+            {
+                <details class="card shadow-sm"><summary class="card-header fw-semibold">Delivery received</summary><form method="post" asp-action="Receive" asp-route-id="@Model.Id" class="card-body row g-2">
+                    <div class="col-md-2"><label class="form-label small" for="r-q">Quantity</label><input id="r-q" type="number" min="1" step="1" name="quantity" required class="form-control form-control-sm" /></div><div class="col-md-5"><label class="form-label small" for="r-s">Supplier</label><input id="r-s" name="supplier" required maxlength="200" class="form-control form-control-sm" /></div>
+                    <div class="col-md-5"><label class="form-label small" for="r-d">Delivery note or invoice</label><input id="r-d" name="document" required maxlength="100" class="form-control form-control-sm" /></div><partial name="_SecondPerson" model='"r"' /><div class="col-12"><button class="btn btn-sm btn-success" type="submit">Save</button></div></form></details>
+                <details class="card shadow-sm"><summary class="card-header fw-semibold">Give out to a patient</summary><form method="post" asp-action="Dispense" asp-route-id="@Model.Id" class="card-body row g-2">
+                    <div class="col-md-6"><span class="form-label small d-block">Patient</span><partial name="_PatientPicker" model='"patientId"' /></div><div class="col-md-2"><label class="form-label small" for="p-q">Quantity</label><input id="p-q" type="number" min="1" step="1" name="quantity" required class="form-control form-control-sm" /></div><div class="col-md-4"><label class="form-label small" for="p-b">Prescribed by</label><input id="p-b" name="prescriber" required maxlength="200" class="form-control form-control-sm" /></div>
+                    <div class="col-md-4"><label class="form-label small" for="p-d">Dose</label><input id="p-d" name="dosage" required maxlength="100" class="form-control form-control-sm" /></div><div class="col-md-5"><label class="form-label small" for="p-f">How often</label><input id="p-f" name="frequency" required maxlength="100" class="form-control form-control-sm" /></div><div class="col-md-3"><label class="form-label small" for="p-n">Days</label><input id="p-n" type="number" min="1" max="365" name="days" required class="form-control form-control-sm" /></div>
+                    <partial name="_SecondPerson" model='"p"' /><div class="col-12"><button class="btn btn-sm btn-success" type="submit">Save</button> <span class="small text-muted">The medicine is added to the pharmacy bill of the patient.</span></div></form></details>
+            }
+            else if (clinician)
+            {
+                <details class="card shadow-sm"><summary class="card-header fw-semibold">Dose that is not on the medication chart</summary><form method="post" asp-action="Give" asp-route-id="@Model.Id" class="card-body row g-2">
+                    <div class="col-12 small text-muted">A dose that is ordered in the app is recorded on the medication chart; the register is written there at the same time.</div>
+                    <div class="col-md-6"><span class="form-label small d-block">Patient</span><partial name="_PatientPicker" model='"patientId"' /></div><div class="col-6 col-md-3"><label class="form-label small" for="g-t">Taken out</label><input id="g-t" type="number" min="0" step="0.01" name="taken" required class="form-control form-control-sm" /></div><div class="col-6 col-md-3"><label class="form-label small" for="g-w">Of that discarded</label><input id="g-w" type="number" min="0" step="0.01" name="discarded" value="0" class="form-control form-control-sm" /></div>
+                    <div class="col-md-6"><label class="form-label small" for="g-b">Ordered by</label><input id="g-b" name="prescriber" required maxlength="200" class="form-control form-control-sm" /></div><div class="col-md-6"><label class="form-label small" for="g-n">Note</label><input id="g-n" name="note" maxlength="500" class="form-control form-control-sm" /></div>
+                    <partial name="_SecondPerson" model='"g"' /><div class="col-12"><button class="btn btn-sm btn-success" type="submit">Save</button></div></form></details>
+            }
+            @if (places.Count > 0)
+            {
+                <details class="card shadow-sm"><summary class="card-header fw-semibold">@(place.IsPharmacy ? "Send to a ward or another place" : "Send back to the pharmacy or to another place")</summary><form method="post" asp-action="Move" asp-route-id="@Model.Id" class="card-body row g-2">
+                    <div class="col-md-5"><label class="form-label small" for="m-p">To</label><select id="m-p" name="toPlaceId" required class="form-select form-select-sm"><option value="">Choose</option>@foreach (var p in places) { <option value="@p.Id">@p.Name</option> }</select></div><div class="col-md-2"><label class="form-label small" for="m-q">Quantity</label><input id="m-q" type="number" min="0" step="@step" name="quantity" required class="form-control form-control-sm" /></div><div class="col-md-5"><label class="form-label small" for="m-n">Note</label><input id="m-n" name="note" maxlength="500" class="form-control form-control-sm" /></div>
+                    <div class="col-12 small text-muted">The person who receives the medicine signs as the second person. With the pharmacy, one of the two is a pharmacist.</div><partial name="_SecondPerson" model='"m"' /><div class="col-12"><button class="btn btn-sm btn-success" type="submit">Save</button></div></form></details>
+            }
+            <details class="card shadow-sm"><summary class="card-header fw-semibold">Discard</summary><form method="post" asp-action="Discard" asp-route-id="@Model.Id" class="card-body row g-2">
+                <div class="col-md-3"><label class="form-label small" for="d-q">Quantity</label><input id="d-q" type="number" min="0" step="@step" name="quantity" required class="form-control form-control-sm" /></div><div class="col-md-9"><label class="form-label small" for="d-r">Reason</label><input id="d-r" name="reason" required maxlength="500" class="form-control form-control-sm" placeholder="Broken, expired, prepared but not given" /></div>
+                <partial name="_SecondPerson" model='"d"' /><div class="col-12"><button class="btn btn-sm btn-success" type="submit">Save</button></div></form></details>
+            <details class="card shadow-sm"><summary class="card-header fw-semibold">Correct an entry</summary><form method="post" asp-action="Correct" asp-route-id="@Model.Id" class="card-body row g-2">
+                <div class="col-6 col-md-2"><label class="form-label small" for="k-e">Entry no.</label><input id="k-e" type="number" min="1" name="entryNumber" required class="form-control form-control-sm" /></div><div class="col-6 col-md-3"><label class="form-label small" for="k-c">Balance changes by</label><input id="k-c" type="number" step="@step" name="change" required class="form-control form-control-sm" placeholder="1 or -1" /></div><div class="col-md-7"><label class="form-label small" for="k-r">What was wrong</label><input id="k-r" name="reason" required maxlength="500" class="form-control form-control-sm" /></div>
+                <div class="col-12 small text-muted">The wrong entry stays readable. One of the two people must be a pharmacist.</div><partial name="_SecondPerson" model='"k"' /><div class="col-12"><button class="btn btn-sm btn-success" type="submit">Save</button></div></form></details>
+        </div>
+    }
+    <form class="d-flex flex-wrap gap-2 mb-2 no-print"><input type="date" name="from" value="@from.ToString("yyyy-MM-dd")" class="form-control form-control-sm w-auto" aria-label="From" /><input type="date" name="to" value="@to.ToString("yyyy-MM-dd")" class="form-control form-control-sm w-auto" aria-label="To" /><button class="btn btn-sm btn-primary">Show</button></form>
+    <p class="small text-muted">Entries from @ClinicalUi.Day(from) to @ClinicalUi.Day(to), newest first.@(entries.Count == 1000 ? " Only the newest 1000 are shown; choose a shorter period." : "")</p>
+    <div class="card shadow-sm table-responsive"><table class="table table-sm align-middle mb-0 stack-phone" id="entries"><thead class="table-light"><tr><th>No.</th><th>When</th><th>What</th><th>In</th><th>Out</th><th>Discarded</th><th>Balance</th><th>Patient</th><th>Signed by</th></tr></thead><tbody>
+        @foreach (var e in entries)
+        {
+            <tr><td data-label="No.">@e.EntryNumber</td><td data-label="When">@ClinicalUi.When(e.RecordedAt)</td><td data-label="What"><strong>@e.Kind</strong><div class="small">@e.Details</div></td><td data-label="In">@(e.QuantityIn > 0 ? N(e.QuantityIn) : "–")</td><td data-label="Out">@(e.QuantityOut > 0 ? N(e.QuantityOut) : "–")</td><td data-label="Discarded">@(e.QuantityDiscarded > 0 ? N(e.QuantityDiscarded) : "–")</td><td data-label="Balance"><strong>@N(e.BalanceAfter)</strong></td>
+                <td data-label="Patient">@if (e.Patient == null) { <span>–</span> } else if (restricted.Contains(e.Patient.Id)) { <span>Confidential chart @e.Patient.PatientId</span> } else { <span>@e.Patient.FirstName @e.Patient.LastName <span class="small text-muted">@e.Patient.PatientId</span></span> }</td>
+                <td data-label="Signed by" class="small">@e.EnteredBy, @if (e.NoSecondReason == "") { @e.SecondPerson } else { <span class="badge bg-warning text-dark">No second person</span> <span>@e.NoSecondReason</span> if (e.CheckedAt != null) { <div>Checked by @e.CheckedBy: @e.CheckNote</div> } }</td></tr>
+        }
+        @if (entries.Count == 0) { <tr><td colspan="9" class="text-muted text-center py-4">No entries in this period.</td></tr> }
+    </tbody></table></div>
+</div>

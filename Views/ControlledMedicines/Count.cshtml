@@ -1,0 +1,17 @@
+@model List<ControlledRegister>
+@{ var place = Model[0].ControlledPlace; ViewData["Title"] = "Count, " + place.Name; var counted = ViewBag.Counted as Dictionary<int, decimal?>; }
+<div class="container mt-3" style="max-width:760px">
+    <h1 class="h4">Count, @place.Name</h1>
+    <p class="text-muted">Two people count together what is in the cupboard. The page compares with the registers when you save.@(place.IsPharmacy ? " One of the two must be a pharmacist." : "")</p>
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <form method="post" asp-action="Count" asp-route-id="@place.Id" class="card shadow-sm" id="countForm"><div class="card-body row g-3">
+        @foreach (var r in Model)
+        {
+            <div class="col-12 row g-2 align-items-center mx-0"><label class="col-8 col-form-label" for="c-@r.Id"><strong>@r.ControlledMedicine.Medicine.Name</strong> @r.ControlledMedicine.Medicine.Strength <span class="text-muted">(@r.ControlledMedicine.Unit)</span></label>
+                <div class="col-4"><input id="c-@r.Id" type="number" min="0" step="@(place.IsPharmacy ? "1" : "0.01")" name="counted[@r.Id]" required class="form-control" value="@(counted?.GetValueOrDefault(r.Id)?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" /></div></div>
+        }
+        <div class="col-12"><label class="form-label small" for="c-note">Note</label><input id="c-note" name="note" maxlength="500" class="form-control form-control-sm" value="@ViewBag.Note" /></div>
+        <partial name="_SecondPerson" model='"count"' />
+        <div class="col-12 d-flex gap-2"><button class="btn btn-primary" type="submit">Save the count</button><a class="btn btn-outline-secondary" href="/ControlledMedicines/Place/@place.Id">Back</a></div>
+    </div></form>
+</div>

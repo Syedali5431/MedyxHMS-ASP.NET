@@ -39,6 +39,16 @@ public class ClinicalSafetyTests
         public override bool IsInRole(string role) => role == _role;
     }
 
+    /// <summary>Knows the people "nurse2", "doctor2" and "pharmacist2" with the password "right".</summary>
+    internal sealed class Second : SecondPersonCheck
+    {
+        public Second(ClinicalStore store) : base(store, null!, null!, null!) { }
+        public override Task<Signature> VerifyAsync(SecondPersonInput input, int? hospitalId) =>
+            input is { SecondUser: "nurse2" or "doctor2" or "pharmacist2", SecondPassword: "right" }
+                ? Task.FromResult(new Signature("id-" + input.SecondUser, input.SecondUser, input.SecondUser == "pharmacist2"))
+                : throw new ClinicalException("The second person did not sign.");
+    }
+
     internal sealed class World
     {
         public ApplicationDbContext Db { get; }
@@ -51,6 +61,7 @@ public class ClinicalSafetyTests
         public OperationsService Operations { get; private set; } = null!;
         public TriageScaleService Triage { get; private set; } = null!;
         public EarlyWarningService Warning { get; private set; } = null!;
+        public ControlledMedicineService Controlled { get; private set; } = null!;
 
         public World(string role, MedyxHMS.Services.Implementations.HospitalContext? hospital = null)
         {
@@ -71,7 +82,8 @@ public class ClinicalSafetyTests
             Reference = new MedicineReferenceService(store);
             Chart = new ChartService(store, Support);
             Orders = new OrderService(store, Chart, Support, Silent.Of<ILabService>(), Silent.Of<IRadiologyService>());
-            Doses = new MedicationAdministrationService(store, Chart, Support);
+            Controlled = new ControlledMedicineService(store, Chart, new Second(store), new MedyxHMS.Services.Implementations.PrescriptionService(Db));
+            Doses = new MedicationAdministrationService(store, Chart, Support, Controlled);
             Operations = new OperationsService(store, Chart, Silent.Of<ILabService>(), Silent.Of<IBillingService>(), null!);
             return this;
         }

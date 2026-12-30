@@ -442,6 +442,9 @@ namespace MedyxHMS.Services.Interfaces
         Task<IEnumerable<Prescription>> GetAllPrescriptionsAsync();
         Task<Prescription> GetPrescriptionByIdAsync(int id);
         Task<Prescription> CreatePrescriptionAsync(Prescription prescription);
+        Task<bool> IsControlledAsync(int medicineId);
+        Task<string> AddDispensedAsync(int patientId, Prescription line, int? hospitalId, string createdBy);
+        Task<PharmacyBill> GetOrOpenPharmacyBillAsync(int patientId, int? hospitalId, string createdBy);
         Task<Prescription> UpdatePrescriptionAsync(Prescription prescription);
         Task<bool> DeletePrescriptionAsync(int id);
         Task<IEnumerable<Prescription>> GetPrescriptionsByPharmacyBillAsync(int pharmacyBillId);

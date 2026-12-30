@@ -18,6 +18,7 @@ namespace MedyxHMS.Extensions
             ("/Billing", "Billing"),
             ("/Prescription", "Prescription"),
             ("/Pharmacy", "Prescription"),
+            ("/ControlledMedicines", "Prescription"),
             ("/Lab", "Lab"),
             ("/Radiology", "Radiology"),
             ("/BloodBank", "BloodBank"),

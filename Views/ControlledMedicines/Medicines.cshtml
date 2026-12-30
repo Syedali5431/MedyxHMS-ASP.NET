@@ -1,0 +1,32 @@
+@model List<ControlledMedicine>
+@{ ViewData["Title"] = "Controlled Medicines and Places"; var free = (List<Medicine>)ViewBag.Free; var places = (List<ControlledPlace>)ViewBag.Places; var wards = (List<Ward>)ViewBag.Wards; }
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0">Controlled medicines and places</h1><a class="btn btn-sm btn-outline-secondary" href="/ControlledMedicines">Overview</a></div>
+    <p class="text-muted">The hospital decides which medicines are controlled, following the law of its country. MedyxHMS brings no list of its own.</p>
+    <details class="card shadow-sm mb-3" id="mark" open="@(Model.Count == 0)"><summary class="card-header fw-semibold">Mark a medicine as controlled</summary><form method="post" asp-action="Mark" class="card-body row g-2">
+        <div class="col-md-5"><label class="form-label small" for="k-m">Medicine of the pharmacy</label><select id="k-m" name="medicineId" required class="form-select form-select-sm"><option value="">Choose</option>@foreach (var m in free) { <option value="@m.Id">@m.Name @(m.Name.Contains(m.Strength ?? "", StringComparison.OrdinalIgnoreCase) ? "" : m.Strength)</option> }</select></div>
+        <div class="col-6 col-md-2"><label class="form-label small" for="k-u">Counted in</label><input id="k-u" name="unit" required maxlength="30" class="form-control form-control-sm" placeholder="tablet, ampoule" /></div><div class="col-6 col-md-2"><label class="form-label small" for="k-c">Stock counted now</label><input id="k-c" type="number" min="0" step="1" name="counted" required class="form-control form-control-sm" /></div>
+        <div class="col-md-3"><label class="form-label small" for="k-l">Class in the law</label><input id="k-l" name="legalClass" maxlength="100" class="form-control form-control-sm" /></div>
+        <div class="col-12 small text-muted">Two people count the stock of the pharmacy; one is a pharmacist. From then on the stock changes only through the register.</div><partial name="_SecondPerson" model='"mark"' /><div class="col-12"><button class="btn btn-sm btn-primary" type="submit">Mark as controlled</button></div></form></details>
+    <div class="card shadow-sm table-responsive mb-4"><table class="table align-middle mb-0 stack-phone" id="controlled"><thead class="table-light"><tr><th>Medicine</th><th>Counted in</th><th>Class</th><th>Marked</th><th></th></tr></thead><tbody>
+        @foreach (var c in Model)
+        {
+            <tr><td><strong>@c.Medicine.Name</strong> @c.Medicine.Strength</td><td data-label="Counted in">@c.Unit</td><td data-label="Class">@c.LegalClass</td><td data-label="Marked" class="small">@c.MarkedBy, @ClinicalUi.When(c.MarkedAt)</td>
+                <td>@if (c.EndedAt != null) { <span class="badge bg-secondary">Ended</span> <span class="small">@c.EndedBy, @ClinicalUi.When(c.EndedAt): @c.EndReason</span> } else { <details><summary class="btn btn-sm btn-outline-danger">End the control</summary><form method="post" asp-action="End" asp-route-id="@c.Id" class="row g-2 mt-1"><div class="col-12"><input name="reason" required maxlength="500" class="form-control form-control-sm" placeholder="Reason" aria-label="Reason" /></div><partial name="_SecondPerson" model='"e" + c.Id' /><div class="col-12"><button class="btn btn-sm btn-danger" type="submit">End</button></div></form></details> }</td></tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="5" class="text-muted text-center py-4">No medicine is marked as controlled.</td></tr> }
+    </tbody></table></div>
+
+    <h2 class="h5">Places</h2>
+    <form method="post" asp-action="AddPlace" class="card shadow-sm mb-3" id="addPlace"><div class="card-body row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small" for="a-w">Ward</label><select id="a-w" name="wardId" class="form-select form-select-sm"><option value="">Another place</option>@foreach (var w in wards) { <option value="@w.Id">@w.Name</option> }</select></div><div class="col-md-4"><label class="form-label small" for="a-n">Name of another place</label><input id="a-n" name="name" maxlength="150" class="form-control form-control-sm" placeholder="Theatre, emergency department" /></div>
+        <div class="col-md-3"><label class="form-label small" for="a-c">Count</label><select id="a-c" name="countEvery" class="form-select form-select-sm">@foreach (var r in ControlledPlace.Rhythms) { <option>@r</option> }</select></div><div class="col-md-2"><button class="btn btn-sm btn-primary w-100" type="submit">Add place</button></div></div></form>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0 stack-phone" id="placeList"><thead class="table-light"><tr><th>Place</th><th>Status</th><th>Count</th></tr></thead><tbody>
+        @foreach (var p in places)
+        {
+            <tr><td>@p.Name</td><td data-label="Status">@ClinicalUi.Badge(p.IsActive ? "Active" : "Closed")</td><td><form method="post" asp-action="ChangePlace" asp-route-id="@p.Id" class="d-flex flex-wrap gap-2"><select name="countEvery" class="form-select form-select-sm w-auto pe-5" aria-label="Count in @p.Name">@foreach (var r in ControlledPlace.Rhythms) { <option selected="@(r == p.CountEvery)">@r</option> }</select>
+                @if (p.IsPharmacy) { <input type="hidden" name="active" value="true" /> } else { <select name="active" class="form-select form-select-sm w-auto pe-5" aria-label="Use of @p.Name"><option value="true" selected="@p.IsActive">In use</option><option value="false" selected="@(!p.IsActive)">Closed</option></select> }<button class="btn btn-sm btn-outline-primary" type="submit">Save</button></form></td></tr>
+        }
+        @if (places.Count == 0) { <tr><td colspan="3" class="text-muted text-center py-4">The pharmacy is added with the first medicine.</td></tr> }
+    </tbody></table></div>
+</div>

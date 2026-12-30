@@ -431,3 +431,46 @@ BEGIN
     PRINT N'Demo draft of an early warning scale added.';
 END;
 GO
+
+/* A register of controlled medicines with an invented medicine: a delivery, a ward, one dose and a count that agrees. */
+IF OBJECT_ID(N'dbo.ControlledMedicines') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:ControlledMedicines')
+BEGIN
+    BEGIN TRANSACTION;
+    DECLARE @now datetime2 = SYSDATETIME(), @who nvarchar(256) = N'Demo data', @medicine int, @controlled int, @pharmacy int, @ward int, @wardName nvarchar(150), @place int, @main int, @sub int, @count int, @patient int, @stay int;
+    SELECT TOP 1 @ward = w.Id, @wardName = w.Name, @patient = a.PatientId, @stay = a.Id FROM IPDAdmissions a JOIN Beds b ON b.Id = a.BedId JOIN Wards w ON w.Id = b.WardId WHERE a.Status = N'Admitted' AND ISNULL(a.HospitalId, 1) = 1 ORDER BY a.Id;
+    IF @ward IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ControlledMedicines)
+    BEGIN
+        INSERT Medicines (Name, GenericName, Category, DosageForm, Strength, Manufacturer, UnitPrice, StockQuantity, MinStockLevel, ExpiryDate, BatchNumber, IsActive, CreatedDate, HospitalId)
+        VALUES (N'Demonstrol (invented)', N'Demonstrol', N'Demonstration', N'Tablet', N'10mg', N'Demonstration only', 1.50, 180, 20, DATEADD(year, 2, @now), N'DEMO-1', 1, @now, 1);
+        SET @medicine = SCOPE_IDENTITY();
+        INSERT ControlledMedicines (HospitalId, MedicineId, Unit, LegalClass, MarkedBy, MarkedAt, EndedBy, EndReason) VALUES (1, @medicine, N'tablet', N'Demonstration class', @who, DATEADD(day, -3, @now), N'', N'');
+        SET @controlled = SCOPE_IDENTITY();
+        INSERT ControlledPlaces (HospitalId, Name, IsPharmacy, WardId, CountEvery, IsActive, CreatedAt, CreatedBy, LastCountAt) VALUES (1, N'Pharmacy', 1, NULL, N'Every week', 1, DATEADD(day, -3, @now), @who, DATEADD(hour, -4, @now));
+        SET @pharmacy = SCOPE_IDENTITY();
+        INSERT ControlledPlaces (HospitalId, Name, IsPharmacy, WardId, CountEvery, IsActive, CreatedAt, CreatedBy, LastCountAt) VALUES (1, @wardName, 0, @ward, N'Every week', 1, DATEADD(day, -3, @now), @who, DATEADD(hour, -2, @now));
+        SET @place = SCOPE_IDENTITY();
+        INSERT ControlledRegisters (HospitalId, ControlledMedicineId, ControlledPlaceId, Balance, LastEntry) VALUES (1, @controlled, @pharmacy, 180, 3);
+        SET @main = SCOPE_IDENTITY();
+        INSERT ControlledRegisters (HospitalId, ControlledMedicineId, ControlledPlaceId, Balance, LastEntry) VALUES (1, @controlled, @place, 17, 3);
+        SET @sub = SCOPE_IDENTITY();
+        INSERT ControlledEntries (HospitalId, ControlledRegisterId, EntryNumber, RecordedAt, Kind, QuantityIn, QuantityOut, QuantityDiscarded, BalanceAfter, PatientId, Details, EnteredByUserId, EnteredBy, SecondUserId, SecondPerson, NoSecondReason, CheckedBy, CheckNote)
+        VALUES (1, @main, 1, DATEADD(day, -3, @now), N'First count', 100, 0, 0, 100, NULL, N'Agrees with the pharmacy stock.', N'', @who, N'', @who, N'', N'', N''),
+               (1, @main, 2, DATEADD(day, -2, @now), N'Received', 100, 0, 0, 200, NULL, N'From Demonstration supplier, document DEMO-DN-1', N'', @who, N'', @who, N'', N'', N''),
+               (1, @main, 3, DATEADD(day, -1, @now), N'Sent', 0, 20, 0, 180, NULL, N'To ' + @wardName, N'', @who, N'', @who, N'', N'', N''),
+               (1, @sub, 1, DATEADD(day, -1, @now), N'Received', 20, 0, 0, 20, NULL, N'From Pharmacy, entry 3', N'', @who, N'', @who, N'', N'', N''),
+               (1, @sub, 2, DATEADD(hour, -5, @now), N'Given', 0, 1, 0.5, 19, @patient, N'Ordered by Demo doctor. Half a tablet was given', N'', @who, N'', @who, N'', N'', N''),
+               (1, @sub, 3, DATEADD(hour, -3, @now), N'Discarded', 0, 2, 2, 17, NULL, N'Dropped on the floor', N'', @who, N'', @who, N'', N'', N'');
+        INSERT ControlledCounts (HospitalId, ControlledPlaceId, CountedAt, ShiftName, CountedByUserId, CountedBy, SecondUserId, SecondPerson, Note) VALUES (1, @place, DATEADD(hour, -2, @now), N'', N'', @who, N'', @who, N'');
+        SET @count = SCOPE_IDENTITY();
+        INSERT ControlledCountLines (ControlledCountId, ControlledRegisterId, Expected, Counted, Status, Explanation, ClosedBy) VALUES (@count, @sub, 17, 17, N'Agrees', N'', N'');
+        INSERT ControlledCounts (HospitalId, ControlledPlaceId, CountedAt, ShiftName, CountedByUserId, CountedBy, SecondUserId, SecondPerson, Note) VALUES (1, @pharmacy, DATEADD(hour, -4, @now), N'', N'', @who, N'', @who, N'');
+        SET @count = SCOPE_IDENTITY();
+        INSERT ControlledCountLines (ControlledCountId, ControlledRegisterId, Expected, Counted, Status, Explanation, ClosedBy) VALUES (@count, @main, 180, 180, N'Agrees', N'', N'');
+        INSERT MedicationOrders (HospitalId, PatientId, EncounterType, EncounterId, MedicineId, MedicineName, GenericName, Dose, Route, Frequency, ScheduleTimes, IsPrn, StartAt, Instructions, Status, PrescriberUserId, PrescriberName, OrderedAt, PharmacistName, PharmacistVerifiedAt, StoppedBy, StopReason)
+        VALUES (1, @patient, N'IPD', @stay, @medicine, N'Demonstrol (invented)', N'Demonstrol', N'1 tablet', N'Oral', N'As needed', N'', 1, DATEADD(day, -1, @now), N'Demonstration only', N'Active', N'', @who, DATEADD(day, -1, @now), @who, DATEADD(day, -1, @now), N'', N'');
+    END;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:ControlledMedicines', CONVERT(nvarchar(16), @now, 120), N'string', N'SampleData', N'The demo register of controlled medicines was added.', 0, @now, N'', NULL);
+    COMMIT TRANSACTION;
+    PRINT N'Demo register of controlled medicines added.';
+END;
+GO

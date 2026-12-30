@@ -117,22 +117,24 @@
     }
 
     @* M6 · Pharmacy *@
-    @if ((Model.ModuleOn("Prescription")) && await Nav.CanAccessAnyAsync("/Prescription", "/Prescription/Medicines"))
+    @if ((Model.ModuleOn("Prescription")) && await Nav.CanAccessAnyAsync("/Prescription", "/Prescription/Medicines", "/ControlledMedicines"))
     {
+        var pharmacyHere = Model.IsActive("/Prescription") || Model.IsActive("/ControlledMedicines");
         <li class="nav-item">
             <a href="#sb-pharmacy"
                data-bs-toggle="collapse"
-               class="staff-sidebar-link @(Model.IsActive("/Prescription") ? "" : "collapsed")"
-               aria-expanded="@(Model.IsActive("/Prescription") ? "true" : "false")">
+               class="staff-sidebar-link @(pharmacyHere ? "" : "collapsed")"
+               aria-expanded="@(pharmacyHere ? "true" : "false")">
                 <i class="fas fa-pills staff-sidebar-icon"></i>
                 <span class="flex-grow-1">Pharmacy</span>
                 <i class="fas fa-chevron-down staff-sidebar-chevron"></i>
             </a>
             <div id="sb-pharmacy"
-                 class="collapse @(Model.IsActive("/Prescription") ? "show" : "")">
+                 class="collapse @(pharmacyHere ? "show" : "")">
                 <ul class="nav flex-column ms-3">
                     @if (await Nav.CanAccessAsync("/Prescription")) { <li><a href="/Prescription" class="staff-sidebar-sublink">Prescriptions</a></li> }
                     @if (await Nav.CanAccessAsync("/Prescription/Medicines")) { <li><a href="/Prescription/Medicines" class="staff-sidebar-sublink">Medicines</a></li> }
+                    @if (await Nav.CanAccessAsync("/ControlledMedicines")) { <li><a href="/ControlledMedicines" class="staff-sidebar-sublink">Controlled Medicines</a></li> }
                 </ul>
             </div>
         </li>

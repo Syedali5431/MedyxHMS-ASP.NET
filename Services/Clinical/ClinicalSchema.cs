@@ -76,6 +76,7 @@ namespace MedyxHMS.Services.Clinical
                 ("Clinical:ResultReviewDays", "30", "int", "Clinical", "Results completed in this many past days are placed in the review list."),
                 ("Clinical:DoseWindowMinutes", "60", "int", "Clinical", "Minutes after the due time at which a dose is shown as late."),
                 ("Clinical:ReconciliationHours", "24", "int", "Clinical", "Hours after an admission at which an alert reminds that the home medicines were not compared (0 = no alert)."),
+                ("Clinical:ControlledCountMinutes", "60", "int", "Clinical", "Minutes after the start of a shift or day at which a missing count of controlled medicines is reported (0 = never)."),
                 ("Clinical:EmergencyAccessMinutes", "60", "int", "Clinical", "How long emergency access to a confidential chart lasts."),
                 ("BloodBank:CrossMatchHours", "72", "int", "Clinical", "Hours after the sample was taken during which a cross-match allows the issue of a bag. To be approved by the transfusion lead."),
                 ("Emergency:VisitFee", "0", "decimal", "Clinical", "Emergency attendance charge added to the bill at disposition (0 = no charge)."),

@@ -325,7 +325,12 @@ namespace MedyxHMS.Controllers
     public class EmarController : ClinicalController
     {
         private readonly MedicationAdministrationService _medicines;
-        public EmarController(MedicationAdministrationService medicines) => _medicines = medicines;
+        private readonly ControlledMedicineService _controlled;
+        public EmarController(MedicationAdministrationService medicines, ControlledMedicineService controlled)
+        {
+            _medicines = medicines;
+            _controlled = controlled;
+        }
 
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -341,6 +346,7 @@ namespace MedyxHMS.Controllers
             var date = (day ?? DateTime.Today).Date;
             ViewBag.PatientId = id;
             ViewBag.Day = date;
+            ViewBag.Controlled = await _controlled.SourcesAsync(orders.Where(o => o.Status == MedicationOrder.Active).ToList(), id);
             ViewBag.Slots = MedicationAdministrationService.DaySlots(orders, date, DateTime.Now, await _medicines.WindowMinutesAsync());
             return View(orders);
         }
