@@ -416,6 +416,7 @@ namespace MedyxHMS.Services.Clinical
             _db.VitalSigns.Add(v);
             await _db.SaveChangesAsync();
             await _store.AuditAsync("CREATE", "VitalSign", v.Id, $"Patient {v.PatientId}");
+            await new EarlyWarningService(_store, _support).ScoreAsync(v);
             return await _support.CheckVitalsAsync(v);
         }
 
@@ -428,6 +429,7 @@ namespace MedyxHMS.Services.Clinical
             v.IsStruckOut = true;
             await _db.SaveChangesAsync();
             await _store.AuditAsync("STRIKE_OUT", "VitalSign", id, v.StrikeOutReason);
+            await new EarlyWarningService(_store, _support).OnStruckOutAsync(v);
         }
 
         // ── Notes ────────────────────────────────────────────────

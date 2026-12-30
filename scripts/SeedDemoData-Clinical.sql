@@ -417,3 +417,17 @@ BEGIN
     COMMIT TRANSACTION;
     PRINT N'Demo home medicines added.';
 END;
+
+-- Early warning score: an invented scale as a draft. It is not approved here on purpose; to show the score, a second demo doctor approves it in the application.
+IF OBJECT_ID(N'dbo.EarlyWarningScales') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:EarlyWarning')
+BEGIN
+    BEGIN TRANSACTION;
+    DECLARE @made datetime2 = SYSDATETIME();
+    INSERT EarlyWarningScales (Name, VersionNumber, Status, FromMonths, BelowMonths, OnlyWhenChosen, Definition, SourceReference, ChangeReason, CreatedBy, CreatedAt, ApprovingAuthority, DecidedBy, DecisionNote, EndedBy, EndReason)
+    SELECT N'Demonstration only (invented)', 1, N'Draft', 192, NULL, 0, N'{"Measurements":{"RespiratoryRate":[{"From":null,"To":9,"Points":2},{"From":10,"To":24,"Points":0},{"From":25,"To":null,"Points":2}],"OxygenSaturation":[{"From":null,"To":90,"Points":2},{"From":91,"To":null,"Points":0}],"SystolicBp":[{"From":null,"To":89,"Points":2},{"From":90,"To":179,"Points":0},{"From":180,"To":null,"Points":1}],"Pulse":[{"From":null,"To":49,"Points":2},{"From":50,"To":109,"Points":0},{"From":110,"To":129,"Points":1},{"From":130,"To":null,"Points":2}],"Temperature":[{"From":null,"To":34.9,"Points":1},{"From":35,"To":38.4,"Points":0},{"From":38.5,"To":null,"Points":1}]},"OxygenPoints":1,"Consciousness":{"Alert":0,"Confused":1,"Voice":2,"Pain":2,"Unresponsive":2},"Steps":[{"FromTotal":0,"FromSingle":null,"Name":"Demo: usual","Severity":"Info","Instruction":"Go on with the usual observations.","RepeatMinutes":480,"AnswerMinutes":0,"DoctorAnswers":false},{"FromTotal":2,"FromSingle":null,"Name":"Demo: watch","Severity":"Warning","Instruction":"Tell the nurse in charge and look at the patient again.","RepeatMinutes":60,"AnswerMinutes":30,"DoctorAnswers":false},{"FromTotal":4,"FromSingle":null,"Name":"Demo: urgent","Severity":"Critical","Instruction":"Call the doctor of the patient.","RepeatMinutes":15,"AnswerMinutes":10,"DoctorAnswers":true}]}', N'Invented for the demonstration. Never use it for patients.', N'To show how the page works', N'doctor.main', @made, N'', N'', N'', N'', N''
+    WHERE NOT EXISTS (SELECT 1 FROM EarlyWarningScales);
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:EarlyWarning', CONVERT(nvarchar(16), @made, 120), N'string', N'SampleData', N'The demo draft of an early warning scale was added.', 0, @made, N'', NULL);
+    COMMIT TRANSACTION;
+    PRINT N'Demo draft of an early warning scale added.';
+END;
+GO

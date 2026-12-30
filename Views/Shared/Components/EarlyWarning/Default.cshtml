@@ -1,0 +1,37 @@
+@model MedyxHMS.Services.Clinical.WarningPanel
+@using MedyxHMS.Services.Clinical
+@{ var s = Model.Scores.FirstOrDefault(); var late = s != null && s.IsLate(DateTime.Now) && Model.Scale != null; }
+<section class="card shadow-sm mb-3 @(Model.Waiting != null ? "border-danger" : "")" id="earlyWarning" aria-label="Early warning score"><div class="card-body py-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <strong>Early warning</strong>
+        @if (s != null) { @ClinicalUi.Score(s) <span>@s.StepName</span> <span class="small text-muted">@ClinicalUi.When(s.TakenAt)</span> if (late) { <span class="badge bg-danger">Observations late since @ClinicalUi.When(s.NextDueAt)</span> } else if (Model.Scale != null) { <span class="small">Next observations: @ClinicalUi.When(s.NextDueAt)</span> } }
+        else if (Model.Scale != null) { <span class="text-muted">No score yet. It appears after the next observations.</span> }
+        @if (Model.Choice is { ScaleName: "" }) { <span class="badge bg-secondary">No score for this patient</span> } else if (Model.Scale == null) { <span class="text-muted">No scale is in use for the age of this patient.</span> }
+    </div>
+    @if (s != null)
+    {
+        <div class="mt-1">@s.Instruction</div>
+        <div class="small text-muted">@string.Join(" · ", EarlyWarningService.ReadParts(s).Select(p => $"{p.Name} {p.Value}: {p.Points}"))</div>
+        @if (!s.IsComplete) { <div class="small fw-semibold">Not measured: @s.Missing. The real score may be higher.</div> }
+    }
+    @if (Model.Waiting != null)
+    {
+        <div class="alert alert-danger mt-2 mb-1 py-2">@Model.Waiting.Message <span class="small">(@ClinicalUi.When(Model.Waiting.RaisedAt))</span>
+            @if (User.IsInRole("Doctor") || User.IsInRole("Nurse")) { <form method="post" asp-controller="DecisionSupport" asp-action="Answer" class="input-group input-group-sm mt-2"><input type="hidden" name="id" value="@Model.Waiting.Id" /><input name="note" required maxlength="1000" class="form-control" placeholder="What was done" aria-label="Answer to the early warning alert" /><button class="btn btn-primary" type="submit">Answer</button></form> }</div>
+    }
+    @if (Model.Scores.Count > 1)
+    {
+        <div class="d-flex flex-wrap gap-2 mt-2 small align-items-center"><span class="text-muted">Course:</span>@foreach (var x in Enumerable.Reverse(Model.Scores)) { <span class="text-nowrap">@x.TakenAt.ToString("dd-MMM HH:mm") @ClinicalUi.Score(x)</span> }</div>
+    }
+    <div class="small text-muted mt-1">@if (Model.Choice != null) { <text>@(Model.Choice.ScaleName == "" ? "No score" : "Scale " + Model.Choice.ScaleName) chosen by @Model.Choice.SetBy: @Model.Choice.Reason. </text> } else if (Model.Scale != null) { <text>Scale: @Model.Scale.Name, version @Model.Scale.VersionNumber. </text> } The score supports a decision and never replaces looking at the patient.</div>
+    @if (User.IsInRole("Doctor") && Model.AdmissionId != null && Model.InUse.Count > 0)
+    {
+        <details class="mt-1"><summary class="small">Other scale for this patient</summary>
+            <form method="post" asp-controller="EarlyWarning" asp-action="Choose" class="row g-2 mt-1"><input type="hidden" name="admissionId" value="@Model.AdmissionId" />
+                <div class="col-md-4"><select name="scale" required class="form-select form-select-sm" aria-label="Scale for this patient"><option value="">Choose…</option>@foreach (var x in Model.InUse) { <option value="@x.Name">@x.Name</option> }<option value="-">No score for this patient</option></select></div>
+                <div class="col-md-6"><input name="reason" required maxlength="500" class="form-control form-control-sm" placeholder="Reason" aria-label="Reason for the choice of the scale" /></div>
+                <div class="col-md-2"><button class="btn btn-sm btn-primary w-100" type="submit">Save</button></div></form>
+            @if (Model.Choice != null) { <form method="post" asp-controller="EarlyWarning" asp-action="EndChoice" class="mt-2"><input type="hidden" name="admissionId" value="@Model.AdmissionId" /><button class="btn btn-sm btn-outline-secondary" type="submit">Use the scale for the age again</button></form> }
+        </details>
+    }
+</div></section>

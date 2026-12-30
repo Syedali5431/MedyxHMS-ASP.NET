@@ -189,6 +189,8 @@ namespace MedyxHMS.Services.Clinical
             _store.User.RequireClinician();
             var alert = await _db.ClinicalAlerts.FindAsync(id) ?? throw new ClinicalException("The alert was not found.");
             if (alert.Status != ClinicalAlert.Open) throw new ClinicalException("This alert has already been answered.");
+            if (alert.SourceType == EarlyWarningService.AlertSource && !_store.User.IsDoctor && await _db.EarlyWarningScores.AnyAsync(s => s.Id == alert.SourceId && s.DoctorAnswers))
+                throw new ClinicalException("The scale of the hospital asks for a doctor's answer to this score.");
             alert.AnswerNote = alert.Severity == "Critical" ? ClinicalStore.Required(note, "What you did about this critical alert", 1000) : ClinicalStore.Cut(note, 1000);
             alert.Status = ClinicalAlert.Acknowledged;
             alert.AnsweredBy = _store.User.Name;

@@ -1,0 +1,44 @@
+@model MedyxHMS.Services.Clinical.WarningScaleInput
+@using MedyxHMS.Services.Clinical
+@{ ViewData["Title"] = "New Early Warning Scale"; var inv = System.Globalization.CultureInfo.InvariantCulture; }
+<div class="container-fluid mt-3">
+    <h1 class="h4">New early warning scale</h1>
+    <p class="text-muted">Copy the scale your hospital has adopted. To change a scale, keep its name: the draft becomes the next version.</p>
+    @if (!ViewData.ModelState.IsValid) { <div class="alert alert-danger" role="alert" id="scaleProblem">@Html.ValidationSummary(false)</div> }
+    <form method="post" asp-action="Propose">
+        <div class="card shadow-sm mb-3"><div class="card-body row g-3">
+            <div class="col-md-5"><label class="form-label" for="s-name">Name</label><input id="s-name" name="Name" value="@Model.Name" required maxlength="100" class="form-control" /></div>
+            <div class="col-6 col-md-2"><label class="form-label" for="s-from">From age (years)</label><input id="s-from" type="number" step="any" min="0" max="120" name="FromYears" value="@Model.FromYears?.ToString("0.##", inv)" required class="form-control" /></div>
+            <div class="col-6 col-md-2"><label class="form-label" for="s-below">Under age (years)</label><input id="s-below" type="number" step="any" min="0" max="120" name="BelowYears" value="@Model.BelowYears?.ToString("0.##", inv)" class="form-control" placeholder="No end" /></div>
+            <div class="col-md-3 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" id="s-only" name="OnlyWhenChosen" value="true" checked="@Model.OnlyWhenChosen" /><label class="form-check-label" for="s-only">Only when a doctor chooses it for a patient</label></div></div>
+        </div></div>
+        <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Points</div><div class="card-body">
+            <p class="small text-muted">Write ranges with their points, from low to high, for example <code>to 10: 2, 11-20: 0, from 21: 1</code> (the numbers only show the form). Every value needs points. Leave a measurement empty when the scale does not use it.</p>
+            @foreach (var m in EarlyWarningService.Measures) { <div class="row g-2 mb-2"><label class="col-md-3 col-form-label" for="s-@m.Key">@m.Label</label><div class="col-md-9"><input id="s-@m.Key" name="Points[@m.Key]" value="@Model.Points.GetValueOrDefault(m.Key)" maxlength="300" class="form-control" placeholder="@(m.Key == EarlyWarningService.OnOxygenKey ? "Only if the scale has other ranges for patients on oxygen" : "")" /></div></div> }
+            <div class="row g-2 mb-2"><label class="col-md-3 col-form-label" for="s-ox">Points for being on oxygen</label><div class="col-md-2"><input id="s-ox" type="number" min="0" max="20" name="OxygenPoints" value="@Model.OxygenPoints" class="form-control" /></div></div>
+            <div class="row g-2"><div class="col-md-3 col-form-label">Consciousness</div>@foreach (var l in EarlyWarningService.Levels) { <div class="col-4 col-md"><label class="form-label small" for="s-c-@l">@l</label><input id="s-c-@l" type="number" min="0" max="20" name="Consciousness[@l]" value="@Model.Consciousness.GetValueOrDefault(l)" class="form-control" /></div> }</div>
+        </div></div>
+        <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Steps</div><div class="card-body">
+            <p class="small text-muted">The first step begins at 0. Later steps are more urgent. A step with a time for the answer raises an alert, and reminders follow when nobody answers.</p>
+            @for (var i = 0; i < 8; i++)
+            {
+                var s = i < Model.Steps.Count ? Model.Steps[i] : new WarningStepInput(); var n = i + 1;
+                <fieldset class="row g-2 border-top pt-2 mb-3"><legend class="visually-hidden">Step @n</legend>
+                    <div class="col-4 col-md-1"><label class="form-label small" for="t-@i">From total</label><input id="t-@i" type="number" min="0" max="200" name="Steps[@i].FromTotal" value="@s.FromTotal" class="form-control" /></div>
+                    <div class="col-4 col-md-2"><label class="form-label small" for="o-@i">Or one measurement</label><input id="o-@i" type="number" min="1" max="20" name="Steps[@i].FromSingle" value="@s.FromSingle" class="form-control" /></div>
+                    <div class="col-8 col-md-3"><label class="form-label small" for="n-@i">Name of step @n</label><input id="n-@i" name="Steps[@i].Name" value="@s.Name" maxlength="80" class="form-control" /></div>
+                    <div class="col-4 col-md-2"><label class="form-label small" for="v-@i">Severity</label><select id="v-@i" name="Steps[@i].Severity" class="form-select">@foreach (var x in EarlyWarningService.Severities) { <option selected="@(x == s.Severity)">@x</option> }</select></div>
+                    <div class="col-4 col-md-2"><label class="form-label small" for="r-@i">Repeat after (min)</label><input id="r-@i" type="number" min="5" max="10080" name="Steps[@i].RepeatMinutes" value="@s.RepeatMinutes" class="form-control" /></div>
+                    <div class="col-4 col-md-2"><label class="form-label small" for="a-@i">Answer within (min)</label><input id="a-@i" type="number" min="0" max="1440" name="Steps[@i].AnswerMinutes" value="@s.AnswerMinutes" class="form-control" placeholder="No alert" /></div>
+                    <div class="col-md-9"><label class="form-label small" for="w-@i">What to do</label><input id="w-@i" name="Steps[@i].Instruction" value="@s.Instruction" maxlength="1000" class="form-control" /></div>
+                    <div class="col-md-3 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" id="d-@i" name="Steps[@i].DoctorAnswers" value="true" checked="@s.DoctorAnswers" /><label class="form-check-label" for="d-@i">A doctor must answer</label></div></div>
+                </fieldset>
+            }
+        </div></div>
+        <div class="card shadow-sm mb-3"><div class="card-body row g-3 align-items-end">
+            <div class="col-md-5"><label class="form-label" for="s-src">Source (published scale or policy, with its edition)</label><input id="s-src" name="Source" value="@Model.Source" required maxlength="500" class="form-control" /></div>
+            <div class="col-md-5"><label class="form-label" for="s-why">Reason</label><input id="s-why" name="Reason" value="@Model.Reason" required maxlength="500" class="form-control" /></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Save the draft</button></div>
+        </div></div>
+    </form>
+</div>

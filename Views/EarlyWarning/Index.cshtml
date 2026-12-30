@@ -1,0 +1,29 @@
+@model List<MedyxHMS.Services.Clinical.WarningPatient>
+@using MedyxHMS.Services.Clinical
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
+@{
+    ViewData["Title"] = "Early Warning"; int? wardId = ViewBag.WardId; var inUse = (List<EarlyWarningScale>)ViewBag.InUse; var restricted = (HashSet<int>)ViewBag.Restricted; var now = DateTime.Now;
+    var scales = await Nav.CanAccessAsync("/EarlyWarning/Scales");
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0"><i class="fas fa-heart-pulse text-danger me-2"></i>Early warning</h1>@if (scales) { <a class="btn btn-sm btn-outline-primary" href="/EarlyWarning/Scales">Scales</a> }</div>
+    @if (inUse.Count == 0) { <div class="alert alert-warning">No early warning scale is in use. @(scales ? "Enter the scale your hospital has adopted under Scales; a second doctor approves it." : "A doctor enters and approves the scale of the hospital.") Until then observations get no score.</div> }
+    @foreach (var x in inUse.Where(x => x.ReviewOn < DateTime.Today)) { <div class="alert alert-warning py-2">The review of the scale "@x.Name" was due on @ClinicalUi.Day(x.ReviewOn).</div> }
+    <p class="text-muted">Patients on the wards and in the emergency department. Unanswered alerts and high scores come first.</p>
+    <div class="row g-2 mb-3">
+        @foreach (var t in new[] { ("Patients", Model.Count, false), ("Waiting for an answer", Model.Count(w => w.Waiting), true), ("Observations late", Model.Count(w => w.ScaleName != null && w.Score != null && w.Score.IsLate(now)), true), ("Without a score", Model.Count(w => w.ScaleName != null && w.Score == null), false) }) { <div class="col-6 col-md"><div class="stat-tile @(t.Item3 && t.Item2 > 0 ? "alerting" : "")"><div class="value">@t.Item2</div><div class="small text-muted">@t.Item1</div></div></div> }
+    </div>
+    <form class="d-flex flex-wrap gap-2 mb-3"><select name="wardId" class="form-select w-auto pe-5" aria-label="Ward"><option value="">All wards and emergency</option>@foreach (var w in (List<Ward>)ViewBag.Wards) { <option value="@w.Id" selected="@(w.Id == wardId)">@w.Name</option> }</select><button class="btn btn-primary">Show</button></form>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0 stack-phone"><thead class="table-light"><tr><th>Patient</th><th>Place</th><th>Score</th><th>What to do</th><th>Next observations</th></tr></thead><tbody>
+        @foreach (var w in Model)
+        {
+            var hidden = restricted.Contains(w.Patient.Id); var s = w.Score;
+            <tr><td><a class="fw-semibold" href="@(w.EncounterType == EncounterTypes.Ipd ? $"/Nursing/Patient/{w.EncounterId}" : $"/Emergency/Details/{w.EncounterId}")">@(hidden ? "Confidential chart " + w.Patient.PatientId : $"{w.Patient.FirstName} {w.Patient.LastName}")</a></td>
+                <td data-label="Place">@w.Place</td>
+                <td data-label="Score">@if (hidden) { <span class="text-muted">Open the chart to see it.</span> } else if (w.Choice is { ScaleName: "" }) { <span class="text-muted">No score, decided by @w.Choice.SetBy</span> } else if (s != null) { @ClinicalUi.Score(s) if (w.Waiting) { <span class="badge bg-danger">Not answered</span> } <div class="small text-muted">@ClinicalUi.When(s.TakenAt)</div> } else { <span class="text-muted">@(w.ScaleName == null ? "No scale for this age" : "No score yet")</span> }</td>
+                <td>@if (!hidden && s != null) { <strong>@s.StepName</strong> <div class="small">@s.Instruction @(s.IsComplete ? "" : $"Not measured: {s.Missing}.")</div> }</td>
+                <td data-label="Next observations">@if (s != null && w.ScaleName != null) { @ClinicalUi.When(s.NextDueAt) if (s.IsLate(now)) { <span class="badge bg-danger">Late</span> } } else { <span>–</span> }</td></tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="5" class="text-muted text-center py-4">No patients.</td></tr> }
+    </tbody></table></div>
+</div>

@@ -7224,6 +7224,108 @@ EXEC #EnsureForeignKey N'MedicineReconciliations', N'FK_MedicineReconciliations_
 EXEC #EnsureForeignKey N'MedicineReconciliations', N'FK_MedicineReconciliations_IPDAdmissions_IPDAdmissionId', N'IPDAdmissionId', N'IPDAdmissions', N'Id', N'FOREIGN KEY ([IPDAdmissionId]) REFERENCES [dbo].[IPDAdmissions] ([Id])';
 EXEC #EnsureForeignKey N'MedicineReconciliations', N'FK_MedicineReconciliations_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
 GO
+IF OBJECT_ID(N'[dbo].[EarlyWarningChoices]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[EarlyWarningChoices] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [IPDAdmissionId] int NOT NULL,
+        [PatientId] int NOT NULL,
+        [ScaleName] nvarchar(100) NOT NULL,
+        [Reason] nvarchar(500) NOT NULL,
+        [SetBy] nvarchar(256) NOT NULL,
+        [SetAt] datetime2 NOT NULL,
+        [EndedBy] nvarchar(256) NOT NULL,
+        [EndedAt] datetime2 NULL,
+        CONSTRAINT [PK_EarlyWarningChoices] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table EarlyWarningChoices';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[EarlyWarningScales]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[EarlyWarningScales] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [Name] nvarchar(100) NOT NULL,
+        [VersionNumber] int NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [FromMonths] int NOT NULL,
+        [BelowMonths] int NULL,
+        [OnlyWhenChosen] bit NOT NULL,
+        [Definition] nvarchar(max) NOT NULL,
+        [SourceReference] nvarchar(500) NOT NULL,
+        [ChangeReason] nvarchar(500) NOT NULL,
+        [CreatedBy] nvarchar(256) NOT NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [ApprovingAuthority] nvarchar(300) NOT NULL,
+        [DecidedBy] nvarchar(256) NOT NULL,
+        [DecidedAt] datetime2 NULL,
+        [DecisionNote] nvarchar(1000) NOT NULL,
+        [ReviewOn] datetime2 NULL,
+        [EndedAt] datetime2 NULL,
+        [EndedBy] nvarchar(256) NOT NULL,
+        [EndReason] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_EarlyWarningScales] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table EarlyWarningScales';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[EarlyWarningScores]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[EarlyWarningScores] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [VitalSignId] int NOT NULL,
+        [EarlyWarningScaleId] int NOT NULL,
+        [EncounterType] nvarchar(20) NOT NULL,
+        [EncounterId] int NULL,
+        [TakenAt] datetime2 NOT NULL,
+        [Total] int NOT NULL,
+        [Missing] nvarchar(300) NOT NULL,
+        [Parts] nvarchar(2000) NOT NULL,
+        [StepLevel] int NOT NULL,
+        [StepName] nvarchar(80) NOT NULL,
+        [Severity] nvarchar(20) NOT NULL,
+        [Instruction] nvarchar(1000) NOT NULL,
+        [NextDueAt] datetime2 NOT NULL,
+        [AnswerMinutes] int NOT NULL,
+        [AnswerBy] datetime2 NULL,
+        [DoctorAnswers] bit NOT NULL,
+        [ClinicalAlertId] int NULL,
+        [ReplacedById] int NULL,
+        [CareTaskId] int NULL,
+        [EscalationLevel] int NOT NULL,
+        [EscalatedAt] datetime2 NULL,
+        [LateNoticeAt] datetime2 NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_EarlyWarningScores] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table EarlyWarningScores';
+END;
+GO
+
+EXEC #EnsureIndex N'EarlyWarningChoices', N'IX_EarlyWarningChoices_IPDAdmissionId', N'IPDAdmissionId', N'CREATE INDEX [IX_EarlyWarningChoices_IPDAdmissionId] ON [dbo].[EarlyWarningChoices] ([IPDAdmissionId]);', 0;
+EXEC #EnsureIndex N'EarlyWarningChoices', N'IX_EarlyWarningChoices_PatientId', N'PatientId', N'CREATE INDEX [IX_EarlyWarningChoices_PatientId] ON [dbo].[EarlyWarningChoices] ([PatientId]);', 0;
+EXEC #EnsureIndex N'EarlyWarningScales', N'IX_EarlyWarningScales_Name_VersionNumber', N'Name,VersionNumber', N'CREATE UNIQUE INDEX [IX_EarlyWarningScales_Name_VersionNumber] ON [dbo].[EarlyWarningScales] ([Name], [VersionNumber]);', 1;
+EXEC #EnsureIndex N'EarlyWarningScores', N'IX_EarlyWarningScores_CareTaskId', N'CareTaskId', N'CREATE INDEX [IX_EarlyWarningScores_CareTaskId] ON [dbo].[EarlyWarningScores] ([CareTaskId]);', 0;
+EXEC #EnsureIndex N'EarlyWarningScores', N'IX_EarlyWarningScores_ClinicalAlertId', N'ClinicalAlertId', N'CREATE INDEX [IX_EarlyWarningScores_ClinicalAlertId] ON [dbo].[EarlyWarningScores] ([ClinicalAlertId]);', 0;
+EXEC #EnsureIndex N'EarlyWarningScores', N'IX_EarlyWarningScores_EarlyWarningScaleId', N'EarlyWarningScaleId', N'CREATE INDEX [IX_EarlyWarningScores_EarlyWarningScaleId] ON [dbo].[EarlyWarningScores] ([EarlyWarningScaleId]);', 0;
+EXEC #EnsureIndex N'EarlyWarningScores', N'IX_EarlyWarningScores_HospitalId', N'HospitalId', N'CREATE INDEX [IX_EarlyWarningScores_HospitalId] ON [dbo].[EarlyWarningScores] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'EarlyWarningScores', N'IX_EarlyWarningScores_NextDueAt', N'NextDueAt', N'CREATE INDEX [IX_EarlyWarningScores_NextDueAt] ON [dbo].[EarlyWarningScores] ([NextDueAt]);', 0;
+EXEC #EnsureIndex N'EarlyWarningScores', N'IX_EarlyWarningScores_PatientId_TakenAt', N'PatientId,TakenAt', N'CREATE INDEX [IX_EarlyWarningScores_PatientId_TakenAt] ON [dbo].[EarlyWarningScores] ([PatientId], [TakenAt]);', 0;
+EXEC #EnsureIndex N'EarlyWarningScores', N'IX_EarlyWarningScores_VitalSignId', N'VitalSignId', N'CREATE UNIQUE INDEX [IX_EarlyWarningScores_VitalSignId] ON [dbo].[EarlyWarningScores] ([VitalSignId]);', 1;
+GO
+EXEC #EnsureForeignKey N'EarlyWarningChoices', N'FK_EarlyWarningChoices_IPDAdmissions_IPDAdmissionId', N'IPDAdmissionId', N'IPDAdmissions', N'Id', N'FOREIGN KEY ([IPDAdmissionId]) REFERENCES [dbo].[IPDAdmissions] ([Id])';
+EXEC #EnsureForeignKey N'EarlyWarningChoices', N'FK_EarlyWarningChoices_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'EarlyWarningScores', N'FK_EarlyWarningScores_CareTasks_CareTaskId', N'CareTaskId', N'CareTasks', N'Id', N'FOREIGN KEY ([CareTaskId]) REFERENCES [dbo].[CareTasks] ([Id])';
+EXEC #EnsureForeignKey N'EarlyWarningScores', N'FK_EarlyWarningScores_ClinicalAlerts_ClinicalAlertId', N'ClinicalAlertId', N'ClinicalAlerts', N'Id', N'FOREIGN KEY ([ClinicalAlertId]) REFERENCES [dbo].[ClinicalAlerts] ([Id])';
+EXEC #EnsureForeignKey N'EarlyWarningScores', N'FK_EarlyWarningScores_EarlyWarningScales_EarlyWarningScaleId', N'EarlyWarningScaleId', N'EarlyWarningScales', N'Id', N'FOREIGN KEY ([EarlyWarningScaleId]) REFERENCES [dbo].[EarlyWarningScales] ([Id])';
+EXEC #EnsureForeignKey N'EarlyWarningScores', N'FK_EarlyWarningScores_Hospitals_HospitalId', N'HospitalId', N'Hospitals', N'Id', N'FOREIGN KEY ([HospitalId]) REFERENCES [dbo].[Hospitals] ([Id])';
+EXEC #EnsureForeignKey N'EarlyWarningScores', N'FK_EarlyWarningScores_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'EarlyWarningScores', N'FK_EarlyWarningScores_VitalSigns_VitalSignId', N'VitalSignId', N'VitalSigns', N'Id', N'FOREIGN KEY ([VitalSignId]) REFERENCES [dbo].[VitalSigns] ([Id])';
+GO
 /* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]

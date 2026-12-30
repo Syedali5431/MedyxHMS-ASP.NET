@@ -29,6 +29,7 @@ namespace MedyxHMS.Services.Clinical
             services.AddScoped<ResultReviewService>();
             services.AddScoped<EmergencyService>();
             services.AddScoped<TriageScaleService>();
+            services.AddScoped<EarlyWarningService>();
             services.AddScoped<MedyxHMS.Services.Localization.LanguageService>();
             services.AddScoped<NursingService>();
             services.AddScoped<OperationsService>();

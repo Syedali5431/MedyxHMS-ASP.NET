@@ -246,6 +246,7 @@ namespace MedyxHMS.Services.Clinical
                 await RunAsync("results", s => s.GetRequiredService<ResultReviewService>().SyncAsync());
                 await RunAsync("critical result reminders", s => s.GetRequiredService<ResultReviewService>().EscalateAsync());
                 await RunAsync("emergency waits", s => s.GetRequiredService<EmergencyService>().EscalateWaitsAsync());
+                await RunAsync("early warning scores", s => s.GetRequiredService<EarlyWarningService>().EscalateAsync());
                 await RunAsync("medicine comparisons", s => s.GetRequiredService<MedicineReconciliationService>().RemindAsync());
                 await RunAsync("bed reservations", s => s.GetRequiredService<OperationsService>().ExpireReservationsAsync());
             }

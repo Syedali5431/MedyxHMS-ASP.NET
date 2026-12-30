@@ -100,6 +100,9 @@ namespace MedyxHMS.Data
         // One person, one record
         public DbSet<PatientMerge> PatientMerges { get; set; }
         public DbSet<NotSamePatient> NotSamePatients { get; set; }
+        public DbSet<EarlyWarningScale> EarlyWarningScales { get; set; }
+        public DbSet<EarlyWarningScore> EarlyWarningScores { get; set; }
+        public DbSet<EarlyWarningChoice> EarlyWarningChoices { get; set; }
         public DbSet<HomeMedicine> HomeMedicines { get; set; }
         public DbSet<MedicineReconciliation> MedicineReconciliations { get; set; }
         public DbSet<MedicineDecision> MedicineDecisions { get; set; }
@@ -129,7 +132,8 @@ namespace MedyxHMS.Data
             typeof(FhirApp), typeof(FhirAppSession), typeof(InternalMessageState),
             typeof(BloodUnit), typeof(BloodGroupTest), typeof(BloodCrossMatch), typeof(BloodTransfusion), typeof(TransfusionReaction),
             typeof(PatientMerge), typeof(NotSamePatient),
-            typeof(HomeMedicine), typeof(MedicineReconciliation), typeof(MedicineDecision)
+            typeof(HomeMedicine), typeof(MedicineReconciliation), typeof(MedicineDecision),
+            typeof(EarlyWarningScale), typeof(EarlyWarningScore), typeof(EarlyWarningChoice)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -194,6 +198,10 @@ namespace MedyxHMS.Data
 
             // Two doctors who compare the same step at the same moment: the second one is told.
             modelBuilder.Entity<MedicineReconciliation>().HasIndex(r => new { r.IPDAdmissionId, r.Stage, r.Version }).IsUnique();
+            modelBuilder.Entity<EarlyWarningScale>().HasIndex(s => new { s.Name, s.VersionNumber }).IsUnique();
+            modelBuilder.Entity<EarlyWarningScore>().HasIndex(s => s.VitalSignId).IsUnique();
+            modelBuilder.Entity<EarlyWarningScore>().HasIndex(s => new { s.PatientId, s.TakenAt });
+            modelBuilder.Entity<EarlyWarningScore>().HasIndex(s => s.NextDueAt);
             modelBuilder.Entity<HomeMedicine>().HasIndex(h => new { h.PatientId, h.Status });
 
             // A bag is in the list once, and it is out for one patient at a time.
@@ -283,6 +291,8 @@ namespace MedyxHMS.Data
             ApplyHospitalFilter<TransfusionReaction>(modelBuilder);
             // The list of the medicines at home belongs to the patient and is shared; the comparisons belong to the stay.
             ApplyHospitalFilter<MedicineReconciliation>(modelBuilder);
+            ApplyHospitalFilter<EarlyWarningScore>(modelBuilder);
+            modelBuilder.Entity<EarlyWarningChoice>().HasQueryFilter(c => !HospitalFilterEnabled || c.IPDAdmission.HospitalId == HospitalFilterId);
             modelBuilder.Entity<ClinicalOrderEvent>().HasQueryFilter(e => !HospitalFilterEnabled || e.ClinicalOrder.HospitalId == HospitalFilterId);
             modelBuilder.Entity<MedicationAdministration>().HasQueryFilter(a => !HospitalFilterEnabled || a.MedicationOrder.HospitalId == HospitalFilterId);
             modelBuilder.Entity<MedicineDecision>().HasQueryFilter(d => !HospitalFilterEnabled || d.MedicineReconciliation.HospitalId == HospitalFilterId);

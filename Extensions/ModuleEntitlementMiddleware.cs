@@ -66,6 +66,7 @@ namespace MedyxHMS.Extensions
             ("/Emergency", "Emergency"),
             ("/Nursing", "Nursing"),
             ("/Emar", "Nursing"),
+            ("/EarlyWarning", "Nursing"),
             ("/Roster", "Roster"),
             ("/Procurement", "Procurement"),
             ("/Specialty", "Specialty"),

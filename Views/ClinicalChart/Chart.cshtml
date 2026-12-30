@@ -126,6 +126,7 @@
         </div>
 
         <div class="tab-pane" id="vitals" role="tabpanel">
+            @await Component.InvokeAsync("EarlyWarning", new { patientId = p.Id })
             @if (series.Count > 1) { <div style="height:260px" class="mb-3"><canvas id="vitalsChart" role="img" aria-label="Trend of pulse, blood pressure and oxygen saturation"></canvas></div> }
             @if (clinician) { <details class="mb-3"><summary class="btn btn-sm btn-outline-primary mb-2">Record observations</summary><partial name="_VitalsForm" model="scope" /></details> }
             <partial name="_VitalsTable" model="Model.Vitals" />

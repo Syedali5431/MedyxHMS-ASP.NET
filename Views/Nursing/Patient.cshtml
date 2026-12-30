@@ -9,6 +9,7 @@
 }
 <div class="container-fluid mt-3">
     @await Component.InvokeAsync("PatientBanner", new { patientId = Model.PatientId })
+    @if (open) { @await Component.InvokeAsync("EarlyWarning", new { patientId = Model.PatientId }) }
     <div class="d-flex flex-wrap gap-2 mb-3"><a class="btn btn-sm btn-outline-secondary" href="/Nursing">Ward list</a><a class="btn btn-sm btn-primary" href="/Emar/Chart/@Model.PatientId">Medication chart</a>
         @if (write) { <a class="btn btn-sm btn-outline-primary" href="/Orders/Create?patientId=@Model.PatientId&encounterType=IPD&encounterId=@Model.Id">New order</a> } @if (!open) { <span class="badge bg-secondary align-self-center">@Model.Status: this stay can only be read</span> }</div>
     <ul class="nav nav-tabs" role="tablist" data-keep-tab>

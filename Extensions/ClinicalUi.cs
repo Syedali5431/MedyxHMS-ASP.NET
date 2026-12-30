@@ -20,6 +20,13 @@ namespace MedyxHMS.Extensions
             return new HtmlString($"<span class=\"badge {css}\">{WebUtility.HtmlEncode(text)}</span>");
         }
 
+        /// <summary>The early warning score. With missing values the real score may be higher, so "at least" is written.</summary>
+        public static IHtmlContent Score(Models.EarlyWarningScore s)
+        {
+            var css = s.Severity switch { "Critical" => "bg-danger", "Warning" => "bg-warning text-dark", _ => "bg-secondary" };
+            return new HtmlString($"<span class=\"badge {css}\">Score {(s.IsComplete ? "" : "at least ")}{s.Total}</span>");
+        }
+
         public static int Age(DateTime born) => Math.Max(0, DateTime.Today.Year - born.Year - (DateTime.Today.DayOfYear < born.DayOfYear ? 1 : 0));
         public static string When(DateTime? t) => t?.ToString("dd-MMM-yyyy HH:mm") ?? "–";
         public static string Day(DateTime? t) => t?.ToString("dd-MMM-yyyy") ?? "–";

@@ -30,6 +30,7 @@
             @if (clinical)
             {
                 <div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold">Observations</div><div class="card-body">
+                    @if (open) { @await Component.InvokeAsync("EarlyWarning", new { patientId = Model.PatientId }) }
                     @if (open && clinician) { <details class="mb-3"><summary class="btn btn-sm btn-outline-primary mb-2">Record observations</summary><partial name="_VitalsForm" model="scope" /></details> }
                     <partial name="_VitalsTable" model="(List<VitalSign>)ViewBag.Vitals" /></div></div>
                 <div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold d-flex justify-content-between"><span>Orders</span>@if (open && clinician) { <a class="btn btn-sm btn-primary" href="/Orders/Create?patientId=@Model.PatientId&encounterType=ED&encounterId=@Model.Id">New order</a> }</div><partial name="_OrderList" model="(List<ClinicalOrder>)ViewBag.Orders" /></div>

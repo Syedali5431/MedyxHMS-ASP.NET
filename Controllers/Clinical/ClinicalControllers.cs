@@ -82,7 +82,12 @@ namespace MedyxHMS.Controllers
     public class ClinicalChartController : ClinicalController
     {
         private readonly ChartService _chart;
-        public ClinicalChartController(ChartService chart) => _chart = chart;
+        private readonly EarlyWarningService _warning;
+        public ClinicalChartController(ChartService chart, EarlyWarningService warning)
+        {
+            _chart = chart;
+            _warning = warning;
+        }
 
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -160,7 +165,10 @@ namespace MedyxHMS.Controllers
             var invalid = ModelState.Where(e => e.Value?.Errors.Count > 0 && !e.Key.StartsWith("Patient")).SelectMany(e => e.Value!.Errors).FirstOrDefault();
             if (invalid != null) throw new ClinicalException(invalid.ErrorMessage);
             var alerts = await _chart.AddVitalsAsync(vitals);
-            TempData[alerts > 0 ? "WarningMessage" : "SuccessMessage"] = alerts > 0 ? $"Observations saved. {alerts} value(s) are outside the hospital's limits: the care team has been alerted." : "Observations saved.";
+            var score = (await _warning.ForVitalsAsync(new[] { vitals.Id })).Values.FirstOrDefault();
+            var text = "Observations saved." + (alerts > 0 ? $" {alerts} value(s) are outside the hospital's limits: the care team has been alerted." : "");
+            if (score != null) text += $" Early warning score {(score.IsComplete ? "" : "at least ")}{score.Total}: {score.StepName}. {score.Instruction}" + (score.IsComplete ? "" : $" Not measured: {score.Missing}.");
+            TempData[alerts > 0 || score is { } s && (s.AnswerMinutes > 0 || !s.IsComplete) ? "WarningMessage" : "SuccessMessage"] = ClinicalStore.Cut(text, 1500);
             return Back();
         }
 

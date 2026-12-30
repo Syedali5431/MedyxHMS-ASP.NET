@@ -50,6 +50,7 @@ public class ClinicalSafetyTests
         public MedicationAdministrationService Doses { get; private set; } = null!;
         public OperationsService Operations { get; private set; } = null!;
         public TriageScaleService Triage { get; private set; } = null!;
+        public EarlyWarningService Warning { get; private set; } = null!;
 
         public World(string role, MedyxHMS.Services.Implementations.HospitalContext? hospital = null)
         {
@@ -66,6 +67,7 @@ public class ClinicalSafetyTests
             Support = new DecisionSupportService(store);
             Rules = new RuleGovernanceService(store);
             Triage = new TriageScaleService(store);
+            Warning = new EarlyWarningService(store, Support);
             Reference = new MedicineReferenceService(store);
             Chart = new ChartService(store, Support);
             Orders = new OrderService(store, Chart, Support, Silent.Of<ILabService>(), Silent.Of<IRadiologyService>());

@@ -1,0 +1,19 @@
+@model List<EarlyWarningScale>
+@using MedyxHMS.Services.Clinical
+@{ ViewData["Title"] = "Early Warning Scales"; var inUse = EarlyWarningService.InUse(Model); }
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0">Early warning scales</h1><div class="d-flex gap-2"><a class="btn btn-sm btn-outline-secondary" href="/EarlyWarning">Patients</a><a class="btn btn-sm btn-primary" href="/EarlyWarning/Propose">New scale</a></div></div>
+    <p class="text-muted">MedyxHMS brings no scale of its own. Enter the one your hospital has adopted, and check that you may use it. Nothing is scored until a second doctor has approved it.</p>
+    @if (inUse.Count == 0) { <div class="alert alert-warning">No scale is in use.</div> }
+    @foreach (var x in inUse.Where(x => x.ReviewOn < DateTime.Today)) { <div class="alert alert-warning py-2">The review of "@x.Name" was due on @ClinicalUi.Day(x.ReviewOn).</div> }
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Scale</th><th>Version</th><th>For</th><th>Status</th><th>Entered</th><th>Next review</th></tr></thead><tbody>
+        @foreach (var x in Model)
+        {
+            var used = inUse.Any(u => u.Id == x.Id);
+            <tr><td><a href="/EarlyWarning/Scale/@x.Id">@x.Name</a></td><td>@x.VersionNumber</td><td>@(x.OnlyWhenChosen ? "Only when a doctor chooses it" : EarlyWarningService.Ages(x))</td>
+                <td>@if (used) { @ClinicalUi.Badge("Active") <span class="small">in use</span> } else { @ClinicalUi.Badge(x.Status == EarlyWarningScale.Approved ? x.EndedAt != null ? "Out of use" : "Earlier version" : x.Status) }</td>
+                <td class="small">@x.CreatedBy, @ClinicalUi.When(x.CreatedAt)</td><td>@(used ? ClinicalUi.Day(x.ReviewOn) : "")</td></tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="6" class="text-muted text-center py-4">No scale has been entered.</td></tr> }
+    </tbody></table></div>
+</div>
