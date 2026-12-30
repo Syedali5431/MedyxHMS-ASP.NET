@@ -1,0 +1,17 @@
+@model List<LabResult>
+@{ ViewData["Title"] = "Cultures"; string show = ViewBag.Show; var cultures = (Dictionary<int, CultureReport>)ViewBag.Cultures; var lab = User.IsInRole("LabTechnician") || User.IsInRole("Pathologist"); }
+<div class="container-fluid mt-3">
+    <h1 class="h4"><i class="fas fa-bacterium text-primary me-2"></i>Cultures</h1>
+    <p class="text-muted">Samples of microbiology that the laboratory has received.</p>
+    <div class="d-flex flex-wrap gap-2 mb-3">@foreach (var (key, text) in new[] { ("work", "In work"), ("sign", "To sign"), ("done", "Signed") }) { <a class="btn btn-sm @(show == key ? "btn-primary" : "btn-outline-primary")" href="?show=@key" aria-current="@(show == key ? "page" : null)">@text</a> }</div>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Sample</th><th>Patient</th><th>Test</th><th>Received</th><th>State</th><th></th></tr></thead><tbody>
+        @foreach (var r in Model)
+        {
+            var c = cultures.GetValueOrDefault(r.Id); var last = c?.Releases.MaxBy(x => x.Number);
+            <tr><td>@(r.AccessionNumber ?? r.OrderNumber)<div class="small text-muted">@r.SampleType</div></td><td>@r.Patient.FirstName @r.Patient.LastName<div class="small text-muted">@r.Patient.PatientId</div></td><td>@r.LabTest.TestName</td><td>@ClinicalUi.When(r.ReceivedAt)</td>
+                <td>@if (c == null) { @ClinicalUi.Badge("To start") } else { @ClinicalUi.Badge(c.Stage) @if (last != null && c.Stage != CultureReport.Final) { <span class="small">@last.Kind.ToLowerInvariant() report given out</span> } <div class="small text-muted">@(c.GrowthResult == "" ? "Not read yet" : c.GrowthResult)@(c.Isolates.Count == 0 ? "" : $", {c.Isolates.Count} organism{(c.Isolates.Count == 1 ? "" : "s")}")</div> }</td>
+                <td class="text-end">@if (show == "work" && lab) { <a class="btn btn-sm btn-primary" href="/Microbiology/Culture/@r.Id" aria-label="Open the culture of @(r.AccessionNumber ?? r.OrderNumber)">Open</a> } else if (show == "sign" && User.IsInRole("Pathologist")) { <a class="btn btn-sm btn-success" href="/Lab/ResultDetails/@r.Id" aria-label="Read and sign @(r.AccessionNumber ?? r.OrderNumber)">Read and sign</a> } else if (last != null) { <a class="btn btn-sm btn-outline-primary" href="/Microbiology/Report/@r.Id" aria-label="Report of @(r.AccessionNumber ?? r.OrderNumber)">Report</a> }</td></tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">Nothing in this list.</td></tr> }
+    </tbody></table></div>
+</div>

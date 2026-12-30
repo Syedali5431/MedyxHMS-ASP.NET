@@ -1,6 +1,7 @@
 ﻿using MedyxHMS.Extensions;
 using MedyxHMS.Data;
 using MedyxHMS.Models;
+using MedyxHMS.Services.Clinical;
 using MedyxHMS.Services.Implementations;
 using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
@@ -271,6 +272,9 @@ namespace MedyxHMS.Controllers
             ViewBag.Events = await _context.LabSampleEvents.AsNoTracking().Where(e => e.LabResultId == id).OrderBy(e => e.OccurredAt).ThenBy(e => e.Id).ToListAsync();
             ViewBag.SignatureValid = LabTraceabilityService.IsSignatureValid(result);
             ViewBag.CanSignOff = User.IsInRole(LabTraceabilityService.SignOffRole);
+            var release = await _context.CultureReleases.AsNoTracking().Where(r => r.CultureReport.LabResultId == id).OrderByDescending(r => r.Number).FirstOrDefaultAsync();
+            if (release != null) ViewBag.SignatureValid = MicrobiologyService.IsSealValid(result, release);
+            ViewBag.HasCulture = await _context.CultureReports.AnyAsync(c => c.LabResultId == id);
             return View(result);
         }
 
@@ -284,6 +288,13 @@ namespace MedyxHMS.Controllers
             if (result.SignedOffAt.HasValue)
             {
                 TempData["ErrorMessage"] = "This result has been signed off and is locked. A pathologist must revoke the sign-off (with a reason) before it can be changed.";
+                return RedirectToAction(nameof(ResultDetails), new { id });
+            }
+
+            if (await _context.CultureReports.AnyAsync(c => c.LabResultId == id))
+            {
+                if (User.IsInRole("LabTechnician") || User.IsInRole("Pathologist")) return Redirect($"/Microbiology/Culture/{id}");
+                TempData["ErrorMessage"] = "This result is a culture. Only the laboratory can change it, on the page of the culture.";
                 return RedirectToAction(nameof(ResultDetails), new { id });
             }
 
@@ -419,8 +430,8 @@ namespace MedyxHMS.Controllers
             query = tab switch
             {
                 "receive" => query.Where(r => r.SampleStatus == "Collected"),
-                "result" => query.Where(r => r.SampleStatus == "Received" && (r.ResultValue == null || r.ResultValue == "") && r.SignedOffAt == null),
-                "signoff" => query.Where(r => r.SampleStatus == "Received" && r.ResultValue != null && r.ResultValue != "" && r.SignedOffAt == null),
+                "result" => query.Where(r => r.SampleStatus == "Received" && r.SignedOffAt == null && (r.ResultValue == null || r.ResultValue == "" || _context.CultureReports.Any(c => c.LabResultId == r.Id && c.Stage != CultureReport.Final))),
+                "signoff" => query.Where(r => r.SampleStatus == "Received" && r.ResultValue != null && r.ResultValue != "" && r.SignedOffAt == null && !_context.CultureReports.Any(c => c.LabResultId == r.Id && c.Stage != CultureReport.Final)),
                 "signed" => query.Where(r => r.SignedOffAt != null),
                 "rejected" => query.Where(r => r.SampleStatus == "Rejected"),
                 _ => query.Where(r => r.SampleStatus == "Awaiting collection")
@@ -558,7 +569,7 @@ namespace MedyxHMS.Controllers
         }
 
         /// <summary>Electronic sign-off by the logged-in pathologist, confirmed by re-entering the password.</summary>
-        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = LabTraceabilityService.SignOffRole)]
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = LabTraceabilityService.SignOffRole), OneAtATime(OneAtATimeAttribute.Microbiology)]
         public async Task<IActionResult> SignOff(int id, string? password, bool confirm, [FromServices] LabTraceabilityService traceability, [FromServices] UserManager<ApplicationUser> userManager)
         {
             var result = await _context.LabResults.FirstOrDefaultAsync(r => r.Id == id);
@@ -568,6 +579,7 @@ namespace MedyxHMS.Controllers
             if (result.SignedOffAt.HasValue) error = "This result is already signed off.";
             else if (string.IsNullOrWhiteSpace(result.ResultValue)) error = "Enter the result before signing it off.";
             else if (result.SampleStatus == "Rejected" || result.SampleStatus == "Awaiting collection" || result.SampleStatus == "Collected") error = "The sample must be received in the lab before the result can be signed off.";
+            else if (await MicrobiologyService.NotReadyToSignAsync(_context, id) is { } notReady) error = notReady;
             else if (!confirm) error = "Tick the confirmation that you have reviewed the result.";
             if (error != null)
             {
@@ -592,6 +604,7 @@ namespace MedyxHMS.Controllers
             result.Status = "Completed";
             result.ResultDate ??= DateTime.Now;
             result.SignatureHash = LabTraceabilityService.ComputeSignature(result, signer.Id, result.SignedOffAt.Value);
+            await MicrobiologyService.SealAsync(_context, result);
             traceability.AddEvent(result, "Signed off", $"Electronically signed by {result.SignedOffBy}");
             await _context.SaveChangesAsync();
             await _auditService.LogActivityAsync(signer.Id, "SIGN_OFF", "LabResult", id.ToString(), null, $"{result.AccessionNumber ?? result.OrderNumber}: {result.ResultValue} {result.Unit} signed by {result.SignedOffBy}");

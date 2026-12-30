@@ -26,6 +26,7 @@ namespace MedyxHMS.Services.Clinical
             services.AddScoped<ChartService>();
             services.AddScoped<OrderService>();
             services.AddScoped<OrderSetService>();
+            services.AddScoped<MicrobiologyService>();
             services.AddScoped<SecondPersonCheck>();
             services.AddScoped<ControlledMedicineService>();
             services.AddScoped<MedicationAdministrationService>();

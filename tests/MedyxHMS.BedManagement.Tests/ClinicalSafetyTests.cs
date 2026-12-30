@@ -63,6 +63,7 @@ public class ClinicalSafetyTests
         public EarlyWarningService Warning { get; private set; } = null!;
         public ControlledMedicineService Controlled { get; private set; } = null!;
         public OrderSetService Sets { get; private set; } = null!;
+        public MicrobiologyService Micro { get; private set; } = null!;
 
         public World(string role, MedyxHMS.Services.Implementations.HospitalContext? hospital = null)
         {
@@ -87,6 +88,7 @@ public class ClinicalSafetyTests
             Controlled = new ControlledMedicineService(store, Chart, new Second(store), new MedyxHMS.Services.Implementations.PrescriptionService(Db));
             Doses = new MedicationAdministrationService(store, Chart, Support, Controlled);
             Operations = new OperationsService(store, Chart, Silent.Of<ILabService>(), Silent.Of<IBillingService>(), null!);
+            Micro = new MicrobiologyService(store, Chart, Support, Operations, new MedyxHMS.Services.Implementations.LabTraceabilityService(Db, new Microsoft.AspNetCore.Http.HttpContextAccessor()));
             return this;
         }
 

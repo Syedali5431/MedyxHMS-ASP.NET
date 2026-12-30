@@ -1,0 +1,3 @@
+@model LabResult
+<div class="card shadow-sm mb-3"><div class="card-body py-2"><strong>@Model.Patient.FirstName @Model.Patient.LastName</strong> <span class="text-muted">@Model.Patient.PatientId, born @ClinicalUi.Day(Model.Patient.DateOfBirth)</span>
+    <div>@Model.LabTest.TestName · @Model.SampleType · sample @(Model.AccessionNumber ?? Model.OrderNumber) · collected @ClinicalUi.When(Model.CollectedAt)</div></div></div>

@@ -196,6 +196,10 @@ namespace MedyxHMS.Services.Implementations
             if (existingResult.SignedOffAt.HasValue)
                 throw new InvalidOperationException("This result has been signed off and is locked.");
 
+            // Culture: text and table must stay the same, so only the page of the culture writes the result.
+            if (await _context.CultureReports.AnyAsync(c => c.LabResultId == existingResult.Id))
+                throw new InvalidOperationException("This result is a culture. Change it on the page of the culture.");
+
             var previousValue = existingResult.ResultValue ?? string.Empty;
             existingResult.ResultValue = labResult.ResultValue ?? existingResult.ResultValue;
             // The edit form does not post these fields; a blank value used to wipe them on every save.
@@ -230,6 +234,9 @@ namespace MedyxHMS.Services.Implementations
             var labResult = await _context.LabResults.FindAsync(id);
             if (labResult == null)
                 return false;
+
+            if (await _context.CultureReports.AnyAsync(c => c.LabResultId == id))
+                throw new InvalidOperationException("This result has a culture and cannot be deleted.");
 
             _context.LabResults.Remove(labResult);
             await _context.SaveChangesAsync();
@@ -294,6 +301,8 @@ namespace MedyxHMS.Services.Implementations
             var labResult = await _context.LabResults.FindAsync(labResultId);
             if (labResult == null || labResult.SignedOffAt.HasValue)
                 return false;
+            if (await _context.CultureReports.AnyAsync(c => c.LabResultId == labResultId))
+                throw new InvalidOperationException("This result is a culture. Its status follows its reports.");
 
             labResult.Status = status = ResultStates.Known(status);
             if (status == "Completed" && !labResult.ResultDate.HasValue)

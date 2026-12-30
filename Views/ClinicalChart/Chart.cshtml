@@ -144,7 +144,7 @@
         <div class="tab-pane" id="results" role="tabpanel">
             <h2 class="h6">Laboratory</h2>
             <table class="table table-sm"><thead class="table-light"><tr><th>Test</th><th>Result</th><th>Normal range</th><th>Comment</th><th>Date</th><th>Status</th></tr></thead><tbody>
-                @foreach (var r in Model.LabResults) { <tr><td>@r.LabTest?.TestName</td><td><strong>@r.ResultValue</strong> @r.Unit</td><td>@r.NormalRange</td><td>@r.Interpretation</td><td>@ClinicalUi.Day(r.ResultDate ?? r.OrderDate)</td><td>@ClinicalUi.Badge(r.Status)</td></tr> }
+                @foreach (var r in Model.LabResults) { <tr><td>@r.LabTest?.TestName</td><td><strong>@r.ResultValue</strong> @r.Unit @if (r.LabTest != null) { <partial name="_CultureLink" model="r" /> }</td><td>@r.NormalRange</td><td>@r.Interpretation</td><td>@ClinicalUi.Day(r.ResultDate ?? r.OrderDate)</td><td>@ClinicalUi.Badge(r.Status)</td></tr> }
                 @if (!Model.LabResults.Any()) { <tr><td colspan="6" class="text-muted">No laboratory results.</td></tr> }
             </tbody></table>
             <h2 class="h6">Imaging</h2>

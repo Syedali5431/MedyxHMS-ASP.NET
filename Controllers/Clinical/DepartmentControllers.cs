@@ -269,8 +269,14 @@ namespace MedyxHMS.Controllers
         public InfectionControlController(OperationsService operations) => _operations = operations;
 
         [HttpGet]
-        public async Task<IActionResult> Index() =>
-            View(await Db.InfectionCases.AsNoTracking().Include(i => i.Patient).OrderBy(i => i.Status == "Open" ? 0 : 1).ThenByDescending(i => i.DetectedOn).Take(300).ToListAsync());
+        public async Task<IActionResult> Index([FromServices] MicrobiologyService micro)
+        {
+            var waiting = await micro.WaitingForDecisionAsync();
+            var patients = waiting.Select(i => i.CultureReport.LabResult.PatientId).ToHashSet();
+            ViewBag.Waiting = waiting;
+            ViewBag.OpenCases = (await Db.InfectionCases.AsNoTracking().Where(c => c.Status == "Open" && patients.Contains(c.PatientId)).ToListAsync()).ToLookup(c => c.PatientId);
+            return View(await Db.InfectionCases.AsNoTracking().Include(i => i.Patient).OrderBy(i => i.Status == "Open" ? 0 : 1).ThenByDescending(i => i.DetectedOn).Take(300).ToListAsync());
+        }
 
         [HttpPost, Authorize(Roles = ClinicalRoles.Clinicians)]
         public Task<IActionResult> Report([Bind("PatientId,InfectionType,Organism,DetectedOn,Origin,IsolationRequired,Notes")] InfectionCase infection) => Do(() => _operations.ReportInfectionAsync(infection), "Infection reported.");

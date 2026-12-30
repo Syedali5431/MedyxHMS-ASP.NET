@@ -18,7 +18,7 @@ namespace MedyxHMS.Services.Implementations
         public const string SignOffRole = "Pathologist";
 
         public static readonly string[] SampleTypes =
-            { "Whole blood (EDTA)", "Serum", "Plasma (citrate)", "Plasma (fluoride)", "Urine", "Stool", "Swab", "Sputum", "CSF", "Tissue", "Other" };
+            { "Whole blood (EDTA)", "Blood culture", "Serum", "Plasma (citrate)", "Plasma (fluoride)", "Urine", "Stool", "Swab", "Wound swab", "Pus", "Sputum", "CSF", "Tissue", "Other" };
 
         private readonly ApplicationDbContext _context;
         private readonly IHttpContextAccessor _http;

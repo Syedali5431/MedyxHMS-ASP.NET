@@ -1,0 +1,27 @@
+@model LabResult
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Culture Report"; var releases = (List<CultureRelease>)ViewBag.Releases; CultureRelease? shown = ViewBag.Shown; bool lab = ViewBag.IsLab, correcting = ViewBag.Correcting; var latest = shown == null || shown == releases[0]; var c = shown == null ? null : MicrobiologyService.Read(shown);
+}
+<div class="container mt-3" style="max-width:1000px">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4">Culture report @if (shown != null) { @ClinicalUi.Badge(shown.Kind) }</h1><div class="d-flex gap-2 align-self-start">@if (lab) { <a class="btn btn-sm btn-outline-primary" href="/Microbiology/Culture/@Model.Id">Culture</a> } @if (User.IsInRole("Pathologist") || User.IsInRole("LabTechnician") || User.IsInRole("Doctor") || User.IsInRole("Admin") || User.IsInRole("SuperAdmin")) { <a class="btn btn-sm btn-outline-secondary" href="/Lab/ResultDetails/@Model.Id">Sample and signature</a> } @if (!User.IsInRole("LabTechnician") && !User.IsInRole("Pathologist")) { <a class="btn btn-sm btn-outline-secondary" href="/ClinicalChart/Chart/@Model.PatientId">Chart</a> }</div></div>
+    <partial name="_Sample" model="Model" />
+    @if (!latest) { <div class="alert alert-warning">This is an earlier report. <a href="/Microbiology/Report/@Model.Id">Open the last one.</a></div> }
+    else if (correcting) { <div class="alert alert-warning">The laboratory is correcting this report. A new one will follow.</div> }
+    @if (c == null) { <div class="alert alert-light border">@(string.IsNullOrEmpty(Model.ResultValue) ? "No report was given out yet." : "This result was entered as text: " + Model.ResultValue)</div> }
+    else
+    {
+        @if (Model.SignedOffAt == null) { <p class="text-muted">Not signed by a pathologist yet.</p> } else if (latest) { if (MicrobiologyService.IsSealValid(Model, shown!)) { <p class="text-success"><i class="fas fa-check-circle me-1"></i>Signed by @Model.SignedOffBy, @ClinicalUi.When(Model.SignedOffAt).</p> } else { <div class="alert alert-danger">The signature does not match. The report was changed after signing. Tell the laboratory.</div> } }
+        <div class="card shadow-sm mb-3"><div class="card-body"><dl class="row mb-0"><dt class="col-sm-3">Growth</dt><dd class="col-sm-9">@(c.Growth == "" ? "Culture running" : c.Growth)@(c.Growth == CultureReport.NoGrowth && shown!.Kind == CultureRelease.Preliminary ? " so far" : "")</dd>
+            @if (c.Site != "") { <dt class="col-sm-3">Site</dt><dd class="col-sm-9">@c.Site</dd> } @if (c.Microscopy != "") { <dt class="col-sm-3">Microscopy</dt><dd class="col-sm-9 note-body">@c.Microscopy</dd> } @if (c.Comment != "") { <dt class="col-sm-3">Comment</dt><dd class="col-sm-9 note-body">@c.Comment</dd> }
+            <dt class="col-sm-3">Given out</dt><dd class="col-sm-9">@ClinicalUi.When(shown!.ReleasedAt) by @shown.ReleasedBy</dd></dl></div></div>
+        @foreach (var i in c.Isolates)
+        {
+            var lines = i.Lines.Where(l => lab || !l.Withheld).ToList();
+            <div class="card shadow-sm mb-3" data-isolate="@i.IsolateId"><div class="card-header bg-light"><h2 class="h6 mb-0">@i.Number. @(i.Organism + (i.Quantity == "" ? "" : ", " + i.Quantity))</h2><div class="small">@(i.Meaning == CultureIsolate.NotDecided ? "" : i.Meaning) @i.Comment</div></div>
+                @if (lines.Any()) { <div class="table-responsive"><table class="table table-sm mb-0"><thead class="table-light"><tr><th>Antibiotic</th><th>Result</th><th>MIC</th></tr></thead><tbody>@foreach (var l in lines) { <tr><td>@l.Antibiotic @if (l.Withheld) { <span class="small text-muted">(laboratory only)</span> }<div class="small text-muted">@l.Group</div></td><td><span class="badge @(l.Result == "R" ? "bg-danger" : l.Result == "S" ? "bg-success" : "bg-warning text-dark")">@l.Result – @MicrobiologyService.ResultName(l.Result, c.MeaningOfI)</span></td><td>@l.Mic</td></tr> }</tbody></table></div> } else { <div class="card-body text-muted">No antibiotics reported.</div> }</div>
+        }
+        @if (c.Isolates.Any()) { <p class="small text-muted">S = Sensitive, I = @c.MeaningOfI, R = Resistant.@(c.Standard == "" ? "" : $" Standard: {c.Standard}.") MIC = lowest concentration that stops the growth.</p> }
+    }
+    @if (releases.Count > 1) { <h2 class="h6">All reports</h2><ul class="list-group">@foreach (var r in releases) { <li class="list-group-item"><a href="/Microbiology/Report/@Model.Id?number=@r.Number">@r.Number. @r.Kind, @ClinicalUi.When(r.ReleasedAt)</a><div class="small text-muted">@r.Summary</div></li> }</ul> }
+</div>

@@ -511,3 +511,62 @@ BEGIN
     PRINT N'Demo order sets added.';
 END;
 GO
+
+/* Microbiology with invented organisms and antibiotics: finished cultures of several patients, one that infection control has to decide, one in work. */
+IF OBJECT_ID(N'dbo.CultureReports') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:Cultures')
+BEGIN
+    BEGIN TRANSACTION;
+    DECLARE @at datetime2 = SYSDATETIME(), @by nvarchar(256) = N'Demo data', @test int, @n int = 1, @patient int, @day datetime2, @result int, @report int, @isolate int, @org int, @a nchar(1), @b nchar(1), @c nchar(1), @text nvarchar(max), @lines nvarchar(max), @material nvarchar(50);
+    SELECT TOP 1 @test = Id FROM LabTests WHERE Category = N'Microbiology' AND TestName LIKE N'%culture%' AND IsActive = 1 ORDER BY Id;
+    IF @test IS NOT NULL AND NOT EXISTS (SELECT 1 FROM MicroOrganisms)
+    BEGIN
+        INSERT MicroOrganisms (HospitalId, Name, GroupName, IsActive) VALUES (1, N'Demococcus (invented)', N'Demo group 1', 1), (1, N'Examplebacter (invented)', N'Demo group 2', 1);
+        INSERT Antibiotics (HospitalId, Name, GroupName, IsActive) VALUES (1, N'Demomycin (invented)', N'Demo class A', 1), (1, N'Exemplicillin (invented)', N'Demo class A', 1), (1, N'Samplefloxin (invented)', N'Demo class B', 1);
+        DECLARE @o1 int = (SELECT Id FROM MicroOrganisms WHERE Name LIKE N'Demococcus%'), @o2 int = (SELECT Id FROM MicroOrganisms WHERE Name LIKE N'Examplebacter%'),
+                @d1 int = (SELECT Id FROM Antibiotics WHERE Name LIKE N'Demomycin%'), @d2 int = (SELECT Id FROM Antibiotics WHERE Name LIKE N'Exemplicillin%'), @d3 int = (SELECT Id FROM Antibiotics WHERE Name LIKE N'Samplefloxin%');
+        INSERT CultureAlertRules (HospitalId, Name, MicroOrganismId, AntibioticId, IsolationAdvised, IsUrgent, SourceReference, Status, WrittenById, WrittenBy, WrittenAt, ApprovedBy, ApprovedAt, OffReason)
+        VALUES (1, N'Demo alert: resistant Demococcus', @o1, @d1, 1, 0, N'Invented for the demonstration', N'Active', N'demo', @by, DATEADD(day, -90, @at), @by, DATEADD(day, -89, @at), N'');
+        IF NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'Microbiology:Standard')
+            INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'Microbiology:Standard', N'Invented for the demonstration', N'string', N'Laboratory', N'Standard for reading the tests of antibiotics', 0, @at, N'', NULL);
+        WHILE @n <= 9
+        BEGIN
+            SET @patient = NULL;
+            SELECT @patient = Id FROM (SELECT Id, ROW_NUMBER() OVER (ORDER BY Id) r FROM Patients WHERE IsActive = 1) p WHERE r = @n + 5;
+            IF @patient IS NOT NULL
+            BEGIN
+                SET @day = DATEADD(day, CASE WHEN @n >= 8 THEN -2 ELSE -7 * (9 - @n) END, @at);
+                SET @org = CASE WHEN @n IN (3, 6) THEN @o2 ELSE @o1 END;
+                SELECT @a = CASE WHEN @n IN (2, 8) THEN N'R' ELSE N'S' END, @b = CASE WHEN @n IN (2, 3, 6, 8) THEN N'R' WHEN @n = 4 THEN N'I' ELSE N'S' END, @c = CASE WHEN @n = 6 THEN N'R' ELSE N'S' END, @material = N'Sputum';
+                INSERT LabResults (HospitalId, PatientId, LabTestId, OrderNumber, OrderDate, ResultDate, ResultValue, NormalRange, Unit, Interpretation, Status, PerformedBy, VerifiedBy, Notes, CreatedDate, AccessionNumber, SampleType, SampleStatus, CollectedAt, CollectedBy, ReceivedAt, ReceivedBy, ResultEnteredBy)
+                VALUES (1, @patient, @test, CONCAT(N'LAB-DEMO-C', @n), @day, NULL, N'', N'', N'', N'', N'In Progress', N'', N'', N'', @day, CONCAT(N'DEMO-C', @n), @material, N'Received', @day, @by, DATEADD(hour, 1, @day), @by, N'');
+                SET @result = SCOPE_IDENTITY();
+                INSERT CultureReports (HospitalId, LabResultId, Site, Microscopy, GrowthResult, Comment, Stage, StartedAt, ChangedBy, ChangedAt)
+                VALUES (1, @result, N'', CASE WHEN @n = 9 THEN N'Demo: many cells' ELSE N'' END, CASE WHEN @n = 9 THEN N'' WHEN @n = 7 THEN N'No growth' ELSE N'Growth' END, N'', CASE WHEN @n = 9 THEN N'In work' ELSE N'Final' END, @day, @by, @day);
+                SET @report = SCOPE_IDENTITY();
+                IF @n < 9
+                BEGIN
+                    SELECT @lines = N'', @text = N'No growth';
+                    IF @n <> 7
+                    BEGIN
+                        INSERT CultureIsolates (CultureReportId, Number, MicroOrganismId, Quantity, Meaning, Comment, AlertText, IsolationAdvised, AlertedAt, NoCaseReason, DecidedBy, DecidedAt)
+                        VALUES (@report, 1, @org, N'many', N'Significant', N'', CASE WHEN @a = N'R' THEN N'Demo alert: resistant Demococcus' ELSE N'' END, CASE WHEN @a = N'R' THEN 1 ELSE 0 END, CASE WHEN @a = N'R' THEN @day END, CASE WHEN @n = 2 THEN N'Demo: known carrier' ELSE N'' END, CASE WHEN @n = 2 THEN @by ELSE N'' END, CASE WHEN @n = 2 THEN @day END);
+                        SET @isolate = SCOPE_IDENTITY();
+                        INSERT CultureSensitivities (CultureIsolateId, AntibioticId, Result, Mic, IsWithheld) VALUES (@isolate, @d1, @a, N'', 0), (@isolate, @d2, @b, N'', 0), (@isolate, @d3, @c, N'', 0);
+                        SELECT @lines = STRING_AGG(CONVERT(nvarchar(max), CONCAT(N'{"AntibioticId":', s.AntibioticId, N',"Antibiotic":"', d.Name, N'","Group":"', d.GroupName, N'","Result":"', s.Result, N'","Mic":"","Withheld":false}')), N',') WITHIN GROUP (ORDER BY d.GroupName, d.Name)
+                        FROM CultureSensitivities s JOIN Antibiotics d ON d.Id = s.AntibioticId WHERE s.CultureIsolateId = @isolate;
+                        SELECT @text = CONCAT(o.Name, N', many (', (SELECT STRING_AGG(CONCAT(g.Word, N': ', g.Names), N'; ') WITHIN GROUP (ORDER BY g.Place) FROM (SELECT CASE s.Result WHEN N'S' THEN 1 WHEN N'I' THEN 2 ELSE 3 END Place, CASE s.Result WHEN N'S' THEN N'sensitive' WHEN N'I' THEN N'intermediate' ELSE N'resistant' END Word, STRING_AGG(d.Name, N', ') WITHIN GROUP (ORDER BY d.GroupName, d.Name) Names FROM CultureSensitivities s JOIN Antibiotics d ON d.Id = s.AntibioticId WHERE s.CultureIsolateId = @isolate GROUP BY s.Result) g), N')') FROM MicroOrganisms o WHERE o.Id = @org;
+                        SELECT @lines = CONCAT(N'{"IsolateId":', @isolate, N',"Number":1,"OrganismId":', @org, N',"Organism":"', Name, N'","Quantity":"many","Meaning":"Significant","Comment":"","Lines":[', @lines, N']}') FROM MicroOrganisms WHERE Id = @org;
+                    END;
+                    INSERT CultureReleases (CultureReportId, Number, Kind, Content, Summary, ReleasedBy, ReleasedAt, SealHash)
+                    SELECT @report, 1, N'Final', CONCAT(N'{"Site":"', c.Site, N'","Microscopy":"","Growth":"', c.GrowthResult, N'","Comment":"","Standard":"Invented for the demonstration","MeaningOfI":"Intermediate","Isolates":[', @lines, N']}'), @text, @by, DATEADD(day, 2, @day), N'' FROM CultureReports c WHERE c.Id = @report;
+                    UPDATE LabResults SET ResultValue = @text, Interpretation = CASE WHEN @n = 7 THEN N'Normal' ELSE N'Abnormal' END, Status = N'Completed', PerformedBy = @by, ResultEnteredBy = @by, ResultEnteredAt = DATEADD(day, 2, @day), ResultDate = DATEADD(day, 2, @day) WHERE Id = @result;
+                END;
+            END;
+            SET @n += 1;
+        END;
+    END;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:Cultures', CONVERT(nvarchar(16), @at, 120), N'string', N'SampleData', N'The demo cultures were added.', 0, @at, N'', NULL);
+    COMMIT TRANSACTION;
+    PRINT N'Demo cultures added.';
+END;
+GO

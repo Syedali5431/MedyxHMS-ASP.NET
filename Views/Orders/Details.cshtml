@@ -12,7 +12,7 @@
         @if (ViewBag.SetUse is OrderSetUseLine set) { <dt class="col-4">Order set</dt><dd class="col-8"><a href="/OrderSets/Placed/@set.OrderSetUseId">@set.OrderSetUse.OrderSetVersion.Name</a>@(set.Changes == "" ? "" : ". Changed: " + set.Changes)</dd> }
         @if (Model.AuthorisedAt != null) { <dt class="col-4">Authorised by</dt><dd class="col-8">@Model.AuthorisedBy, @ClinicalUi.When(Model.AuthorisedAt)</dd> }
         @if (Model.MedicationOrder is { } m) { <dt class="col-4">Dose</dt><dd class="col-8">@m.Dose @m.Route.ToLowerInvariant(), @m.Frequency @m.ScheduleTimes@if (await Nav.CanAccessAsync($"/Emar/Chart/{Model.PatientId}")) { <br /><a href="/Emar/Chart/@Model.PatientId">Medication chart</a> }</dd> }
-        @if (Model.LabResult is { } l) { <dt class="col-4">Result</dt><dd class="col-8">@(string.IsNullOrEmpty(l.ResultValue) ? "Not ready" : $"{l.ResultValue} {l.Unit}") @ClinicalUi.Badge(l.Status)</dd> }
+        @if (Model.LabResult is { } l) { <dt class="col-4">Result</dt><dd class="col-8">@(string.IsNullOrEmpty(l.ResultValue) ? "Not ready" : $"{l.ResultValue} {l.Unit}") @ClinicalUi.Badge(l.Status) @if (l.LabTest != null) { <partial name="_CultureLink" model="l" /> }</dd> }
         @if (Model.RadiologyResult is { } r) { <dt class="col-4">Report</dt><dd class="col-8 note-body">@(string.IsNullOrEmpty(r.Findings) ? "Not ready" : r.Findings) @ClinicalUi.Badge(r.Status)</dd> }
         @if (Model.Outcome != "") { <dt class="col-4">Outcome</dt><dd class="col-8 note-body">@Model.Outcome</dd> } @if (Model.CancelReason != "") { <dt class="col-4">Cancelled because</dt><dd class="col-8">@Model.CancelReason</dd> }
     </dl></div></div>

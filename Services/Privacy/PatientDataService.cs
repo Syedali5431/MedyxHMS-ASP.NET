@@ -98,9 +98,36 @@ namespace MedyxHMS.Services.Privacy
                 sheet.SheetView.FreezeRows(1);
                 sheet.Columns().AdjustToContents(1, Math.Min(rows.Count + 1, 50), 8, 60);
             }
+            if (everything) await CulturesAsync(book, patientId);
             using var stream = new MemoryStream();
             book.SaveAs(stream);
             return stream.ToArray();
+        }
+
+        // One line for each antibiotic of every report given out, also the lines that the laboratory kept off the report.
+        private async Task CulturesAsync(XLWorkbook book, int patientId)
+        {
+            var releases = await _db.CultureReleases.IgnoreQueryFilters().AsNoTracking().Include(r => r.CultureReport).ThenInclude(c => c.LabResult).Where(r => r.CultureReport.LabResult.PatientId == patientId).OrderBy(r => r.CultureReportId).ThenBy(r => r.Number).ToListAsync();
+            if (releases.Count == 0) return;
+            var lines = new List<object?[]> { new object?[] { "Sample", "Report", "Kind", "Given out", "Given out by", "Site", "Microscopy", "Growth", "Comment", "Organism", "Amount", "Meaning", "Comment on the organism", "Antibiotic", "Result", "MIC", "Kept off the report" } };
+            foreach (var release in releases)
+            {
+                var c = Clinical.MicrobiologyService.Read(release);
+                var head = new object?[] { release.CultureReport.LabResult.AccessionNumber, release.Number, release.Kind, release.ReleasedAt, release.ReleasedBy, c.Site, c.Microscopy, c.Growth, c.Comment };
+                if (c.Isolates.Count == 0) lines.Add(head);
+                foreach (var i in c.Isolates)
+                {
+                    var organism = head.Concat(new object?[] { i.Organism, i.Quantity, i.Meaning, i.Comment }).ToArray();
+                    if (i.Lines.Count == 0) lines.Add(organism);
+                    lines.AddRange(i.Lines.Select(l => organism.Concat(new object?[] { l.Antibiotic, l.Result, l.Mic, l.Withheld }).ToArray()));
+                }
+            }
+            var sheet = book.AddWorksheet("Cultures");
+            for (var r = 0; r < lines.Count; r++)
+                for (var c = 0; c < lines[r].Length; c++) sheet.Cell(r + 1, c + 1).Value = Text(lines[r][c]).KeepApostrophe();
+            sheet.Row(1).Style.Font.Bold = true;
+            sheet.SheetView.FreezeRows(1);
+            sheet.Columns().AdjustToContents(1, Math.Min(lines.Count, 50), 8, 60);
         }
 
         private async Task<List<object>> RowsAsync<T>(int patientId) where T : class =>

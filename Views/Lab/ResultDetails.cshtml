@@ -24,12 +24,13 @@
             {
                 <a asp-action="PrintLabel" asp-route-id="@Model.Id" target="_blank" class="btn btn-outline-secondary"><i class="fas fa-barcode"></i> Print Label</a>
             }
-            @if (!signed)
+            @if (!signed && ViewBag.HasCulture != true)
             {
                 <a asp-action="EditResult" asp-route-id="@Model.Id" class="btn btn-warning">
                     <i class="fas fa-edit"></i> Edit Result
                 </a>
             }
+            @if (User.IsInRole("LabTechnician") || User.IsInRole("Pathologist")) { if (ViewBag.HasCulture == true || (!signed && Model.SampleStatus == "Received" && MedyxHMS.Services.Clinical.MicrobiologyService.IsCulture(Model.LabTest))) { <a href="/Microbiology/Culture/@Model.Id" class="btn btn-primary"><i class="fas fa-bacterium"></i> Culture</a> } }
             <a asp-action="Results" class="btn btn-secondary">
                 <i class="fas fa-arrow-left"></i> Back to Results
             </a>
@@ -65,7 +66,7 @@
                         <dd class="col-sm-8"><span class="badge bg-info">@Model.Status</span></dd>
 
                         <dt class="col-sm-4">Result Value</dt>
-                        <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.ResultValue) ? "-" : Model.ResultValue) @Model.Unit</dd>
+                        <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.ResultValue) ? "-" : Model.ResultValue) @Model.Unit @if (Model.LabTest != null) { <partial name="_CultureLink" model="Model" /> }</dd>
 
                         <dt class="col-sm-4">Normal Range</dt>
                         <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.NormalRange) ? "-" : Model.NormalRange)</dd>

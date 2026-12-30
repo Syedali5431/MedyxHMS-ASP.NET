@@ -1,0 +1,21 @@
+@model MedyxHMS.Services.Clinical.ResistanceOverview
+@using MedyxHMS.Services.Implementations
+@{
+    ViewData["Title"] = "Resistance"; DateTime from = ViewBag.From, to = ViewBag.To; string? material = ViewBag.Material, standard = ViewBag.Standard; bool all = ViewBag.All; var query = $"from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}&material={Uri.EscapeDataString(material ?? "")}&all={(all ? "true" : "false")}";
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4"><i class="fas fa-bacterium text-primary me-2"></i>Resistance</h1>@if (Model.Lines.Any()) { <a class="btn btn-sm btn-outline-primary align-self-start" href="/Microbiology/Resistance?@Html.Raw(query)&format=csv">Download as CSV</a> }</div>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <form method="get" class="card card-body shadow-sm mb-3"><div class="row g-2 align-items-end"><div class="col-6 col-md-2"><label class="form-label small" for="fr">From</label><input id="fr" type="date" name="from" value="@from.ToString("yyyy-MM-dd")" class="form-control" /></div><div class="col-6 col-md-2"><label class="form-label small" for="to">To</label><input id="to" type="date" name="to" value="@to.ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label small" for="ma">Material</label><select id="ma" name="material" class="form-select"><option value="">All</option>@foreach (var t in LabTraceabilityService.SampleTypes) { <option selected="@(t == material)">@t</option> }</select></div>
+        <div class="col-md-3"><label class="form-label small" for="al">Count</label><select id="al" name="all" class="form-select"><option value="false">First organism of each patient</option><option value="true" selected="@all">Every organism</option></select></div><div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Show</button></div></div></form>
+    <p>@Model.Cultures final cultures, @Model.WithGrowth with growth. Counted: @Model.Isolates organisms. Not counted: @Model.Repeats repeats of the same patient, @Model.Contaminations colonisations or contaminations.</p>
+    @foreach (var o in Model.Lines.GroupBy(l => l.Organism))
+    {
+        <div class="card shadow-sm mb-3"><div class="card-header bg-light"><h2 class="h6 mb-0">@o.Key <span class="fw-normal">(@o.First().Isolates)</span></h2></div><div class="table-responsive"><table class="table table-sm mb-0"><thead class="table-light"><tr><th>Antibiotic</th><th>Tested</th><th>S</th><th>I</th><th>R</th><th>Sensitive</th></tr></thead><tbody>
+            @foreach (var l in o) { <tr><td>@l.Antibiotic<div class="small text-muted">@l.Group</div></td><td>@l.Tested</td><td>@l.Sensitive</td><td>@l.Intermediate</td><td>@l.Resistant</td><td>@if (l.Tested < Model.SmallNumber) { <span class="text-muted">@l.PercentSensitive %, few tests</span> } else { <strong>@l.PercentSensitive %</strong> }</td></tr> }</tbody></table></div></div>
+    }
+    @if (!Model.Lines.Any()) { <div class="alert alert-light border">No final cultures with tested antibiotics in this period.</div> }
+    else { <p class="small text-muted">"Few tests" means fewer than @Model.SmallNumber; such a percentage says little.@(string.IsNullOrEmpty(standard) ? "" : $" Standard of the laboratory: {standard}.") The figures do not replace a decision for one patient.</p> }
+    @if (Model.Alerts.Any()) { <h2 class="h6">Patients with an organism of the alert list</h2><ul class="list-group mb-3" style="max-width:600px">@foreach (var (name, count) in Model.Alerts) { <li class="list-group-item d-flex justify-content-between"><span>@name</span><strong>@count</strong></li> }</ul> }
+</div>

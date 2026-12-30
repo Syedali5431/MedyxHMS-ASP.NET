@@ -119,6 +119,16 @@ namespace MedyxHMS.Data
         public DbSet<OrderSetUse> OrderSetUses { get; set; }
         public DbSet<OrderSetUseLine> OrderSetUseLines { get; set; }
 
+        // Microbiology
+        public DbSet<MicroOrganism> MicroOrganisms { get; set; }
+        public DbSet<Antibiotic> Antibiotics { get; set; }
+        public DbSet<AntibioticMedicine> AntibioticMedicines { get; set; }
+        public DbSet<CultureAlertRule> CultureAlertRules { get; set; }
+        public DbSet<CultureReport> CultureReports { get; set; }
+        public DbSet<CultureIsolate> CultureIsolates { get; set; }
+        public DbSet<CultureSensitivity> CultureSensitivities { get; set; }
+        public DbSet<CultureRelease> CultureReleases { get; set; }
+
         public DbSet<HomeMedicine> HomeMedicines { get; set; }
         public DbSet<MedicineReconciliation> MedicineReconciliations { get; set; }
         public DbSet<MedicineDecision> MedicineDecisions { get; set; }
@@ -151,7 +161,8 @@ namespace MedyxHMS.Data
             typeof(HomeMedicine), typeof(MedicineReconciliation), typeof(MedicineDecision),
             typeof(EarlyWarningScale), typeof(EarlyWarningScore), typeof(EarlyWarningChoice),
             typeof(ControlledMedicine), typeof(ControlledPlace), typeof(ControlledRegister), typeof(ControlledEntry), typeof(ControlledCount), typeof(ControlledCountLine),
-            typeof(OrderSet), typeof(OrderSetVersion), typeof(OrderSetLine), typeof(OrderSetUse), typeof(OrderSetUseLine)
+            typeof(OrderSet), typeof(OrderSetVersion), typeof(OrderSetLine), typeof(OrderSetUse), typeof(OrderSetUseLine),
+            typeof(MicroOrganism), typeof(Antibiotic), typeof(AntibioticMedicine), typeof(CultureAlertRule), typeof(CultureReport), typeof(CultureIsolate), typeof(CultureSensitivity), typeof(CultureRelease)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -233,6 +244,14 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<OrderSetLine>().HasIndex(l => new { l.OrderSetVersionId, l.Position });
             modelBuilder.Entity<OrderSetUse>().HasIndex(u => u.FormKey).IsUnique();
             modelBuilder.Entity<OrderSetUse>().HasIndex(u => new { u.PatientId, u.PlacedAt });
+            modelBuilder.Entity<MicroOrganism>().HasIndex(o => new { o.HospitalId, o.Name }).IsUnique();
+            modelBuilder.Entity<Antibiotic>().HasIndex(a => new { a.HospitalId, a.Name }).IsUnique();
+            modelBuilder.Entity<AntibioticMedicine>().HasIndex(l => new { l.AntibioticId, l.MedicineId }).IsUnique();
+            // One culture per sample, one line per antibiotic, one number per report given out.
+            modelBuilder.Entity<CultureReport>().HasIndex(c => c.LabResultId).IsUnique();
+            modelBuilder.Entity<CultureIsolate>().HasIndex(i => new { i.CultureReportId, i.Number }).IsUnique();
+            modelBuilder.Entity<CultureSensitivity>().HasIndex(s => new { s.CultureIsolateId, s.AntibioticId }).IsUnique();
+            modelBuilder.Entity<CultureRelease>().HasIndex(r => new { r.CultureReportId, r.Number }).IsUnique();
             modelBuilder.Entity<HomeMedicine>().HasIndex(h => new { h.PatientId, h.Status });
 
             // A bag is in the list once, and it is out for one patient at a time.
@@ -334,6 +353,14 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<OrderSetVersion>().HasQueryFilter(v => !HospitalFilterEnabled || v.OrderSet.HospitalId == HospitalFilterId);
             modelBuilder.Entity<OrderSetLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.OrderSetVersion.OrderSet.HospitalId == HospitalFilterId);
             modelBuilder.Entity<OrderSetUseLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.OrderSetUse.HospitalId == HospitalFilterId);
+            ApplyHospitalFilter<MicroOrganism>(modelBuilder);
+            ApplyHospitalFilter<Antibiotic>(modelBuilder);
+            ApplyHospitalFilter<CultureAlertRule>(modelBuilder);
+            ApplyHospitalFilter<CultureReport>(modelBuilder);
+            modelBuilder.Entity<AntibioticMedicine>().HasQueryFilter(l => !HospitalFilterEnabled || l.Antibiotic.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<CultureIsolate>().HasQueryFilter(i => !HospitalFilterEnabled || i.CultureReport.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<CultureSensitivity>().HasQueryFilter(s => !HospitalFilterEnabled || s.CultureIsolate.CultureReport.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<CultureRelease>().HasQueryFilter(r => !HospitalFilterEnabled || r.CultureReport.HospitalId == HospitalFilterId);
             modelBuilder.Entity<EarlyWarningChoice>().HasQueryFilter(c => !HospitalFilterEnabled || c.IPDAdmission.HospitalId == HospitalFilterId);
             modelBuilder.Entity<ClinicalOrderEvent>().HasQueryFilter(e => !HospitalFilterEnabled || e.ClinicalOrder.HospitalId == HospitalFilterId);
             modelBuilder.Entity<MedicationAdministration>().HasQueryFilter(a => !HospitalFilterEnabled || a.MedicationOrder.HospitalId == HospitalFilterId);

@@ -7610,6 +7610,178 @@ EXEC #EnsureForeignKey N'OrderSetUses', N'FK_OrderSetUses_OrderSetVersions_Order
 EXEC #EnsureForeignKey N'OrderSetUses', N'FK_OrderSetUses_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
 EXEC #EnsureForeignKey N'OrderSetVersions', N'FK_OrderSetVersions_OrderSets_OrderSetId', N'OrderSetId', N'OrderSets', N'Id', N'FOREIGN KEY ([OrderSetId]) REFERENCES [dbo].[OrderSets] ([Id])';
 GO
+IF OBJECT_ID(N'[dbo].[AntibioticMedicines]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[AntibioticMedicines] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [AntibioticId] int NOT NULL,
+        [MedicineId] int NOT NULL,
+        [LinkedBy] nvarchar(256) NOT NULL,
+        [LinkedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_AntibioticMedicines] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table AntibioticMedicines';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[Antibiotics]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[Antibiotics] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [Name] nvarchar(150) NOT NULL,
+        [GroupName] nvarchar(100) NOT NULL,
+        [IsActive] bit NOT NULL,
+        CONSTRAINT [PK_Antibiotics] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table Antibiotics';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[CultureAlertRules]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[CultureAlertRules] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [Name] nvarchar(150) NOT NULL,
+        [MicroOrganismId] int NOT NULL,
+        [AntibioticId] int NULL,
+        [IsolationAdvised] bit NOT NULL,
+        [IsUrgent] bit NOT NULL,
+        [SourceReference] nvarchar(300) NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [WrittenById] nvarchar(450) NOT NULL,
+        [WrittenBy] nvarchar(256) NOT NULL,
+        [WrittenAt] datetime2 NOT NULL,
+        [ApprovedBy] nvarchar(256) NOT NULL,
+        [ApprovedAt] datetime2 NULL,
+        [OffReason] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_CultureAlertRules] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table CultureAlertRules';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[CultureIsolates]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[CultureIsolates] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [CultureReportId] int NOT NULL,
+        [Number] int NOT NULL,
+        [MicroOrganismId] int NOT NULL,
+        [Quantity] nvarchar(100) NOT NULL,
+        [Meaning] nvarchar(40) NOT NULL,
+        [Comment] nvarchar(1000) NOT NULL,
+        [AlertText] nvarchar(1000) NOT NULL,
+        [IsolationAdvised] bit NOT NULL,
+        [AlertedAt] datetime2 NULL,
+        [InfectionCaseId] int NULL,
+        [NoCaseReason] nvarchar(500) NOT NULL,
+        [DecidedBy] nvarchar(256) NOT NULL,
+        [DecidedAt] datetime2 NULL,
+        CONSTRAINT [PK_CultureIsolates] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table CultureIsolates';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[CultureReleases]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[CultureReleases] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [CultureReportId] int NOT NULL,
+        [Number] int NOT NULL,
+        [Kind] nvarchar(20) NOT NULL,
+        [Content] nvarchar(max) NOT NULL,
+        [Summary] nvarchar(max) NOT NULL,
+        [ReleasedBy] nvarchar(256) NOT NULL,
+        [ReleasedAt] datetime2 NOT NULL,
+        [SealHash] nvarchar(64) NOT NULL,
+        CONSTRAINT [PK_CultureReleases] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table CultureReleases';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[CultureReports]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[CultureReports] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [LabResultId] int NOT NULL,
+        [Site] nvarchar(200) NOT NULL,
+        [Microscopy] nvarchar(2000) NOT NULL,
+        [GrowthResult] nvarchar(20) NOT NULL,
+        [Comment] nvarchar(2000) NOT NULL,
+        [Stage] nvarchar(20) NOT NULL,
+        [StartedAt] datetime2 NOT NULL,
+        [ChangedBy] nvarchar(256) NOT NULL,
+        [ChangedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_CultureReports] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table CultureReports';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[CultureSensitivities]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[CultureSensitivities] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [CultureIsolateId] int NOT NULL,
+        [AntibioticId] int NOT NULL,
+        [Result] nvarchar(1) NOT NULL,
+        [Mic] nvarchar(20) NOT NULL,
+        [IsWithheld] bit NOT NULL,
+        CONSTRAINT [PK_CultureSensitivities] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table CultureSensitivities';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[MicroOrganisms]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[MicroOrganisms] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [Name] nvarchar(150) NOT NULL,
+        [GroupName] nvarchar(100) NOT NULL,
+        [IsActive] bit NOT NULL,
+        CONSTRAINT [PK_MicroOrganisms] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table MicroOrganisms';
+END;
+GO
+
+EXEC #EnsureIndex N'AntibioticMedicines', N'IX_AntibioticMedicines_AntibioticId_MedicineId', N'AntibioticId,MedicineId', N'CREATE UNIQUE INDEX [IX_AntibioticMedicines_AntibioticId_MedicineId] ON [dbo].[AntibioticMedicines] ([AntibioticId], [MedicineId]);', 1;
+EXEC #EnsureIndex N'AntibioticMedicines', N'IX_AntibioticMedicines_MedicineId', N'MedicineId', N'CREATE INDEX [IX_AntibioticMedicines_MedicineId] ON [dbo].[AntibioticMedicines] ([MedicineId]);', 0;
+EXEC #EnsureIndex N'Antibiotics', N'IX_Antibiotics_HospitalId', N'HospitalId', N'CREATE INDEX [IX_Antibiotics_HospitalId] ON [dbo].[Antibiotics] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'Antibiotics', N'IX_Antibiotics_HospitalId_Name', N'HospitalId,Name', N'CREATE UNIQUE INDEX [IX_Antibiotics_HospitalId_Name] ON [dbo].[Antibiotics] ([HospitalId], [Name]) WHERE ([HospitalId] IS NOT NULL);', 1, N'([HospitalId] IS NOT NULL)';
+EXEC #EnsureIndex N'CultureAlertRules', N'IX_CultureAlertRules_AntibioticId', N'AntibioticId', N'CREATE INDEX [IX_CultureAlertRules_AntibioticId] ON [dbo].[CultureAlertRules] ([AntibioticId]);', 0;
+EXEC #EnsureIndex N'CultureAlertRules', N'IX_CultureAlertRules_HospitalId', N'HospitalId', N'CREATE INDEX [IX_CultureAlertRules_HospitalId] ON [dbo].[CultureAlertRules] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'CultureAlertRules', N'IX_CultureAlertRules_MicroOrganismId', N'MicroOrganismId', N'CREATE INDEX [IX_CultureAlertRules_MicroOrganismId] ON [dbo].[CultureAlertRules] ([MicroOrganismId]);', 0;
+EXEC #EnsureIndex N'CultureIsolates', N'IX_CultureIsolates_CultureReportId_Number', N'CultureReportId,Number', N'CREATE UNIQUE INDEX [IX_CultureIsolates_CultureReportId_Number] ON [dbo].[CultureIsolates] ([CultureReportId], [Number]);', 1;
+EXEC #EnsureIndex N'CultureIsolates', N'IX_CultureIsolates_InfectionCaseId', N'InfectionCaseId', N'CREATE INDEX [IX_CultureIsolates_InfectionCaseId] ON [dbo].[CultureIsolates] ([InfectionCaseId]);', 0;
+EXEC #EnsureIndex N'CultureIsolates', N'IX_CultureIsolates_MicroOrganismId', N'MicroOrganismId', N'CREATE INDEX [IX_CultureIsolates_MicroOrganismId] ON [dbo].[CultureIsolates] ([MicroOrganismId]);', 0;
+EXEC #EnsureIndex N'CultureReleases', N'IX_CultureReleases_CultureReportId_Number', N'CultureReportId,Number', N'CREATE UNIQUE INDEX [IX_CultureReleases_CultureReportId_Number] ON [dbo].[CultureReleases] ([CultureReportId], [Number]);', 1;
+EXEC #EnsureIndex N'CultureReports', N'IX_CultureReports_HospitalId', N'HospitalId', N'CREATE INDEX [IX_CultureReports_HospitalId] ON [dbo].[CultureReports] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'CultureReports', N'IX_CultureReports_LabResultId', N'LabResultId', N'CREATE UNIQUE INDEX [IX_CultureReports_LabResultId] ON [dbo].[CultureReports] ([LabResultId]);', 1;
+EXEC #EnsureIndex N'CultureSensitivities', N'IX_CultureSensitivities_AntibioticId', N'AntibioticId', N'CREATE INDEX [IX_CultureSensitivities_AntibioticId] ON [dbo].[CultureSensitivities] ([AntibioticId]);', 0;
+EXEC #EnsureIndex N'CultureSensitivities', N'IX_CultureSensitivities_CultureIsolateId_AntibioticId', N'CultureIsolateId,AntibioticId', N'CREATE UNIQUE INDEX [IX_CultureSensitivities_CultureIsolateId_AntibioticId] ON [dbo].[CultureSensitivities] ([CultureIsolateId], [AntibioticId]);', 1;
+EXEC #EnsureIndex N'MicroOrganisms', N'IX_MicroOrganisms_HospitalId', N'HospitalId', N'CREATE INDEX [IX_MicroOrganisms_HospitalId] ON [dbo].[MicroOrganisms] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'MicroOrganisms', N'IX_MicroOrganisms_HospitalId_Name', N'HospitalId,Name', N'CREATE UNIQUE INDEX [IX_MicroOrganisms_HospitalId_Name] ON [dbo].[MicroOrganisms] ([HospitalId], [Name]) WHERE ([HospitalId] IS NOT NULL);', 1, N'([HospitalId] IS NOT NULL)';
+GO
+EXEC #EnsureForeignKey N'AntibioticMedicines', N'FK_AntibioticMedicines_Antibiotics_AntibioticId', N'AntibioticId', N'Antibiotics', N'Id', N'FOREIGN KEY ([AntibioticId]) REFERENCES [dbo].[Antibiotics] ([Id])';
+EXEC #EnsureForeignKey N'AntibioticMedicines', N'FK_AntibioticMedicines_Medicines_MedicineId', N'MedicineId', N'Medicines', N'Id', N'FOREIGN KEY ([MedicineId]) REFERENCES [dbo].[Medicines] ([Id])';
+EXEC #EnsureForeignKey N'CultureAlertRules', N'FK_CultureAlertRules_Antibiotics_AntibioticId', N'AntibioticId', N'Antibiotics', N'Id', N'FOREIGN KEY ([AntibioticId]) REFERENCES [dbo].[Antibiotics] ([Id])';
+EXEC #EnsureForeignKey N'CultureAlertRules', N'FK_CultureAlertRules_MicroOrganisms_MicroOrganismId', N'MicroOrganismId', N'MicroOrganisms', N'Id', N'FOREIGN KEY ([MicroOrganismId]) REFERENCES [dbo].[MicroOrganisms] ([Id])';
+EXEC #EnsureForeignKey N'CultureIsolates', N'FK_CultureIsolates_CultureReports_CultureReportId', N'CultureReportId', N'CultureReports', N'Id', N'FOREIGN KEY ([CultureReportId]) REFERENCES [dbo].[CultureReports] ([Id])';
+EXEC #EnsureForeignKey N'CultureIsolates', N'FK_CultureIsolates_InfectionCases_InfectionCaseId', N'InfectionCaseId', N'InfectionCases', N'Id', N'FOREIGN KEY ([InfectionCaseId]) REFERENCES [dbo].[InfectionCases] ([Id])';
+EXEC #EnsureForeignKey N'CultureIsolates', N'FK_CultureIsolates_MicroOrganisms_MicroOrganismId', N'MicroOrganismId', N'MicroOrganisms', N'Id', N'FOREIGN KEY ([MicroOrganismId]) REFERENCES [dbo].[MicroOrganisms] ([Id])';
+EXEC #EnsureForeignKey N'CultureReleases', N'FK_CultureReleases_CultureReports_CultureReportId', N'CultureReportId', N'CultureReports', N'Id', N'FOREIGN KEY ([CultureReportId]) REFERENCES [dbo].[CultureReports] ([Id])';
+EXEC #EnsureForeignKey N'CultureReports', N'FK_CultureReports_LabResults_LabResultId', N'LabResultId', N'LabResults', N'Id', N'FOREIGN KEY ([LabResultId]) REFERENCES [dbo].[LabResults] ([Id])';
+EXEC #EnsureForeignKey N'CultureSensitivities', N'FK_CultureSensitivities_Antibiotics_AntibioticId', N'AntibioticId', N'Antibiotics', N'Id', N'FOREIGN KEY ([AntibioticId]) REFERENCES [dbo].[Antibiotics] ([Id])';
+EXEC #EnsureForeignKey N'CultureSensitivities', N'FK_CultureSensitivities_CultureIsolates_CultureIsolateId', N'CultureIsolateId', N'CultureIsolates', N'Id', N'FOREIGN KEY ([CultureIsolateId]) REFERENCES [dbo].[CultureIsolates] ([Id])';
+GO
 /* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]

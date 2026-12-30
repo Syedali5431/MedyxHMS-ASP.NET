@@ -141,6 +141,7 @@ namespace MedyxHMS.Services.Clinical
                 if (result == null) { Add(false, "No sample with this accession number."); continue; }
                 if (result.SampleStatus != "Received") { Add(false, $"The sample is not received (it is {result.SampleStatus.ToLowerInvariant()})."); continue; }
                 if (result.SignedOffAt != null || result.Status is "Completed" or "Cancelled") { Add(false, $"The result is already {result.Status.ToLowerInvariant()}."); continue; }
+                if (await _db.CultureReports.AnyAsync(c => c.LabResultId == result.Id)) { Add(false, "This sample has a culture. Enter it on the page of the culture."); continue; }
                 var qc = await _db.LabQcRuns.Where(q => q.LabTestId == result.LabTestId).OrderByDescending(q => q.RunAt).Select(q => q.Outcome).FirstOrDefaultAsync();
                 if (qc == "Rejected") { Add(false, "The last quality control of this test was rejected. Repeat the control first."); continue; }
                 await _lab.UpdateLabResultAsync(new LabResult
@@ -290,7 +291,8 @@ namespace MedyxHMS.Services.Clinical
         }
 
         // ── Infection surveillance ───────────────────────────────
-        public async Task ReportInfectionAsync(InfectionCase input)
+        /// <returns>The number of the new case.</returns>
+        public async Task<int> ReportInfectionAsync(InfectionCase input)
         {
             User.RequireClinician();
             await _chart.RequireAccessAsync(input.PatientId);
@@ -304,6 +306,7 @@ namespace MedyxHMS.Services.Clinical
             await _db.SaveChangesAsync();
             await _store.AuditAsync("CREATE", "InfectionCase", infection.Id, infection.InfectionType);
             if (infection.IsolationRequired) await _store.NotifyCareTeamAsync(infection.PatientId, "Isolation needed", "A patient in your care needs isolation. Open Infection Surveillance to read it.", "Clinical", "InfectionCase", infection.Id);
+            return infection.Id;
         }
 
         public async Task UpdateInfectionAsync(int id, string? origin, string? organism, bool close)

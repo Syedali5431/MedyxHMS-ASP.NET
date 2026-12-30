@@ -37,6 +37,8 @@ const HOME = 1, plain = "TYPE_NAME(c.user_type_id) NOT IN ('xml','text','ntext',
     }));
     const now = state(), changed = Object.keys(now).filter(t => now[t] !== before[t]); if (changed.length) bad.push(`${e.Route} (${who(e).join(', ')}) changed ${changed.map(t => `${t} ${before[t]} -> ${now[t]}`).join('; ')}`); before = now;
   }
+  // The wrong passwords it sent to the pages that ask for a signature have locked accounts, as they should. The next test needs them.
+  sql("UPDATE AspNetUsers SET AccessFailedCount = 0, LockoutEnd = NULL WHERE UserName LIKE '%.uat'");
   await browser.close(); for (const b of bad) console.log('  ' + b); fs.writeFileSync(path.join(resultsDir, 'foreign-records-faults.json'), JSON.stringify(bad, null, 1));
   check(`${list.length} saving actions with numbers of other hospitals (${sent} requests): no record of another hospital is changed`, !bad.length && ids.size > 20 && taken > 0, bad.length + ' findings'); finish('foreign-records');
 })().catch(e => { console.error(e); process.exit(2); });

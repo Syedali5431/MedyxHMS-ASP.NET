@@ -301,7 +301,7 @@ namespace MedyxHMS.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
-            var order = await Db.ClinicalOrders.AsNoTracking().Include(o => o.Patient).Include(o => o.Events).Include(o => o.LabResult).Include(o => o.RadiologyResult).Include(o => o.MedicationOrder).FirstOrDefaultAsync(o => o.Id == id);
+            var order = await Db.ClinicalOrders.AsNoTracking().Include(o => o.Patient).Include(o => o.Events).Include(o => o.LabResult!).ThenInclude(r => r.LabTest).Include(o => o.RadiologyResult).Include(o => o.MedicationOrder).FirstOrDefaultAsync(o => o.Id == id);
             if (order == null) return NotFound();
             await _chart.RequireAccessAsync(order.PatientId);
             ViewBag.SetUse = await Db.OrderSetUseLines.AsNoTracking().Include(l => l.OrderSetUse).ThenInclude(u => u.OrderSetVersion).FirstOrDefaultAsync(l => l.ClinicalOrderId == id);

@@ -95,6 +95,7 @@ namespace MedyxHMS.Services.Clinical
                 foreach (var rule in rules.Where(r => r.RuleType == ClinicalRule.Interaction && ((Is(r.TermA) && Current(r.TermB)) || (Is(r.TermB) && Current(r.TermA)))))
                     findings.Add(new("Interaction", rule.Severity, $"{rule.Message} Current medicine: {Label(order)}. Source: {rule.SourceReference}", rule.Id));
             }
+            findings.AddRange(await ResistanceFindingsAsync(patientId, medicineId));
             findings.AddRange(await ReferenceFindingsAsync(patientId, medicineId, medicine, active, substances));
             return findings.DistinctBy(f => f.Message).OrderByDescending(f => f.NeedsOverride).ToList();
         }

@@ -75,6 +75,7 @@ namespace MedyxHMS.Extensions
             ("/Quality", "Quality"),
             ("/InfectionControl", "Quality"),
             ("/LabQuality", "Lab"),
+            ("/Microbiology", "Lab"),
             ("/LabDevices", "Lab"),
             ("/Imaging", "Radiology"),
             ("/BedFlow", "BedManagement"),
