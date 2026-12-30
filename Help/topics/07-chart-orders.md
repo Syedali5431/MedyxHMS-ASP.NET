@@ -8,7 +8,7 @@
 The chart brings together problems, allergies, medicines, vital signs, notes, forms, orders, results and visits. The banner at the top always shows the allergies.
 
 ## How do I record an allergy?
-> url: /ClinicalChart/Chart | open: /ClinicalChart | keywords: allergy, reaction, intolerance, add allergy
+> url: /ClinicalChart/Chart | open: /ClinicalChart | keywords: allergy, reaction, reacts to, allergic to, penicillin, intolerance, add allergy
 1. Open the patient's chart under **Patient Charts > Charts**. The **Overview** tab opens.
 2. Open **Add allergy**, enter the substance, the type, the reaction and the severity, and save it.
 

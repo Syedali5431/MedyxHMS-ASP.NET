@@ -978,5 +978,40 @@
   "caption": "Organisms, antibiotics, standard and alert rules of the hospital (invented content)",
   "page": "/Microbiology/Lists",
   "role": "pathologist"
+ },
+ "waiting-list": {
+  "caption": "Patients who wait for an appointment",
+  "page": "/WaitingList",
+  "role": "receptionist"
+ },
+ "waiting-list-add": {
+  "caption": "Adding a patient to the waiting list",
+  "page": "/WaitingList/Create",
+  "role": "receptionist"
+ },
+ "free-times": {
+  "caption": "Free times and open offers",
+  "page": "/WaitingList/Free",
+  "role": "receptionist"
+ },
+ "waiting-list-offer": {
+  "caption": "Who is next for this time?",
+  "page": "/WaitingList/Offer?doctorId={id}&startsAt={id}T16:40",
+  "role": "receptionist"
+ },
+ "waiting-list-entry": {
+  "caption": "An entry with SMS choice and history",
+  "page": "/WaitingList/Details/{id}",
+  "role": "receptionist"
+ },
+ "sms-settings": {
+  "caption": "SMS about appointments in the notification settings",
+  "page": "/Cms/NotificationSettings",
+  "role": "admin"
+ },
+ "portal-offer": {
+  "caption": "A free time offered in the portal",
+  "page": "/PatientPortal/Appointments",
+  "role": "patient"
  }
 }

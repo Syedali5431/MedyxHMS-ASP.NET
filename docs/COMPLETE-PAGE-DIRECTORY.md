@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-341 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+347 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -110,7 +110,7 @@
 
 - **Address:** `/Appointment/Details`
 - **In the menu of:** opened from another page
-- **Buttons:** Update Status, Edit Details, Print Slip, Back to Appointments, View Patient, New Appointment, View Full Profile
+- **Buttons:** Update Status, Edit Details, Print Slip, Back to Appointments, View Patient, New Appointment, View Full Profile, Offer This Time to the Waiting List
 
 ### Edit Appointment
 
@@ -587,7 +587,7 @@
 
 - **Address:** `/Cms/NotificationSettings`
 - **In the menu of:** SuperAdmin, Admin
-- **Fields:** Enable Email Notifications, Enable SMS Notifications, SMS Provider, Twilio Account SID, Twilio From Phone, Twilio Auth Token, Enable Twilio Live Send, Africa's Talking Username, Africa's Talking Sender ID, Africa's Talking API Key, Enable Africa's Talking Live Send, Email Opt-Out List, SMS Opt-Out List, Appointment Email Subject Template, Appointment Email Body Template, Appointment SMS Body Template, Test SMS Phone, Test Email Address
+- **Fields:** Enable Email Notifications, Enable SMS Notifications, SMS Provider, Twilio Account SID, Twilio From Phone, Twilio Auth Token, Enable Twilio Live Send, Africa's Talking Username, Africa's Talking Sender ID, Africa's Talking API Key, Enable Africa's Talking Live Send, Email Opt-Out List, SMS Opt-Out List, Appointment Email Subject Template, Appointment Email Body Template, Appointment SMS Body Template, Test SMS Phone, Test Email Address, Send SMS about appointments to patients who agreed, Country code for numbers that begin with 0, SMS on the day before an appointment, SMS that offers a free time
 - **Buttons:** Back to Requests, Clear Test History, Run SMTP Health Check, Reset, Save Settings, Send Test SMS, Send Test Email
 
 ### Review Duplicate Requests
@@ -1758,7 +1758,7 @@
 
 - **Address:** `/Patient/Details`
 - **In the menu of:** opened from another page
-- **Buttons:** Edit Patient, Insurance, Patient chart, Records & Documents, Back to Patients, Delete
+- **Buttons:** Edit Patient, Insurance, Patient chart, Records & Documents, Back to Patients, Delete, Patient agrees, Patient does not want it, Add to the waiting list
 
 ### Edit Patient
 
@@ -1794,7 +1794,7 @@
 - **Address:** `/PatientPortal/Appointments`
 - **In the menu of:** Patient
 - **Fields:** Filter By Status, Reason for Cancellation (Optional), New Date & Time \*
-- **Buttons:** Book New Appointment, Filter, View Details, Close, Cancel Appointment, Reschedule Appointment
+- **Buttons:** Book New Appointment, Filter, View Details, Close, Cancel Appointment, Reschedule Appointment, Take this time, I cannot come
 
 ### Book Appointment
 
@@ -1926,7 +1926,7 @@
 
 - **Address:** `/PatientPortal/Settings`
 - **In the menu of:** Patient
-- **Fields:** Email, Phone, Remind me the day before an appointment, Test results, documents and notes, Invoices and payments, Also tell me by e-mail that there is something new (without medical details)
+- **Fields:** Email, Phone, Remind me the day before an appointment, Test results, documents and notes, Invoices and payments, Also tell me by e-mail that there is something new (without medical details), Send me SMS about my appointments
 - **Buttons:** Save Settings, Security Settings, Privacy
 
 ### Privacy
@@ -2635,3 +2635,49 @@
 - **In the menu of:** opened from another page
 - **Fields:** Vendor code, Vendor name \*, Category \*, Contact person, Phone, Email, Address, City, Tax no. (GST / ABN / VAT), Drug / trade licence no., Terms (days) \*, Rating \*, Bank name, Account name, Account no., IFSC / BSB / SWIFT, Notes
 - **Buttons:** Save, Cancel
+
+## Waiting List
+
+### Waiting List
+
+- **Address:** `/WaitingList`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist
+- **Fields:** Department, Doctor, Urgency, Show
+- **Buttons:** Show, Free times, Add a patient, Open
+- **Table columns:** PLACE, PATIENT, FOR, URGENCY, WAITED, STATE
+
+### Add to the Waiting List
+
+- **Address:** `/WaitingList/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Patient \*, Department \*, Doctor, Reason for the appointment \*, Urgency, Latest day (optional), Can come at short notice, When can the patient come? (optional)
+- **Buttons:** Add to the list, Back
+
+### Waiting List Entry
+
+- **Address:** `/WaitingList/Details`
+- **In the menu of:** opened from another page
+- **Fields:** Note (optional), Take off the list, because \*, Put back on the list, because \*
+- **Buttons:** Change, Accepts: book it, Declines, Withdraw, Patient agrees, Patient does not want it, Take off the list, Put back
+
+### Change a Waiting List Entry
+
+- **Address:** `/WaitingList/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Department \*, Doctor, Reason for the appointment \*, Urgency, Latest day (optional), Can come at short notice, When can the patient come? (optional), Reason for the change (needed for the urgency and the latest day)
+- **Buttons:** Save, Back
+
+### Free Times
+
+- **Address:** `/WaitingList/Free`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Receptionist
+- **Fields:** Doctor \*, Date and time \*
+- **Buttons:** Offer, Who is next?, Open
+- **Table columns:** TIME, DOCTOR, DEPARTMENT, WAITING
+
+### Offer a Free Time
+
+- **Address:** `/WaitingList/Offer`
+- **In the menu of:** opened from another page
+- **Fields:** Answer until \*, Why not the next patient? \*
+- **Buttons:** Offer the time, Open

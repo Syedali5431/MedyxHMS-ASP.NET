@@ -81,7 +81,7 @@ These pages are open to Receptionist. Fewer pages appear when a module is switch
 | (top level) | Dashboard, Notifications |
 | Emergency | Emergency Board, Register Arrival |
 | Bed Flow | Reservations and History |
-| Appointments | All Appointments, Calendar, Schedule New |
+| Appointments | All Appointments, Calendar, Schedule New, Waiting List, Free Times |
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |
 | Staff Roster | Roster, My Shifts |
 | Purchasing | Requests and Orders, Expiry Dates |

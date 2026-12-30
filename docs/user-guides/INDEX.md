@@ -47,6 +47,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | [Staff, roster, attendance and leave](module-staff-roster.md) | The right people work at the right time with the right rights. |
 | [Payroll](module-payroll.md) | Record what each person is paid and when. |
 | [Reports, messages and files](module-reports.md) | Get figures out of the system and reach colleagues inside it. |
+| [Waiting list and SMS](module-waiting-list.md) | A cancelled time does not stay empty, the most urgent patient is asked first, and fewer patients forget their appointment. |
 | [Microbiology and resistance](module-microbiology.md) | The ward learns early which medicine will not work, and infection control hears of organisms that need a decision. |
 | [Quality, safety and infection control](module-quality-safety.md) | Learn from what went wrong and show that the hospital follows its rules. |
 | [Specialist services](module-specialist-services.md) | Follow a patient over months with the forms that fit the specialty. |
@@ -91,6 +92,9 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I refer a patient to another doctor or hospital? | [Outpatients (OPD) and referrals](module-outpatients.md) |
 | How do I hold an online consultation (telemedicine)? | [Telemedicine (live consultation)](module-telemedicine.md) |
 | Why does my camera or microphone not work in the video room? | [Telemedicine (live consultation)](module-telemedicine.md) |
+| How do I put a patient on the waiting list? | [Waiting list and SMS](module-waiting-list.md) |
+| How do I offer a free time to the next patient on the waiting list? | [Waiting list and SMS](module-waiting-list.md) |
+| How does a patient get SMS reminders about appointments? | [Appointments](module-appointments.md) |
 | How do I admit a patient? | [Inpatients, beds and discharge](module-inpatients.md) |
 | How do I discharge a patient? | [Inpatients, beds and discharge](module-inpatients.md) |
 | Where do I find a discharge report? | [Inpatients, beds and discharge](module-inpatients.md) |
@@ -221,6 +225,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I offer the pages in other languages? | [Administration](module-administration.md) |
 | How do I approve the clinical words of a language? | [Administration](module-administration.md) |
 | How do I enter the HPI-I of a doctor or the HPI-O and ABN of a hospital? | [Administration](module-administration.md) |
+| How do I switch on SMS reminders for appointments? | [Waiting list and SMS](module-waiting-list.md) |
 | How do I report an incident? | [Quality, safety and infection control](module-quality-safety.md) |
 | How do I investigate an incident and follow up actions? | [Quality, safety and infection control](module-quality-safety.md) |
 | How do I report an infection? | [Quality, safety and infection control](module-quality-safety.md) |
@@ -250,6 +255,8 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I read the portal in another language? | [Patient portal](module-patient-portal.md) |
 | How do I use the app on my phone? | [Patient portal](module-patient-portal.md) |
 | How do I join my video visit? | [Patient portal](module-patient-portal.md) |
+| How do I answer when a free appointment time is offered to me? | [Patient portal](module-patient-portal.md) |
+| How do I switch SMS about my appointments on or off? | [Patient portal](module-patient-portal.md) |
 | Why is this form not saving? | [Getting started](module-getting-started.md) |
 | Why can't I open a page? | [Getting started](module-getting-started.md) |
 | The page says "Too many requests". What does that mean? | [Getting started](module-getting-started.md) |

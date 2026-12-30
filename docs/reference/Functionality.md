@@ -107,6 +107,12 @@
 ### Export
 - CSV and PDF export of appointment lists
 
+### Waiting list
+- Patients who wait for a doctor or a department, with urgency, latest day, availability and history (`Controllers/Clinical/WaitingListController.cs`, `Services/Clinical/WaitingListService.cs`)
+- Free times after a cancellation are offered to the next patient; the offer holds the time until the answer is due
+- One rule for a free time in the staff pages, the portal and the phone app (`Services/Clinical/AppointmentSlots.cs`)
+- Answers at the desk or in the portal; offers without an answer end by themselves and reception is told
+
 ---
 
 ## 5. OPD (Outpatient Department)
@@ -635,6 +641,7 @@
 - Twilio SMS via `TwilioSmsNotificationProvider`
 - Africa's Talking SMS (alternate gateway)
 - Provider router with failover logic
+- Reminder on the day before an appointment and offers of the waiting list, only to patients whose agreement is recorded (`Services/Clinical/PatientSmsService.cs`); off after the installation
 
 ### Delivery Audit
 - Full audit trail for all notification deliveries

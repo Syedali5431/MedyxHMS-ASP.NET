@@ -95,7 +95,7 @@ These pages are open to Nurse. Fewer pages appear when a module is switched off.
 | Bed Flow | Reservations and History |
 | Theatre Records | Theatre Records |
 | Infection and Quality | Infection Control |
-| Appointments | All Appointments, Calendar |
+| Appointments | All Appointments, Calendar, Waiting List |
 | IPD | Admissions, New Admission, Discharge Reports |
 | Pharmacy | Prescriptions, Medicines, Controlled Medicines |
 | Blood Bank | Inventory, Bags, Groups and Cross-match, Issue Blood, Transfusions |

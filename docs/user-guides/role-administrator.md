@@ -122,7 +122,7 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Imaging Worklist | Imaging Worklist |
 | Theatre Records | Theatre Records |
 | Infection and Quality | Infection Control, Quality Indicators |
-| Appointments | All Appointments, Calendar, Schedule New |
+| Appointments | All Appointments, Calendar, Schedule New, Waiting List, Free Times |
 | OPD | OPD Visits, New OPD Visit |
 | IPD | Admissions, New Admission, Discharge Reports |
 | Pharmacy | Prescriptions, Medicines, Controlled Medicines |

@@ -60,6 +60,15 @@ Open **Appointments > Calendar** and choose day, week or month. Use **Doctor Fil
 
 Open the appointment with **View Details** and click **Print Slip**.
 
+### How does a patient get SMS reminders about appointments?
+
+1. Ask the patient. Other people who see the phone can read the message.
+2. Open the patient and click **Patient agrees** or **Patient does not want it** at **SMS about appointments**. The choice is also on the entry of the waiting list, and patients can set it in the portal.
+
+A patient who agreed gets one SMS on the day before the appointment, between 8:00 and 20:00, and one when a free time is offered. The text names the hospital, the date and the time, not the doctor or the reason. Without an answer from the patient no SMS is sent. Answers to an SMS are not read.
+
+An administrator must have switched the messages on. The entry of the waiting list says why a patient gets no SMS.
+
 ## 8. Important buttons
 
 | Button | On the page | What it does |
@@ -81,6 +90,7 @@ Open the appointment with **View Details** and click **Print Slip**.
 | **View Patient** | Appointment Details | Opens the entry. |
 | **New Appointment** | Appointment Details | Opens the form for a new entry, or saves it when you are already on the form. |
 | **View Full Profile** | Appointment Details | Opens the entry. |
+| **Offer This Time to the Waiting List** | Appointment Details | Goes to the list. |
 | **Update Appointment** | Edit Appointment | Opens the entry so that you can change it, or saves the change. |
 
 ## 9. Important form fields

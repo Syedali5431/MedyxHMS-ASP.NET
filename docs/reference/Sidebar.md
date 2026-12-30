@@ -100,6 +100,8 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | All Appointments | `/Appointment` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 | Calendar | `/Appointment/Calendar` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 | Schedule New | `/Appointment/Create` | SuperAdmin, Admin, Doctor, Receptionist |
+| Waiting List | `/WaitingList` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
+| Free Times | `/WaitingList/Free` | SuperAdmin, Admin, Doctor, Receptionist |
 
 ## OPD
 

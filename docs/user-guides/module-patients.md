@@ -128,6 +128,7 @@ The program checks the form of a number only. It does not ask the Healthcare Ide
 | **Create Patient** | Add New Patient | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Cancel** | Add New Patient | Leaves the page without saving. |
 | **Delete** | Patient Details | **Delete** removes the record, after asking you to confirm. **Deactivate** keeps the record but closes it for use. Prefer deactivating when the record has been used. |
+| **Add to the waiting list** | Patient Details | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Update Patient** | Edit Patient | Opens the entry so that you can change it, or saves the change. |
 | **Back to the list** | Compare Two Records | Goes to the list. |
 | **Open record** | Compare Two Records | Opens the entry. |
@@ -139,7 +140,6 @@ The program checks the form of a number only. It does not ask the Healthcare Ide
 | **New Birth Record** | Birth Records | Opens the form for a new entry, or saves it when you are already on the form. |
 | **View** | Birth Records | Opens the entry. |
 | **Save Birth Record** | New Birth Record | Saves this step with your name and the time. |
-| **New Death Record** | Death Records | Opens the form for a new entry, or saves it when you are already on the form. |
 
 ## 9. Important form fields
 

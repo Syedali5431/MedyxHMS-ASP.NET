@@ -15,7 +15,7 @@
 | 5 | Register of controlled medicines | Built and tested, 30 December 2026; the pharmacist in charge decides which medicines are controlled |
 | 6 | Order sets | Built and tested, 30 December 2026; the hospital writes and approves its own sets |
 | 7 | Microbiology and resistance | Built and tested, 30 December 2026; the hospital enters and approves its lists, standard and alert rules |
-| 8 | Waiting list and reminders by SMS | Planned |
+| 8 | Waiting list and reminders by SMS | Built and tested, 31 December 2026; sending real SMS needs an account with a provider |
 | 9 | Portal: messages and access for parents and carers | Planned |
 | 10 | Growth charts, bed forecast, ledger | Planned |
 | 11 | Australian connections | Needs outside partners |

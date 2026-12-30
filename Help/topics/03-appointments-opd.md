@@ -58,3 +58,31 @@ The room opens only a short time before the visit. The call is not recorded.
 4. Click **Connect again** in the room.
 
 If both people see the room but no picture arrives, the network needs a TURN server. An administrator sets it up under **Connections > Video consultations**.
+
+## How do I put a patient on the waiting list?
+> url: /WaitingList/Create | open: Appointments > Waiting List | keywords: waiting list, queue for appointment, no free time, doctor is full, wait for appointment, add to waiting list, urgency
+1. Open **Appointments > Waiting List** and click **Add a patient**. On the page of a patient the button is **Add to the waiting list**.
+2. Choose the patient, the department and, if the patient wants one doctor only, the doctor.
+3. Enter the reason and the urgency that the doctor has given: **Urgent**, **Soon** or **Routine**. Enter the **Latest day** if the doctor named one.
+4. Write down when the patient can come, and tick **Can come at short notice** if that is so.
+5. Click **Add to the list**.
+
+The order is: urgency, then patients whose latest day has passed, then the longest wait. The program does not judge how urgent somebody is. A change of the urgency or the latest day needs a reason.
+
+## How do I offer a free time to the next patient on the waiting list?
+> url: /WaitingList/Free | open: Appointments > Free Times | keywords: free time, cancelled appointment, free slot, fill gap, offer appointment, next patient, somebody cancelled, short notice
+1. Open **Appointments > Free Times**. Times of cancelled appointments are listed there. For another time choose the doctor, the date and the time and click **Who is next?**. A cancelled appointment has the button **Offer This Time to the Waiting List**.
+2. The patient marked **Next** fits best. Check **Answer until** and click **Offer the time**. For another patient you must write why.
+3. The message says whether the patient was told by SMS or whether you must call.
+4. When the patient answers on the phone, open the entry and click **Accepts: book it** or **Declines**. Patients with a portal account can answer there.
+
+The time is kept until the answer is due, and nobody else can book it. Without an answer it is free again and reception gets a notice. A patient who declines keeps the place on the list. A time in less than two days is offered first to patients who can come at short notice.
+
+## How does a patient get SMS reminders about appointments?
+> url: /WaitingList | open: Patients > a patient | keywords: sms, text message, reminder, remind patient, agree, consent sms, no sms, mobile number, stop sms
+1. Ask the patient. Other people who see the phone can read the message.
+2. Open the patient and click **Patient agrees** or **Patient does not want it** at **SMS about appointments**. The choice is also on the entry of the waiting list, and patients can set it in the portal.
+
+A patient who agreed gets one SMS on the day before the appointment, between 8:00 and 20:00, and one when a free time is offered. The text names the hospital, the date and the time, not the doctor or the reason. Without an answer from the patient no SMS is sent. Answers to an SMS are not read.
+
+An administrator must have switched the messages on. The entry of the waiting list says why a patient gets no SMS.

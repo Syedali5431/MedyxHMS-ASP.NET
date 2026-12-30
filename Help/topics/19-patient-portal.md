@@ -66,3 +66,17 @@ You see your appointments, released results, prescriptions, bills and notices, a
 4. Wait until the doctor lets you in.
 
 The doctor's summary is on the same page afterwards. In an emergency do not wait for a video visit: call the emergency number.
+
+## How do I answer when a free appointment time is offered to me?
+> url: /PatientPortal/Appointments | for: Patient | keywords: waiting list, offered time, accept time, earlier appointment, free appointment, cannot come, decline
+1. Open **Appointments**. The box **Waiting list** shows what you wait for and the time that is free for you.
+2. Click **Take this time** to book it, or **I cannot come**. If you decline, you keep your place.
+
+Answer before the time that is written there. After that the time goes to another patient. If you feel worse while you wait, call the hospital or go to the emergency department.
+
+## How do I switch SMS about my appointments on or off?
+> url: /PatientPortal/Settings | for: Patient | keywords: sms, text message, reminder, stop sms, switch off messages, phone reminder
+1. Open **Settings** and check your phone number.
+2. Switch **Send me SMS about my appointments** on or off and click **Save Settings**.
+
+The hospital sends SMS only if it uses this service. An answer to the SMS is not read.

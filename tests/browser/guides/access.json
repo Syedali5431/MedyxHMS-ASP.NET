@@ -133,6 +133,14 @@
    "url": "/Appointment/Create"
   },
   {
+   "menu": "Appointments > Waiting List",
+   "url": "/WaitingList"
+  },
+  {
+   "menu": "Appointments > Free Times",
+   "url": "/WaitingList/Free"
+  },
+  {
    "menu": "OPD > OPD Visits",
    "url": "/OPD"
   },
@@ -963,6 +971,14 @@
    "url": "/Appointment/Create"
   },
   {
+   "menu": "Appointments > Waiting List",
+   "url": "/WaitingList"
+  },
+  {
+   "menu": "Appointments > Free Times",
+   "url": "/WaitingList/Free"
+  },
+  {
    "menu": "OPD > OPD Visits",
    "url": "/OPD"
   },
@@ -1757,6 +1773,14 @@
    "url": "/Appointment/Create"
   },
   {
+   "menu": "Appointments > Waiting List",
+   "url": "/WaitingList"
+  },
+  {
+   "menu": "Appointments > Free Times",
+   "url": "/WaitingList/Free"
+  },
+  {
    "menu": "OPD > OPD Visits",
    "url": "/OPD"
   },
@@ -2115,6 +2139,10 @@
    "url": "/Appointment/Calendar"
   },
   {
+   "menu": "Appointments > Waiting List",
+   "url": "/WaitingList"
+  },
+  {
    "menu": "IPD > Admissions",
    "url": "/IPD"
   },
@@ -2379,6 +2407,14 @@
   {
    "menu": "Appointments > Schedule New",
    "url": "/Appointment/Create"
+  },
+  {
+   "menu": "Appointments > Waiting List",
+   "url": "/WaitingList"
+  },
+  {
+   "menu": "Appointments > Free Times",
+   "url": "/WaitingList/Free"
   },
   {
    "menu": "Ambulance > Vehicles",

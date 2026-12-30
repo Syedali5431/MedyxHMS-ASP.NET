@@ -641,6 +641,27 @@ The language list at the top of every page. Also works before the sign-in.
 | `Placed` | GET | – | Shows: placed |
 | `Authorise` | POST | ClinicalRoles.Doctor | Saves: authorise |
 
+### WaitingListController
+
+**File:** `Controllers/Clinical/WaitingListController.cs` · **Roles:** WaitingListService.Users
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Details` | GET | – | Shows: details |
+| `Create` | GET | – | Shows: create |
+| `Create` | POST | – | Saves: create |
+| `Edit` | GET | – | Shows: edit |
+| `Edit` | POST | – | Saves: edit |
+| `Remove` | POST | – | Saves: remove |
+| `Return` | POST | – | Saves: return |
+| `Free` | GET | – | ── Free times ── |
+| `Offer` | GET | – | Shows: offer |
+| `Offer` | POST | – | Saves: offer |
+| `Answer` | POST | – | The answer the patient gave on the phone or at the desk. |
+| `Withdraw` | POST | – | Saves: withdraw |
+| `SmsChoice` | POST | – | Saves: sms choice |
+
 ### EmergencyController
 
 **File:** `Controllers/Clinical/WardControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Staff
@@ -1276,6 +1297,7 @@ Everybody can see on the website which phones are signed in with the own account
 | Action | Kind | Roles, if different | Purpose |
 |---|---|---|---|
 | `Index` | GET | – | My appointments |
+| `AnswerOffer` | POST | – | Saves: answer offer |
 | `Details` | GET | – | Shows: details |
 | `Book` | GET | – | Shows: book |
 | `Book` | POST | – | Saves: book |
@@ -1755,6 +1777,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `AssistantBrain` | – | `Services/Assistant/AssistantBrain.cs` | Decides what the assistant answers. |
 | `AssistantModel` | IAssistantModel | `Services/Assistant/AssistantModel.cs` | Talks to the language model. |
 | `HelpIndex` | – | `Services/Assistant/HelpIndex.cs` | The assistant's knowledge. |
+| `AppointmentSlots` | – | `Services/Clinical/AppointmentSlots.cs` | One rule for all pages that book: is this doctor free at this time? |
 | `AustralianNumbers` | – | `Services/Clinical/AustralianData.cs` | The form of the numbers. |
 | `AustralianCodes` | – | `Services/Clinical/AustralianData.cs` | Australian healthcare identifiers and background details: the rules of the numbers, the official codes, saving. |
 | `NationalDataService` | – | `Services/Clinical/AustralianData.cs` | Australian healthcare identifiers and background details: the rules of the numbers, the official codes, saving. |
@@ -1797,6 +1820,8 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `PatientMatch` | – | `Services/Clinical/PatientIdentityService.cs` | The comparison itself, without a database. |
 | `MergePreview` | – | `Services/Clinical/PatientIdentityService.cs` | One person, one record. |
 | `PatientIdentityService` | – | `Services/Clinical/PatientIdentityService.cs` | One person, one record. |
+| `PatientSmsService` | – | `Services/Clinical/PatientSmsService.cs` | SMS to patients about appointments: only when the hospital has switched them on, the patient has agreed and the number can be used. |
+| `WaitingListWorker` | background job | `Services/Clinical/PatientSmsService.cs` | Ends offers that nobody answered and sends the reminders by SMS. |
 | `ResultReviewService` | – | `Services/Clinical/ResultReviewService.cs` | Follow-up of completed laboratory and imaging results: every result is reviewed by a doctor, critical ones are notified at once and escalated until somebody answers. |
 | `RuleDecision` | – | `Services/Clinical/RuleGovernanceService.cs` | The life of a decision-support rule: draft, tests, approval by a second doctor for a named authority, effective and review dates, new versions, return to an earlier version, switching off and on. |
 | `RuleGovernanceService` | – | `Services/Clinical/RuleGovernanceService.cs` | The life of a decision-support rule: draft, tests, approval by a second doctor for a named authority, effective and review dates, new versions, return to an earlier version, switching off and on. |
@@ -1804,6 +1829,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `SupplyService` | – | `Services/Clinical/SupplyAndRosterService.cs` | Purchase requests and orders, stock transfers between hospitals, and the staff roster. |
 | `RosterService` | – | `Services/Clinical/SupplyAndRosterService.cs` | Purchase requests and orders, stock transfers between hospitals, and the staff roster. |
 | `TriageScaleService` | – | `Services/Clinical/TriageScaleService.cs` | The life of the triage scale: draft with its source, approval by a second doctor, review date, return to an earlier version. |
+| `WaitingListService` | – | `Services/Clinical/WaitingListService.cs` | Rules of the waiting list: who is next, who gets an offer, what an answer does. |
 | `ConfidentialChartFilter` | IAsyncActionFilter | `Services/Filters/ConfidentialChartFilter.cs` | A confidential chart stays confidential on the pages that existed before the chart did: the patient's details and documents, outpatient visits, ward stays, discharge reports and test results. |
 | `LicenseExpiryFilter` | IAsyncActionFilter | `Services/Filters/LicenseExpiryFilter.cs` | Global action filter that enforces license-expiry access rules: - Admin: can only access Account/LicenseExpired, Account/RequestLicenseFile, Account/Logout - Staff who treat patients: keep the care pages (LicenseContinuity); other pages explain why they are closed - Other non-privileged roles: are signed out with a message - SuperAdmin and Patient: always allowed through |
 | `AfricaTalkingSmsNotificationProvider` | – | `Services/Implementations/AfricaTalkingSmsNotificationProvider.cs` | africa talking sms notification provider |
@@ -1977,6 +2003,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 100 |
-| Actions | 977 |
-| Service classes | 223 |
+| Controllers | 101 |
+| Actions | 992 |
+| Service classes | 227 |
