@@ -366,3 +366,21 @@ BEGIN
     COMMIT TRANSACTION;
     PRINT N'Demo records of the blood bank added.';
 END;
+GO
+
+-- ── Double records: one patient registered twice with a typing error, and twins who are two people ──
+SET NOCOUNT ON; SET XACT_ABORT ON;
+IF OBJECT_ID(N'dbo.PatientMerges') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:Double')
+BEGIN
+    BEGIN TRANSACTION;
+    INSERT Patients (PatientId, FirstName, LastName, Email, Phone, DateOfBirth, Gender, Address, City, State, Country, PostalCode, BloodGroup, EmergencyContactName, EmergencyContactPhone, EmergencyContactRelation,
+        MedicalHistory, Allergies, GuardianName, GuardianPhone, MaritalStatus, Occupation, UserId, ProfileImagePath, IsActive, CreatedDate, LastVisitDate, HasInsurance)
+    SELECT d.Number, d.FirstName, d.LastName, d.Email, d.Phone, d.Born, d.Gender, N'', N'', N'', N'', N'', N'', N'', N'', N'', N'', d.Allergies, N'', N'', N'', N'', NULL, N'', 1, DATEADD(day, -d.Days, SYSDATETIME()), NULL, 0
+    FROM (SELECT N'DEMO-D1' AS Number, p.FirstName, p.LastName + N'a' AS LastName, N'second.record@example.com' AS Email, p.Phone, p.DateOfBirth AS Born, p.Gender, N'Latex' AS Allergies, 9 AS Days FROM Patients p WHERE p.PatientId = N'PAT00002'
+        UNION ALL SELECT N'DEMO-D2', N'Tara', N'Demotwin', N'demotwin@example.com', N'0400 222 333', '2015-04-09', N'Female', N'', 8
+        UNION ALL SELECT N'DEMO-D3', N'Nina', N'Demotwin', N'demotwin@example.com', N'0400 222 333', '2015-04-09', N'Female', N'', 8) d
+    WHERE NOT EXISTS (SELECT 1 FROM Patients x WHERE x.PatientId = d.Number);
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:Double', CONVERT(nvarchar(16), SYSDATETIME(), 120), N'string', N'SampleData', N'The demo double records were added on this date.', 1, SYSDATETIME(), N'System', SYSDATETIME());
+    COMMIT TRANSACTION;
+    PRINT N'Demo double records added.';
+END;

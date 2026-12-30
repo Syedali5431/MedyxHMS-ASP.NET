@@ -154,6 +154,11 @@ namespace MedyxHMS.Controllers
         [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> CreateType(LeaveTypeViewModel model)
         {
+            if (model.NewLeaveType is not { DefaultDaysPerYear: >= 0 and <= 366 })
+            {
+                TempData["ErrorMessage"] = "Enter between 0 and 366 days per year.";
+                return RedirectToAction(nameof(Types));
+            }
             try
             {
                 await _leaveService.CreateLeaveTypeAsync(model.NewLeaveType);

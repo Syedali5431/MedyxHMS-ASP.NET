@@ -1,0 +1,58 @@
+@model MedyxHMS.Services.Clinical.MergePreview
+@{
+    ViewData["Title"] = "Compare Two Records";
+    Patient a = Model.Kept, b = Model.Removed;
+    var rows = new List<(string Label, string? Kept, string? Closed)>
+    {
+        ("Name", $"{a.FirstName} {a.LastName}", $"{b.FirstName} {b.LastName}"), ("Birth date", a.DateOfBirth.ToString("dd-MMM-yyyy"), b.DateOfBirth.ToString("dd-MMM-yyyy")), ("Gender", a.Gender, b.Gender),
+        ("Phone", a.Phone, b.Phone), ("E-mail", a.Email, b.Email),
+        ("Address", string.Join(", ", new[] { a.Address, a.City, a.State, a.PostalCode }.Where(x => !string.IsNullOrWhiteSpace(x))), string.Join(", ", new[] { b.Address, b.City, b.State, b.PostalCode }.Where(x => !string.IsNullOrWhiteSpace(x)))),
+        ("Healthcare identifier (IHI)", Model.KeptNational?.Ihi, Model.RemovedNational?.Ihi), ("Medicare number", Model.KeptNational?.MedicareNumber, Model.RemovedNational?.MedicareNumber),
+        ("Blood group told at registration", a.BloodGroup, b.BloodGroup), ("Portal account", Model.KeptLogin, Model.RemovedLogin), ("Registered", a.CreatedDate.ToString("dd-MMM-yyyy"), b.CreatedDate.ToString("dd-MMM-yyyy"))
+    };
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h1 class="h4 mb-0"><i class="fas fa-user-friends text-primary me-2"></i>Compare two records</h1>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Index">Back to the list</a>
+    </div>
+    @foreach (var text in Model.Blocks) { <div class="alert alert-danger" role="alert"><strong>Not possible:</strong> @text</div> }
+    @if (Model.Warnings.Count > 0) { <div class="alert alert-warning"><h2 class="h6">Look at this first</h2><ul class="mb-0">@foreach (var text in Model.Warnings) { <li>@text</li> }</ul></div> }
+    <div class="card shadow-sm mb-3"><div class="table-responsive"><table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>@(Model.Why == "" ? "Details" : Model.Why)</th><th>Stays: @a.PatientId</th><th>Is closed: @b.PatientId</th></tr></thead>
+        <tbody>
+        @foreach (var r in rows)
+        {
+            var differs = !string.Equals(r.Kept?.Trim() ?? "", r.Closed?.Trim() ?? "", StringComparison.OrdinalIgnoreCase);
+            <tr><th scope="row" class="fw-normal">@r.Label @if (differs) { <span class="badge bg-warning text-dark ms-1">differs</span> }</th><td>@(string.IsNullOrWhiteSpace(r.Kept) ? "–" : r.Kept)</td><td>@(string.IsNullOrWhiteSpace(r.Closed) ? "–" : r.Closed)</td></tr>
+        }
+        <tr><td></td><td><a class="btn btn-sm btn-outline-primary" href="@Url.Action("Details", "Patient", new { id = a.Id })">Open record</a></td><td><a class="btn btn-sm btn-outline-primary" href="@Url.Action("Details", "Patient", new { id = b.Id })">Open record</a> <a class="btn btn-sm btn-outline-secondary" asp-action="Compare" asp-route-keep="@b.Id" asp-route-close="@a.Id">Keep this one instead</a></td></tr>
+        </tbody></table></div></div>
+    <div class="row g-3">
+        <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-header fw-semibold">What belongs to the records</div>
+            @if (Model.Counts.Count == 0) { <div class="card-body text-muted">Neither record has visits, bills or other entries.</div> }
+            else
+            {
+                <div class="table-responsive"><table class="table table-sm mb-0"><thead class="table-light"><tr><th>Kind</th><th class="text-end">Stays</th><th class="text-end">Is moved</th></tr></thead>
+                    <tbody>@foreach (var c in Model.Counts) { <tr><td>@c.Title</td><td class="text-end">@c.Kept</td><td class="text-end">@c.Removed</td></tr> }</tbody></table></div>
+            }
+        </div></div>
+        <div class="col-lg-6">
+            @if (Model.Blocks.Count == 0)
+            {
+                <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Same person: put the records together</div>
+                    <form method="post" asp-action="Merge" class="card-body"><input type="hidden" name="keep" value="@a.Id" /><input type="hidden" name="close" value="@b.Id" />
+                        <p class="small">Everything of @b.PatientId moves to @a.PatientId. Empty fields are filled, texts about allergies and history are joined. The old number still finds the patient. An administrator can take the merge back.</p>
+                        <label class="form-label" for="mergeReason">Reason: how do you know it is the same person?</label><textarea id="mergeReason" name="reason" class="form-control mb-2" rows="2" maxlength="500" required></textarea>
+                        <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="compared" name="compared" value="true" required /><label class="form-check-label" for="compared">I have compared both records. They belong to the same person.</label></div>
+                        <button class="btn btn-danger" type="submit">Merge into @a.PatientId</button>
+                    </form></div>
+            }
+            <div class="card shadow-sm"><div class="card-header fw-semibold">Different people</div>
+                <form method="post" asp-action="NotSame" class="card-body"><input type="hidden" name="first" value="@a.Id" /><input type="hidden" name="second" value="@b.Id" />
+                    <label class="form-label" for="otherReason">Reason, for example twins</label><input id="otherReason" name="reason" class="form-control mb-2" maxlength="500" required />
+                    <button class="btn btn-outline-secondary" type="submit">Do not show this pair again</button>
+                </form></div>
+        </div>
+    </div>
+</div>

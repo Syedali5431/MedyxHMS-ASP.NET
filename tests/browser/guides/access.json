@@ -269,6 +269,10 @@
    "url": "/Patient/Create"
   },
   {
+   "menu": "Patients > Double Records",
+   "url": "/DuplicatePatients"
+  },
+  {
    "menu": "Birth / Death > Birth Records",
    "url": "/BirthDeath"
   },
@@ -1061,6 +1065,10 @@
   {
    "menu": "Patients > Add Patient",
    "url": "/Patient/Create"
+  },
+  {
+   "menu": "Patients > Double Records",
+   "url": "/DuplicatePatients"
   },
   {
    "menu": "Birth / Death > Birth Records",

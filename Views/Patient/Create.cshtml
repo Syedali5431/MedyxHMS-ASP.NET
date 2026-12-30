@@ -34,6 +34,25 @@
                         @Html.AntiForgeryToken()
                         <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
+                        @if (ViewBag.Similar is List<MedyxHMS.Services.Clinical.PossibleMatch> similar)
+                        {
+                            <div class="alert alert-warning" role="alert" id="similarPatients">
+                                <h2 class="h6"><i class="fas fa-exclamation-triangle"></i> This person may have a record already</h2>
+                                <p class="mb-2">Nothing is saved yet. Compare name, birth date and phone with the person in front of you.</p>
+                                <div class="table-responsive"><table class="table table-sm align-middle mb-2">
+                                    <thead><tr><th>Patient</th><th>Born</th><th>Phone</th><th>Why</th><th></th></tr></thead>
+                                    <tbody>
+                                    @foreach (var m in similar)
+                                    {
+                                        <tr><td>@m.Patient.FirstName @m.Patient.LastName<div class="small">@m.Patient.Number · @m.Patient.Gender</div></td><td>@m.Patient.Born.ToString("dd-MMM-yyyy")</td><td>@m.Patient.Phone</td><td class="small">@m.Why</td>
+                                            <td><a class="btn btn-sm btn-outline-primary" href="@Url.Action("Details", "Patient", new { id = m.Patient.Id })">Use this record</a></td></tr>
+                                    }
+                                    </tbody>
+                                </table></div>
+                                <div class="form-check"><input class="form-check-input" type="checkbox" name="AnotherPerson" value="true" id="AnotherPerson"><label class="form-check-label" for="AnotherPerson">I have compared them. This is another person: create a new record.</label></div>
+                            </div>
+                        }
+
                         <!-- Basic Information -->
                         <h5 class="text-primary mb-3"><i class="fas fa-user"></i> Basic Information</h5>
                         <div class="row">
@@ -74,7 +93,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label asp-for="Patient.DateOfBirth" class="form-label"></label>
-                                    <input asp-for="Patient.DateOfBirth" type="date" class="form-control">
+                                    <input asp-for="Patient.DateOfBirth" type="date" class="form-control" required value="@(Model.Patient.DateOfBirth.Year > 1 ? Model.Patient.DateOfBirth.ToString("yyyy-MM-dd") : "")">
                                     <span asp-validation-for="Patient.DateOfBirth" class="text-danger"></span>
                                 </div>
                             </div>
@@ -222,7 +241,7 @@
                         <h6><i class="fas fa-exclamation-triangle"></i> Important Notes</h6>
                         <ul class="mb-0 small">
                             <li>Patient ID will be auto-generated</li>
-                            <li>Email must be unique in the system</li>
+                            <li>When a similar patient exists, you see the record before anything is saved</li>
                             <li>All medical information is confidential</li>
                             <li>Emergency contact should be reachable 24/7</li>
                         </ul>
@@ -233,13 +252,3 @@
     </div>
 </div>
 
-@section Scripts {
-    <script>
-        $(document).ready(function() {
-            // Set default date of birth to 30 years ago
-            var thirtyYearsAgo = new Date();
-            thirtyYearsAgo.setFullYear(thirtyYearsAgo.getFullYear() - 30);
-            $('#Patient_DateOfBirth').val(thirtyYearsAgo.toISOString().split('T')[0]);
-        });
-    </script>
-}

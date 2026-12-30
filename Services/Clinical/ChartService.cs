@@ -55,6 +55,9 @@ namespace MedyxHMS.Services.Clinical
         public async Task RequireAccessAsync(int patientId)
         {
             if (!await _db.Patients.AnyAsync(p => p.Id == patientId)) throw new ClinicalException("The patient was not found.");
+            // A page of a closed record may still be open somewhere: nothing more is written to it.
+            var newer = await _db.PatientMerges.Where(m => m.RemovedPatientId == patientId && m.UndoneAt == null).Select(m => m.KeptPatient.PatientId).FirstOrDefaultAsync();
+            if (newer != null) throw new ClinicalException($"This record was merged into {newer}. Open that patient.");
             if (!await _db.PatientRestrictions.AnyAsync(r => r.PatientId == patientId && r.IsActive)) return;
             if (await ActiveGrantAsync(patientId) != null || await IsTreatingAsync(patientId)) return;
             throw new ChartRestrictedException(patientId);

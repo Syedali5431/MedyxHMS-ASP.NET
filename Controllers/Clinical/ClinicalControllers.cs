@@ -69,7 +69,8 @@ namespace MedyxHMS.Controllers
             var term = q?.Trim() ?? "";
             if (term.Length < 2) return Json(Array.Empty<object>());
             var found = await _db.Patients.AsNoTracking()
-                .Where(p => p.IsActive && ((p.FirstName + " " + p.LastName).Contains(term) || p.PatientId.Contains(term) || p.Phone.Contains(term)))
+                .Where(p => p.IsActive && ((p.FirstName + " " + p.LastName).Contains(term) || p.PatientId.Contains(term) || p.Phone.Contains(term)
+                    || _db.PatientMerges.Any(m => m.KeptPatientId == p.Id && m.UndoneAt == null && m.RemovedNumber.Contains(term))))
                 .OrderBy(p => p.PatientId == term ? 0 : p.PatientId.StartsWith(term) ? 1 : 2).ThenBy(p => p.FirstName).ThenBy(p => p.LastName).Take(15) // the exact number first
                 .Select(p => new { p.Id, p.PatientId, p.FirstName, p.LastName, p.DateOfBirth, p.Gender }).ToListAsync();
             return Json(found.Select(p => new { id = p.Id, text = $"{p.FirstName} {p.LastName}", detail = $"{p.PatientId} · {p.DateOfBirth:dd-MMM-yyyy} · {p.Gender}" }));
@@ -93,7 +94,11 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Chart(int id) => View(await _chart.GetAsync(id));
+        public async Task<IActionResult> Chart(int id)
+        {
+            if (await PatientIdentityService.KeptIdAsync(Db, id) is { } kept) return RedirectToAction(nameof(Chart), new { id = kept });
+            return View(await _chart.GetAsync(id));
+        }
 
         [HttpGet]
         public async Task<IActionResult> EmergencyAccess(int id)

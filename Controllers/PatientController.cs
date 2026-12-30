@@ -2,6 +2,7 @@
 using MedyxHMS.Data;
 using MedyxHMS.DTOs;
 using MedyxHMS.Models;
+using MedyxHMS.Services.Clinical;
 using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -52,7 +53,8 @@ namespace MedyxHMS.Controllers
 
             var matching = _context.Patients.AsNoTracking().AsQueryable();
             foreach (var word in (searchTerm ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(5))
-                matching = matching.Where(p => p.FirstName.Contains(word) || p.LastName.Contains(word) || p.Email.Contains(word) || p.Phone.Contains(word) || p.PatientId.Contains(word));
+                matching = matching.Where(p => p.FirstName.Contains(word) || p.LastName.Contains(word) || p.Email.Contains(word) || p.Phone.Contains(word) || p.PatientId.Contains(word)
+                    || _context.PatientMerges.Any(m => m.KeptPatientId == p.Id && m.UndoneAt == null && m.RemovedNumber.Contains(word))); // number of a merged record
             var (rows, info) = await matching.Where(p => p.IsActive).OrderByDescending(p => p.CreatedDate).ThenByDescending(p => p.Id).PageAsync(page, 25);
             var inactive = await matching.CountAsync(p => !p.IsActive);
 
@@ -122,6 +124,12 @@ namespace MedyxHMS.Controllers
                 return Forbid();
             }
 
+            if (await PatientIdentityService.KeptIdAsync(_context, id) is { } kept)
+            {
+                TempData["InfoMessage"] = "This record was merged. You see the record that is used now.";
+                return RedirectToAction(nameof(Details), new { id = kept });
+            }
+
             var patient = await _patientService.GetPatientByIdAsync(id);
             if (patient == null)
             {
@@ -129,6 +137,7 @@ namespace MedyxHMS.Controllers
             }
 
             var patientDto = MapToDto(patient);
+            ViewBag.EarlierNumbers = await _context.PatientMerges.AsNoTracking().Where(m => m.KeptPatientId == id && m.UndoneAt == null).Select(m => m.RemovedNumber).ToListAsync();
             ViewBag.PatientUserId = patient.UserId; // portal account: profile picture
             if (new[] { "SuperAdmin", "Admin", "Receptionist", "Doctor", "Nurse" }.Any(User.IsInRole))
                 ViewBag.National = await _context.PatientNationalDetails.AsNoTracking().FirstOrDefaultAsync(d => d.PatientId == id);
@@ -212,6 +221,15 @@ namespace MedyxHMS.Controllers
                 return View(model);
             }
 
+            // The person may have a record already: whoever registers looks at it first.
+            var similar = await HttpContext.RequestServices.GetRequiredService<PatientIdentityService>()
+                .FindAsync(model.Patient.FirstName, model.Patient.LastName, model.Patient.DateOfBirth, model.Patient.Phone, model.Patient.Email);
+            if (similar.Count > 0 && !model.AnotherPerson)
+            {
+                ViewBag.Similar = similar;
+                return View(model);
+            }
+
             try
             {
                 var patient = new Patient
@@ -251,6 +269,7 @@ namespace MedyxHMS.Controllers
                     createdPatient.Id.ToString(),
                     null,
                     $"Created patient: {createdPatient.FirstName} {createdPatient.LastName} ({createdPatient.PatientId})"
+                        + (similar.Count > 0 ? $". Confirmed as another person than {string.Join(", ", similar.Select(m => m.Patient.Number))}" : "")
                 );
 
                 TempData["SuccessMessage"] = $"Patient {createdPatient.FirstName} {createdPatient.LastName} has been created successfully with ID: {createdPatient.PatientId}";

@@ -12,7 +12,7 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <h1 class="h3 mb-0 text-gray-800">Patient Details</h1>
-                    <p class="text-muted">@Model.Patient.FullName (@Model.Patient.PatientId)</p>
+                    <p class="text-muted">@Model.Patient.FullName (@Model.Patient.PatientId)@if (ViewBag.EarlierNumbers is List<string> { Count: > 0 } earlier) { <span> · earlier number: @string.Join(", ", earlier)</span> }</p>
                 </div>
                 <div>
                     @if (await Nav.CanAccessAsync("/Patient/Edit"))

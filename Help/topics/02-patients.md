@@ -7,13 +7,28 @@
 3. Add address, blood group, allergies, medical history and the emergency contact if you know them.
 4. Click **Create Patient**.
 
-The system gives the patient an ID. Search the patient list first, so that nobody is registered twice. For someone who arrives in an emergency, use **Emergency > Register Arrival** instead.
+The system gives the patient an ID. Search the patient list first, so that nobody is registered twice. When a similar patient exists, the page shows the record before anything is saved: click **Use this record**, or tick that it is another person. For someone who arrives in an emergency, use **Emergency > Register Arrival** instead.
 
 ## How do I find a patient?
 > url: /Patient | keywords: search patient, look up, patient list, patient id, phone
 1. Open **Patients > Patient List**.
 2. Type a name, email, phone number or patient ID in the search box and click **Search**.
 3. Click **View Details** to open the patient.
+
+## How do I merge two records of the same patient?
+> url: /DuplicatePatients | keywords: double record, duplicate patient, registered twice, two files, merge patients, combine records
+Only an administrator can do this.
+1. Open **Patients > Double Records**. The list shows similar records, the most likely first.
+2. Click **Compare**. Look at every line marked **differs** and at the warnings.
+3. Choose the record that stays. **Keep this one instead** exchanges the two.
+4. Enter how you know that it is the same person, tick that you have compared both, and click **Merge**.
+
+Visits, results, bills and documents move to the kept record. The old number still finds the patient. Is the patient in the hospital? Print a new wristband.
+
+## The two records belong to different people. What do I do?
+> url: /DuplicatePatients | keywords: twins, not the same person, wrong merge, undo merge, separate records
+- **Before a merge:** open **Compare**, enter the reason under **Different people** and click **Do not show this pair again**.
+- **After a wrong merge:** open **Double Records**, click **Open** in the row under **Merged records**, open **These are two people: take the merge back**, enter the reason and confirm. What was moved goes back. Entries written after the merge stay: look through them and tell the care team.
 
 ## How do I change a patient's details?
 > url: /Patient/Edit | open: /Patient | keywords: edit patient, update patient, correct, address, phone number, deactivate patient

@@ -28,6 +28,9 @@ namespace MedyxHMS.ViewModels
     {
         public PatientCreateDto Patient { get; set; }
 
+        /// <summary>The user has looked at the similar records: this is somebody else.</summary>
+        public bool AnotherPerson { get; set; }
+
         // Dropdown options
         public List<string> GenderOptions => new List<string> { "Male", "Female", "Other" };
         public List<string> BloodGroupOptions => new List<string>

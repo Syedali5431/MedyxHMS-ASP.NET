@@ -53,6 +53,7 @@ namespace MedyxHMS.Extensions
             ("/BedManagement", "BedManagement"),
             ("/PatientRecords", "Patient"),
             ("/PatientLookup", "Patient"),
+            ("/DuplicatePatients", "Patient"),
             ("/NationalData", "Patient"),
             ("/QualityDocuments", "Quality"),
             ("/ClinicalChart", "ClinicalChart"),

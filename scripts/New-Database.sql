@@ -7093,6 +7093,55 @@ EXEC #EnsureForeignKey N'BloodUnits', N'FK_BloodUnits_Patients_ReservedForPatien
 EXEC #EnsureForeignKey N'TransfusionReactions', N'FK_TransfusionReactions_BloodTransfusions_BloodTransfusionId', N'BloodTransfusionId', N'BloodTransfusions', N'Id', N'FOREIGN KEY ([BloodTransfusionId]) REFERENCES [dbo].[BloodTransfusions] ([Id])';
 EXEC #EnsureForeignKey N'TransfusionReactions', N'FK_TransfusionReactions_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
 GO
+IF OBJECT_ID(N'[dbo].[NotSamePatients]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[NotSamePatients] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [FirstPatientId] int NOT NULL,
+        [SecondPatientId] int NOT NULL,
+        [Reason] nvarchar(500) NOT NULL,
+        [DecidedBy] nvarchar(256) NOT NULL,
+        [DecidedAt] datetime2 NOT NULL,
+        CONSTRAINT [PK_NotSamePatients] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table NotSamePatients';
+END;
+GO
+
+IF OBJECT_ID(N'[dbo].[PatientMerges]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[PatientMerges] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [KeptPatientId] int NOT NULL,
+        [RemovedPatientId] int NOT NULL,
+        [RemovedNumber] nvarchar(100) NOT NULL,
+        [Reason] nvarchar(500) NOT NULL,
+        [MovedJson] nvarchar(max) NOT NULL,
+        [ChangedJson] nvarchar(max) NOT NULL,
+        [MovedCount] int NOT NULL,
+        [ClosedUserId] nvarchar(450) NOT NULL,
+        [MergedBy] nvarchar(256) NOT NULL,
+        [MergedAt] datetime2 NOT NULL,
+        [UndoneBy] nvarchar(256) NOT NULL,
+        [UndoneAt] datetime2 NULL,
+        [UndoReason] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_PatientMerges] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table PatientMerges';
+END;
+GO
+
+EXEC #EnsureIndex N'NotSamePatients', N'IX_NotSamePatients_FirstPatientId_SecondPatientId', N'FirstPatientId,SecondPatientId', N'CREATE UNIQUE INDEX [IX_NotSamePatients_FirstPatientId_SecondPatientId] ON [dbo].[NotSamePatients] ([FirstPatientId], [SecondPatientId]);', 1;
+EXEC #EnsureIndex N'NotSamePatients', N'IX_NotSamePatients_SecondPatientId', N'SecondPatientId', N'CREATE INDEX [IX_NotSamePatients_SecondPatientId] ON [dbo].[NotSamePatients] ([SecondPatientId]);', 0;
+EXEC #EnsureIndex N'PatientMerges', N'IX_PatientMerges_KeptPatientId', N'KeptPatientId', N'CREATE INDEX [IX_PatientMerges_KeptPatientId] ON [dbo].[PatientMerges] ([KeptPatientId]);', 0;
+EXEC #EnsureIndex N'PatientMerges', N'IX_PatientMerges_RemovedNumber', N'RemovedNumber', N'CREATE INDEX [IX_PatientMerges_RemovedNumber] ON [dbo].[PatientMerges] ([RemovedNumber]);', 0;
+EXEC #EnsureIndex N'PatientMerges', N'UX_PatientMerges_OnePerRecord', N'RemovedPatientId', N'CREATE UNIQUE INDEX [UX_PatientMerges_OnePerRecord] ON [dbo].[PatientMerges] ([RemovedPatientId]) WHERE ([UndoneAt] IS NULL);', 1, N'([UndoneAt] IS NULL)';
+GO
+EXEC #EnsureForeignKey N'NotSamePatients', N'FK_NotSamePatients_Patients_FirstPatientId', N'FirstPatientId', N'Patients', N'Id', N'FOREIGN KEY ([FirstPatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'NotSamePatients', N'FK_NotSamePatients_Patients_SecondPatientId', N'SecondPatientId', N'Patients', N'Id', N'FOREIGN KEY ([SecondPatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'PatientMerges', N'FK_PatientMerges_Patients_KeptPatientId', N'KeptPatientId', N'Patients', N'Id', N'FOREIGN KEY ([KeptPatientId]) REFERENCES [dbo].[Patients] ([Id])';
+EXEC #EnsureForeignKey N'PatientMerges', N'FK_PatientMerges_Patients_RemovedPatientId', N'RemovedPatientId', N'Patients', N'Id', N'FOREIGN KEY ([RemovedPatientId]) REFERENCES [dbo].[Patients] ([Id])';
+GO
 /* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]

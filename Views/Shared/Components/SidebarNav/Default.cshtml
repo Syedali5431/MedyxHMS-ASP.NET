@@ -355,22 +355,23 @@
     <li class="staff-sidebar-section">Patients</li>
 
     @* Patient Management *@
-    @if ((Model.ModuleOn("Patient")) && await Nav.CanAccessAnyAsync("/Patient", "/Patient/Create"))
+    @if ((Model.ModuleOn("Patient")) && await Nav.CanAccessAnyAsync("/Patient", "/Patient/Create", "/DuplicatePatients"))
     {
         <li class="nav-item">
             <a href="#sb-patient"
                data-bs-toggle="collapse"
-               class="staff-sidebar-link @(Model.IsActive("/Patient") ? "" : "collapsed")"
-               aria-expanded="@(Model.IsActive("/Patient") ? "true" : "false")">
+               class="staff-sidebar-link @(Model.IsActive("/Patient") || Model.IsActive("/DuplicatePatients") ? "" : "collapsed")"
+               aria-expanded="@(Model.IsActive("/Patient") || Model.IsActive("/DuplicatePatients") ? "true" : "false")">
                 <i class="fas fa-user-injured staff-sidebar-icon"></i>
                 <span class="flex-grow-1">Patients</span>
                 <i class="fas fa-chevron-down staff-sidebar-chevron"></i>
             </a>
             <div id="sb-patient"
-                 class="collapse @(Model.IsActive("/Patient") ? "show" : "")">
+                 class="collapse @(Model.IsActive("/Patient") || Model.IsActive("/DuplicatePatients") ? "show" : "")">
                 <ul class="nav flex-column ms-3">
                     @if (await Nav.CanAccessAsync("/Patient")) { <li><a href="/Patient" class="staff-sidebar-sublink">Patient List</a></li> }
                     @if (await Nav.CanAccessAsync("/Patient/Create")) { <li><a href="/Patient/Create" class="staff-sidebar-sublink">Add Patient</a></li> }
+                    @if (await Nav.CanAccessAsync("/DuplicatePatients")) { <li><a href="/DuplicatePatients" class="staff-sidebar-sublink">Double Records</a></li> }
                 </ul>
             </div>
         </li>

@@ -97,6 +97,10 @@ namespace MedyxHMS.Data
         public DbSet<BloodTransfusion> BloodTransfusions { get; set; }
         public DbSet<TransfusionReaction> TransfusionReactions { get; set; }
 
+        // One person, one record
+        public DbSet<PatientMerge> PatientMerges { get; set; }
+        public DbSet<NotSamePatient> NotSamePatients { get; set; }
+
         // Privacy: the patient's choices, requests about their data and the register of data breaches
         public DbSet<PatientPreference> PatientPreferences { get; set; }
         public DbSet<PrivacyRequest> PrivacyRequests { get; set; }
@@ -120,7 +124,8 @@ namespace MedyxHMS.Data
             typeof(ClaimProfile), typeof(ClaimBatch), typeof(ClaimBatchLine), typeof(ClaimResponse),
             typeof(PatientNationalDetail), typeof(DoctorNationalNumber), typeof(HospitalNationalNumber),
             typeof(FhirApp), typeof(FhirAppSession), typeof(InternalMessageState),
-            typeof(BloodUnit), typeof(BloodGroupTest), typeof(BloodCrossMatch), typeof(BloodTransfusion), typeof(TransfusionReaction)
+            typeof(BloodUnit), typeof(BloodGroupTest), typeof(BloodCrossMatch), typeof(BloodTransfusion), typeof(TransfusionReaction),
+            typeof(PatientMerge), typeof(NotSamePatient)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -177,6 +182,11 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<ImagingStudy>().HasIndex(s => s.RadiologyResultId).IsUnique();
             modelBuilder.Entity<EmergencyVisit>().HasIndex(v => v.PatientId).IsUnique()
                 .HasFilter("[DispositionAt] IS NULL").HasDatabaseName("UX_EmergencyVisits_OpenPatient");
+
+            // A record is closed by one merge at a time, and a pair is decided once.
+            modelBuilder.Entity<PatientMerge>().HasIndex(m => m.RemovedPatientId).IsUnique().HasFilter("[UndoneAt] IS NULL").HasDatabaseName("UX_PatientMerges_OnePerRecord");
+            modelBuilder.Entity<PatientMerge>().HasIndex(m => m.RemovedNumber);
+            modelBuilder.Entity<NotSamePatient>().HasIndex(n => new { n.FirstPatientId, n.SecondPatientId }).IsUnique();
 
             // A bag is in the list once, and it is out for one patient at a time.
             modelBuilder.Entity<BloodUnit>().HasIndex(u => new { u.HospitalId, u.BagNumber, u.Component }).IsUnique();
