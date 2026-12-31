@@ -50,7 +50,7 @@
         @foreach (var r in Model.Rows)
         {
             var groups = new[] { r.Of(GrowthTables.Weight), r.Of(GrowthTables.Length, GrowthTables.Height), r.Of(GrowthTables.Head), r.Of(GrowthTables.Bmi) };
-            <tr class="@(r.StruckOut ? "struck" : "")"><td>@ClinicalUi.Day(r.On)</td><td>@Age(r.AgeMonths)@if (r.Corrected) { <div class="small text-muted">corrected: @Age(r.UsedAge)</div> }</td>
+            <tr class="@(r.StruckOut ? "struck" : "")"><td class="text-nowrap">@ClinicalUi.Day(r.On)</td><td>@Age(r.AgeMonths)@if (r.Corrected) { <div class="small text-muted">corrected: @Age(r.UsedAge)</div> }</td>
                 @for (var i = 0; i < groups.Length; i++)
                 {
                     var v = groups[i];

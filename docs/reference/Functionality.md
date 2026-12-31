@@ -113,6 +113,20 @@
 - Parents and carers open the portal of a patient with an own account, for chosen parts and until a day; the access of parents ends at the age limit (`Services/Clinical/PortalAccessService.cs`)
 - Basis, papers, age, period, confidential chart and death record are checked at every request. Every page a carer opens is in the audit trail. Settings, password and profile stay with the own account
 
+### Growth charts
+- Percentile and z from L, M and S, with the values between two rows in proportion and nothing beyond the ends of a table (`Services/Clinical/GrowthTables.cs`). The tests compare every row of the six CDC files with the percentiles the CDC printed in them
+- A reference is loaded as a draft, never changed, and approved by a different doctor; two cannot be in use for one age (`Services/Clinical/GrowthService.cs`)
+- Lying length and standing height have their own tables; the body mass index needs a standing height and 24 months. No sex at birth recorded: values without percentiles
+
+### Free beds ahead
+- Free beds per ward and evening = usable beds − patients who stay − planned patients − beds in use without an admission − reservations of today (`Services/Clinical/BedForecastService.cs`)
+- No expected day, or one that has passed, counts as staying. Somebody in a bed is not counted again as planned
+
+### Ledger
+- One set of books per hospital (`Services/Clinical/LedgerService.cs`). Posting compares what each document should have in the books with what is there and posts the difference, so it can be repeated at any time
+- Unpaid bills, supplier bills and salaries from before the first day are one opening posting that follows later corrections
+- Every posting is balanced, numbered without gaps and never changed; closed days receive nothing more
+
 ### Waiting list
 - Patients who wait for a doctor or a department, with urgency, latest day, availability and history (`Controllers/Clinical/WaitingListController.cs`, `Services/Clinical/WaitingListService.cs`)
 - Free times after a cancellation are offered to the next patient; the offer holds the time until the answer is due

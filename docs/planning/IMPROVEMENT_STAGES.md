@@ -17,7 +17,7 @@
 | 7 | Microbiology and resistance | Built and tested, 30 December 2026; the hospital enters and approves its lists, standard and alert rules |
 | 8 | Waiting list and reminders by SMS | Built and tested, 31 December 2026; sending real SMS needs an account with a provider |
 | 9 | Portal: messages and access for parents and carers | Built and tested, 31 December 2026; the age limit needs the approval of the hospital |
-| 10 | Growth charts, bed forecast, ledger | Planned |
+| 10 | Growth charts, bed forecast, ledger | Built and tested, 31 December 2026; the growth reference needs the approval of the medical board |
 | 11 | Australian connections | Needs outside partners |
 | 12 | Drafts of notes by a local model | Needs a decision |
 | 13 | Proof in use | Needs the hospital |

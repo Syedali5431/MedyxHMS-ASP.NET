@@ -51,3 +51,26 @@ The reserved bed can only be given to that patient. The same page shows the hist
 ## A bed stays on Cleaning. How do I free it?
 > url: /BedManagement | keywords: cleaning, bed blocked, maintenance, make bed available, bed status
 Open **Bed Management > Bed Overview**, open the menu of the bed and set it to Available once it is clean. An occupied bed cannot be changed this way: discharge or transfer the patient first.
+
+## How do I see how many beds will be free?
+> url: /BedFlow/Forecast | open: Bed Flow > Free Beds Ahead | keywords: free beds tomorrow, bed forecast, expected free beds, bed planning, beds next week, occupancy forecast
+1. Open **Bed Flow > Free Beds Ahead**. The table shows the free beds of every ward for the evening of each day.
+2. Choose 7, 14 or 28 days.
+
+The numbers come only from what was entered: beds that can be used, expected days, planned admissions and reservations for today. A patient without an expected day, or whose day has passed, counts as staying. A red field means that more patients are planned than there are beds.
+
+## How do I enter the expected day of discharge?
+> url: /BedFlow/Forecast | open: Bed Flow > Free Beds Ahead | for: Doctor, Nurse | keywords: expected discharge, discharge date planned, going home, when does patient leave, waits for transport
+1. Open the admission, or **Bed Flow > Free Beds Ahead** and the row of the patient.
+2. Enter the day, and what the discharge waits for, for example transport.
+3. Click **Save**. A new day replaces the old one.
+
+This does not discharge the patient.
+
+## How do I plan an admission?
+> url: /BedFlow/Forecast | open: Bed Flow > Free Beds Ahead | for: Doctor, Nurse | keywords: planned admission, elective admission, admission next week, book admission
+1. Open **Bed Flow > Free Beds Ahead**.
+2. Choose the patient and the ward, enter the day, the nights and the reason, and click **Plan**.
+3. When the patient has come and is admitted, click **Arrived**. If the patient does not come, click **Cancel** and enter the reason.
+
+A plan keeps no bed. On the day itself reserve a bed under **Reservations and History**.

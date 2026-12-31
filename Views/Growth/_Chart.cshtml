@@ -22,12 +22,17 @@
             <g><line x1="@N(X(a))" x2="@N(X(a))" y1="@N(T)" y2="@N(H - B)" stroke="currentColor" stroke-opacity=".12" /><text x="@N(X(a))" y="@N(H - B + 17)" text-anchor="middle" font-size="12" fill="currentColor">@(years ? N(a / 12) : N(a))</text></g>
         }
         <text x="@N((L + W - R) / 2)" y="@N(H - 6)" text-anchor="middle" font-size="12" fill="currentColor">Age in @(years ? "years" : "months")</text>
+        @{ var written = double.MaxValue; }
         @foreach (var line in Model.Lines)
         {
+            // Numbers that would lie on each other are left out.
+            var end = Y(line.Points[^1].Value);
+            var write = written - end >= 11;
+            if (write) { written = end; }
             // Lying length and standing height are two tables; the line is broken where they meet.
             var parts = line.Points.Aggregate(new List<List<string>>(), (all, p) => { if (all.Count == 0 || (Model.Title.StartsWith("Length") && p.Age >= 24 && all.Count == 1 && line.Points[0].Age < 24)) all.Add(new()); all[^1].Add($"{N(X(p.Age))},{N(Y(p.Value))}"); return all; });
             foreach (var part in parts) { <polyline points="@string.Join(' ', part)" fill="none" stroke="#2471a3" stroke-width="@(line.Percent == 50 ? "2" : "1")" stroke-opacity="@(line.Percent == 50 ? "1" : ".65")" /> }
-            <g><text x="@N(W - R + 5)" y="@N(Y(line.Points[^1].Value) + 4)" font-size="11" fill="currentColor">@line.Percent</text></g>
+            @if (write) { <g><text x="@N(X(line.Points[^1].Age) + 5)" y="@N(end + 4)" font-size="11" fill="currentColor">@line.Percent</text></g> }
         }
         <polyline points="@string.Join(' ', Model.Points.Select(p => $"{N(X(p.Age))},{N(Y(p.Value))}"))" fill="none" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3" />
         @foreach (var p in Model.Points) { <circle cx="@N(X(p.Age))" cy="@N(Y(p.Value))" r="4.5" fill="#c0392b"><title>@p.Text</title></circle> }

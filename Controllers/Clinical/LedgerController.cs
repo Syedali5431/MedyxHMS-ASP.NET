@@ -47,7 +47,7 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> Collect()
         {
             var (posted, left) = await _ledger.CollectAsync();
-            TempData["SuccessMessage"] = posted == 0 ? "Everything is already posted." : $"{posted} documents posted." + (left > 0 ? $" {left} are left: press the button again." : "");
+            TempData["SuccessMessage"] = posted == 0 ? "Everything is already posted." : $"{posted} {(posted == 1 ? "document" : "documents")} posted." + (left > 0 ? $" {left} are left: press the button again." : "");
             return LocalRedirect("/Ledger");
         }
 

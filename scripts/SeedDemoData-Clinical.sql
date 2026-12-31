@@ -671,3 +671,33 @@ BEGIN
     PRINT N'Demo messages and carers of the portal added.';
 END;
 GO
+-- Growth of three children, expected discharges and planned admissions. All values are invented.
+-- The CDC table and the books of the ledger are not filled here: they are loaded and opened on their pages, so that approval and posting are real.
+IF OBJECT_ID(N'dbo.GrowthMeasurements') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:Growth')
+BEGIN
+    SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @now datetime2 = SYSDATETIME(), @today date = CONVERT(date, SYSDATETIME());
+    DECLARE @child TABLE (Place int, PatientId int, Born date);
+    INSERT @child SELECT TOP 3 ROW_NUMBER() OVER (ORDER BY DateOfBirth DESC, Id), Id, DateOfBirth FROM Patients WHERE IsActive = 1 AND DateOfBirth > DATEADD(year, -15, @now) AND DateOfBirth < DATEADD(month, -3, @now) ORDER BY DateOfBirth DESC, Id;
+    INSERT GrowthMeasurements (PatientId, MeasuredOn, WeightKg, LengthCm, Lying, HeadCm, Notes, RecordedBy, RecordedAt, IsStruckOut, StrikeOutReason, StruckOutBy)
+    SELECT c.PatientId, DATEADD(day, c.Place, DATEADD(month, v.Age, c.Born)), v.Kg * (0.90 + 0.06 * c.Place), v.Cm * (0.97 + 0.015 * c.Place), CASE WHEN v.Age < 24 THEN 1 ELSE 0 END, v.Head, CASE WHEN v.Age = 0 THEN N'Demo: measured after birth' ELSE N'' END, N'nurse.main', DATEADD(day, c.Place, DATEADD(month, v.Age, c.Born)), 0, N'', N''
+    FROM @child c CROSS JOIN (VALUES (0, 3.4, 50.0, 34.5), (2, 5.3, 58.0, 39.0), (4, 6.9, 64.0, 41.5), (6, 7.8, 67.0, 43.3), (9, 9.0, 72.0, 45.0), (12, 9.8, 76.0, 46.0), (18, 11.1, 82.0, 47.3), (24, 12.4, 87.0, 48.3), (36, 14.5, 96.0, NULL),
+        (48, 16.5, 103.0, NULL), (60, 18.6, 110.0, NULL), (72, 21.0, 116.0, NULL), (96, 26.0, 128.0, NULL), (120, 33.0, 139.0, NULL), (144, 41.0, 150.0, NULL)) v(Age, Kg, Cm, Head)
+    WHERE DATEADD(day, c.Place, DATEADD(month, v.Age, c.Born)) <= @today;
+    INSERT GestationRecords (PatientId, Weeks, Days, RecordedBy, RecordedAt) SELECT PatientId, CASE Place WHEN 1 THEN 39 WHEN 2 THEN 34 ELSE 40 END, 2, N'nurse.main', DATEADD(day, 1, CONVERT(datetime2, Born)) FROM @child;
+
+    -- Two of three patients in the hospital have an expected day; one of them has passed.
+    INSERT DischargeEstimates (IPDAdmissionId, ExpectedOn, WaitsFor, IsCurrent, SetBy, SetAt)
+    SELECT Id, DATEADD(day, CASE Place % 3 WHEN 1 THEN 2 ELSE -1 END, @today), CASE Place % 3 WHEN 1 THEN N'Demo: transport home' ELSE N'Demo: last blood result' END, 1, N'nurse.main', DATEADD(day, -2, @now)
+    FROM (SELECT Id, ROW_NUMBER() OVER (ORDER BY Id) Place FROM IPDAdmissions WHERE Status = N'Admitted') a WHERE Place % 3 <> 0;
+
+    INSERT PlannedAdmissions (HospitalId, PatientId, WardId, PlannedFor, ExpectedNights, Reason, Status, CreatedBy, CreatedAt, ClosedBy, CloseReason)
+    SELECT 1, p.Id, w.Id, DATEADD(day, p.Place, @today), p.Place + 1, CHOOSE(p.Place, N'Demo: operation of a hernia', N'Demo: check of the heart', N'Demo: new knee joint'), N'Planned', N'doctor.main', @now, N'', N''
+    FROM (SELECT TOP 3 Id, ROW_NUMBER() OVER (ORDER BY Id DESC) Place FROM Patients p WHERE IsActive = 1 AND DateOfBirth < DATEADD(year, -25, @now) AND NOT EXISTS (SELECT 1 FROM IPDAdmissions a WHERE a.PatientId = p.Id AND a.Status = N'Admitted') AND NOT EXISTS (SELECT 1 FROM DeathRecords d WHERE d.PatientId = p.Id) ORDER BY Id DESC) p
+    JOIN (SELECT Id, ROW_NUMBER() OVER (ORDER BY Id) Place FROM Wards WHERE IsActive = 1 AND HospitalId = 1) w ON w.Place = p.Place;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:Growth', CONVERT(nvarchar(16), @now, 120), N'string', N'SampleData', N'The demo growth values, expected discharges and planned admissions were added.', 1, SYSDATETIME(), N'demo', SYSDATETIME());
+    COMMIT TRANSACTION;
+    PRINT N'Demo growth values, expected discharges and planned admissions added.';
+END;
+GO
