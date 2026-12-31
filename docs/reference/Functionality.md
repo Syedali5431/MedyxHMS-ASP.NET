@@ -127,6 +127,13 @@
 - Unpaid bills, supplier bills and salaries from before the first day are one opening posting that follows later corrections
 - Every posting is balanced, numbered without gaps and never changed; closed days receive nothing more
 
+### Drafts of notes
+- A doctor asks for a draft of a progress note or of the course in hospital. The entries of the record are numbered and sent, without names, numbers and addresses, to the model on the hospital's own computer; another address is refused (`Services/Clinical/DraftService.cs`)
+- Every sentence is compared with the entries it names (`Services/Clinical/DraftChecker.cs`). Left out: no entry named, a number, month or medicine that is not there, the opposite, an act or a change the entry does not state, a plan told as done. Marked: other words that are not in the entry
+- Nothing is chosen or saved by itself. The doctor marks lines, they come into the text box, and the doctor saves. The note and the report say that a draft was used
+- One draft at a time, 20 waiting places, an end after four minutes. The working text is removed after 30 days or the days set
+- An administrator switches drafts on and off on the page Drafts of Notes, naming who approved them; the change is recorded
+
 ### Waiting list
 - Patients who wait for a doctor or a department, with urgency, latest day, availability and history (`Controllers/Clinical/WaitingListController.cs`, `Services/Clinical/WaitingListService.cs`)
 - Free times after a cancellation are offered to the next patient; the offer holds the time until the answer is due

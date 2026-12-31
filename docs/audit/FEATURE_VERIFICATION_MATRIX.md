@@ -8,8 +8,8 @@
 |---|---:|---:|
 | VERIFIED COMPLETE | 42 | 52 |
 | IMPLEMENTED BUT BROKEN | 5 | 0 |
-| NOT IMPLEMENTED | 17 | 2 |
-| REQUIRES CLINICAL VALIDATION | 5 | 15 |
+| NOT IMPLEMENTED | 18 | 2 |
+| REQUIRES CLINICAL VALIDATION | 5 | 16 |
 | IMPLEMENTED, NOT FULLY TESTED | 5 | 5 |
 | PARTIALLY IMPLEMENTED | 2 | 1 |
 | BLOCKED BY EXTERNAL DEPENDENCY | 5 | 6 |
@@ -36,6 +36,7 @@
 | MD79 | Growth charts with an approved, published reference; corrected age for children born early | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | Which reference is used at which ages needs the approval of the medical board |
 | MD80 | Free beds of the coming days from expected discharges and planned admissions | NOT IMPLEMENTED | NOT IMPLEMENTED |  |
 | MD81 | Ledger of each hospital: accounts, postings from bills, payments, purchases and salaries, balance, closed days | NOT IMPLEMENTED | NOT IMPLEMENTED | The accounts and the way of posting need the agreement of the accountant |
+| MD82 | Drafts of notes by a model on the own computer: every line compared with the record by rules, marked, changed and saved by the doctor | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | Switched off until the hospital approves it; the quality on real records needs a trial |
 | MD71 | One patient, one record: warning at registration, list of double records, merge and way back | NOT IMPLEMENTED | VERIFIED COMPLETE |  |
 | MD70 | Blood bank safety: bags, tested groups, cross-match, bedside check, reactions | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The transfusion lead approves the compatibility rules and the validity of the cross-match |
 | MD11 | Theatre schedule without double booking | VERIFIED COMPLETE | VERIFIED COMPLETE |  |

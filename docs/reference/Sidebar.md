@@ -21,6 +21,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Charts | `/ClinicalChart` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist |
 | Growth Charts | `/Growth` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist |
 | Growth References | `/Growth/References` | SuperAdmin, Admin, Doctor |
+| Drafts of Notes | `/Drafts` | SuperAdmin, Admin, Doctor |
 | Orders | `/Orders` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist |
 | Order Sets | `/OrderSets` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Medicine Comparison | `/MedicineReconciliation` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |

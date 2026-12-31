@@ -17,6 +17,10 @@
    "url": "/Growth/References"
   },
   {
+   "menu": "Patient Charts > Drafts of Notes",
+   "url": "/Drafts"
+  },
+  {
    "menu": "Patient Charts > Orders",
    "url": "/Orders"
   },
@@ -879,6 +883,10 @@
    "url": "/Growth/References"
   },
   {
+   "menu": "Patient Charts > Drafts of Notes",
+   "url": "/Drafts"
+  },
+  {
    "menu": "Patient Charts > Orders",
    "url": "/Orders"
   },
@@ -1719,6 +1727,10 @@
   {
    "menu": "Patient Charts > Growth References",
    "url": "/Growth/References"
+  },
+  {
+   "menu": "Patient Charts > Drafts of Notes",
+   "url": "/Drafts"
   },
   {
    "menu": "Patient Charts > Orders",
