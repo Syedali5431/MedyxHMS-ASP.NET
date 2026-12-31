@@ -8174,6 +8174,45 @@ EXEC #EnsureForeignKey N'LedgerLines', N'FK_LedgerLines_LedgerEntries_LedgerEntr
 EXEC #EnsureForeignKey N'PlannedAdmissions', N'FK_PlannedAdmissions_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
 EXEC #EnsureForeignKey N'PlannedAdmissions', N'FK_PlannedAdmissions_Wards_WardId', N'WardId', N'Wards', N'Id', N'FOREIGN KEY ([WardId]) REFERENCES [dbo].[Wards] ([Id])';
 GO
+IF OBJECT_ID(N'[dbo].[NoteDrafts]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[NoteDrafts] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [Kind] nvarchar(20) NOT NULL,
+        [EncounterType] nvarchar(20) NOT NULL,
+        [EncounterId] int NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [Problem] nvarchar(300) NOT NULL,
+        [ModelName] nvarchar(100) NOT NULL,
+        [FactsJson] nvarchar(max) NOT NULL,
+        [LinesJson] nvarchar(max) NOT NULL,
+        [LinesOffered] int NOT NULL,
+        [LinesLeftOut] int NOT NULL,
+        [LinesTaken] int NOT NULL,
+        [RequestedByUserId] nvarchar(450) NOT NULL,
+        [RequestedBy] nvarchar(256) NOT NULL,
+        [RequestedAt] datetime2 NOT NULL,
+        [FinishedAt] datetime2 NULL,
+        [TakenAt] datetime2 NULL,
+        [SavedAs] nvarchar(40) NOT NULL,
+        [SavedId] int NULL,
+        [WasChanged] bit NOT NULL,
+        [ClearedAt] datetime2 NULL,
+        CONSTRAINT [PK_NoteDrafts] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table NoteDrafts';
+END;
+GO
+
+EXEC #EnsureIndex N'NoteDrafts', N'IX_NoteDrafts_ClearedAt_RequestedAt', N'ClearedAt,RequestedAt', N'CREATE INDEX [IX_NoteDrafts_ClearedAt_RequestedAt] ON [dbo].[NoteDrafts] ([ClearedAt], [RequestedAt]);', 0;
+EXEC #EnsureIndex N'NoteDrafts', N'IX_NoteDrafts_HospitalId', N'HospitalId', N'CREATE INDEX [IX_NoteDrafts_HospitalId] ON [dbo].[NoteDrafts] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'NoteDrafts', N'IX_NoteDrafts_PatientId_SavedAs', N'PatientId,SavedAs', N'CREATE INDEX [IX_NoteDrafts_PatientId_SavedAs] ON [dbo].[NoteDrafts] ([PatientId], [SavedAs]);', 0;
+GO
+EXEC #EnsureForeignKey N'NoteDrafts', N'FK_NoteDrafts_Hospitals_HospitalId', N'HospitalId', N'Hospitals', N'Id', N'FOREIGN KEY ([HospitalId]) REFERENCES [dbo].[Hospitals] ([Id])';
+EXEC #EnsureForeignKey N'NoteDrafts', N'FK_NoteDrafts_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+GO
 /* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]

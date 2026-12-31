@@ -21,14 +21,16 @@ namespace MedyxHMS.Controllers
         private readonly IDischargeService _discharge;
         private readonly IExportService _export;
         private readonly IAuditService _audit;
+        private readonly MedyxHMS.Services.Clinical.DraftService _drafts;
         private readonly UserManager<ApplicationUser> _users;
 
-        public DischargeController(IDischargeService discharge, IExportService export, IAuditService audit, UserManager<ApplicationUser> users)
+        public DischargeController(IDischargeService discharge, IExportService export, IAuditService audit, UserManager<ApplicationUser> users, MedyxHMS.Services.Clinical.DraftService drafts)
         {
             _discharge = discharge;
             _export = export;
             _audit = audit;
             _users = users;
+            _drafts = drafts;
         }
 
         private string? UserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -70,7 +72,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> Patient(DischargeFormViewModel form)
+        public async Task<IActionResult> Patient(DischargeFormViewModel form, int? draftId = null)
         {
             if (!DischargeSummary.Conditions.Contains(form.ConditionAtDischarge))
             {
@@ -100,6 +102,7 @@ namespace MedyxHMS.Controllers
             try
             {
                 var summary = await _discharge.DischargeAsync(form, UserId, await UserDisplayNameAsync());
+                await _drafts.SavedAsync(draftId, summary.PatientId, nameof(DischargeSummary), summary.Id, summary.HospitalCourse);
                 await _audit.LogActivityAsync(UserId, "DISCHARGE", "IPDAdmission", form.AdmissionId.ToString(), "Status: Admitted",
                     $"Status: Discharged, discharge report {summary.ReportNumber} ({summary.Status})");
                 TempData["SuccessMessage"] = form.Complete
@@ -150,7 +153,7 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(DischargeFormViewModel form)
+        public async Task<IActionResult> Edit(DischargeFormViewModel form, int? draftId = null)
         {
             if (!DischargeSummary.Conditions.Contains(form.ConditionAtDischarge))
             {
@@ -175,6 +178,7 @@ namespace MedyxHMS.Controllers
                 TempData["ErrorMessage"] = "The report could not be saved (it may have been completed in the meantime).";
                 return RedirectToAction(nameof(Details), new { id = form.SummaryId });
             }
+            await _drafts.SavedAsync(draftId, summary.PatientId, nameof(DischargeSummary), summary.Id, summary.HospitalCourse);
             await _audit.LogActivityAsync(UserId, form.Complete ? "COMPLETE" : "UPDATE", "DischargeSummary", summary.Id.ToString(), null,
                 $"{summary.ReportNumber}: {summary.Status}");
             TempData["SuccessMessage"] = form.Complete ? $"Discharge report {summary.ReportNumber} is complete." : "Draft saved.";

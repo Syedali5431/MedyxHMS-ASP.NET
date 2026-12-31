@@ -701,3 +701,26 @@ BEGIN
     PRINT N'Demo growth values, expected discharges and planned admissions added.';
 END;
 GO
+-- Drafts of notes: switched on for the demo, with notes of a stay that a draft can be made from. No draft is stored: it is made on the page.
+IF OBJECT_ID(N'dbo.NoteDrafts') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:Drafts')
+BEGIN
+    SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @now datetime2 = SYSDATETIME(), @patient int, @stay int, @author nvarchar(450), @name nvarchar(256);
+    SELECT TOP 1 @stay = Id, @patient = PatientId FROM IPDAdmissions WHERE Status = N'Admitted' AND ISNULL(HospitalId, 1) = 1 ORDER BY Id;
+    SELECT @author = Id, @name = UserName FROM AspNetUsers WHERE UserName = N'doctor.main';
+    IF @stay IS NOT NULL
+        INSERT ClinicalNotes (PatientId, EncounterType, EncounterId, NoteType, Title, Body, Version, IsCurrent, AmendReason, AuthorUserId, AuthorName, AuthorRole, WrittenAt)
+        SELECT @patient, N'IPD', @stay, v.Kind, v.Title, v.Body, 1, 1, N'', @author, @name, N'Doctor', DATEADD(hour, -v.Hours, @now)
+        FROM (VALUES (30, N'Progress note', N'Second day', N'No chest pain since yesterday evening. Walked to the bathroom with help. Lungs clear. No swelling of the legs.'),
+            (20, N'Procedure note', N'Ultrasound of the heart', N'Ultrasound of the heart at the bedside. Ejection fraction 50 %. No fluid around the heart.'),
+            (6, N'Progress note', N'Third day', N'Slept well. Denies chest pain and shortness of breath. Walks on the ward without help. Wound of the puncture site dry.')) v(Hours, Kind, Title, Body);
+    IF EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'Drafts:Enabled') UPDATE Settings SET [Value] = N'true' WHERE [Key] = N'Drafts:Enabled';
+    ELSE INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'Drafts:Enabled', N'true', N'bool', N'Clinical', N'Doctors may ask for a draft of a note, written by the language model on the hospital''s own computer. Only after the hospital has approved it.', 1, SYSDATETIME(), N'demo', SYSDATETIME());
+    DELETE Settings WHERE [Key] = N'Drafts:ApprovedBy' AND [Value] = N'';
+    IF NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'Drafts:ApprovedBy') INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'Drafts:ApprovedBy', N'nobody, demo data only', N'string', N'Clinical', N'Who approved the use of drafts in the hospital.', 1, SYSDATETIME(), N'demo', SYSDATETIME());
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:Drafts', CONVERT(nvarchar(16), @now, 120), N'string', N'SampleData', N'The demo notes for drafts were added and drafts were switched on.', 1, SYSDATETIME(), N'demo', SYSDATETIME());
+    COMMIT TRANSACTION;
+    PRINT N'Demo notes for drafts added, drafts switched on.';
+END;
+GO

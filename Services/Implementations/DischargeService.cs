@@ -279,6 +279,7 @@ namespace MedyxHMS.Services.Implementations
             doc.Notes.Add(s.IsCompleted
                 ? $"Completed by {s.CompletedByName} on {s.CompletedAt?.ToString("dd-MMM-yyyy hh:mm tt", Inv)}. Prepared by {s.CreatedByName}."
                 : $"DRAFT – not yet completed. Prepared by {s.CreatedByName} on {s.CreatedAt.ToString("dd-MMM-yyyy hh:mm tt", Inv)}.");
+            if (_db.NoteDrafts.IgnoreQueryFilters().Any(d => d.SavedAs == nameof(DischargeSummary) && d.SavedId == s.Id)) doc.Notes.Add("The course in hospital was prepared with a draft by a program and checked by a doctor.");
             doc.Notes.Add("Bring this summary to your follow-up visit. In an emergency come to the hospital's emergency department.");
             return doc;
         }

@@ -64,6 +64,7 @@ namespace MedyxHMS.Extensions
             ("/ClinicalChart", "ClinicalChart"),
             ("/ConnectedApps", "ClinicalChart"),
             ("/Growth", "ClinicalChart"),
+            ("/Drafts", "ClinicalChart"),
             ("/Orders", "ClinicalChart"),
             ("/OrderSets", "ClinicalChart"),
             ("/Results", "ClinicalChart"),

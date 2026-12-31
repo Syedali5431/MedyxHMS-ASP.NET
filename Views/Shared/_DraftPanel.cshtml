@@ -1,0 +1,18 @@
+@model (string Kind, int PatientId, string EncounterType, int? EncounterId, string Target)
+@inject MedyxHMS.Services.Clinical.DraftService Drafts
+@if (await Drafts.OfferedAsync())
+{
+    <div class="border rounded p-2 mb-2 draft-panel" data-draft-kind="@Model.Kind" data-draft-patient="@Model.PatientId" data-draft-encounter="@Model.EncounterType" data-draft-encounter-id="@Model.EncounterId" data-draft-target="@Model.Target">
+        <input type="hidden" name="draftId" data-draft-id />
+        <button type="button" class="btn btn-sm btn-outline-primary" data-draft-ask><i class="fas fa-pen-nib me-1"></i>Prepare a draft</button>
+        <span class="small text-muted">A program on the hospital's own computer writes from this record. It can be wrong or incomplete. You compare every line and save the text as your own.</span>
+        <div class="small mt-2" role="status" aria-live="polite" data-draft-status></div>
+        <div data-draft-result hidden>
+            <fieldset><legend class="h6 mt-2 mb-1">Mark each line you have compared with the record</legend><div data-draft-lines></div></fieldset>
+            <button type="button" class="btn btn-sm btn-primary my-2" data-draft-take disabled>Put the marked lines into the text</button>
+            <details open data-draft-missing-box><summary class="small fw-semibold"></summary><ul class="small mb-1" data-draft-missing></ul></details>
+            <details data-draft-left-box><summary class="small"></summary><ul class="small text-muted mb-0" data-draft-left></ul></details>
+        </div>
+    </div>
+    <script src="~/js/drafts.js" asp-append-version="true" defer></script>
+}

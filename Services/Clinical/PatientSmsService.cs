@@ -167,6 +167,7 @@ namespace MedyxHMS.Services.Clinical
                 do
                 {
                     await RunAsync("Offers of the waiting list could not be ended", s => s.GetRequiredService<WaitingListService>().ExpireAsync());
+                    await RunAsync("Old drafts of notes could not be cleared", s => DraftService.ClearOldAsync(s.GetRequiredService<MedyxHMS.Data.ApplicationDbContext>(), DateTime.Now));
                     await RunAsync("Reminders by SMS could not be sent", s => s.GetRequiredService<PatientSmsService>().RemindAsync(DateTime.Now));
                     await RunAsync("Messages of patients without an answer could not be reported", s => s.GetRequiredService<PatientMessageService>().OverdueAsync(DateTime.Now));
                 } while (await timer.WaitForNextTickAsync(stop));
