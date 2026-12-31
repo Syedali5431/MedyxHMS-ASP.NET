@@ -1058,5 +1058,50 @@
   "caption": "The record of a child is open",
   "page": "/PatientPortal/People",
   "role": "patient"
+ },
+ "growth-chart": {
+  "caption": "Growth of a child with the percentiles of the approved reference",
+  "page": "/Growth/Patient/{id}",
+  "role": "nurse"
+ },
+ "growth-record": {
+  "caption": "Recording a measurement",
+  "page": "/Growth/Patient/{id}",
+  "role": "nurse"
+ },
+ "growth-references": {
+  "caption": "Growth references with source and approval",
+  "page": "/Growth/References",
+  "role": "doctor"
+ },
+ "bed-forecast": {
+  "caption": "Free beds of the coming days",
+  "page": "/BedFlow/Forecast",
+  "role": "nurse"
+ },
+ "ledger": {
+  "caption": "Ledger with income, balance sheet and accounts",
+  "page": "/Ledger",
+  "role": "accountant"
+ },
+ "ledger-postings": {
+  "caption": "Postings",
+  "page": "/Ledger/Entries",
+  "role": "accountant"
+ },
+ "ledger-new-posting": {
+  "caption": "A posting by hand",
+  "page": "/Ledger/Create",
+  "role": "accountant"
+ },
+ "ledger-account": {
+  "caption": "Statement of an account",
+  "page": "/Ledger/Account/{id}",
+  "role": "accountant"
+ },
+ "ledger-accounts": {
+  "caption": "Accounts of the ledger",
+  "page": "/Ledger/Accounts",
+  "role": "accountant"
  }
 }

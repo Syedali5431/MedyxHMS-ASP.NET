@@ -9,6 +9,14 @@
    "url": "/ClinicalChart"
   },
   {
+   "menu": "Patient Charts > Growth Charts",
+   "url": "/Growth"
+  },
+  {
+   "menu": "Patient Charts > Growth References",
+   "url": "/Growth/References"
+  },
+  {
    "menu": "Patient Charts > Orders",
    "url": "/Orders"
   },
@@ -91,6 +99,10 @@
   {
    "menu": "Bed Flow > Reservations and History",
    "url": "/BedFlow"
+  },
+  {
+   "menu": "Bed Flow > Free Beds Ahead",
+   "url": "/BedFlow/Forecast"
   },
   {
    "menu": "Microbiology > Cultures",
@@ -287,6 +299,10 @@
   {
    "menu": "Billing > New Bill",
    "url": "/Billing/Create"
+  },
+  {
+   "menu": "Billing > Ledger",
+   "url": "/Ledger"
   },
   {
    "menu": "Front Office > Overview",
@@ -855,6 +871,14 @@
    "url": "/ClinicalChart"
   },
   {
+   "menu": "Patient Charts > Growth Charts",
+   "url": "/Growth"
+  },
+  {
+   "menu": "Patient Charts > Growth References",
+   "url": "/Growth/References"
+  },
+  {
    "menu": "Patient Charts > Orders",
    "url": "/Orders"
   },
@@ -937,6 +961,10 @@
   {
    "menu": "Bed Flow > Reservations and History",
    "url": "/BedFlow"
+  },
+  {
+   "menu": "Bed Flow > Free Beds Ahead",
+   "url": "/BedFlow/Forecast"
   },
   {
    "menu": "Microbiology > Cultures",
@@ -1133,6 +1161,10 @@
   {
    "menu": "Billing > New Bill",
    "url": "/Billing/Create"
+  },
+  {
+   "menu": "Billing > Ledger",
+   "url": "/Ledger"
   },
   {
    "menu": "Front Office > Overview",
@@ -1681,6 +1713,14 @@
    "url": "/ClinicalChart"
   },
   {
+   "menu": "Patient Charts > Growth Charts",
+   "url": "/Growth"
+  },
+  {
+   "menu": "Patient Charts > Growth References",
+   "url": "/Growth/References"
+  },
+  {
    "menu": "Patient Charts > Orders",
    "url": "/Orders"
   },
@@ -1759,6 +1799,10 @@
   {
    "menu": "Bed Flow > Reservations and History",
    "url": "/BedFlow"
+  },
+  {
+   "menu": "Bed Flow > Free Beds Ahead",
+   "url": "/BedFlow/Forecast"
   },
   {
    "menu": "Microbiology > Resistance",
@@ -2091,6 +2135,10 @@
    "url": "/ClinicalChart"
   },
   {
+   "menu": "Patient Charts > Growth Charts",
+   "url": "/Growth"
+  },
+  {
    "menu": "Patient Charts > Orders",
    "url": "/Orders"
   },
@@ -2153,6 +2201,10 @@
   {
    "menu": "Bed Flow > Reservations and History",
    "url": "/BedFlow"
+  },
+  {
+   "menu": "Bed Flow > Free Beds Ahead",
+   "url": "/BedFlow/Forecast"
   },
   {
    "menu": "Theatre Records > Theatre Records",
@@ -2437,6 +2489,10 @@
    "url": "/BedFlow"
   },
   {
+   "menu": "Bed Flow > Free Beds Ahead",
+   "url": "/BedFlow/Forecast"
+  },
+  {
    "menu": "Appointments > All Appointments",
    "url": "/Appointment"
   },
@@ -2713,6 +2769,10 @@
   {
    "menu": "Billing > New Bill",
    "url": "/Billing/Create"
+  },
+  {
+   "menu": "Billing > Ledger",
+   "url": "/Ledger"
   },
   {
    "menu": "Patients > Patient List",
@@ -3013,6 +3073,10 @@
    "url": "/ClinicalChart"
   },
   {
+   "menu": "Patient Charts > Growth Charts",
+   "url": "/Growth"
+  },
+  {
    "menu": "Patient Charts > Orders",
    "url": "/Orders"
   },
@@ -3229,6 +3293,10 @@
   {
    "menu": "Patient Charts > Charts",
    "url": "/ClinicalChart"
+  },
+  {
+   "menu": "Patient Charts > Growth Charts",
+   "url": "/Growth"
   },
   {
    "menu": "Patient Charts > Orders",
@@ -3453,6 +3521,10 @@
    "url": "/ClinicalChart"
   },
   {
+   "menu": "Patient Charts > Growth Charts",
+   "url": "/Growth"
+  },
+  {
    "menu": "Patient Charts > Orders",
    "url": "/Orders"
   },
@@ -3657,6 +3729,10 @@
   {
    "menu": "Patient Charts > Charts",
    "url": "/ClinicalChart"
+  },
+  {
+   "menu": "Patient Charts > Growth Charts",
+   "url": "/Growth"
   },
   {
    "menu": "Patient Charts > Orders",

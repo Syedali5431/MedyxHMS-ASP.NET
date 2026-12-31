@@ -112,12 +112,12 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Finance, Notifications, Audit Logs |
-| Patient Charts | Charts, Orders, Order Sets, Medicine Comparison, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Emergency Access Review, Languages |
+| Patient Charts | Charts, Growth Charts, Growth References, Orders, Order Sets, Medicine Comparison, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Emergency Access Review, Languages |
 | Patient Portal | Patient Messages, Parents and Carers |
 | Emergency | Emergency Board, Register Arrival, Visits and Report, Triage Scale |
 | Nursing | Ward Nursing, Early Warning, Medicine Round, Warning Scales |
 | Specialist Services | Specialist Services |
-| Bed Flow | Reservations and History |
+| Bed Flow | Reservations and History, Free Beds Ahead |
 | Microbiology | Cultures, Resistance, Organisms and Antibiotics |
 | Laboratory Quality | Quality Control and Import, Analysers |
 | Imaging Worklist | Imaging Worklist |
@@ -135,7 +135,7 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Staff Roster | Roster, My Shifts |
 | Purchasing | Requests and Orders, Expiry Dates, Stock Transfers |
 | Insurance Claims | Claims, Files for Insurers |
-| Billing | Bills, Online Payments, New Bill |
+| Billing | Bills, Online Payments, New Bill, Ledger |
 | Front Office | Overview, Visitors, Complaints |
 | Referral | Referrals, Create Referral |
 | Patients | Patient List, Add Patient, Double Records |
