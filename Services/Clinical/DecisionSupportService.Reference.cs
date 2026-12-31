@@ -16,7 +16,8 @@ namespace MedyxHMS.Services.Clinical
             if (sets.Count == 0) return findings;
             var setIds = sets.Select(s => s.Id).ToList();
             var medicineIds = active.Select(o => o.MedicineId).Append(medicineId).Where(id => id != null).Select(id => id!.Value).Distinct().ToList();
-            var links = await _db.MedicineLinks.AsNoTracking().Where(l => medicineIds.Contains(l.MedicineId)).ToListAsync();
+            // The patient may take a medicine that another hospital of the group has ordered: its link counts too.
+            var links = await _db.MedicineLinks.IgnoreQueryFilters().AsNoTracking().Where(l => medicineIds.Contains(l.MedicineId)).ToListAsync();
             var codes = links.Select(l => l.Code).Distinct().ToList();
             var items = await _db.MedicineReferenceItems.AsNoTracking().Where(i => setIds.Contains(i.MedicineReferenceSetId) && codes.Contains(i.Code)).ToListAsync();
             List<MedicineReferenceItem> ItemsOf(int? id) => links.Where(l => l.MedicineId == id)
@@ -45,18 +46,18 @@ namespace MedyxHMS.Services.Clinical
                 var others = ItemsOf(order.MedicineId);
                 if (others.Count == 0)
                 {
-                    findings.Add(new(NotChecked, "Information", $"The current medicine {order.MedicineName} is not linked to the medicine reference in use and was not compared."));
+                    findings.Add(new(NotChecked, "Information", $"The current medicine {Label(order)} is not linked to the medicine reference in use and was not compared."));
                     continue;
                 }
                 var otherTerms = others.SelectMany(i => i.Terms).ToHashSet();
                 foreach (var f in facts.Where(f => f.FactType == MedicineReferenceFact.Interaction
                     && ((terms.Contains(f.SubjectA) && otherTerms.Contains(f.SubjectB)) || (terms.Contains(f.SubjectB) && otherTerms.Contains(f.SubjectA)))))
-                    findings.Add(new("Interaction", f.Severity, $"{f.Message} Current medicine: {order.MedicineName}. {From(f)}"));
+                    findings.Add(new("Interaction", f.Severity, $"{f.Message} Current medicine: {Label(order)}. {From(f)}"));
                 var same = mine.SelectMany(i => MedicineReferenceItem.Split(i.Ingredients)).Intersect(others.SelectMany(i => MedicineReferenceItem.Split(i.Ingredients))).ToList();
                 if (same.Count > 0)
-                    findings.Add(new("Duplicate medicine", "Warning", $"{order.MedicineName} contains the same active ingredient: {string.Join(", ", same)}."));
+                    findings.Add(new("Duplicate medicine", "Warning", $"{Label(order)} contains the same active ingredient: {string.Join(", ", same)}."));
                 else if (mine.Select(i => i.DuplicateGroup).Where(g => g != "").Intersect(others.Select(i => i.DuplicateGroup)).FirstOrDefault() is { } group)
-                    findings.Add(new("Duplicate therapy", "Warning", $"{order.MedicineName} belongs to the same group ({group}) according to the reference."));
+                    findings.Add(new("Duplicate therapy", "Warning", $"{Label(order)} belongs to the same group ({group}) according to the reference."));
             }
 
             var conditions = facts.Where(f => f.FactType == MedicineReferenceFact.Contraindication && terms.Contains(f.SubjectA)).ToList();

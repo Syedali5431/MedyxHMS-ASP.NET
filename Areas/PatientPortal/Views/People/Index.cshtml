@@ -1,0 +1,30 @@
+@model List<PortalAccess>
+@{
+    ViewData["Title"] = "People"; Layout = "~/Areas/PatientPortal/Views/Shared/_Layout.cshtml"; PortalAccess? acting = ViewBag.Acting; var others = (List<PortalAccess>)ViewBag.Others;
+    (string Part, string Url, string Text)[] pages = { (PortalAccess.Appointments, "/PatientPortal/Appointments", "Appointments"), (PortalAccess.Records, "/PatientPortal/MedicalRecords", "Medical records"), (PortalAccess.Records, "/PatientPortal/Documents", "Documents"), (PortalAccess.Bills, "/PatientPortal/Bills", "Bills"), (PortalAccess.Messages, "/PatientPortal/Messages", "Messages") };
+}
+<h1 class="page-title my-3"><i class="fas fa-people-roof text-primary"></i> People</h1>
+<h2 class="h5">People you care for</h2>
+@foreach (var a in Model)
+{
+    var open = acting?.Id == a.Id;
+    <div class="card shadow-sm mb-3 @(open ? "border-primary" : "")" data-person="@a.PatientId"><div class="card-body d-flex flex-wrap justify-content-between gap-2">
+        <div><strong>@a.Patient.FirstName @a.Patient.LastName</strong><div class="small text-muted">@a.Basis. Until @a.EndsAt.AddDays(-1).ToString("dd-MMM-yyyy").</div>
+            @if (open) { <div class="d-flex flex-wrap gap-2 mt-2">@foreach (var p in pages.Where(p => a.May(p.Part))) { <a class="btn btn-sm btn-outline-primary" href="@p.Url">@p.Text</a> }</div> }
+            else { <div class="small">You can open: @string.Join(", ", a.Parts.Select(p => p.ToLowerInvariant())).</div> }</div>
+        @if (open) { <span class="badge bg-primary align-self-start">Open now</span> }
+        else { <form method="post" asp-action="Open"><input type="hidden" name="id" value="@a.Id" /><button type="submit" class="btn btn-primary" aria-label="Open the record of @a.Patient.FirstName @a.Patient.LastName">Open the record</button></form> }
+    </div></div>
+}
+@if (Model.Count == 0) { <p class="text-muted">There is nobody at the moment. The hospital can open the portal of your child, or of a person you care for. Bring your identity document, and the papers that show that you may do this.</p> }
+@if (acting == null)
+{
+    <h2 class="h5 mt-4">Who else can open your record</h2>
+    @foreach (var a in others)
+    {
+        <div class="card shadow-sm mb-2" data-other="@a.Id"><div class="card-body d-flex flex-wrap justify-content-between gap-2"><div><strong>@a.CarerName</strong><div class="small text-muted">@a.Basis. Can open: @string.Join(", ", a.Parts.Select(p => p.ToLowerInvariant())). Until @a.EndsAt.AddDays(-1).ToString("dd-MMM-yyyy").@(a.LastUsedAt == null ? " Not used yet." : $" Last used {ClinicalUi.When(a.LastUsedAt)}.")</div></div>
+            @if (a.Basis == PortalAccess.Agreement) { <form method="post" asp-action="End" data-confirm="End this access now?"><input type="hidden" name="id" value="@a.Id" /><button type="submit" class="btn btn-outline-danger" aria-label="End the access of @a.CarerName">End the access</button></form> }
+            else { <span class="small align-self-center">To end it, talk to the hospital.</span> }</div></div>
+    }
+    @if (others.Count == 0) { <p class="text-muted">Nobody else can open your record in the portal.</p> }
+}

@@ -1,0 +1,46 @@
+@model MedyxHMS.Services.Clinical.SetPlacement
+@using MedyxHMS.Services.Clinical
+@{
+    var version = (OrderSetVersion)ViewBag.Version; var states = (IReadOnlyDictionary<int, LineState>)ViewBag.States; ViewData["Title"] = version.Name;
+    var doctor = User.IsInRole("Doctor"); var typed = Model.Lines.Where(l => l != null).GroupBy(l => l.LineId).ToDictionary(g => g.Key, g => g.First()); var i = -1;
+}
+<div class="container-fluid mt-3" style="max-width:1200px">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = Model.PatientId })
+    <h1 class="h4">@version.Name</h1>
+    <p class="mb-1">@version.Purpose</p><p class="small text-muted">Version @version.VersionNumber, approved by @version.DecidedBy on @ClinicalUi.Day(version.DecidedAt). Source: @version.SourceReference</p>
+    @if (version.ReviewOn < DateTime.Today) { <div class="alert alert-warning">The review of this set was due on @ClinicalUi.Day(version.ReviewOn).</div> }
+    @if (!ViewData.ModelState.IsValid) { <div class="alert alert-danger" role="alert">@Html.ValidationSummary(false)</div> }
+    @if (!doctor) { <div class="alert alert-info">A doctor must authorise these orders before anything is done.</div> }
+    <form method="post" action="/OrderSets/Place" asp-antiforgery="true" id="place">
+        <input type="hidden" name="VersionId" value="@version.Id" /><input type="hidden" name="PatientId" value="@Model.PatientId" /><input type="hidden" name="EncounterType" value="@Model.EncounterType" /><input type="hidden" name="EncounterId" value="@Model.EncounterId" /><input type="hidden" name="FormKey" value="@Model.FormKey" />
+        <p>Remove the tick from every line this patient does not need.</p>
+        @foreach (var l in version.Lines.OrderBy(l => l.Position))
+        {
+            i++; var n = $"Lines[{i}]"; var f = "l" + l.Id; var s = states.GetValueOrDefault(l.Id) ?? new LineState(); var x = typed.GetValueOrDefault(l.Id) ?? new SetLineInput { Priority = l.Priority, Dose = l.Dose, Frequency = l.Frequency, ScheduleTimes = l.ScheduleTimes };
+            <div class="card shadow-sm mb-2 @(s.Problem != "" ? "border-danger" : "")" data-line="@l.Id"><div class="card-body py-2">
+                <input type="hidden" name="@(n).LineId" value="@l.Id" /><input type="hidden" name="@(n).Seen" value="@s.Seen" />
+                <div class="row g-2 align-items-center">
+                    <div class="col-12 col-lg"><label for="@(f)t"><input id="@(f)t" type="checkbox" name="@(n).Take" value="true" checked="@(x.Take && s.Blocked == "")" disabled="@(s.Blocked != "")" class="form-check-input me-2" /><strong>@OrderSetService.NameOf(l)</strong></label> <span class="small text-muted">@l.OrderType@(l.OrderType != ClinicalOrder.Medication ? "" : $", {l.Route.ToLowerInvariant()}{(l.DurationDays == null ? "" : l.DurationDays == 1 ? ", for 1 day" : $", for {l.DurationDays} days")}{(l.IsPrn ? ", as needed" : "")}")</span>
+                        @if (l.Instructions != "") { <div class="small">@l.Instructions</div> } @if (l.Advice != "") { <div class="small text-muted">@l.Advice</div> }</div>
+                    @if (l.OrderType == ClinicalOrder.Medication)
+                    {
+                        <div class="col-6 col-md-3 col-lg-2"><label class="form-label small mb-0" for="@(f)d">Dose@(l.Dose == "" ? " (to be decided)" : "")</label><input id="@(f)d" name="@(n).Dose" value="@x.Dose" maxlength="100" class="form-control form-control-sm" /></div>
+                        <div class="col-6 col-md-3 col-lg-2"><label class="form-label small mb-0" for="@(f)f">How often</label><input id="@(f)f" name="@(n).Frequency" value="@x.Frequency" maxlength="60" class="form-control form-control-sm" /></div>
+                        @if (!l.IsPrn) { <div class="col-6 col-md-3 col-lg-2"><label class="form-label small mb-0" for="@(f)s">Times</label><input id="@(f)s" name="@(n).ScheduleTimes" value="@x.ScheduleTimes" maxlength="200" class="form-control form-control-sm" /></div> }
+                    }
+                    <div class="col-6 col-md-3 col-lg-2"><label class="form-label small mb-0" for="@(f)p">Priority</label><select id="@(f)p" name="@(n).Priority" class="form-select form-select-sm">@foreach (var t in new[] { "Routine", "Urgent", "STAT" }) { <option selected="@(t == x.Priority)">@t</option> }</select></div>
+                </div>
+                @if (s.Blocked != "") { <div class="small text-danger mt-1">@s.Blocked</div> }
+                @if (s.Problem != "" && s.Problem != s.Blocked) { <div class="text-danger mt-1" role="alert">@s.Problem</div> }
+                @if (s.Findings.Count > 0) { <ul class="list-unstyled small mt-2 mb-0">@foreach (var c in s.Findings) { <li>@ClinicalUi.Badge(c.Severity) <strong>@c.AlertType:</strong> @c.Message</li> }</ul> }
+                @if (s.NeedsReason && doctor) { <div class="mt-2"><label class="form-label small text-danger mb-0" for="@(f)o">Reason for ordering it in spite of the alert</label><input id="@(f)o" name="@(n).OverrideReason" value="@x.OverrideReason" maxlength="1000" class="form-control form-control-sm border-danger" /></div> }
+                else if (s.NeedsReason) { <div class="small mt-1">Only a doctor can order this in spite of the alert.</div> }
+            </div></div>
+        }
+        <div class="card shadow-sm mt-3"><div class="card-body row g-3">
+            <div class="col-md-8"><label class="form-label" for="cr">Reason for the orders</label><input id="cr" name="ClinicalReason" value="@Model.ClinicalReason" required maxlength="1000" class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label" for="sa">Start of the medicines</label><input id="sa" type="datetime-local" name="StartAt" value="@ClinicalUi.Input(Model.StartAt ?? DateTime.Now)" class="form-control" /></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">Place the ticked orders</button> <a class="btn btn-outline-secondary" href="/ClinicalChart/Chart/@Model.PatientId">Cancel</a></div>
+        </div></div>
+    </form>
+</div>

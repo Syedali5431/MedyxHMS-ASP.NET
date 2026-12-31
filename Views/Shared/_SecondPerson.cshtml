@@ -1,0 +1,4 @@
+@* The second person signs with their own account. Model: a text that makes the ids unique on the page. *@
+@model string
+<div class="col-6"><label class="form-label small" for="su-@Model">Second person: user name</label><input id="su-@Model" name="SecondUser" maxlength="256" autocomplete="off" class="form-control form-control-sm" /></div>
+<div class="col-6"><label class="form-label small" for="sp-@Model">Second person: password</label><input id="sp-@Model" type="password" name="SecondPassword" maxlength="200" autocomplete="new-password" class="form-control form-control-sm" /></div>

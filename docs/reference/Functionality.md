@@ -73,8 +73,14 @@
 - Insurance information
 - Guardian details
 
+### One patient, one record
+- Registration compares name (typing errors, exchanged and short names, accents), birth date, phone and e-mail with the existing patients and shows similar ones before anything is saved
+- **Double Records** (`Controllers/Clinical/DuplicatePatientsController.cs`, `Services/Clinical/PatientIdentityService.cs`): list, comparison, merge, "different people", way back
+- A merge moves everything that names the patient, in all hospitals of the group; new modules are included by the data model
+- Refused: different tested blood groups or healthcare identifiers, two open stays or emergency visits, blood on its way
+
 ### Patient Records
-- Searchable patient list with pagination
+- Searchable patient list with pagination; the number of a merged record still finds the patient
 - Edit/update patient information
 - Patient detail view with:
   - Appointment history
@@ -101,6 +107,18 @@
 ### Export
 - CSV and PDF export of appointment lists
 
+### Patient messages, parents and carers
+- Patients write to the hospital in the portal by subject; every page says that messages are not for emergencies (`Services/Clinical/PatientMessageService.cs`)
+- Clinical subjects are answered by clinical staff only; reception passes such questions on. Notes stay with the staff. A question without an answer is reported once after the time the hospital has set
+- Parents and carers open the portal of a patient with an own account, for chosen parts and until a day; the access of parents ends at the age limit (`Services/Clinical/PortalAccessService.cs`)
+- Basis, papers, age, period, confidential chart and death record are checked at every request. Every page a carer opens is in the audit trail. Settings, password and profile stay with the own account
+
+### Waiting list
+- Patients who wait for a doctor or a department, with urgency, latest day, availability and history (`Controllers/Clinical/WaitingListController.cs`, `Services/Clinical/WaitingListService.cs`)
+- Free times after a cancellation are offered to the next patient; the offer holds the time until the answer is due
+- One rule for a free time in the staff pages, the portal and the phone app (`Services/Clinical/AppointmentSlots.cs`)
+- Answers at the desk or in the portal; offers without an answer end by themselves and reception is told
+
 ---
 
 ## 5. OPD (Outpatient Department)
@@ -124,6 +142,35 @@
 - Admit patient with ward + bed assignment
 - Diagnosis, treatment plan, attending doctor
 - Daily charges tracking
+
+### Early warning score
+- Scales of the hospital with points, ages and steps, as versions; a second doctor approves, rejects, goes back or ends; nothing is scored without an approved scale (`Controllers/Clinical/EarlyWarningController.cs`, `Services/Clinical/EarlyWarningService.cs`)
+- Every set of observations of a patient on a ward or in the emergency department gets a score with its points; a missing value is named and never counted as normal
+- An alert with a time for the answer, reminders when nobody answers (from the second one also to the managers), a task to repeat the observations, one notice when they are late
+- List of all patients by urgency; score and course on the nursing page, the emergency page and the chart
+- A doctor can choose another scale or none for one stay
+
+### Order sets
+- Doctors write sets of laboratory, imaging, medicine and procedure orders; a doctor who did not write on a version approves it (`Controllers/Clinical/OrderSetsController.cs`, `Services/Clinical/OrderSetService.cs`)
+- An approved version is never changed; a new version replaces it when it is approved. A set can be switched off at once
+- Placing a set makes ordinary orders through `Services/Clinical/OrderService.cs`: every line is checked like a single order, also against the other medicines of the set, and all or nothing is saved
+- Each use keeps which lines were changed or left out; the page of the set counts them for 90 days
+- The orders of a nurse are authorised by a doctor, together or one by one
+
+### Register of controlled medicines
+- The hospital marks medicines of its pharmacy as controlled; none is marked after the installation (`Controllers/Clinical/ControlledMedicinesController.cs`, `Services/Clinical/ControlledMedicineService.cs`)
+- One register for each medicine and place (pharmacy, ward, other places) with number, running balance and the two people of every entry
+- The second person signs with their own user name and password; wrong passwords count towards the lock of the account (`Services/Clinical/SecondPersonCheck.cs`)
+- A dose on the medication chart writes the register in the same step; the usual prescription page and the medicine page cannot change the stock of a controlled medicine
+- Counts per shift, day or week; a missing count and a difference are reported; somebody who did not count settles a difference
+- Entries are never changed or deleted; a correction is a new entry
+
+### Medicine comparison
+- List of the medicines at home with dose, route, time, reason, last intake and source; same medicine or substance twice is refused; allergy check (`Controllers/Clinical/MedicineReconciliationController.cs`, `Services/Clinical/MedicineReconciliationService.cs`)
+- Decision of a doctor for every medicine at admission, after a move to another ward and at discharge; each repetition is a new version
+- Pause and Stop end the hospital order; what goes on but is not ordered is marked, with a filled order form
+- The discharge report lists new, changed, unchanged, paused and stopped medicines; the home list is brought up to date and the hospital orders end when the patient leaves
+- One clinical alert per stay when nothing was compared in time (`Clinical:ReconciliationHours`)
 
 ### Discharge
 - Generate final IPD bill on discharge
@@ -214,6 +261,14 @@
 - Result notes with patient notification
 - AJAX endpoints: patient results, pending count
 
+### Cultures and resistance
+- Tests of the category Microbiology are entered as cultures: growth, site, microscopy, organisms and a table of antibiotics (`Controllers/Clinical/MicrobiologyController.cs`, `Services/Clinical/MicrobiologyService.cs`)
+- Preliminary, final and corrected reports; each is kept as it was given out, and the pathologist signs the final one with a seal over its content
+- "Resistant" can never be kept off a report; other lines can be marked "laboratory only"
+- A current or new medicine that is linked to a resistant antibiotic gives a critical note (`Services/Clinical/DecisionSupportService.Cultures.cs`)
+- Alert rules, approved by a second person, ask infection control to open a case, join one or write down why there is none
+- Overview of resistance for a period, first organism of each patient, with CSV
+
 ---
 
 ## 11. Radiology
@@ -236,16 +291,27 @@
 ---
 
 ## 12. Blood Bank
-**Files:** `Controllers/BloodBankController.cs`, `Services/Implementations/BloodBankService.cs`
+**Files:** `Controllers/BloodBankController.cs`, `Services/Implementations/BloodBankService.cs`, `Services/Clinical/BloodSafetyService.cs`, `Models/Clinical/BloodBank.cs`
 
 ### Inventory Management
 - Blood group stock levels (A+, A-, B+, B-, AB+, AB-, O+, O-)
 - Upsert inventory counts
 - Issue history tracking
 
+### Bags, blood groups and cross-match
+- Bags with number, component, group and use-by date; discarding with a reason
+- Blood group of a patient: tested by one person of the laboratory, confirmed by a second one with an own result; results that differ block the issue until a pathologist has settled them
+- Cross-match per bag; a compatible bag is kept for the patient until the test runs out (`BloodBank:CrossMatchHours`)
+
 ### Blood Issuing
-- Issue blood units to patient
+- Issue of bags that suit the tested group (`BloodRules`), are not expired and have a valid cross-match (red cells, whole blood)
+- Emergency release by a doctor with a reason; wrong group, expired and incompatible bags stay refused
 - Auto-creates billing entry for blood charges
+
+### Transfusion
+- Check at the bedside: patient number, bag number and a second person
+- End, early stop, return of an unused bag
+- Reactions: notice to care team and laboratory, investigation, warning in the patient banner
 
 ---
 
@@ -581,6 +647,7 @@
 - Twilio SMS via `TwilioSmsNotificationProvider`
 - Africa's Talking SMS (alternate gateway)
 - Provider router with failover logic
+- Reminder on the day before an appointment and offers of the waiting list, only to patients whose agreement is recorded (`Services/Clinical/PatientSmsService.cs`); off after the installation
 
 ### Delivery Audit
 - Full audit trail for all notification deliveries

@@ -69,7 +69,8 @@ namespace MedyxHMS.Controllers
             var term = q?.Trim() ?? "";
             if (term.Length < 2) return Json(Array.Empty<object>());
             var found = await _db.Patients.AsNoTracking()
-                .Where(p => p.IsActive && ((p.FirstName + " " + p.LastName).Contains(term) || p.PatientId.Contains(term) || p.Phone.Contains(term)))
+                .Where(p => p.IsActive && ((p.FirstName + " " + p.LastName).Contains(term) || p.PatientId.Contains(term) || p.Phone.Contains(term)
+                    || _db.PatientMerges.Any(m => m.KeptPatientId == p.Id && m.UndoneAt == null && m.RemovedNumber.Contains(term))))
                 .OrderBy(p => p.PatientId == term ? 0 : p.PatientId.StartsWith(term) ? 1 : 2).ThenBy(p => p.FirstName).ThenBy(p => p.LastName).Take(15) // the exact number first
                 .Select(p => new { p.Id, p.PatientId, p.FirstName, p.LastName, p.DateOfBirth, p.Gender }).ToListAsync();
             return Json(found.Select(p => new { id = p.Id, text = $"{p.FirstName} {p.LastName}", detail = $"{p.PatientId} · {p.DateOfBirth:dd-MMM-yyyy} · {p.Gender}" }));
@@ -81,7 +82,12 @@ namespace MedyxHMS.Controllers
     public class ClinicalChartController : ClinicalController
     {
         private readonly ChartService _chart;
-        public ClinicalChartController(ChartService chart) => _chart = chart;
+        private readonly EarlyWarningService _warning;
+        public ClinicalChartController(ChartService chart, EarlyWarningService warning)
+        {
+            _chart = chart;
+            _warning = warning;
+        }
 
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -93,7 +99,11 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Chart(int id) => View(await _chart.GetAsync(id));
+        public async Task<IActionResult> Chart(int id)
+        {
+            if (await PatientIdentityService.KeptIdAsync(Db, id) is { } kept) return RedirectToAction(nameof(Chart), new { id = kept });
+            return View(await _chart.GetAsync(id));
+        }
 
         [HttpGet]
         public async Task<IActionResult> EmergencyAccess(int id)
@@ -155,7 +165,10 @@ namespace MedyxHMS.Controllers
             var invalid = ModelState.Where(e => e.Value?.Errors.Count > 0 && !e.Key.StartsWith("Patient")).SelectMany(e => e.Value!.Errors).FirstOrDefault();
             if (invalid != null) throw new ClinicalException(invalid.ErrorMessage);
             var alerts = await _chart.AddVitalsAsync(vitals);
-            TempData[alerts > 0 ? "WarningMessage" : "SuccessMessage"] = alerts > 0 ? $"Observations saved. {alerts} value(s) are outside the hospital's limits: the care team has been alerted." : "Observations saved.";
+            var score = (await _warning.ForVitalsAsync(new[] { vitals.Id })).Values.FirstOrDefault();
+            var text = "Observations saved." + (alerts > 0 ? $" {alerts} value(s) are outside the hospital's limits: the care team has been alerted." : "");
+            if (score != null) text += $" Early warning score {(score.IsComplete ? "" : "at least ")}{score.Total}: {score.StepName}. {score.Instruction}" + (score.IsComplete ? "" : $" Not measured: {score.Missing}.");
+            TempData[alerts > 0 || score is { } s && (s.AnswerMinutes > 0 || !s.IsComplete) ? "WarningMessage" : "SuccessMessage"] = ClinicalStore.Cut(text, 1500);
             return Back();
         }
 
@@ -265,8 +278,8 @@ namespace MedyxHMS.Controllers
         }
 
         [HttpGet, Authorize(Roles = ClinicalRoles.Clinicians)]
-        public Task<IActionResult> Create(int? patientId, string? encounterType, int? encounterId, string? orderType) =>
-            CreateViewAsync(new OrderRequest { PatientId = patientId ?? 0, EncounterType = encounterType ?? EncounterTypes.Chart, EncounterId = encounterId, OrderType = orderType ?? ClinicalOrder.Laboratory, StartAt = DateTime.Now });
+        public Task<IActionResult> Create(int? patientId, string? encounterType, int? encounterId, string? orderType, int? medicineId, string? dose, string? route, string? frequency, string? clinicalReason) =>
+            CreateViewAsync(new OrderRequest { PatientId = patientId ?? 0, EncounterType = encounterType ?? EncounterTypes.Chart, EncounterId = encounterId, OrderType = orderType ?? ClinicalOrder.Laboratory, MedicineId = medicineId, Dose = dose, Route = route, Frequency = frequency, ClinicalReason = clinicalReason, StartAt = DateTime.Now });
 
         [HttpPost, Authorize(Roles = ClinicalRoles.Clinicians)]
         public async Task<IActionResult> Create(OrderRequest request)
@@ -288,9 +301,10 @@ namespace MedyxHMS.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
-            var order = await Db.ClinicalOrders.AsNoTracking().Include(o => o.Patient).Include(o => o.Events).Include(o => o.LabResult).Include(o => o.RadiologyResult).Include(o => o.MedicationOrder).FirstOrDefaultAsync(o => o.Id == id);
+            var order = await Db.ClinicalOrders.AsNoTracking().Include(o => o.Patient).Include(o => o.Events).Include(o => o.LabResult!).ThenInclude(r => r.LabTest).Include(o => o.RadiologyResult).Include(o => o.MedicationOrder).FirstOrDefaultAsync(o => o.Id == id);
             if (order == null) return NotFound();
             await _chart.RequireAccessAsync(order.PatientId);
+            ViewBag.SetUse = await Db.OrderSetUseLines.AsNoTracking().Include(l => l.OrderSetUse).ThenInclude(u => u.OrderSetVersion).FirstOrDefaultAsync(l => l.ClinicalOrderId == id);
             return View(order);
         }
 
@@ -312,7 +326,12 @@ namespace MedyxHMS.Controllers
     public class EmarController : ClinicalController
     {
         private readonly MedicationAdministrationService _medicines;
-        public EmarController(MedicationAdministrationService medicines) => _medicines = medicines;
+        private readonly ControlledMedicineService _controlled;
+        public EmarController(MedicationAdministrationService medicines, ControlledMedicineService controlled)
+        {
+            _medicines = medicines;
+            _controlled = controlled;
+        }
 
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -328,6 +347,7 @@ namespace MedyxHMS.Controllers
             var date = (day ?? DateTime.Today).Date;
             ViewBag.PatientId = id;
             ViewBag.Day = date;
+            ViewBag.Controlled = await _controlled.SourcesAsync(orders.Where(o => o.Status == MedicationOrder.Active).ToList(), id);
             ViewBag.Slots = MedicationAdministrationService.DaySlots(orders, date, DateTime.Now, await _medicines.WindowMinutesAsync());
             return View(orders);
         }

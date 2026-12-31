@@ -132,7 +132,7 @@ namespace MedyxHMS.Models
         public int? EncounterId { get; set; }
         [Display(Name = "Time taken")]
         public DateTime RecordedAt { get; set; } = DateTime.Now;
-        [Range(25, 45)]
+        [Range(25.0, 45.0)]
         [Display(Name = "Temperature (°C)")]
         public decimal? Temperature { get; set; }
         [Range(0, 350)]
@@ -159,13 +159,13 @@ namespace MedyxHMS.Models
         [Range(0, 10)]
         [Display(Name = "Pain (0-10)")]
         public int? PainScore { get; set; }
-        [Range(0, 100)]
+        [Range(0.0, 100.0)]
         [Display(Name = "Blood glucose (mmol/L)")]
         public decimal? BloodGlucose { get; set; }
-        [Range(0, 600)]
+        [Range(0.0, 600.0)]
         [Display(Name = "Weight (kg)")]
         public decimal? WeightKg { get; set; }
-        [Range(0, 280)]
+        [Range(0.0, 280.0)]
         [Display(Name = "Height (cm)")]
         public decimal? HeightCm { get; set; }
         [StringLength(500)]

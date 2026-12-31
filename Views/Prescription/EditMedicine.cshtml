@@ -85,7 +85,8 @@
                             <div class="col-md-4">
                                 <div class="mb-3">
                                     <label asp-for="StockQuantity" class="form-label">Stock Quantity</label>
-                                    <input asp-for="StockQuantity" type="number" class="form-control" />
+                                    <input asp-for="StockQuantity" type="number" class="form-control" readonly="@(ViewBag.Controlled == true)" />
+                                    @if (ViewBag.Controlled == true) { <div class="form-text">Controlled medicine: the stock follows the <a href="/ControlledMedicines">register</a>.</div> }
                                     <span asp-validation-for="StockQuantity" class="text-danger"></span>
                                 </div>
                             </div>

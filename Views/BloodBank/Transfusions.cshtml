@@ -1,0 +1,64 @@
+@model List<BloodTransfusion>
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Transfusions";
+    var clinician = User.IsInRole("Doctor") || User.IsInRole("Nurse");
+    var keeper = BloodSafetyService.Keepers.Split(',').Any(User.IsInRole);
+    var checkers = (List<ApplicationUser>)ViewBag.Checkers; var reactions = (List<TransfusionReaction>)ViewBag.Reactions;
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h1 class="h4"><i class="fas fa-tint text-danger me-2"></i>Transfusions</h1><a class="btn btn-sm btn-primary align-self-start" asp-action="Issue">Issue Blood</a></div>
+    <div class="card shadow-sm mb-4 table-responsive"><table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Patient</th><th>Bag</th><th>Status</th><th>Course</th><th>Next step</th></tr></thead>
+        <tbody>
+            @foreach (var t in Model)
+            {
+                <tr>
+                    <td>@t.Patient.FirstName @t.Patient.LastName<div class="small text-muted">@t.Patient.PatientId</div></td>
+                    <td class="fw-semibold">@t.BloodUnit.BagNumber<div class="small fw-normal">@t.BloodUnit.BloodGroup · @t.BloodUnit.Component · use by @ClinicalUi.Day(t.BloodUnit.ExpiresOn)</div>@if (t.EmergencyRelease) { <span class="badge bg-danger">Emergency release</span> <span class="small fw-normal">@t.EmergencyReason</span> }</td>
+                    <td>@ClinicalUi.Badge(t.Status)</td>
+                    <td class="small">Issued @ClinicalUi.When(t.IssuedAt), @t.IssuedBy@if (t.StartedAt != null) { <div>Started @ClinicalUi.When(t.StartedAt), @t.StartedBy with @t.CheckedBy</div> }@if (t.EndedAt != null) { <div>Ended @ClinicalUi.When(t.EndedAt), @t.EndedBy@(t.VolumeGivenMl.HasValue ? $", {t.VolumeGivenMl} ml" : "")</div> }@if (t.Notes.Length > 0) { <div class="text-muted">@t.Notes</div> }</td>
+                    <td style="min-width:18rem">
+                        @if (clinician && t.Status == BloodTransfusion.Issued)
+                        {
+                            <details><summary class="fw-semibold">Check at the bedside and start</summary><form method="post" asp-action="StartTransfusion" class="mt-2 d-grid gap-1"><input type="hidden" name="id" value="@t.Id" />
+                                <input name="patientNumber" required class="form-control form-control-sm" autocomplete="off" placeholder="Patient number from the wristband" aria-label="Patient number from the wristband" />
+                                <input name="bagNumber" required class="form-control form-control-sm" autocomplete="off" placeholder="Number from the bag" aria-label="Number from the bag" />
+                                <select name="secondUserId" required class="form-select form-select-sm" aria-label="Second person who checked"><option value="">Second person who checked</option>@foreach (var u in checkers) { <option value="@u.Id">@u.FirstName @u.LastName (@u.UserName)</option> }</select>
+                                <button class="btn btn-sm btn-success" type="submit">Start transfusion</button></form></details>
+                        }
+                        @if (clinician && t.Status == BloodTransfusion.Running)
+                        {
+                            <form method="post" asp-action="EndTransfusion" class="d-flex flex-wrap gap-1"><input type="hidden" name="id" value="@t.Id" /><input type="number" name="volumeMl" min="0" max="1000" required value="@t.BloodUnit.VolumeMl" class="form-control form-control-sm" style="width:6rem" aria-label="Volume given in ml" /><input name="notes" maxlength="1000" class="form-control form-control-sm" style="width:9rem" placeholder="Notes" aria-label="Notes or reason for stopping" /><button name="stopped" value="false" class="btn btn-sm btn-success" type="submit">End</button><button name="stopped" value="true" class="btn btn-sm btn-outline-danger" type="submit">Stop early</button></form>
+                        }
+                        @if (clinician && t.StartedAt != null)
+                        {
+                            <details class="mt-1"><summary class="small text-danger py-1">Report a reaction</summary><form method="post" asp-action="ReportReaction" class="mt-2 d-grid gap-1"><input type="hidden" name="id" value="@t.Id" />
+                                <select name="severity" required class="form-select form-select-sm" aria-label="Severity"><option value="">Severity</option>@foreach (var s in TransfusionReaction.Severities) { <option>@s</option> }</select>
+                                <input name="signs" maxlength="1000" required class="form-control form-control-sm" placeholder="Signs, for example fever" aria-label="Signs" />
+                                <input name="actionTaken" maxlength="1000" required class="form-control form-control-sm" placeholder="Action taken" aria-label="Action taken" />
+                                <input type="datetime-local" name="noticedAt" value="@ClinicalUi.Input(DateTime.Now)" required class="form-control form-control-sm" aria-label="Noticed at" />
+                                @if (t.Status == BloodTransfusion.Running) { <input type="number" name="volumeMl" min="0" max="1000" class="form-control form-control-sm" placeholder="Volume given (ml)" aria-label="Volume given until then in ml" /> }
+                                <button class="btn btn-sm btn-danger" type="submit">@(t.Status == BloodTransfusion.Running ? "Stop and report" : "Report")</button></form></details>
+                        }
+                        @if (keeper && t.Status == BloodTransfusion.Issued)
+                        {
+                            <details class="mt-1"><summary class="small py-1">Take the bag back</summary><form method="post" asp-action="ReturnBag" class="mt-2 d-grid gap-1"><input type="hidden" name="id" value="@t.Id" /><input name="reason" maxlength="500" required class="form-control form-control-sm" placeholder="Reason" aria-label="Reason for the return" /><label class="small"><input type="checkbox" name="keptCool" value="true" /> Kept at the prescribed temperature the whole time. Without this tick the bag is discarded.</label><button class="btn btn-sm btn-outline-secondary" type="submit">Return bag</button></form></details>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">No bag has been issued yet.</td></tr> }
+        </tbody></table></div>
+    <h2 class="h5">Reactions</h2>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Noticed</th><th>Patient</th><th>Bag</th><th>Reaction</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var r in reactions)
+            {
+                <tr><td class="small">@ClinicalUi.When(r.NoticedAt)<div class="text-muted">@r.ReportedBy</div></td><td>@r.Patient.FirstName @r.Patient.LastName</td><td>@r.BloodTransfusion.BloodUnit.BagNumber</td><td>@ClinicalUi.Badge(r.Severity) @r.Signs<div class="small text-muted">Action: @r.ActionTaken</div></td><td>@ClinicalUi.Badge(r.Status)@if (r.Conclusion.Length > 0) { <div class="small">@r.Conclusion (@r.ClosedBy)</div> }</td>
+                    <td>@if (r.Status == "Open" && (User.IsInRole("Doctor") || User.IsInRole("Pathologist"))) { <form method="post" asp-action="CloseReaction" class="d-flex gap-1"><input type="hidden" name="id" value="@r.Id" /><input name="conclusion" maxlength="2000" required class="form-control form-control-sm" placeholder="Conclusion" aria-label="Conclusion of the investigation" /><button class="btn btn-sm btn-outline-success" type="submit">Close</button></form> }</td></tr>
+            }
+            @if (!reactions.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">No reaction reported.</td></tr> }
+        </tbody></table></div>
+</div>

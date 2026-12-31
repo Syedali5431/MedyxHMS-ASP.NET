@@ -208,14 +208,29 @@ Staff only: the patient-portal role must not reach this staff area (it exposes o
 
 ### BloodBankController
 
-**File:** `Controllers/BloodBankController.cs` · **Roles:** Admin, SuperAdmin, Staff, Doctor, Nurse
+**File:** `Controllers/BloodBankController.cs` · **Roles:** BloodSafetyService.Everyone
 
 | Action | Kind | Roles, if different | Purpose |
 |---|---|---|---|
 | `Index` | GET | – | View blood inventory & issue history |
 | `UpdateInventory` | POST | – | Upsert blood group stock |
+| `Units` | GET | – | ── Bags ── |
+| `AddUnit` | POST | BloodSafetyService.Keepers | Saves: add unit |
+| `DiscardUnit` | POST | BloodSafetyService.Keepers | Saves: discard unit |
+| `ReleaseUnit` | POST | BloodSafetyService.Keepers | Saves: release unit |
+| `Tests` | GET | – | ── Blood groups and cross-matches ── |
+| `AddGroupTest` | POST | BloodSafetyService.Laboratory | Saves: add group test |
+| `ConfirmGroupTest` | POST | BloodSafetyService.Laboratory | Saves: confirm group test |
+| `WithdrawGroupTest` | POST | Pathologist | Saves: withdraw group test |
+| `CrossMatch` | POST | BloodSafetyService.Laboratory | Saves: cross match |
 | `Issue` | GET | – | Show blood issue form |
 | `Issue` | POST | – | Issue blood to patient |
+| `Transfusions` | GET | – | ── Transfusions ── |
+| `StartTransfusion` | POST | Doctor, Nurse | Saves: start transfusion |
+| `EndTransfusion` | POST | Doctor, Nurse | Saves: end transfusion |
+| `ReturnBag` | POST | BloodSafetyService.Keepers | Saves: return bag |
+| `ReportReaction` | POST | Doctor, Nurse | Saves: report reaction |
+| `CloseReaction` | POST | Doctor, Pathologist | Saves: close reaction |
 
 ### CertificateController
 
@@ -390,6 +405,31 @@ Search used by the patient pickers: name, patient number or phone, at most 15 ma
 | `Link` | POST | Pharmacist | Saves: link |
 | `Unlink` | POST | Pharmacist | Saves: unlink |
 
+### ControlledMedicinesController
+
+**File:** `Controllers/Clinical/ControlledMedicinesController.cs` · **Roles:** ControlledMedicineService.Readers
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Place` | GET | – | Shows: place |
+| `Register` | GET | – | One register for a period, newest first; it can be printed. |
+| `Receive` | POST | Pharmacist, Doctor, Nurse | Saves: receive |
+| `Move` | POST | Keepers | Saves: move |
+| `Give` | POST | Doctor, Nurse | Saves: give |
+| `Dispense` | POST | Keepers | Saves: dispense |
+| `Discard` | POST | Keepers | Saves: discard |
+| `Correct` | POST | Keepers | Saves: correct |
+| `CheckEntry` | POST | ControlledMedicineService.Supervisors | Saves: check entry |
+| `Count` | GET | Keepers | ── Counts ── |
+| `Count` | POST | Keepers | Saves: count |
+| `Settle` | POST | ControlledMedicineService.Supervisors | Saves: settle |
+| `Medicines` | GET | ControlledMedicineService.Supervisors | ── What is controlled, and where ── |
+| `Mark` | POST | ControlledMedicineService.Supervisors | Saves: mark |
+| `End` | POST | ControlledMedicineService.Supervisors | Saves: end |
+| `AddPlace` | POST | ControlledMedicineService.Supervisors | Saves: add place |
+| `ChangePlace` | POST | ControlledMedicineService.Supervisors | Saves: change place |
+
 ### BedFlowController
 
 **File:** `Controllers/Clinical/DepartmentControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Staff
@@ -464,6 +504,38 @@ Search used by the patient pickers: name, patient number or phone, at most 15 ma
 | `Update` | POST | Doctor, Nurse | Saves: update |
 | `Indicators` | GET | SuperAdmin, Admin, Doctor | Indicators calculated from the records of a period. |
 
+### DuplicatePatientsController
+
+**File:** `Controllers/Clinical/DuplicatePatientsController.cs` · **Roles:** SuperAdmin, Admin
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Compare` | GET | – | Shows: compare |
+| `Merge` | POST | – | Saves: merge |
+| `NotSame` | POST | – | Saves: not same |
+| `Details` | GET | – | Shows: details |
+| `MoveLate` | POST | – | Saves: move late |
+| `Undo` | POST | – | Saves: undo |
+
+### EarlyWarningController
+
+**File:** `Controllers/Clinical/EarlyWarningController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Choose` | POST | ClinicalRoles.Doctor | Saves: choose |
+| `EndChoice` | POST | ClinicalRoles.Doctor | Saves: end choice |
+| `Scales` | GET | Authors | ── Scales ── |
+| `Scale` | GET | Authors | Shows: scale |
+| `Propose` | GET | Authors | An empty form, or the values of an earlier version to change. |
+| `Propose` | POST | Authors | Saves: propose |
+| `Approve` | POST | ClinicalRoles.Doctor | Saves: approve |
+| `Reject` | POST | ClinicalRoles.Doctor | Saves: reject |
+| `EndScale` | POST | ClinicalRoles.Doctor | Saves: end scale |
+| `RollBack` | POST | ClinicalRoles.Doctor | Saves: roll back |
+
 ### LanguagesController
 
 **File:** `Controllers/Clinical/LanguagesController.cs` · **Roles:** SuperAdmin, Admin, Doctor
@@ -488,6 +560,48 @@ The language list at the top of every page. Also works before the sign-in.
 |---|---|---|---|
 | `Choose` | POST | – | Saves: choose |
 
+### MedicineReconciliationController
+
+**File:** `Controllers/Clinical/MedicineReconciliationController.cs` · **Roles:** MedicineReconciliationService.Readers
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | All open stays of the hospital; those with something to do come first. |
+| `Patient` | GET | – | Shows: patient |
+| `Add` | POST | MedicineReconciliationService.Recorders | Saves: add |
+| `Change` | POST | MedicineReconciliationService.Recorders | Saves: change |
+| `End` | POST | MedicineReconciliationService.Recorders | Saves: end |
+| `Compare` | GET | – | Shows: compare |
+| `Compare` | POST | ClinicalRoles.Doctor | Saves: compare |
+| `Details` | GET | – | Shows: details |
+
+### MicrobiologyController
+
+**File:** `Controllers/Clinical/MicrobiologyController.cs` · **Roles:** MicrobiologyService.Readers
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | MicrobiologyService.Workers | ── Work list ── |
+| `Culture` | GET | MicrobiologyService.Laboratory | Shows: culture |
+| `Culture` | POST | MicrobiologyService.Laboratory | Saves: culture |
+| `Isolate` | GET | MicrobiologyService.Laboratory | One organism with its table of antibiotics. |
+| `Isolate` | POST | MicrobiologyService.Laboratory | Saves: isolate |
+| `RemoveIsolate` | POST | MicrobiologyService.Laboratory | Saves: remove isolate |
+| `Release` | POST | MicrobiologyService.Laboratory | Saves: release |
+| `Reopen` | POST | MicrobiologyService.Laboratory | Saves: reopen |
+| `Report` | GET | – | The report as it was given out, with all earlier ones. |
+| `Decide` | POST | Doctor, Nurse | ── Infection control ── |
+| `Resistance` | GET | MicrobiologyService.Overview | ── Resistance ── |
+| `Lists` | GET | MicrobiologyService.Overview | ── Lists of the hospital ── |
+| `SaveOrganism` | POST | MicrobiologyService.Laboratory | Saves: save organism |
+| `SaveAntibiotic` | POST | MicrobiologyService.Laboratory | Saves: save antibiotic |
+| `Link` | POST | MicrobiologyService.Linkers | Saves: link |
+| `Unlink` | POST | MicrobiologyService.Linkers | Saves: unlink |
+| `AddRule` | POST | Doctor, MicrobiologyService.Laboratory | Saves: add rule |
+| `ApproveRule` | POST | MicrobiologyService.Approvers | Saves: approve rule |
+| `EndRule` | POST | Doctor, MicrobiologyService.Laboratory | Saves: end rule |
+| `SaveStandard` | POST | Pathologist | Saves: save standard |
+
 ### NationalDataController
 
 **File:** `Controllers/Clinical/NationalDataController.cs` · **Roles:** SuperAdmin, Admin, Receptionist
@@ -499,6 +613,83 @@ The language list at the top of every page. Also works before the sign-in.
 | `Hospital` | POST | SuperAdmin, Admin | Saves: hospital |
 | `Patient` | GET | – | Shows: patient |
 | `Patient` | POST | – | Saves: patient |
+
+### OrderSetsController
+
+**File:** `Controllers/Clinical/OrderSetsController.cs` · **Roles:** OrderSetService.Readers
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | ── Lists ── |
+| `Details` | GET | – | A set with all its versions, and how often it was used. |
+| `Create` | GET | ClinicalRoles.Doctor | ── Writing ── |
+| `Create` | POST | ClinicalRoles.Doctor | Saves: create |
+| `Edit` | GET | ClinicalRoles.Doctor | Shows: edit |
+| `Edit` | POST | ClinicalRoles.Doctor | Saves: edit |
+| `Line` | GET | ClinicalRoles.Doctor | Shows: line |
+| `Line` | POST | ClinicalRoles.Doctor | Saves: line |
+| `RemoveLine` | POST | ClinicalRoles.Doctor | Saves: remove line |
+| `MoveUp` | POST | ClinicalRoles.Doctor | Saves: move up |
+| `NewVersion` | POST | ClinicalRoles.Doctor | Saves: new version |
+| `Submit` | POST | ClinicalRoles.Doctor | ── Approval ── |
+| `Approve` | POST | ClinicalRoles.Doctor | Saves: approve |
+| `SendBack` | POST | ClinicalRoles.Doctor | Saves: send back |
+| `Withdraw` | POST | ClinicalRoles.Doctor | Saves: withdraw |
+| `Switch` | POST | SuperAdmin, Admin, Doctor | Saves: switch |
+| `Place` | GET | Doctor, Nurse | Shows: place |
+| `Place` | POST | Doctor, Nurse | Saves: place |
+| `Placed` | GET | – | Shows: placed |
+| `Authorise` | POST | ClinicalRoles.Doctor | Saves: authorise |
+
+### PatientMessagesController
+
+**File:** `Controllers/Clinical/PatientMessagesController.cs` · **Roles:** PatientMessageService.Users
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Conversation` | GET | – | Shows: conversation |
+| `Create` | GET | – | Shows: create |
+| `Create` | POST | – | Saves: create |
+| `Answer` | POST | – | A refused answer keeps its text: nobody should write it twice. |
+| `Note` | POST | – | Saves: note |
+| `Take` | POST | – | Saves: take |
+| `PassOn` | POST | – | Saves: pass on |
+| `Close` | POST | – | Saves: close |
+| `Reopen` | POST | – | Saves: reopen |
+
+### PortalAccessController
+
+**File:** `Controllers/Clinical/PatientMessagesController.cs` · **Roles:** PortalAccessService.Ending
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Create` | GET | PortalAccessService.Granting | Shows: create |
+| `Create` | POST | PortalAccessService.Granting | Saves: create |
+| `End` | POST | – | Saves: end |
+| `Rules` | POST | PortalAccessService.Granting | Saves: rules |
+
+### WaitingListController
+
+**File:** `Controllers/Clinical/WaitingListController.cs` · **Roles:** WaitingListService.Users
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Details` | GET | – | Shows: details |
+| `Create` | GET | – | Shows: create |
+| `Create` | POST | – | Saves: create |
+| `Edit` | GET | – | Shows: edit |
+| `Edit` | POST | – | Saves: edit |
+| `Remove` | POST | – | Saves: remove |
+| `Return` | POST | – | Saves: return |
+| `Free` | GET | – | ── Free times ── |
+| `Offer` | GET | – | Shows: offer |
+| `Offer` | POST | – | Saves: offer |
+| `Answer` | POST | – | The answer the patient gave on the phone or at the desk. |
+| `Withdraw` | POST | – | Saves: withdraw |
+| `SmsChoice` | POST | – | Saves: sms choice |
 
 ### EmergencyController
 
@@ -1135,6 +1326,7 @@ Everybody can see on the website which phones are signed in with the own account
 | Action | Kind | Roles, if different | Purpose |
 |---|---|---|---|
 | `Index` | GET | – | My appointments |
+| `AnswerOffer` | POST | – | Saves: answer offer |
 | `Details` | GET | – | Shows: details |
 | `Book` | GET | – | Shows: book |
 | `Book` | POST | – | Saves: book |
@@ -1208,6 +1400,31 @@ Everybody can see on the website which phones are signed in with the own account
 | `DownloadPrescriptionsReport` | GET | – | Shows: download prescriptions report |
 | `DownloadLabResultsReport` | GET | – | Shows: download lab results report |
 | `DownloadRadiologyResultsReport` | GET | – | Shows: download radiology results report |
+
+### MessagesController (patient portal)
+
+**File:** `Controllers/PatientPortal/MessagesController.cs` · **Roles:** Patient
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Conversation` | GET | – | Shows: conversation |
+| `Create` | GET | – | Shows: create |
+| `Create` | POST | – | Saves: create |
+| `Write` | POST | – | Saves: write |
+
+### PeopleController (patient portal)
+
+**File:** `Controllers/PatientPortal/MessagesController.cs` · **Roles:** Patient
+
+Has no PortalPart: this page must open for the own account and for another person alike.
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Open` | POST | – | Saves: open |
+| `Back` | POST | – | Saves: back |
+| `End` | POST | – | Saves: end |
 
 ### SettingsController (patient portal)
 
@@ -1614,9 +1831,12 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `AssistantBrain` | – | `Services/Assistant/AssistantBrain.cs` | Decides what the assistant answers. |
 | `AssistantModel` | IAssistantModel | `Services/Assistant/AssistantModel.cs` | Talks to the language model. |
 | `HelpIndex` | – | `Services/Assistant/HelpIndex.cs` | The assistant's knowledge. |
+| `AppointmentSlots` | – | `Services/Clinical/AppointmentSlots.cs` | One rule for all pages that book: is this doctor free at this time? |
 | `AustralianNumbers` | – | `Services/Clinical/AustralianData.cs` | The form of the numbers. |
 | `AustralianCodes` | – | `Services/Clinical/AustralianData.cs` | Australian healthcare identifiers and background details: the rules of the numbers, the official codes, saving. |
 | `NationalDataService` | – | `Services/Clinical/AustralianData.cs` | Australian healthcare identifiers and background details: the rules of the numbers, the official codes, saving. |
+| `BloodRules` | – | `Services/Clinical/BloodSafetyService.cs` | ABO and Rh D compatibility. |
+| `BloodSafetyService` | – | `Services/Clinical/BloodSafetyService.cs` | Blood bank safety. |
 | `PatientChart` | – | `Services/Clinical/ChartService.cs` | The longitudinal chart of a patient: safety information, history, observations, versioned notes and forms, consent, and confidential charts with emergency ("break-glass") access. |
 | `ChartService` | – | `Services/Clinical/ChartService.cs` | The longitudinal chart of a patient: safety information, history, observations, versioned notes and forms, consent, and confidential charts with emergency ("break-glass") access. |
 | `ClinicalRoles` | – | `Services/Clinical/ClinicalCommon.cs` | Shared building blocks of the clinical services: the acting user, role lists, number generation, settings, care-team notifications and errors that are safe to show to the user. |
@@ -1626,26 +1846,48 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `SpecialtyCatalog` | – | `Services/Clinical/ClinicalFormCatalog.cs` | Definitions of the structured clinical forms and of the specialist services that use them. |
 | `ClinicalRegistration` | – | `Services/Clinical/ClinicalRegistration.cs` | clinical registration |
 | `ClinicalSchema` | – | `Services/Clinical/ClinicalSchema.cs` | Brings an existing database up to the clinical model. |
+| `ControlledMedicineService` | – | `Services/Clinical/ControlledMedicineService.cs` | Register of controlled medicines: every unit that comes in, is given or destroyed is one entry signed by two people, with the balance after it. |
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.cs` | Clinical decision support. |
+| `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.Cultures.cs` | Clinical decision support. |
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.Reference.cs` | Clinical decision support. |
+| `WarningDefinition` | – | `Services/Clinical/EarlyWarningService.cs` | Early warning score. |
+| `EarlyWarningService` | – | `Services/Clinical/EarlyWarningService.cs` | Early warning score. |
 | `EmergencyService` | – | `Services/Clinical/EmergencyService.cs` | Emergency visits from arrival and triage to discharge, admission or transfer. |
 | `ChartDoseRequest` | – | `Services/Clinical/MedicationAdministrationService.cs` | Electronic medication administration record (eMAR): which doses are due, and what happened to each of them. |
 | `MedicationAdministrationService` | – | `Services/Clinical/MedicationAdministrationService.cs` | Electronic medication administration record (eMAR): which doses are due, and what happened to each of them. |
+| `MedicineComparison` | – | `Services/Clinical/MedicineReconciliationService.cs` | The list of medicines a patient takes at home, and the comparison of it with the hospital orders at admission, at a move to another ward and at discharge. |
+| `MedicineReconciliationService` | – | `Services/Clinical/MedicineReconciliationService.cs` | The list of medicines a patient takes at home, and the comparison of it with the hospital orders at admission, at a move to another ward and at discharge. |
 | `ReferenceFile` | – | `Services/Clinical/MedicineReferenceService.cs` | Imports medicine reference data that the hospital has obtained (docs/clinical/MEDICATION_SAFETY_DESIGN.md describes the file), keeps every edition with its licence and approval, and links the hospital's medicines to it. |
 | `Item` | – | `Services/Clinical/MedicineReferenceService.cs` | Imports medicine reference data that the hospital has obtained (docs/clinical/MEDICATION_SAFETY_DESIGN.md describes the file), keeps every edition with its licence and approval, and links the hospital's medicines to it. |
 | `Fact` | – | `Services/Clinical/MedicineReferenceService.cs` | Imports medicine reference data that the hospital has obtained (docs/clinical/MEDICATION_SAFETY_DESIGN.md describes the file), keeps every edition with its licence and approval, and links the hospital's medicines to it. |
 | `MedicineReferenceService` | – | `Services/Clinical/MedicineReferenceService.cs` | Imports medicine reference data that the hospital has obtained (docs/clinical/MEDICATION_SAFETY_DESIGN.md describes the file), keeps every edition with its licence and approval, and links the hospital's medicines to it. |
+| `MicrobiologyService` | – | `Services/Clinical/MicrobiologyService.cs` | Cultures: the laboratory enters growth, organisms and the table of antibiotics and gives out preliminary and final reports; every report given out stays as it was. |
 | `NursingService` | – | `Services/Clinical/NursingService.cs` | Ward nursing: who looks after whom, tasks, care plans, fluid balance and handovers. |
 | `ClinicalMonitorHostedService` | background job | `Services/Clinical/NursingService.cs` | Runs the safety checks every minute: new results, unanswered critical results and emergency waits. |
 | `OperationsService` | – | `Services/Clinical/OperationsService.cs` | Rules of the operational extensions: bed reservations, theatre team, laboratory quality control and analyser import, imaging workflow with PACS lookup, claim progress, infection surveillance and specialist cases. |
 | `OrderRequest` | – | `Services/Clinical/OrderService.cs` | Clinical orders. |
 | `OrderService` | – | `Services/Clinical/OrderService.cs` | Clinical orders. |
+| `Prepared` | – | `Services/Clinical/OrderService.cs` | An order that is checked but not saved yet. |
+| `SetPlacement` | – | `Services/Clinical/OrderSetService.cs` | Order sets. |
+| `LineState` | – | `Services/Clinical/OrderSetService.cs` | What the page has to show at one line. |
+| `OrderSetService` | – | `Services/Clinical/OrderSetService.cs` | Order sets. |
+| `PatientMatch` | – | `Services/Clinical/PatientIdentityService.cs` | The comparison itself, without a database. |
+| `MergePreview` | – | `Services/Clinical/PatientIdentityService.cs` | One person, one record. |
+| `PatientIdentityService` | – | `Services/Clinical/PatientIdentityService.cs` | One person, one record. |
+| `PatientMessageService` | – | `Services/Clinical/PatientMessageService.cs` | Messages between patients (or their carers) and the hospital: who reads which subject, answers, overdue messages. |
+| `PatientSmsService` | – | `Services/Clinical/PatientSmsService.cs` | SMS to patients about appointments: only when the hospital has switched them on, the patient has agreed and the number can be used. |
+| `WaitingListWorker` | background job | `Services/Clinical/PatientSmsService.cs` | Ends offers that nobody answered and sends the reminders by SMS. |
+| `PortalAccessService` | – | `Services/Clinical/PortalAccessService.cs` | Parents and carers in the portal: who may open which part of whose record, checked at every request. |
+| `PortalPerson` | – | `Services/Clinical/PortalAccessService.cs` | Whose record the portal shows in this request: the own one, or that of a person the account cares for. |
+| `PortalPartAttribute` | IAsyncActionFilter | `Services/Clinical/PortalAccessService.cs` | Parents and carers in the portal: who may open which part of whose record, checked at every request. |
 | `ResultReviewService` | – | `Services/Clinical/ResultReviewService.cs` | Follow-up of completed laboratory and imaging results: every result is reviewed by a doctor, critical ones are notified at once and escalated until somebody answers. |
 | `RuleDecision` | – | `Services/Clinical/RuleGovernanceService.cs` | The life of a decision-support rule: draft, tests, approval by a second doctor for a named authority, effective and review dates, new versions, return to an earlier version, switching off and on. |
 | `RuleGovernanceService` | – | `Services/Clinical/RuleGovernanceService.cs` | The life of a decision-support rule: draft, tests, approval by a second doctor for a named authority, effective and review dates, new versions, return to an earlier version, switching off and on. |
+| `SecondPersonCheck` | – | `Services/Clinical/SecondPersonCheck.cs` | The second person signs on the same screen with their own user name and password. |
 | `SupplyService` | – | `Services/Clinical/SupplyAndRosterService.cs` | Purchase requests and orders, stock transfers between hospitals, and the staff roster. |
 | `RosterService` | – | `Services/Clinical/SupplyAndRosterService.cs` | Purchase requests and orders, stock transfers between hospitals, and the staff roster. |
 | `TriageScaleService` | – | `Services/Clinical/TriageScaleService.cs` | The life of the triage scale: draft with its source, approval by a second doctor, review date, return to an earlier version. |
+| `WaitingListService` | – | `Services/Clinical/WaitingListService.cs` | Rules of the waiting list: who is next, who gets an offer, what an answer does. |
 | `ConfidentialChartFilter` | IAsyncActionFilter | `Services/Filters/ConfidentialChartFilter.cs` | A confidential chart stays confidential on the pages that existed before the chart did: the patient's details and documents, outpatient visits, ward stays, discharge reports and test results. |
 | `LicenseExpiryFilter` | IAsyncActionFilter | `Services/Filters/LicenseExpiryFilter.cs` | Global action filter that enforces license-expiry access rules: - Admin: can only access Account/LicenseExpired, Account/RequestLicenseFile, Account/Logout - Staff who treat patients: keep the care pages (LicenseContinuity); other pages explain why they are closed - Other non-privileged roles: are signed out with a message - SuperAdmin and Patient: always allowed through |
 | `AfricaTalkingSmsNotificationProvider` | – | `Services/Implementations/AfricaTalkingSmsNotificationProvider.cs` | africa talking sms notification provider |
@@ -1796,6 +2038,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `Paging` | – | `Extensions/Paging.cs` | Long lists are cut into pages by the database, and forms offer the newest patients plus a search, so that a page stays as fast with 40,000 patients as with 40. |
 | `PatientChoices` | – | `Extensions/Paging.cs` | Long lists are cut into pages by the database, and forms offer the newest patients plus a search, so that a page stays as fast with 40,000 patients as with 40. |
 | `PlainErrorPage` | – | `Extensions/PlainErrorPage.cs` | The last answer when even the error page cannot be shown, for example because the database is away: the error page needs it for the menu, the licence and the hospital. |
+| `PlainInputBinderProvider` | IModelBinderProvider | `Extensions/PlainInputBinders.cs` | Two kinds of input the framework lets through to a server error: a word for a tick box (the page cannot be drawn again with it) and dates at the edge of the calendar (the day before or after them does not exist). |
 | `PostedRecordRules` | IBindingMetadataProvider | `Extensions/PostedRecordRules.cs` | What a form can never fill in when an action takes a whole database record: linked records, the hospital, and everything the program itself writes down (who signed, when a sample was received). |
 | `ProtectedFilesMiddleware` | – | `Extensions/ProtectedFilesMiddleware.cs` | Radiology images and download files lie in the web folder, where every file is public. |
 | `RecordViewAudit` | IAsyncResultFilter | `Extensions/RecordViewAudit.cs` | Notes in the audit log who opened which patient record, so the hospital can find out about curious looks and can tell after an incident whose information was seen. |
@@ -1811,12 +2054,13 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `ApiSecurityMiddleware` | – | `Extensions/SecurityHeadersMiddleware.cs` | Middleware for validating and enforcing API security policies. |
 | `SecurityMiddlewareExtensions` | – | `Extensions/SecurityHeadersMiddleware.cs` | Extension methods to register security middleware. |
 | `ScriptNonceExtensions` | – | `Extensions/SecurityHeadersMiddleware.cs` | script nonce extensions |
+| `StaffMessages` | – | `Extensions/StaffMessages.cs` | Who sees which message between staff: the website and the phone app ask here. |
 | `StaffRights` | – | `Extensions/StaffRights.cs` | Who looks after the records of other staff (leave, attendance, salary). |
 
 ## Summary
 
 | What | Count |
 |---|---|
-| Controllers | 94 |
-| Actions | 878 |
-| Service classes | 204 |
+| Controllers | 105 |
+| Actions | 1016 |
+| Service classes | 231 |

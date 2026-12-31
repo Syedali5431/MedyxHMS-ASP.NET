@@ -130,8 +130,10 @@ namespace MedyxHMS.Controllers
     {
         private readonly NursingService _nursing;
         private readonly ChartService _chart;
-        public NursingController(NursingService nursing, ChartService chart)
+        private readonly EarlyWarningService _warning;
+        public NursingController(NursingService nursing, ChartService chart, EarlyWarningService warning)
         {
+            _warning = warning;
             _nursing = nursing;
             _chart = chart;
         }
@@ -145,7 +147,9 @@ namespace MedyxHMS.Controllers
             ViewBag.WardId = wardId;
             ViewBag.Nurses = await _nursing.NursesAsync();
             ViewBag.Shifts = await Db.RosterShifts.AsNoTracking().Where(s => s.IsActive).OrderBy(s => s.StartTime).ToListAsync();
-            return View(await _nursing.WorklistAsync(mine, wardId));
+            var list = await _nursing.WorklistAsync(mine, wardId);
+            ViewBag.Scores = await _warning.LatestAsync(list.Select(w => w.Admission.PatientId).ToHashSet());
+            return View(list);
         }
 
         [HttpGet]

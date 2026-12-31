@@ -130,6 +130,7 @@ namespace MedyxHMS.Services.Integration
             if (numbers.Length > 0 && !numbers.Contains(result.Patient.PatientId, StringComparer.OrdinalIgnoreCase)) return No("The patient number of the analyser belongs to somebody else than the sample. Check the sample now.");
             if (result.SignedOffAt != null || result.Status is "Completed" or "Cancelled") return No($"The result is already {result.Status.ToLowerInvariant()}.");
             if (result.SampleStatus == "Rejected") return No("The sample was rejected.");
+            if (await _db.CultureReports.IgnoreQueryFilters().AnyAsync(c => c.LabResultId == result.Id)) return No("This sample has a culture. Enter it on the page of the culture.");
             if (result.SampleStatus != "Received") return Later($"The sample is not received (it is {result.SampleStatus.ToLowerInvariant()}).");
             if (!string.IsNullOrWhiteSpace(result.ResultValue)) return result.ResultValue == line.Value ? (LabDeviceResult.Imported, "This value was already there.", result.Id) : No("The sample already has a different value. Decide by hand which one counts.");
             var control = await _db.LabQcRuns.IgnoreQueryFilters().Where(q => q.LabTestId == result.LabTestId && q.HospitalId == device.HospitalId).OrderByDescending(q => q.RunAt).Select(q => q.Outcome).FirstOrDefaultAsync();

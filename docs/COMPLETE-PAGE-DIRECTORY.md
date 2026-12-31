@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-310 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+356 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -110,7 +110,7 @@
 
 - **Address:** `/Appointment/Details`
 - **In the menu of:** opened from another page
-- **Buttons:** Update Status, Edit Details, Print Slip, Back to Appointments, View Patient, New Appointment, View Full Profile
+- **Buttons:** Update Status, Edit Details, Print Slip, Back to Appointments, View Patient, New Appointment, View Full Profile, Offer This Time to the Waiting List
 
 ### Edit Appointment
 
@@ -294,17 +294,41 @@
 ### Blood Bank
 
 - **Address:** `/BloodBank`
-- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist
 - **Fields:** All Blood Groups, Units available, Minimum level
-- **Buttons:** Issue Blood, Save
+- **Buttons:** Bags, Blood groups and cross-match, Transfusions, Issue Blood, Save
 - **Table columns:** BLOOD GROUP, UNITS AVAILABLE, RESERVED, MINIMUM LEVEL, LAST UPDATED, UPDATE, DATE, PATIENT, GROUP, UNITS, CROSS MATCH, BILL
 
 ### Issue Blood
 
 - **Address:** `/BloodBank/Issue`
-- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
-- **Fields:** Patient, Blood Group \*, Units issued \*, Cross match status, Requested by, Notes
-- **Buttons:** Back, Issue and Bill
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist
+- **Fields:** Find a patient
+- **Buttons:** Back
+
+### Blood Groups and Cross-match
+
+- **Address:** `/BloodBank/Tests`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist
+- **Fields:** Find a patient, Reason for withdrawing \*
+- **Buttons:** Withdraw
+- **Table columns:** PATIENT, SAMPLE, GROUP, ANTIBODIES, STATUS, TESTED, BAG, RESULT, VALID UNTIL
+
+### Transfusions
+
+- **Address:** `/BloodBank/Transfusions`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist
+- **Fields:** Severity \*, Signs \*, Action taken \*, Noticed at \*
+- **Buttons:** Issue Blood, Report
+- **Table columns:** PATIENT, BAG, STATUS, COURSE, NEXT STEP, NOTICED, REACTION
+
+### Blood Bags
+
+- **Address:** `/BloodBank/Units`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist
+- **Fields:** Bag number \*, Blood group \*, Component, Volume (ml), Use by \*, Source, for example the blood service, This unit is in the counted stock already, Status, Reason for discarding bag DEMO-1-1 \*, Reason for discarding bag DEMO-2-1 \*, Reason for discarding bag DEMO-3-1 \*, Reason for discarding bag DEMO-4-1 \*, Reason for discarding bag DEMO-5-1 \*, Reason for discarding bag DEMO-6-1 \*, Reason for discarding bag DEMO-7-1 \*, Reason for discarding bag DEMO-8-1 \*, Reason for discarding bag DEMO-1-2 \*, Reason for discarding bag DEMO-2-2 \*, Reason for discarding bag DEMO-3-2 \*, Reason for discarding bag DEMO-4-2 \*, Reason for discarding bag DEMO-5-2 \*, Reason for discarding bag DEMO-6-2 \*, Reason for discarding bag DEMO-7-2 \*, Reason for discarding bag DEMO-8-2 \*, Reason for discarding bag DEMO-1-3 \*, Reason for discarding bag DEMO-2-3 \*, Reason for discarding bag DEMO-3-3 \*, Reason for discarding bag DEMO-4-3 \*, Reason for discarding bag DEMO-5-3 \*, Reason for discarding bag DEMO-6-3 \*, Reason for discarding bag DEMO-7-3 \*, Reason for discarding bag DEMO-8-3 \*, Reason for discarding bag DEMO-1-4 \*, Reason for discarding bag DEMO-2-4 \*, Reason for discarding bag DEMO-3-4 \*, Reason for discarding bag DEMO-4-4 \*, Reason for discarding bag DEMO-5-4 \*, Reason for discarding bag DEMO-6-4 \*, Reason for discarding bag DEMO-7-4 \*, Reason for discarding bag DEMO-8-4 \*
+- **Buttons:** Stock, Add bag, Discard
+- **Table columns:** BAG, GROUP, COMPONENT, USE BY, STATUS, RECEIVED, ACTIONS
 
 ## Certificate
 
@@ -563,7 +587,7 @@
 
 - **Address:** `/Cms/NotificationSettings`
 - **In the menu of:** SuperAdmin, Admin
-- **Fields:** Enable Email Notifications, Enable SMS Notifications, SMS Provider, Twilio Account SID, Twilio From Phone, Twilio Auth Token, Enable Twilio Live Send, Africa's Talking Username, Africa's Talking Sender ID, Africa's Talking API Key, Enable Africa's Talking Live Send, Email Opt-Out List, SMS Opt-Out List, Appointment Email Subject Template, Appointment Email Body Template, Appointment SMS Body Template, Test SMS Phone, Test Email Address
+- **Fields:** Enable Email Notifications, Enable SMS Notifications, SMS Provider, Twilio Account SID, Twilio From Phone, Twilio Auth Token, Enable Twilio Live Send, Africa's Talking Username, Africa's Talking Sender ID, Africa's Talking API Key, Enable Africa's Talking Live Send, Email Opt-Out List, SMS Opt-Out List, Appointment Email Subject Template, Appointment Email Body Template, Appointment SMS Body Template, Test SMS Phone, Test Email Address, Send SMS about appointments to patients who agreed, Country code for numbers that begin with 0, SMS on the day before an appointment, SMS that offers a free time
 - **Buttons:** Back to Requests, Clear Test History, Run SMTP Health Check, Reset, Save Settings, Send Test SMS, Send Test Email
 
 ### Review Duplicate Requests
@@ -582,6 +606,45 @@
 - **In the menu of:** opened from another page
 - **Buttons:** End access
 - **Table columns:** APP, PATIENT, UNTIL
+
+## Controlled Medicines
+
+### Controlled Medicines
+
+- **Address:** `/ControlledMedicines`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+- **Buttons:** Medicines and places, Count now
+- **Table columns:** PLACE, REGISTERS, COUNT, LAST COUNT
+
+### Count of Controlled Medicines
+
+- **Address:** `/ControlledMedicines/Count`
+- **In the menu of:** opened from another page
+- **Fields:** Counted quantity of each medicine \*, Note, Second person: user name, Second person: password
+- **Buttons:** Save the count, Back
+
+### Controlled Medicines and Places
+
+- **Address:** `/ControlledMedicines/Medicines`
+- **In the menu of:** opened from another page
+- **Fields:** Medicine of the pharmacy \*, Counted in \*, Stock counted now \*, Class in the law, Second person: user name, Second person: password, Reason \*, Ward, Name of another place, Count, Count in Pharmacy, Count in General Female Ward, Use of General Female Ward, Count in ICU, Use of ICU
+- **Buttons:** Overview, Mark as controlled, End, Add place, Save
+- **Table columns:** MEDICINE, COUNTED IN, CLASS, MARKED, PLACE, STATUS, COUNT
+
+### Place of Controlled Medicines
+
+- **Address:** `/ControlledMedicines/Place`
+- **In the menu of:** opened from another page
+- **Buttons:** All places, Open register, Count now
+- **Table columns:** MEDICINE, CLASS, BALANCE, LAST ENTRY, WHEN, COUNTED BY, RESULT
+
+### Register of a Controlled Medicine
+
+- **Address:** `/ControlledMedicines/Register`
+- **In the menu of:** opened from another page
+- **Fields:** From, To, Quantity \*, Supplier \*, Delivery note or invoice \*, Second person: user name, Second person: password, Find a patient, Prescribed by \*, Dose \*, How often \*, Days \*, Note, Reason \*, Entry no. \*, Balance changes by \*, What was wrong \*
+- **Buttons:** Pharmacy, Print, Show, Save
+- **Table columns:** NO., WHEN, WHAT, IN, OUT, DISCARDED, BALANCE, PATIENT, SIGNED BY
 
 ## Dashboard
 
@@ -663,6 +726,56 @@
 - **In the menu of:** SuperAdmin, Admin
 - **Fields:** Title \*, Description, Category, Visible to all users (not just admins), File \*
 - **Buttons:** Upload, Cancel
+
+## Duplicate Patients
+
+### Double Records
+
+- **Address:** `/DuplicatePatients`
+- **In the menu of:** SuperAdmin, Admin
+- **Fields:** Find a patient
+- **Buttons:** Compare
+- **Table columns:** FIRST RECORD, SECOND RECORD, WHY
+
+### Compare Two Records
+
+- **Address:** `/DuplicatePatients/Compare`
+- **In the menu of:** opened from another page
+- **Fields:** Reason: how do you know it is the same person? \*, I have compared both records. They belong to the same person., Reason, for example twins \*
+- **Buttons:** Back to the list, Open record, Keep this one instead, Do not show this pair again
+- **Table columns:** Stays, Is closed, Kind, Is moved
+
+## Early Warning
+
+### Early Warning
+
+- **Address:** `/EarlyWarning`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** Ward
+- **Buttons:** Scales, Show
+- **Table columns:** PATIENT, PLACE, SCORE, WHAT TO DO, NEXT OBSERVATIONS
+
+### New Early Warning Scale
+
+- **Address:** `/EarlyWarning/Propose`
+- **In the menu of:** opened from another page
+- **Fields:** Name \*, From age (years) \*, Under age (years), Only when a doctor chooses it for a patient, Respirations (/min), Oxygen saturation (%), Oxygen saturation while on oxygen (%), Systolic BP (mmHg), Pulse (/min), Temperature (°C), Points for being on oxygen, Alert, Confused, Voice, Pain, Unresponsive, From total, Or one measurement, Name of step 1, Severity, Repeat after (min), Answer within (min), What to do, A doctor must answer, Name of step 2, Name of step 3, Name of step 4, Name of step 5, Name of step 6, Name of step 7, Name of step 8, Source (published scale or policy, with its edition) \*, Reason \*
+- **Buttons:** Save the draft
+
+### Early Warning Scale
+
+- **Address:** `/EarlyWarning/Scale`
+- **In the menu of:** opened from another page
+- **Fields:** Respirations, Oxygen %, Systolic BP, Pulse, Temperature, Consciousness, On oxygen, Approving authority \*, Next review \*, Note, Reason for the rejection \*
+- **Buttons:** All scales, Use as a template, Calculate, Approve, Reject
+- **Table columns:** Respirations (/min), Oxygen saturation (%), Systolic BP (mmHg), Pulse (/min), Temperature (°C), On oxygen, Consciousness, FROM, STEP, REPEAT AFTER, ANSWER WITHIN
+
+### Early Warning Scales
+
+- **Address:** `/EarlyWarning/Scales`
+- **In the menu of:** SuperAdmin, Admin, Doctor
+- **Buttons:** Patients, New scale
+- **Table columns:** SCALE, VERSION, FOR, STATUS, ENTERED, NEXT REVIEW
 
 ## Emar
 
@@ -1229,6 +1342,38 @@
 - **Fields:** Find a patient, Doctor \*, Date and time \*, Duration (minutes) \*, Platform, Meeting link, Meeting number, Meeting password, Notes for staff
 - **Buttons:** Plan consultation, Cancel
 
+## Medicine Reconciliation
+
+### Medicine Comparison
+
+- **Address:** `/MedicineReconciliation`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+- **Buttons:** To do, All patients in the hospital, Compare
+- **Table columns:** PATIENT, WARD, ADMITTED, HOME MEDICINES, COMPARISON
+
+### Compare Medicines
+
+- **Address:** `/MedicineReconciliation/Compare`
+- **In the menu of:** opened from another page
+- **Fields:** Decision \*, New dose, New route, How often, Reason, The home list was checked with \*, Notes
+- **Buttons:** Chart, Save decisions, Home medicines
+- **Table columns:** MEDICINE, AT HOME, IN THE HOSPITAL, DECISION
+
+### Compared Medicines
+
+- **Address:** `/MedicineReconciliation/Details`
+- **In the menu of:** opened from another page
+- **Buttons:** Chart, Home medicines, Hospital stay, Order now, Medication chart, Discharge patient
+- **Table columns:** MEDICINE, AT HOME, IN THE HOSPITAL, DECISION, FROM NOW ON, REASON, HOSPITAL ORDER NOW
+
+### Home Medicines
+
+- **Address:** `/MedicineReconciliation/Patient`
+- **In the menu of:** opened from another page
+- **Fields:** Dose, Route, How often, Last taken, Reason for the change \*, Why the entry ends \*, What happened, Medicine and strength \*, Taken for, Who or what says so?
+- **Buttons:** Chart, Compare now, At admission, After a move, Before going home, Save, Close entry, Add
+- **Table columns:** MEDICINE, HOW IT IS TAKEN, FOR, LAST TAKEN, SOURCE
+
 ## Medicine Reference
 
 ### Medicine Reference
@@ -1290,6 +1435,52 @@
 - **In the menu of:** All staff
 - **Buttons:** Inbox, Delete
 - **Table columns:** SUBJECT, TO, SENT, READ
+
+## Microbiology
+
+### Cultures
+
+- **Address:** `/Microbiology`
+- **In the menu of:** SuperAdmin, Admin, LabTechnician, Pathologist
+- **Buttons:** Open, Read and sign
+- **Table columns:** SAMPLE, PATIENT, TEST, RECEIVED, STATE
+
+### Culture
+
+- **Address:** `/Microbiology/Culture`
+- **In the menu of:** opened from another page
+- **Fields:** Growth, Site of the sample, Microscopy, Comment on the report, Reason for the correction \*
+- **Buttons:** Save, Add an organism, Change, Remove, Give out a preliminary report, Give out the final report, Open again, Reports given out, All cultures
+
+### Organism of a Culture
+
+- **Address:** `/Microbiology/Isolate`
+- **In the menu of:** opened from another page
+- **Fields:** Organism \*, Amount, Meaning, Comment
+- **Buttons:** Save the organism, Back
+- **Table columns:** ANTIBIOTIC, RESULT, MIC, LABORATORY ONLY
+
+### Organisms and Antibiotics
+
+- **Address:** `/Microbiology/Lists`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Pharmacist, LabTechnician, Pathologist
+- **Fields:** New organism \*, New antibiotic \*, Group, Standard and edition used for S, I and R \*, Meaning of I, Name of the rule \*, Organism \*, Resistant to, Source \*, Isolation advised, Critical alert to the doctor
+- **Buttons:** Add, Save, Link a medicine, Add the rule, Approve, Switch off
+
+### Culture Report
+
+- **Address:** `/Microbiology/Report`
+- **In the menu of:** opened from another page
+- **Buttons:** Culture, Sample and signature, Chart
+- **Table columns:** ANTIBIOTIC, RESULT, MIC
+
+### Resistance
+
+- **Address:** `/Microbiology/Resistance`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Pharmacist, LabTechnician, Pathologist
+- **Fields:** From, To, Material, Count
+- **Buttons:** Show, Download as CSV
+- **Table columns:** ANTIBIOTIC, TESTED, S, I, R, SENSITIVE
 
 ## Module Management
 
@@ -1464,6 +1655,59 @@
 - **Buttons:** OT schedule, Availability, Add Theatre
 - **Table columns:** CODE, NAME, TYPE, LOCATION, HOURS, TURNOVER, UPCOMING CASES, BLOCKS, STATUS
 
+## Order Sets
+
+### Order Sets
+
+- **Address:** `/OrderSets`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+- **Buttons:** Write a set, Use this set
+- **Table columns:** SET, STATUS, WRITTEN BY
+
+### Write an Order Set
+
+- **Address:** `/OrderSets/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Name \*, For which patients, and for which not \*, Clinical source \*
+- **Buttons:** Start the draft, Back
+
+### Versions of an Order Set
+
+- **Address:** `/OrderSets/Details`
+- **In the menu of:** opened from another page
+- **Fields:** Start a new version, because \*, Switch the set off, because \*, What did you check? \*, Next review by \*, Back to a draft, because \*
+- **Buttons:** Use this set, All sets, Start, Switch off, Go on writing, Approve, Send back
+- **Table columns:** ORDER, TYPE, PRIORITY, WHEN THE SET IS OPENED, LEFT OUT (90 DAYS)
+
+### Draft of an Order Set
+
+- **Address:** `/OrderSets/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Name \*, For which patients, and for which not \*, Clinical source \*, Give up this draft, because \*
+- **Buttons:** All versions, Add a line, Change, Up, Remove, Save, Send for approval, Withdraw the draft
+- **Table columns:** ORDER, PRIORITY, WHEN THE SET IS OPENED
+
+### Line of an Order Set
+
+- **Address:** `/OrderSets/Line`
+- **In the menu of:** opened from another page
+- **Fields:** What is ordered?, Priority, Laboratory test \*, Examination \*, Procedure or care \*, Medicine \*, Route, Days (empty: until stopped), Dose, How often, At which times, Only as needed, without fixed times, Instructions for the nurse, Advice for the person who orders (optional), Already ticked when the set is opened
+- **Buttons:** Save the line, Back
+
+### Place an Order Set
+
+- **Address:** `/OrderSets/Place`
+- **In the menu of:** opened from another page
+- **Fields:** Dose, How often, Times, Priority, Reason for ordering it in spite of the alert, Reason for the orders \*, Start of the medicines
+- **Buttons:** Place the ticked orders, Cancel
+
+### Orders of a Set
+
+- **Address:** `/OrderSets/Placed`
+- **In the menu of:** opened from another page
+- **Buttons:** Authorise the waiting orders, All orders of the patient
+- **Table columns:** ORDER, WHAT, PRIORITY, STATUS, CHANGED FROM THE SET
+
 ## Orders
 
 ### Clinical Orders
@@ -1514,7 +1758,7 @@
 
 - **Address:** `/Patient/Details`
 - **In the menu of:** opened from another page
-- **Buttons:** Edit Patient, Insurance, Patient chart, Records & Documents, Back to Patients, Delete
+- **Buttons:** Edit Patient, Insurance, Patient chart, Records & Documents, Back to Patients, Delete, Patient agrees, Patient does not want it, Add to the waiting list, Messages of the portal, Parents and carers
 
 ### Edit Patient
 
@@ -1543,6 +1787,30 @@
 - **In the menu of:** opened from another page
 - **Buttons:** Add Insurance, Back to Patient
 
+## Patient Messages
+
+### Patient Messages
+
+- **Address:** `/PatientMessages`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist
+- **Fields:** Show, Subject area
+- **Buttons:** Show, Write to a patient, Open
+- **Table columns:** PATIENT, SUBJECT, WRITTEN BY, STATE, LOOKED AFTER BY
+
+### Conversation
+
+- **Address:** `/PatientMessages/Conversation`
+- **In the menu of:** opened from another page
+- **Fields:** Answer \*, Note for the staff \*, Pass on to, Reason (optional), Finish (remark optional)
+- **Buttons:** Patient messages, Open the chart, Take it, Give back, Send the answer, Save the note, Pass on, Finish, Open again
+
+### Write to a Patient
+
+- **Address:** `/PatientMessages/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Patient \*, To, Subject area \*, Subject \*, Message \*
+- **Buttons:** Send, Back
+
 ## Patient portal
 
 ### My Appointments
@@ -1550,7 +1818,7 @@
 - **Address:** `/PatientPortal/Appointments`
 - **In the menu of:** Patient
 - **Fields:** Filter By Status, Reason for Cancellation (Optional), New Date & Time \*
-- **Buttons:** Book New Appointment, Filter, View Details, Close, Cancel Appointment, Reschedule Appointment
+- **Buttons:** Book New Appointment, Filter, View Details, Close, Cancel Appointment, Reschedule Appointment, Take this time, I cannot come
 
 ### Book Appointment
 
@@ -1678,11 +1946,37 @@
 - **Buttons:** Download Excel, Download PDF, Back to Medical Records, Filter, Reset
 - **Table columns:** Date, Test, Findings, Status, Report
 
+### Messages
+
+- **Address:** `/PatientPortal/Messages`
+- **In the menu of:** Patient
+- **Buttons:** Write to the hospital
+
+### Conversation
+
+- **Address:** `/PatientPortal/Messages/Conversation`
+- **In the menu of:** Patient
+- **Fields:** Your message \*
+- **Buttons:** All messages, Send
+
+### Write to the Hospital
+
+- **Address:** `/PatientPortal/Messages/Create`
+- **In the menu of:** Patient
+- **Fields:** Hospital, What is it about? \*, Subject \*, Message \*, This is not an emergency, and I can wait for the answer. \*
+- **Buttons:** Send, Back
+
+### People
+
+- **Address:** `/PatientPortal/People`
+- **In the menu of:** Patient
+- **Buttons:** Open the record, Back to my own record, End the access
+
 ### Settings
 
 - **Address:** `/PatientPortal/Settings`
 - **In the menu of:** Patient
-- **Fields:** Email, Phone, Remind me the day before an appointment, Test results, documents and notes, Invoices and payments, Also tell me by e-mail that there is something new (without medical details)
+- **Fields:** Email, Phone, Remind me the day before an appointment, Test results, documents and notes, Invoices and payments, Also tell me by e-mail that there is something new (without medical details), Send me SMS about my appointments
 - **Buttons:** Save Settings, Security Settings, Privacy
 
 ### Privacy
@@ -1737,6 +2031,23 @@
 - **In the menu of:** SuperAdmin, Admin
 - **Fields:** Staff \*, Payroll Month \*, Allowances \*, Deductions \*, Notes
 - **Buttons:** Back, Generate Payroll
+
+## Portal Access
+
+### Parents and Carers
+
+- **Address:** `/PortalAccess`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist
+- **Fields:** Reason \*, Access of parents ends at the age of \*, Longest access of other carers (months) \*, Report messages without an answer after (hours) \*, Emergency number shown to patients \*
+- **Buttons:** Also the ended ones, Only the present ones, Give access, End the access, Save
+- **Table columns:** PATIENT, PARENT OR CARER, BASIS, CAN OPEN, STATE
+
+### Give Access to the Portal
+
+- **Address:** `/PortalAccess/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Patient whose record is opened \*, Parent or carer \*, Basis \*, Last day, Appointments and video visits, Medical records, results, documents and discharge reports, Bills, Messages with the hospital, What was checked? \*, I checked the identity of this person and the right to see this record. I know of no court order or danger against it. \*
+- **Buttons:** Give access, Back
 
 ## Prescription
 
@@ -2391,3 +2702,49 @@
 - **In the menu of:** opened from another page
 - **Fields:** Vendor code, Vendor name \*, Category \*, Contact person, Phone, Email, Address, City, Tax no. (GST / ABN / VAT), Drug / trade licence no., Terms (days) \*, Rating \*, Bank name, Account name, Account no., IFSC / BSB / SWIFT, Notes
 - **Buttons:** Save, Cancel
+
+## Waiting List
+
+### Waiting List
+
+- **Address:** `/WaitingList`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist
+- **Fields:** Department, Doctor, Urgency, Show
+- **Buttons:** Show, Free times, Add a patient, Open
+- **Table columns:** PLACE, PATIENT, FOR, URGENCY, WAITED, STATE
+
+### Add to the Waiting List
+
+- **Address:** `/WaitingList/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Patient \*, Department \*, Doctor, Reason for the appointment \*, Urgency, Latest day (optional), Can come at short notice, When can the patient come? (optional)
+- **Buttons:** Add to the list, Back
+
+### Waiting List Entry
+
+- **Address:** `/WaitingList/Details`
+- **In the menu of:** opened from another page
+- **Fields:** Note (optional), Take off the list, because \*, Put back on the list, because \*
+- **Buttons:** Change, Accepts: book it, Declines, Withdraw, Patient agrees, Patient does not want it, Take off the list, Put back
+
+### Change a Waiting List Entry
+
+- **Address:** `/WaitingList/Edit`
+- **In the menu of:** opened from another page
+- **Fields:** Department \*, Doctor, Reason for the appointment \*, Urgency, Latest day (optional), Can come at short notice, When can the patient come? (optional), Reason for the change (needed for the urgency and the latest day)
+- **Buttons:** Save, Back
+
+### Free Times
+
+- **Address:** `/WaitingList/Free`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Receptionist
+- **Fields:** Doctor \*, Date and time \*
+- **Buttons:** Offer, Who is next?, Open
+- **Table columns:** TIME, DOCTOR, DEPARTMENT, WAITING
+
+### Offer a Free Time
+
+- **Address:** `/WaitingList/Offer`
+- **In the menu of:** opened from another page
+- **Fields:** Answer until \*, Why not the next patient? \*
+- **Buttons:** Offer the time, Open

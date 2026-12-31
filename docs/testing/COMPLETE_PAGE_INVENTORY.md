@@ -1,20 +1,20 @@
 # Complete page inventory
 
-> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-25. Only test copies with invented patients were used.
+> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-27. Only test copies with invented patients were used.
 
 **States.** *Opened*: a person of this role reached the page by links, it answered and showed no error. *Opened by a suite*: another suite asked for it and got an answer. *Saved, audit entry*: the form was sent and the audit log shows what was saved. *Carried out*: the program accepted it, according to its own request log. This state alone does not prove the outcome; the outcome is proven where a suite names it. *Rights only*: the check of rights was tested, the action itself was not. *NOT TESTED one by one*: nothing of this kind.
 
 The requirements document spoke of 296 pages in the brief for this check and of 305 later. That number counts pages described in the help (309 now); this list counts every address.
 
-The program has **871 addresses**: 454 that open or download something and 417 that save, in 90 controllers. The list is read from the program itself, so nothing can be forgotten. The crawler opened 302 of the 454 as a person would.
+The program has **877 addresses**: 458 that open or download something and 419 that save, in 91 controllers. The list is read from the program itself, so nothing can be forgotten. The crawler opened 277 of the 458 as a person would.
 
 | State | Opens | Saves |
 |---|---|---|
-| PASSED (opened by a suite) | 151 | 0 |
-| PASSED (opened) | 302 | 0 |
+| PASSED (opened by a suite) | 180 | 0 |
+| PASSED (opened) | 277 | 0 |
 | NOT TESTED one by one | 1 | 0 |
-| PASSED (carried out) | 0 | 250 |
-| PASSED (saved, audit entry) | 0 | 167 |
+| PASSED (carried out) | 0 | 253 |
+| PASSED (saved, audit entry) | 0 | 166 |
 
 | Route | Controller | Action | Module | Title | Roles | Method | Expected | State |
 |---|---|---|---|---|---|---|---|---|
@@ -57,7 +57,7 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /AccountsApproval/ResetPassword | AccountsApproval | ResetPassword | Accounts Approval | Reset User Password | Admin,SuperAdmin | GET | Page | PASSED (opened) |
 | /AccountsApproval/ResetPassword | AccountsApproval | ResetPassword | Accounts Approval | Reset User Password | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Ambulance/Create | Ambulance | Create | Ambulance | Add Ambulance Vehicle | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, Admin,SuperAdmin | GET | Page | PASSED (opened) |
-| /Ambulance/Create | Ambulance | Create | Ambulance | Add Ambulance Vehicle | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Ambulance/Create | Ambulance | Create | Ambulance | Add Ambulance Vehicle | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Ambulance/Dispatch | Ambulance | Dispatch | Ambulance | Dispatch Ambulance | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /Ambulance/Dispatch | Ambulance | Dispatch | Ambulance | Dispatch Ambulance | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Ambulance/Dispatches | Ambulance | Dispatches | Ambulance | Ambulance Dispatches | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
@@ -69,7 +69,7 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /App/Index | App | Index | App |  | everybody | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Appointment/Calendar | Appointment | Calendar | Appointment | Appointment Calendar | signed in | GET | Page | PASSED (opened) |
 | /Appointment/Create | Appointment | Create | Appointment | Schedule Appointment | signed in | GET | Page | PASSED (opened) |
-| /Appointment/Create | Appointment | Create | Appointment | Schedule Appointment | signed in | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Appointment/Create | Appointment | Create | Appointment | Schedule Appointment | signed in | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Appointment/Dashboard | Appointment | Dashboard | Appointment | Appointment Dashboard | signed in | GET | Page | PASSED (opened) |
 | /Appointment/Delete | Appointment | Delete | Appointment |  | signed in | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
 | /Appointment/Details | Appointment | Details | Appointment | Appointment Details | signed in | GET | Page | PASSED (opened) |
@@ -130,14 +130,14 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Billing/Pay | Billing | Pay | Billing | Pay Bill | Admin,SuperAdmin,Staff,Accountant,Receptionist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Billing/RefundPayment | Billing | RefundPayment | Billing |  | Admin,SuperAdmin,Staff,Accountant,Receptionist, Admin,SuperAdmin,Accountant | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Billing/Checkout | Billing | StartCheckout | Billing | Bill Details | Admin,SuperAdmin,Staff,Accountant,Receptionist | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Billing/ThermalPaymentReceipt | Billing | ThermalPaymentReceipt | Billing |  | Admin,SuperAdmin,Staff,Accountant,Receptionist | GET | File or printout | PASSED (opened by a suite) |
+| /Billing/ThermalPaymentReceipt | Billing | ThermalPaymentReceipt | Billing | Payment Receipt - Main Hospital | Admin,SuperAdmin,Staff,Accountant,Receptionist | GET | File or printout | PASSED (opened) |
 | /Billing/ThermalReceipt | Billing | ThermalReceipt | Billing | Bill Receipt - Main Hospital | Admin,SuperAdmin,Staff,Accountant,Receptionist | GET | File or printout | PASSED (opened) |
-| /BirthDeath/BirthDetails | BirthDeath | BirthDetails | Birth Death | Birth Record — Synthetic | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
+| /BirthDeath/BirthDetails | BirthDeath | BirthDetails | Birth Death | Birth Record — Synthetic BabyName | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /BirthDeath/CreateBirth | BirthDeath | CreateBirth | Birth Death | New Birth Record | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /BirthDeath/CreateBirth | BirthDeath | CreateBirth | Birth Death | New Birth Record | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /BirthDeath/CreateDeath | BirthDeath | CreateDeath | Birth Death | New Death Record | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /BirthDeath/CreateDeath | BirthDeath | CreateDeath | Birth Death | New Death Record | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /BirthDeath/DeathDetails | BirthDeath | DeathDetails | Birth Death | Death Record — Synthetic | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
+| /BirthDeath/DeathDetails | BirthDeath | DeathDetails | Birth Death | Death Record — Synthetic PatientName | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /BirthDeath/Deaths | BirthDeath | Deaths | Birth Death | Death Records | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /BirthDeath/Index | BirthDeath | Index | Birth Death | Birth Records | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /BloodBank/Index | BloodBank | Index | Blood Bank | Blood Bank | Admin,SuperAdmin,Staff,Doctor,Nurse | GET | Page | PASSED (opened) |
@@ -151,7 +151,7 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Certificate/GenerateCertificate | Certificate | GenerateCertificate | Certificate | Generate Certificate | Admin,SuperAdmin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Radiologist,Staff, Admin,SuperAdmin | GET | Page | PASSED (opened) |
 | /Certificate/GenerateCertificate | Certificate | GenerateCertificate | Certificate | Generate Certificate | Admin,SuperAdmin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Radiologist,Staff, Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Certificate/GenerateIdCard | Certificate | GenerateIdCard | Certificate | Generate ID Card | Admin,SuperAdmin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Radiologist,Staff, Admin,SuperAdmin | GET | Page | PASSED (opened) |
-| /Certificate/GenerateIdCard | Certificate | GenerateIdCard | Certificate | Generate ID Card | Admin,SuperAdmin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Radiologist,Staff, Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Certificate/GenerateIdCard | Certificate | GenerateIdCard | Certificate | Generate ID Card | Admin,SuperAdmin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Radiologist,Staff, Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Certificate/Index | Certificate | Index | Certificate | Certificates and ID Cards | Admin,SuperAdmin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Radiologist,Staff | GET | Page | PASSED (opened) |
 | /Chatbot/AcceptConsent | Chatbot | AcceptConsent | Chatbot |  | signed in | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Chatbot/AskJson | Chatbot | AskJson | Chatbot |  | everybody | POST | Saves or refuses with a message | PASSED (carried out) |
@@ -169,7 +169,7 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /ChatbotAdmin/Settings | ChatbotAdmin | Settings | Chatbot Admin | Help Assistant Settings | Admin,SuperAdmin | GET | Page | PASSED (opened) |
 | /ChatbotAdmin/Settings | ChatbotAdmin | Settings | Chatbot Admin | Help Assistant Settings | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Claims/CreateBatch | Claims | CreateBatch | Claims |  | SuperAdmin,Admin,Accountant,Staff,Receptionist | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Claims/Details | Claims | Details | Claims | Claim TPA-2026-0020 | SuperAdmin,Admin,Accountant,Staff,Receptionist | GET | Page | PASSED (opened) |
+| /Claims/Details | Claims | Details | Claims | Claim TPA-2026-0009 | SuperAdmin,Admin,Accountant,Staff,Receptionist | GET | Page | PASSED (opened) |
 | /Claims/Download | Claims | Download | Claims |  | SuperAdmin,Admin,Accountant,Staff,Receptionist | GET | File or printout | PASSED (opened by a suite) |
 | /Claims/Exchange | Claims | Exchange | Claims | Files for Insurers | SuperAdmin,Admin,Accountant,Staff,Receptionist | GET | Page | PASSED (opened) |
 | /Claims/Import | Claims | Import | Claims |  | SuperAdmin,Admin,Accountant,Staff,Receptionist | POST | Saves or refuses with a message | PASSED (carried out) |
@@ -177,7 +177,7 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Claims/Move | Claims | Move | Claims |  | SuperAdmin,Admin,Accountant,Staff,Receptionist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Claims/MoveBatch | Claims | MoveBatch | Claims |  | SuperAdmin,Admin,Accountant,Staff,Receptionist | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Claims/RecordOnBill | Claims | RecordOnBill | Claims |  | SuperAdmin,Admin,Accountant,Staff,Receptionist | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Claims/SaveProfile | Claims | SaveProfile | Claims |  | SuperAdmin,Admin,Accountant,Staff,Receptionist, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Claims/SaveProfile | Claims | SaveProfile | Claims |  | SuperAdmin,Admin,Accountant,Staff,Receptionist, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /ClinicalChart/AccessReview | ClinicalChart | AccessReview | Clinical Chart | Emergency Access Review | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist, SuperAdmin,Admin | GET | Page | PASSED (opened) |
 | /ClinicalChart/AddAllergy | ClinicalChart | AddAllergy | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /ClinicalChart/AddConsent | ClinicalChart | AddConsent | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
@@ -186,26 +186,26 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /ClinicalChart/AddNote | ClinicalChart | AddNote | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /ClinicalChart/AddProblem | ClinicalChart | AddProblem | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /ClinicalChart/AddVitals | ClinicalChart | AddVitals | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /ClinicalChart/AllergyStatus | ClinicalChart | AllergyStatus | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (carried out) |
+| /ClinicalChart/AllergyStatus | ClinicalChart | AllergyStatus | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /ClinicalChart/AmendNote | ClinicalChart | AmendNote | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (carried out) |
-| /ClinicalChart/Chart | ClinicalChart | Chart | Clinical Chart | Chart – Synthetic Together0021573c | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | GET | Page | PASSED (opened) |
+| /ClinicalChart/Chart | ClinicalChart | Chart | Clinical Chart | Chart – Balram Singh | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | GET | Page | PASSED (opened) |
 | /ClinicalChart/EmergencyAccess | ClinicalChart | EmergencyAccess | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | GET | Page | PASSED (opened by a suite) |
-| /ClinicalChart/EmergencyAccess | ClinicalChart | EmergencyAccess | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /ClinicalChart/Form | ClinicalChart | Form | Clinical Chart | Daily nursing assessment | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | GET | Page | PASSED (opened) |
-| /ClinicalChart/FormEntry | ClinicalChart | FormEntry | Clinical Chart | Daily nursing assessment | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | GET | Page | PASSED (opened) |
+| /ClinicalChart/EmergencyAccess | ClinicalChart | EmergencyAccess | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
+| /ClinicalChart/Form | ClinicalChart | Form | Clinical Chart | Nursing admission assessment | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | GET | Page | PASSED (opened) |
+| /ClinicalChart/FormEntry | ClinicalChart | FormEntry | Clinical Chart | Nursing admission assessment | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | GET | Page | PASSED (opened) |
 | /ClinicalChart/Index | ClinicalChart | Index | Clinical Chart | Patient Charts | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | GET | Page | PASSED (opened) |
-| /ClinicalChart/InError | ClinicalChart | InError | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (carried out) |
+| /ClinicalChart/InError | ClinicalChart | InError | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /ClinicalChart/Note | ClinicalChart | Note | Clinical Chart | Clinical Note | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | GET | Page | PASSED (opened) |
-| /ClinicalChart/ProblemStatus | ClinicalChart | ProblemStatus | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (carried out) |
+| /ClinicalChart/ProblemStatus | ClinicalChart | ProblemStatus | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /ClinicalChart/Restrict | ClinicalChart | Restrict | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /ClinicalChart/ReviewAccess | ClinicalChart | ReviewAccess | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /ClinicalChart/SaveForm | ClinicalChart | SaveForm | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /ClinicalChart/StrikeVitals | ClinicalChart | StrikeVitals | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /ClinicalChart/UpdateAllergy | ClinicalChart | UpdateAllergy | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (carried out) |
+| /ClinicalChart/UpdateAllergy | ClinicalChart | UpdateAllergy | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /ClinicalChart/VerifyAllergy | ClinicalChart | VerifyAllergy | Clinical Chart |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,LabTechnician,Pathologist,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Cms/AppointmentRequests | Cms | AppointmentRequests | Cms | Public Appointment Requests | signed in | GET | Page | PASSED (opened) |
 | /Cms/AppointmentRequestsExport | Cms | AppointmentRequestsExport | Cms |  | signed in | GET | File or printout | PASSED (opened by a suite) |
-| /Cms/ClearNotificationTestHistory | Cms | ClearNotificationTestHistory | Cms |  | signed in | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Cms/ClearNotificationTestHistory | Cms | ClearNotificationTestHistory | Cms |  | signed in | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Cms/CreateMenuItem | Cms | CreateMenuItem | Cms | Add Menu Item | signed in | GET | Page | PASSED (opened) |
 | /Cms/CreateMenuItem | Cms | CreateMenuItem | Cms | Add Menu Item | signed in | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Cms/CreateNotice | Cms | CreateNotice | Cms | Create Notice | signed in | GET | Page | PASSED (opened) |
@@ -235,6 +235,11 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Cms/SendTestEmail | Cms | SendTestEmail | Cms |  | signed in | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Cms/SendTestSms | Cms | SendTestSms | Cms |  | signed in | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Cms/UpdateRequestStatus | Cms | UpdateRequestStatus | Cms |  | signed in | POST | Saves or refuses with a message | PASSED (carried out) |
+| /ConnectedApps/Authorize | ConnectedApps | Authorize | Connected Apps |  | Doctor,Nurse | GET | Page | PASSED (opened by a suite) |
+| /ConnectedApps/Decide | ConnectedApps | Decide | Connected Apps |  | Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
+| /ConnectedApps/End | ConnectedApps | End | Connected Apps |  | Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
+| /ConnectedApps/Index | ConnectedApps | Index | Connected Apps | Connected Apps | Doctor,Nurse | GET | Page | PASSED (opened) |
+| /ConnectedApps/Start | ConnectedApps | Start | Connected Apps |  | Doctor,Nurse | GET | Page | PASSED (opened by a suite) |
 | /Dashboard/Admin | Dashboard | Admin | Dashboard |  | signed in | GET | Page | PASSED (opened by a suite) |
 | /Dashboard/Appointment | Dashboard | Appointment | Dashboard |  | signed in | GET | Page | PASSED (opened by a suite) |
 | /Dashboard/Billing | Dashboard | Billing | Dashboard |  | signed in | GET | Page | PASSED (opened by a suite) |
@@ -245,17 +250,17 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /DecisionSupport/Answer | DecisionSupport | Answer | Decision Support |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
 | /DecisionSupport/ApproveRule | DecisionSupport | ApproveRule | Decision Support |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist, Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
 | /DecisionSupport/Index | DecisionSupport | Index | Decision Support | Clinical Alerts | SuperAdmin,Admin,Doctor,Nurse,Pharmacist | GET | Page | PASSED (opened) |
-| /DecisionSupport/RejectRule | DecisionSupport | RejectRule | Decision Support |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist, Doctor | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /DecisionSupport/RejectRule | DecisionSupport | RejectRule | Decision Support |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist, Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
 | /DecisionSupport/RollBackRule | DecisionSupport | RollBackRule | Decision Support |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist, Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
-| /DecisionSupport/Rule | DecisionSupport | Rule | Decision Support | Rule Lab limit 903216 | SuperAdmin,Admin,Doctor,Nurse,Pharmacist | GET | Page | PASSED (opened) |
+| /DecisionSupport/Rule | DecisionSupport | Rule | Decision Support | Rule Synthetic Name | SuperAdmin,Admin,Doctor,Nurse,Pharmacist | GET | Page | PASSED (opened) |
 | /DecisionSupport/Rules | DecisionSupport | Rules | Decision Support | Decision Support Rules | SuperAdmin,Admin,Doctor,Nurse,Pharmacist | GET | Page | PASSED (opened) |
 | /DecisionSupport/SwitchRule | DecisionSupport | SwitchRule | Decision Support |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist, SuperAdmin,Admin,Doctor | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /DecisionSupport/TestRule | DecisionSupport | TestRule | Decision Support |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist, SuperAdmin,Admin,Doctor | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /Discharge/Details | Discharge | Details | Discharge | Confidential Chart | Admin,SuperAdmin,Doctor,Nurse | GET | Page | PASSED (opened) |
+| /Discharge/Details | Discharge | Details | Discharge | Discharge Report DS-2026-000056 | Admin,SuperAdmin,Doctor,Nurse | GET | Page | PASSED (opened) |
 | /Discharge/Download | Discharge | Download | Discharge |  | Admin,SuperAdmin,Doctor,Nurse | GET | File or printout | PASSED (opened by a suite) |
 | /Discharge/Edit | Discharge | Edit | Discharge | Edit Discharge Report | Admin,SuperAdmin,Doctor,Nurse | GET | Page | PASSED (opened) |
 | /Discharge/Edit | Discharge | Edit | Discharge | Edit Discharge Report | Admin,SuperAdmin,Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /Discharge/ForAdmission | Discharge | ForAdmission | Discharge | Discharge Report DS-2026-000065 | Admin,SuperAdmin,Doctor,Nurse | GET | Page | PASSED (opened) |
+| /Discharge/ForAdmission | Discharge | ForAdmission | Discharge | Discharge Report DS-2026-000056 | Admin,SuperAdmin,Doctor,Nurse | GET | Page | PASSED (opened) |
 | /Discharge/Index | Discharge | Index | Discharge | Discharge Reports | Admin,SuperAdmin,Doctor,Nurse | GET | Page | PASSED (opened) |
 | /Discharge/Patient | Discharge | Patient | Discharge | Discharge Patient | Admin,SuperAdmin,Doctor,Nurse | GET | Page | PASSED (opened) |
 | /Discharge/Patient | Discharge | Patient | Discharge | Discharge Patient | Admin,SuperAdmin,Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
@@ -268,40 +273,41 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Emar/Chart | Emar | Chart | Emar | Medication Chart | SuperAdmin,Admin,Doctor,Nurse,Pharmacist | GET | Page | PASSED (opened) |
 | /Emar/Index | Emar | Index | Emar | Medicine Round | SuperAdmin,Admin,Doctor,Nurse,Pharmacist | GET | Page | PASSED (opened) |
 | /Emar/Labels | Emar | Labels | Emar | Wristband and Dose Labels | SuperAdmin,Admin,Doctor,Nurse,Pharmacist | GET | Page | PASSED (opened) |
-| /Emar/Record | Emar | Record | Emar |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Emar/Stop | Emar | Stop | Emar |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist, Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Emar/Record | Emar | Record | Emar |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Emar/Stop | Emar | Stop | Emar |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist, Doctor | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Emar/Verify | Emar | Verify | Emar |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist, Pharmacist | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Emergency/Admit | Emergency | Admit | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Emergency/Admit | Emergency | Admit | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Emergency/ApproveScale | Emergency | ApproveScale | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Emergency/AssignBed | Emergency | AssignBed | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Emergency/AssignBed | Emergency | AssignBed | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Emergency/Board | Emergency | Board | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff | GET | Page | PASSED (opened by a suite) |
 | /Emergency/Categories | Emergency | Categories | Emergency | Triage Scale | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, SuperAdmin,Admin,Doctor | GET | Page | PASSED (opened) |
-| /Emergency/Details | Emergency | Details | Emergency | Confidential Chart | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff | GET | Page | PASSED (opened) |
+| /Emergency/Details | Emergency | Details | Emergency | Emergency Visit ED-DEMO-006 | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff | GET | Page | PASSED (opened) |
 | /Emergency/Discharge | Emergency | Discharge | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Emergency/Index | Emergency | Index | Emergency | Emergency Department | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff | GET | Page | PASSED (opened) |
-| /Emergency/Left | Emergency | Left | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Emergency/Observe | Emergency | Observe | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Emergency/Left | Emergency | Left | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Emergency/Observe | Emergency | Observe | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Emergency/ProposeScale | Emergency | ProposeScale | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, SuperAdmin,Admin,Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Emergency/Register | Emergency | Register | Emergency | Register Emergency Arrival | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff | GET | Page | PASSED (opened) |
 | /Emergency/Register | Emergency | Register | Emergency | Register Emergency Arrival | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Emergency/RejectScale | Emergency | RejectScale | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Emergency/Report | Emergency | Report | Emergency | Emergency Visits Report | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, SuperAdmin,Admin,Doctor,Nurse | GET | Page | PASSED (opened) |
 | /Emergency/RollBackScale | Emergency | RollBackScale | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Emergency/StartTreatment | Emergency | StartTreatment | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Emergency/StartTreatment | Emergency | StartTreatment | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Emergency/Transfer | Emergency | Transfer | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Emergency/Triage | Emergency | Triage | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Equipment/Create | Equipment | Create | Equipment | Add Equipment | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened) |
+| /Emergency/Triage | Emergency | Triage | Emergency |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Staff, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Equipment/Create | Equipment | Create | Equipment | Add Equipment | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
 | /Equipment/Create | Equipment | Create | Equipment | Add Equipment | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Equipment/Details | Equipment | Details | Equipment | EQ-26003 – Infusion pump | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
-| /Equipment/Edit | Equipment | Edit | Equipment | Edit Equipment | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /Equipment/Edit | Equipment | Edit | Equipment | Edit Equipment | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Equipment/Edit | Equipment | Edit | Equipment | Edit Equipment | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
+| /Equipment/Edit | Equipment | Edit | Equipment | Edit Equipment | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Equipment/Index | Equipment | Index | Equipment | Equipment Register | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
-| /Equipment/LogService | Equipment | LogService | Equipment |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Equipment/LogService | Equipment | LogService | Equipment |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Equipment/ReportFault | Equipment | ReportFault | Equipment |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /fhir/{type} | Fhir | Change | Fhir |  | everybody | GET | Page | PASSED (opened by a suite) |
 | /fhir/metadata | Fhir | Metadata | Fhir |  | everybody | GET | Page | PASSED (opened by a suite) |
 | /fhir/{type}/{id} | Fhir | Read | Fhir |  | everybody | GET | Page | PASSED (opened by a suite) |
 | /fhir/{type} | Fhir | Search | Fhir |  | everybody | GET | Page | PASSED (opened by a suite) |
+| /fhir/.well-known/smart-configuration | Fhir | SmartConfiguration | Fhir |  | everybody | GET | Page | PASSED (opened by a suite) |
 | /fhir/token | Fhir | Token | Fhir |  | everybody | POST | Saves or refuses with a message | PASSED (carried out) |
 | /FrontOffice/AddComplaint | FrontOffice | AddComplaint | Front Office |  | Admin,SuperAdmin,Staff,Receptionist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /FrontOffice/AddDispatchReceive | FrontOffice | AddDispatchReceive | Front Office |  | Admin,SuperAdmin,Staff,Receptionist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
@@ -317,22 +323,22 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Home/Index | Home | Index | Home |  | everybody | GET | Page | PASSED (opened by a suite) |
 | /Home/Privacy | Home | Privacy | Home | Privacy policy | everybody | GET | Page | PASSED (opened) |
 | /Home/Terms | Home | Terms | Home | Terms of use | everybody | GET | Page | PASSED (opened) |
-| /Hospital/Access | Hospital | Access | Hospital | Staff Access - Main Hospital | SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /Hospital/Access | Hospital | Access | Hospital | Staff Access - Main Hospital | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Hospital/Create | Hospital | Create | Hospital | Add Hospital | SuperAdmin,Admin | GET | Page | PASSED (opened) |
+| /Hospital/Access | Hospital | Access | Hospital | Staff Access | SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
+| /Hospital/Access | Hospital | Access | Hospital | Staff Access | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Hospital/Create | Hospital | Create | Hospital | Add Hospital | SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
 | /Hospital/Create | Hospital | Create | Hospital | Add Hospital | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Hospital/Edit | Hospital | Edit | Hospital | Edit Hospital | SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /Hospital/Edit | Hospital | Edit | Hospital | Edit Hospital | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Hospital/Edit | Hospital | Edit | Hospital | Edit Hospital | SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
+| /Hospital/Edit | Hospital | Edit | Hospital | Edit Hospital | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Hospital/Index | Hospital | Index | Hospital | Hospitals / Branches | SuperAdmin,Admin | GET | Page | PASSED (opened) |
 | /Hospital/Switch | Hospital | Switch | Hospital |  | signed in | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Hospital/UserAccess | Hospital | UserAccess | Hospital | Hospitals - Synthetic new | SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /Hospital/UserAccess | Hospital | UserAccess | Hospital | Hospitals - Synthetic new | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Imaging/Authorise | Imaging | Authorise | Imaging |  | SuperAdmin,Admin,Staff,Doctor,Radiologist, Radiologist | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Hospital/UserAccess | Hospital | UserAccess | Hospital | Hospitals | SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
+| /Hospital/UserAccess | Hospital | UserAccess | Hospital | Hospitals | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Imaging/Authorise | Imaging | Authorise | Imaging |  | SuperAdmin,Admin,Staff,Doctor,Radiologist, Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Imaging/Index | Imaging | Index | Imaging | Imaging Worklist | SuperAdmin,Admin,Staff,Doctor,Radiologist | GET | Page | PASSED (opened) |
 | /Imaging/Link | Imaging | Link | Imaging |  | SuperAdmin,Admin,Staff,Doctor,Radiologist | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Imaging/Move | Imaging | Move | Imaging |  | SuperAdmin,Admin,Staff,Doctor,Radiologist | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Imaging/Preview | Imaging | Preview | Imaging |  | SuperAdmin,Admin,Staff,Doctor,Radiologist | GET | Page | PASSED (opened by a suite) |
-| /Imaging/Schedule | Imaging | Schedule | Imaging |  | SuperAdmin,Admin,Staff,Doctor,Radiologist | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Imaging/Schedule | Imaging | Schedule | Imaging |  | SuperAdmin,Admin,Staff,Doctor,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Imaging/Series | Imaging | Series | Imaging |  | SuperAdmin,Admin,Staff,Doctor,Radiologist | GET | Page | PASSED (opened by a suite) |
 | /Imaging/Study | Imaging | Study | Imaging | Imaging Examination | SuperAdmin,Admin,Staff,Doctor,Radiologist | GET | Page | PASSED (opened) |
 | /InfectionControl/Index | InfectionControl | Index | Infection Control | Infection Control | SuperAdmin,Admin,Doctor,Nurse,Pathologist,LabTechnician | GET | Page | PASSED (opened) |
@@ -343,25 +349,25 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Integrations/DisableFhirClient | Integrations | DisableFhirClient | Integrations |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Integrations/DisconnectSignOn | Integrations | DisconnectSignOn | Integrations |  | SuperAdmin,Admin, SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Integrations/EndDevice | Integrations | EndDevice | Integrations |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Integrations/Fhir | Integrations | Fhir | Integrations | FHIR Access | SuperAdmin,Admin | GET | Page | PASSED (opened) |
+| /Integrations/Fhir | Integrations | Fhir | Integrations | FHIR Access | SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
 | /Integrations/Index | Integrations | Index | Integrations | FHIR Access | SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /Integrations/Mobile | Integrations | Mobile | Integrations | Mobile App | SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /Integrations/Pacs | Integrations | Pacs | Integrations | Image Archive | SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /Integrations/SaveMobile | Integrations | SaveMobile | Integrations |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Integrations/Mobile | Integrations | Mobile | Integrations | Mobile App | SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
+| /Integrations/Pacs | Integrations | Pacs | Integrations | Image Archive | SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
+| /Integrations/SaveMobile | Integrations | SaveMobile | Integrations |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Integrations/SavePacs | Integrations | SavePacs | Integrations |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Integrations/SaveSignOn | Integrations | SaveSignOn | Integrations |  | SuperAdmin,Admin, SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Integrations/SaveTelemedicine | Integrations | SaveTelemedicine | Integrations |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Integrations/SignOn | Integrations | SignOn | Integrations | Single Sign-On | SuperAdmin,Admin, SuperAdmin | GET | Page | PASSED (opened) |
-| /Integrations/Telemedicine | Integrations | Telemedicine | Integrations | Video Settings | SuperAdmin,Admin | GET | Page | PASSED (opened) |
+| /Integrations/SignOn | Integrations | SignOn | Integrations | Single Sign-On | SuperAdmin,Admin, SuperAdmin | GET | Page | PASSED (opened by a suite) |
+| /Integrations/Telemedicine | Integrations | Telemedicine | Integrations | Video Settings | SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
 | /Integrations/TestPacs | Integrations | TestPacs | Integrations |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Integrations/TestSignOn | Integrations | TestSignOn | Integrations |  | SuperAdmin,Admin, SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
-| /InternalAudit/AddFinding | InternalAudit | AddFinding | Internal Audit |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /InternalAudit/Complete | InternalAudit | Complete | Internal Audit |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /InternalAudit/Create | InternalAudit | Create | Internal Audit | Plan Internal Audit | SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /InternalAudit/Create | InternalAudit | Create | Internal Audit | Plan Internal Audit | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /InternalAudit/Details | InternalAudit | Details | Internal Audit | IA-2026-002 | SuperAdmin,Admin | GET | Page | PASSED (opened) |
+| /InternalAudit/AddFinding | InternalAudit | AddFinding | Internal Audit |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
+| /InternalAudit/Complete | InternalAudit | Complete | Internal Audit |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
+| /InternalAudit/Create | InternalAudit | Create | Internal Audit | Plan Internal Audit | SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
+| /InternalAudit/Create | InternalAudit | Create | Internal Audit | Plan Internal Audit | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
+| /InternalAudit/Details | InternalAudit | Details | Internal Audit | Details | SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
 | /InternalAudit/Index | InternalAudit | Index | Internal Audit | Internal Audits | SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /InternalAudit/Start | InternalAudit | Start | Internal Audit |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /InternalAudit/Start | InternalAudit | Start | Internal Audit |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Inventory/AddTransaction | Inventory | AddTransaction | Inventory | Add Transaction | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /Inventory/AddTransaction | Inventory | AddTransaction | Inventory | Add Transaction | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Inventory/Consume | Inventory | Consume | Inventory | Record Consumption | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
@@ -389,7 +395,7 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Lab/CreateTest | Lab | CreateTest | Lab | Create Lab Test | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Lab/Dashboard | Lab | Dashboard | Lab |  | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | GET | Page | PASSED (opened by a suite) |
 | /Lab/DeleteResult | Lab | DeleteResult | Lab |  | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
-| /Lab/DeleteTest | Lab | DeleteTest | Lab |  | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
+| /Lab/DeleteTest | Lab | DeleteTest | Lab |  | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
 | /Lab/EditResult | Lab | EditResult | Lab | Edit Lab Result | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | GET | Page | PASSED (opened) |
 | /Lab/EditResult | Lab | EditResult | Lab | Edit Lab Result | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Lab/EditTest | Lab | EditTest | Lab | Edit Lab Test | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | GET | Page | PASSED (opened) |
@@ -401,9 +407,9 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Lab/LabelPrinted | Lab | LabelPrinted | Lab |  | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Lab/OrderTest | Lab | OrderTest | Lab | Order Lab Test | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | GET | Page | PASSED (opened) |
 | /Lab/OrderTest | Lab | OrderTest | Lab | Order Lab Test | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /Lab/PrintLabel | Lab | PrintLabel | Lab | Label L2612250006 | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | GET | File or printout | PASSED (opened) |
-| /Lab/ReceiveSample | Lab | ReceiveSample | Lab |  | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /Lab/RejectSample | Lab | RejectSample | Lab |  | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Lab/PrintLabel | Lab | PrintLabel | Lab | Label L2612270003 | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | GET | File or printout | PASSED (opened) |
+| /Lab/ReceiveSample | Lab | ReceiveSample | Lab |  | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Lab/RejectSample | Lab | RejectSample | Lab |  | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Lab/ResultDetails | Lab | ResultDetails | Lab | Lab Result Details | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | GET | Page | PASSED (opened) |
 | /Lab/Results | Lab | Results | Lab | Lab Results | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | GET | Page | PASSED (opened) |
 | /Lab/RevokeSignOff | Lab | RevokeSignOff | Lab |  | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist, Pathologist | POST | Saves or refuses with a message | PASSED (carried out) |
@@ -411,15 +417,15 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Lab/Scan | Lab | Scan | Lab |  | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | GET | Page | PASSED (opened by a suite) |
 | /Lab/SignOff | Lab | SignOff | Lab |  | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist, Pathologist | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Lab/UpdateResultStatus | Lab | UpdateResultStatus | Lab |  | Admin,SuperAdmin,Staff,Doctor,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (carried out) |
-| /LabDevices/Device | LabDevices | Device | Lab Devices | Analyser | SuperAdmin,Admin,LabTechnician,Pathologist | GET | Page | PASSED (opened) |
+| /LabDevices/Device | LabDevices | Device | Lab Devices | Analyser | SuperAdmin,Admin,LabTechnician,Pathologist | GET | Page | PASSED (opened by a suite) |
 | /LabDevices/Dismiss | LabDevices | Dismiss | Lab Devices |  | SuperAdmin,Admin,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (carried out) |
 | /LabDevices/Index | LabDevices | Index | Lab Devices | Laboratory Analysers | SuperAdmin,Admin,LabTechnician,Pathologist | GET | Page | PASSED (opened) |
-| /LabDevices/LinkTest | LabDevices | LinkTest | Lab Devices |  | SuperAdmin,Admin,LabTechnician,Pathologist, SuperAdmin,Admin,Pathologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /LabDevices/LinkTest | LabDevices | LinkTest | Lab Devices |  | SuperAdmin,Admin,LabTechnician,Pathologist, SuperAdmin,Admin,Pathologist | POST | Saves or refuses with a message | PASSED (carried out) |
 | /LabDevices/Message | LabDevices | Message | Lab Devices | Analyser Message | SuperAdmin,Admin,LabTechnician,Pathologist | GET | Page | PASSED (opened by a suite) |
 | /LabDevices/Messages | LabDevices | Messages | Lab Devices | Analyser Messages | SuperAdmin,Admin,LabTechnician,Pathologist | GET | Page | PASSED (opened) |
 | /LabDevices/Retry | LabDevices | Retry | Lab Devices |  | SuperAdmin,Admin,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (carried out) |
 | /LabDevices/Save | LabDevices | Save | Lab Devices |  | SuperAdmin,Admin,LabTechnician,Pathologist, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /LabDevices/UnlinkTest | LabDevices | UnlinkTest | Lab Devices |  | SuperAdmin,Admin,LabTechnician,Pathologist, SuperAdmin,Admin,Pathologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /LabDevices/UnlinkTest | LabDevices | UnlinkTest | Lab Devices |  | SuperAdmin,Admin,LabTechnician,Pathologist, SuperAdmin,Admin,Pathologist | POST | Saves or refuses with a message | PASSED (carried out) |
 | /LabDevices/Upload | LabDevices | Upload | Lab Devices |  | SuperAdmin,Admin,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (carried out) |
 | /LabQuality/AddRun | LabQuality | AddRun | Lab Quality |  | SuperAdmin,Admin,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /LabQuality/Import | LabQuality | Import | Lab Quality |  | SuperAdmin,Admin,LabTechnician,Pathologist | POST | Saves or refuses with a message | PASSED (carried out) |
@@ -473,9 +479,9 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Messaging/Broadcast | Messaging | Broadcast | Messaging | Broadcast Message | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Messaging/Compose | Messaging | Compose | Messaging | Compose Message | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /Messaging/Compose | Messaging | Compose | Messaging | Compose Message | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /Messaging/Delete | Messaging | Delete | Messaging |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
+| /Messaging/Delete | Messaging | Delete | Messaging |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
 | /Messaging/Index | Messaging | Index | Messaging | Inbox | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
-| /Messaging/Read | Messaging | Read | Messaging | Synthetic Subject | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
+| /Messaging/Read | Messaging | Read | Messaging | Synthetic Subject | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened by a suite) |
 | /Messaging/Sent | Messaging | Sent | Messaging | Sent Messages | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /Messaging/UnreadCount | Messaging | UnreadCount | Messaging |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened by a suite) |
 | /api/mobile/v1/devices | Mobile | Devices | Mobile |  | signed in | GET | Data for a page or program | PASSED (opened by a suite) |
@@ -514,7 +520,7 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /ModuleManagement/Index | ModuleManagement | Index | Module Management | System Modules | SuperAdmin | GET | Page | PASSED (opened) |
 | /ModuleManagement/SetUserAccess | ModuleManagement | SetUserAccess | Module Management |  | SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /ModuleManagement/ToggleGlobal | ModuleManagement | ToggleGlobal | Module Management |  | SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
-| /ModuleManagement/UserAccess | ModuleManagement | UserAccess | Module Management | Module Access – | SuperAdmin | GET | Page | PASSED (opened) |
+| /ModuleManagement/UserAccess | ModuleManagement | UserAccess | Module Management | Module Access | SuperAdmin | GET | Page | PASSED (opened by a suite) |
 | /ModuleManagement/Users | ModuleManagement | Users | Module Management | Users – Module Access | SuperAdmin | GET | Page | PASSED (opened) |
 | /MyDevices/Index | MyDevices | Index | My Devices | My Devices - Patient Portal \| Medyx HMS | signed in | GET | Page | PASSED (opened) |
 | /MyDevices/Remove | MyDevices | Remove | My Devices |  | signed in | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
@@ -534,11 +540,11 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Nursing/AddPlan | Nursing | AddPlan | Nursing |  | SuperAdmin,Admin,Doctor,Nurse, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Nursing/AddTask | Nursing | AddTask | Nursing |  | SuperAdmin,Admin,Doctor,Nurse, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Nursing/Assign | Nursing | Assign | Nursing |  | SuperAdmin,Admin,Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /Nursing/EvaluatePlan | Nursing | EvaluatePlan | Nursing |  | SuperAdmin,Admin,Doctor,Nurse, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Nursing/FinishTask | Nursing | FinishTask | Nursing |  | SuperAdmin,Admin,Doctor,Nurse, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Nursing/EvaluatePlan | Nursing | EvaluatePlan | Nursing |  | SuperAdmin,Admin,Doctor,Nurse, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Nursing/FinishTask | Nursing | FinishTask | Nursing |  | SuperAdmin,Admin,Doctor,Nurse, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Nursing/Index | Nursing | Index | Nursing | Ward Nursing | SuperAdmin,Admin,Doctor,Nurse | GET | Page | PASSED (opened) |
 | /Nursing/Patient | Nursing | Patient | Nursing | Nursing – Balram Singh | SuperAdmin,Admin,Doctor,Nurse | GET | Page | PASSED (opened) |
-| /Nursing/StrikeFluid | Nursing | StrikeFluid | Nursing |  | SuperAdmin,Admin,Doctor,Nurse, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Nursing/StrikeFluid | Nursing | StrikeFluid | Nursing |  | SuperAdmin,Admin,Doctor,Nurse, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /OPD/Create | OPD | Create | OPD | Create OPD Visit | Admin,SuperAdmin,Staff,Doctor | GET | Page | PASSED (opened) |
 | /OPD/Create | OPD | Create | OPD | Create OPD Visit | Admin,SuperAdmin,Staff,Doctor | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /OPD/Dashboard | OPD | Dashboard | OPD |  | Admin,SuperAdmin,Staff,Doctor | GET | Page | PASSED (opened by a suite) |
@@ -550,29 +556,29 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /OPD/GetPatientDetails | OPD | GetPatientDetails | OPD |  | Admin,SuperAdmin,Staff,Doctor | GET | Data for a page or program | PASSED (opened by a suite) |
 | /OPD/Index | OPD | Index | OPD | OPD - Outpatient Department | Admin,SuperAdmin,Staff,Doctor | GET | Page | PASSED (opened) |
 | /OPD/ThermalSlip | OPD | ThermalSlip | OPD | OPD Visit Slip - Main Hospital | Admin,SuperAdmin,Staff,Doctor | GET | File or printout | PASSED (opened) |
-| /OperationTheatre/AddBlock | OperationTheatre | AddBlock | Operation Theatre |  | Admin,SuperAdmin,Staff,Doctor,Nurse, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /OperationTheatre/AddBlock | OperationTheatre | AddBlock | Operation Theatre |  | Admin,SuperAdmin,Staff,Doctor,Nurse, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /OperationTheatre/Availability | OperationTheatre | Availability | Operation Theatre | Theatre Availability | Admin,SuperAdmin,Staff,Doctor,Nurse | GET | Page | PASSED (opened) |
 | /OperationTheatre/Create | OperationTheatre | Create | Operation Theatre | Book OT | Admin,SuperAdmin,Staff,Doctor,Nurse | GET | Page | PASSED (opened) |
 | /OperationTheatre/Create | OperationTheatre | Create | Operation Theatre | Book OT | Admin,SuperAdmin,Staff,Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /OperationTheatre/Details | OperationTheatre | Details | Operation Theatre | OT Booking | Admin,SuperAdmin,Staff,Doctor,Nurse | GET | Page | PASSED (opened) |
-| /OperationTheatre/Edit | OperationTheatre | Edit | Operation Theatre | Reschedule OT Booking | Admin,SuperAdmin,Staff,Doctor,Nurse | GET | Page | PASSED (opened) |
-| /OperationTheatre/Edit | OperationTheatre | Edit | Operation Theatre | Reschedule OT Booking | Admin,SuperAdmin,Staff,Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /OperationTheatre/Edit | OperationTheatre | Edit | Operation Theatre | Reschedule OT Booking | Admin,SuperAdmin,Staff,Doctor,Nurse | GET | Page | PASSED (opened by a suite) |
+| /OperationTheatre/Edit | OperationTheatre | Edit | Operation Theatre | Reschedule OT Booking | Admin,SuperAdmin,Staff,Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
 | /OperationTheatre/Index | OperationTheatre | Index | Operation Theatre | Operation Theatre | Admin,SuperAdmin,Staff,Doctor,Nurse | GET | Page | PASSED (opened) |
-| /OperationTheatre/RemoveBlock | OperationTheatre | RemoveBlock | Operation Theatre |  | Admin,SuperAdmin,Staff,Doctor,Nurse, SuperAdmin,Admin | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
+| /OperationTheatre/RemoveBlock | OperationTheatre | RemoveBlock | Operation Theatre |  | Admin,SuperAdmin,Staff,Doctor,Nurse, SuperAdmin,Admin | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
 | /OperationTheatre/TheatreCreate | OperationTheatre | TheatreCreate | Operation Theatre | Add Theatre | Admin,SuperAdmin,Staff,Doctor,Nurse, SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /OperationTheatre/TheatreCreate | OperationTheatre | TheatreCreate | Operation Theatre | Add Theatre | Admin,SuperAdmin,Staff,Doctor,Nurse, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
+| /OperationTheatre/TheatreCreate | OperationTheatre | TheatreCreate | Operation Theatre | Add Theatre | Admin,SuperAdmin,Staff,Doctor,Nurse, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /OperationTheatre/TheatreDetails | OperationTheatre | TheatreDetails | Operation Theatre | Theatre OT-2 | Admin,SuperAdmin,Staff,Doctor,Nurse | GET | Page | PASSED (opened) |
-| /OperationTheatre/TheatreEdit | OperationTheatre | TheatreEdit | Operation Theatre | Edit Theatre OT-2 | Admin,SuperAdmin,Staff,Doctor,Nurse, SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /OperationTheatre/TheatreEdit | OperationTheatre | TheatreEdit | Operation Theatre | Edit Theatre OT-2 | Admin,SuperAdmin,Staff,Doctor,Nurse, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /OperationTheatre/TheatreEdit | OperationTheatre | TheatreEdit | Operation Theatre | Edit Theatre | Admin,SuperAdmin,Staff,Doctor,Nurse, SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
+| /OperationTheatre/TheatreEdit | OperationTheatre | TheatreEdit | Operation Theatre | Edit Theatre | Admin,SuperAdmin,Staff,Doctor,Nurse, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /OperationTheatre/Theatres | OperationTheatre | Theatres | Operation Theatre | Operation Theatres | Admin,SuperAdmin,Staff,Doctor,Nurse | GET | Page | PASSED (opened) |
 | /OperationTheatre/ToggleTheatre | OperationTheatre | ToggleTheatre | Operation Theatre |  | Admin,SuperAdmin,Staff,Doctor,Nurse, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /OperationTheatre/UpdateStatus | OperationTheatre | UpdateStatus | Operation Theatre |  | Admin,SuperAdmin,Staff,Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Orders/Authorise | Orders | Authorise | Orders |  | SuperAdmin,Admin,Doctor,Nurse,LabTechnician,Pathologist,Radiologist,Pharmacist, Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Orders/Cancel | Orders | Cancel | Orders |  | SuperAdmin,Admin,Doctor,Nurse,LabTechnician,Pathologist,Radiologist,Pharmacist, Doctor,Nurse | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
+| /Orders/Cancel | Orders | Cancel | Orders |  | SuperAdmin,Admin,Doctor,Nurse,LabTechnician,Pathologist,Radiologist,Pharmacist, Doctor,Nurse | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
 | /Orders/Complete | Orders | Complete | Orders |  | SuperAdmin,Admin,Doctor,Nurse,LabTechnician,Pathologist,Radiologist,Pharmacist, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Orders/Create | Orders | Create | Orders | New Order | SuperAdmin,Admin,Doctor,Nurse,LabTechnician,Pathologist,Radiologist,Pharmacist, Doctor,Nurse | GET | Page | PASSED (opened) |
 | /Orders/Create | Orders | Create | Orders | New Order | SuperAdmin,Admin,Doctor,Nurse,LabTechnician,Pathologist,Radiologist,Pharmacist, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /Orders/Details | Orders | Details | Orders | Order ORD-261225-00011 | SuperAdmin,Admin,Doctor,Nurse,LabTechnician,Pathologist,Radiologist,Pharmacist | GET | Page | PASSED (opened) |
+| /Orders/Details | Orders | Details | Orders | Order DEMO-LAB-DEMO-003 | SuperAdmin,Admin,Doctor,Nurse,LabTechnician,Pathologist,Radiologist,Pharmacist | GET | Page | PASSED (opened) |
 | /Orders/Index | Orders | Index | Orders | Clinical Orders | SuperAdmin,Admin,Doctor,Nurse,LabTechnician,Pathologist,Radiologist,Pharmacist | GET | Page | PASSED (opened) |
 | /Orders/Reject | Orders | Reject | Orders |  | SuperAdmin,Admin,Doctor,Nurse,LabTechnician,Pathologist,Radiologist,Pharmacist, Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Patient/Create | Patient | Create | Patient | Add New Patient | signed in | GET | Page | PASSED (opened) |
@@ -586,13 +592,13 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Patient/Index | Patient | Index | Patient | Patient Management | signed in | GET | Page | PASSED (opened) |
 | /Patient/InsuranceCreate | Patient | InsuranceCreate | Patient | Add Insurance | Receptionist,Admin,SuperAdmin | GET | Page | PASSED (opened) |
 | /Patient/InsuranceCreate | Patient | InsuranceCreate | Patient | Add Insurance | Receptionist,Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /Patient/InsuranceDelete | Patient | InsuranceDelete | Patient |  | Receptionist,Admin,SuperAdmin | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
-| /Patient/InsuranceEdit | Patient | InsuranceEdit | Patient | Edit Insurance | Receptionist,Admin,SuperAdmin | GET | Page | PASSED (opened) |
+| /Patient/InsuranceDelete | Patient | InsuranceDelete | Patient |  | Receptionist,Admin,SuperAdmin | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
+| /Patient/InsuranceEdit | Patient | InsuranceEdit | Patient | Edit Insurance | Receptionist,Admin,SuperAdmin | GET | Page | PASSED (opened by a suite) |
 | /Patient/InsuranceEdit | Patient | InsuranceEdit | Patient | Edit Insurance | Receptionist,Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Patient/InsuranceList | Patient | InsuranceList | Patient | Insurance — Synthetic FirstName Synthetic LastName | Receptionist,Admin,SuperAdmin | GET | Page | PASSED (opened) |
+| /Patient/InsuranceList | Patient | InsuranceList | Patient | Insurance — Rubina Yousaf | Receptionist,Admin,SuperAdmin | GET | Page | PASSED (opened) |
 | /PatientLookup/Index | PatientLookup | Index | Patient Lookup |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened by a suite) |
 | /PatientRecords/Document | PatientRecords | Document | Patient Records |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened by a suite) |
-| /PatientRecords/Index | PatientRecords | Index | Patient Records | Records – Synthetic Together0021573b2 | SuperAdmin,Admin,Doctor,Nurse,Receptionist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
+| /PatientRecords/Index | PatientRecords | Index | Patient Records | Records – Vikram Patel | SuperAdmin,Admin,Doctor,Nurse,Receptionist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /PatientRecords/Remove | PatientRecords | Remove | Patient Records |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,LabTechnician,Radiologist,Pathologist,Staff | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
 | /PatientRecords/Share | PatientRecords | Share | Patient Records |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,LabTechnician,Radiologist,Pathologist,Staff | POST | Saves or refuses with a message | PASSED (carried out) |
 | /PatientRecords/Upload | PatientRecords | Upload | Patient Records |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,LabTechnician,Radiologist,Pathologist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
@@ -605,7 +611,7 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Prescription/CreateMedicine | Prescription | CreateMedicine | Prescription | Add Medicine | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist, Admin,SuperAdmin,Pharmacist | GET | Page | PASSED (opened) |
 | /Prescription/CreateMedicine | Prescription | CreateMedicine | Prescription | Add Medicine | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist, Admin,SuperAdmin,Pharmacist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Prescription/Delete | Prescription | Delete | Prescription |  | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist, Admin,SuperAdmin | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
-| /Prescription/Details | Prescription | Details | Prescription | Prescription #261 | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist | GET | Page | PASSED (opened) |
+| /Prescription/Details | Prescription | Details | Prescription | Prescription #106 | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist | GET | Page | PASSED (opened) |
 | /Prescription/EditMedicine | Prescription | EditMedicine | Prescription | Edit Medicine | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist, Admin,SuperAdmin,Pharmacist | GET | Page | PASSED (opened) |
 | /Prescription/EditMedicine | Prescription | EditMedicine | Prescription | Edit Medicine | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist, Admin,SuperAdmin,Pharmacist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Prescription/GetExpiringMedicines | Prescription | GetExpiringMedicines | Prescription |  | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist | GET | Data for a page or program | PASSED (opened by a suite) |
@@ -613,59 +619,59 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Prescription/Index | Prescription | Index | Prescription | Prescriptions | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist | GET | Page | PASSED (opened) |
 | /Prescription/MedicineDetails | Prescription | MedicineDetails | Prescription | Medicine — Atenolol 50 | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist | GET | Page | PASSED (opened) |
 | /Prescription/Medicines | Prescription | Medicines | Prescription | Medicines | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist | GET | Page | PASSED (opened) |
-| /Prescription/PayBill | Prescription | PayBill | Prescription |  | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist, Admin,SuperAdmin,Pharmacist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Prescription/PayBill | Prescription | PayBill | Prescription |  | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist, Admin,SuperAdmin,Pharmacist,Staff | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Prescription/ThermalPharmacyBill | Prescription | ThermalPharmacyBill | Prescription | Pharmacy Bill - Main Hospital | Admin,SuperAdmin,Doctor,Nurse,Staff,Pharmacist | GET | File or printout | PASSED (opened) |
 | /Printing/Receipt | Printing | Receipt | Printing |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Pathologist,Radiologist,Staff | POST | Saves or refuses with a message | PASSED (carried out) |
 | /PrintSettings/DeletePrinter | PrintSettings | DeletePrinter | Print Settings |  | SuperAdmin,Admin | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
 | /PrintSettings/Index | PrintSettings | Index | Print Settings | Printers | SuperAdmin,Admin | GET | Page | PASSED (opened) |
 | /PrintSettings/Index | PrintSettings | Index | Print Settings | Printers | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /PrintSettings/Printer | PrintSettings | Printer | Print Settings | Add Printer | SuperAdmin,Admin | GET | File or printout | PASSED (opened) |
-| /PrintSettings/Printer | PrintSettings | Printer | Print Settings | Add Printer | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
+| /PrintSettings/Printer | PrintSettings | Printer | Print Settings |  | SuperAdmin,Admin | GET | File or printout | PASSED (opened by a suite) |
+| /PrintSettings/Printer | PrintSettings | Printer | Print Settings |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /PrintSettings/TestConnection | PrintSettings | TestConnection | Print Settings |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /PrintSettings/TestPrint | PrintSettings | TestPrint | Print Settings |  | SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
-| /PrintSettings/TestReceipt | PrintSettings | TestReceipt | Print Settings | Test Receipt - Main Hospital | SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /Privacy/Answer | Privacy | Answer | Privacy |  | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Privacy/Breach | Privacy | Breach | Privacy | Record a data breach | Admin,SuperAdmin | GET | Page | PASSED (opened) |
-| /Privacy/Breach | Privacy | Breach | Privacy | Record a data breach | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /PrintSettings/TestReceipt | PrintSettings | TestReceipt | Print Settings | Test Receipt | SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
+| /Privacy/Answer | Privacy | Answer | Privacy |  | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Privacy/Breach | Privacy | Breach | Privacy | Record a data breach | Admin,SuperAdmin | GET | Page | PASSED (opened by a suite) |
+| /Privacy/Breach | Privacy | Breach | Privacy | Record a data breach | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Privacy/Contact | Privacy | Contact | Privacy |  | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /Privacy/CopyOfRecord | Privacy | CopyOfRecord | Privacy |  | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Privacy/CopyOfRecord | Privacy | CopyOfRecord | Privacy |  | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Privacy/Index | Privacy | Index | Privacy | Privacy | Admin,SuperAdmin | GET | Page | PASSED (opened) |
 | /Procurement/Bill | Procurement | Bill | Procurement |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin,Accountant | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /Procurement/CancelOrder | Procurement | CancelOrder | Procurement |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin,Accountant | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
+| /Procurement/CancelOrder | Procurement | CancelOrder | Procurement |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin,Accountant | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
 | /Procurement/Decide | Procurement | Decide | Procurement |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin,Accountant | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Procurement/Expiry | Procurement | Expiry | Procurement | Expiry Dates | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /Procurement/Index | Procurement | Index | Procurement | Purchase Requests | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /Procurement/Order | Procurement | Order | Procurement | New Purchase Order | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin,Accountant | GET | Page | PASSED (opened) |
 | /Procurement/Order | Procurement | Order | Procurement | New Purchase Order | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin,Accountant | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /Procurement/OrderDetails | Procurement | OrderDetails | Procurement | Purchase Order PO-T2609526 | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin,Accountant | GET | Page | PASSED (opened) |
+| /Procurement/OrderDetails | Procurement | OrderDetails | Procurement | Purchase Order PO-DEMO-001 | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin,Accountant | GET | Page | PASSED (opened) |
 | /Procurement/RequestItems | Procurement | RequestItems | Procurement |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Procurement/Transfer | Procurement | Transfer | Procurement |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin,Accountant | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Procurement/Transfers | Procurement | Transfers | Procurement | Stock Transfers | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin,Accountant | GET | Page | PASSED (opened) |
 | /PublicSiteAdmin/Settings | PublicSiteAdmin | Settings | Public Site Admin | Public Site Settings | Admin,SuperAdmin | GET | Page | PASSED (opened) |
 | /PublicSiteAdmin/Settings | PublicSiteAdmin | Settings | Public Site Admin | Public Site Settings | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /PurchaseBills/AddLine | PurchaseBills | AddLine | Purchase Bills |  | SuperAdmin,Admin,Accountant,Pharmacist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /PurchaseBills/AddLine | PurchaseBills | AddLine | Purchase Bills |  | SuperAdmin,Admin,Accountant,Pharmacist,Staff | POST | Saves or refuses with a message | PASSED (carried out) |
 | /PurchaseBills/AddPayment | PurchaseBills | AddPayment | Purchase Bills |  | SuperAdmin,Admin,Accountant,Pharmacist,Staff, SuperAdmin,Admin,Accountant | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /PurchaseBills/Cancel | PurchaseBills | Cancel | Purchase Bills |  | SuperAdmin,Admin,Accountant,Pharmacist,Staff | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
+| /PurchaseBills/Cancel | PurchaseBills | Cancel | Purchase Bills |  | SuperAdmin,Admin,Accountant,Pharmacist,Staff | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
 | /PurchaseBills/Create | PurchaseBills | Create | Purchase Bills | New Purchase Bill | SuperAdmin,Admin,Accountant,Pharmacist,Staff | GET | Page | PASSED (opened) |
 | /PurchaseBills/Create | PurchaseBills | Create | Purchase Bills | New Purchase Bill | SuperAdmin,Admin,Accountant,Pharmacist,Staff | POST | Saves or refuses with a message | PASSED (carried out) |
 | /PurchaseBills/Decide | PurchaseBills | Decide | Purchase Bills |  | SuperAdmin,Admin,Accountant,Pharmacist,Staff, SuperAdmin,Admin,Accountant | POST | Saves or refuses with a message | PASSED (carried out) |
-| /PurchaseBills/Details | PurchaseBills | Details | Purchase Bills | PB-2026-0003 | SuperAdmin,Admin,Accountant,Pharmacist,Staff | GET | Page | PASSED (opened) |
+| /PurchaseBills/Details | PurchaseBills | Details | Purchase Bills | PB-MAIN-0001 | SuperAdmin,Admin,Accountant,Pharmacist,Staff | GET | Page | PASSED (opened) |
 | /PurchaseBills/Index | PurchaseBills | Index | Purchase Bills | Purchase Bills | SuperAdmin,Admin,Accountant,Pharmacist,Staff | GET | Page | PASSED (opened) |
-| /PurchaseBills/Receive | PurchaseBills | Receive | Purchase Bills |  | SuperAdmin,Admin,Accountant,Pharmacist,Staff | POST | Saves or refuses with a message | PASSED (carried out) |
-| /PurchaseBills/RemoveLine | PurchaseBills | RemoveLine | Purchase Bills |  | SuperAdmin,Admin,Accountant,Pharmacist,Staff | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
+| /PurchaseBills/Receive | PurchaseBills | Receive | Purchase Bills |  | SuperAdmin,Admin,Accountant,Pharmacist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /PurchaseBills/RemoveLine | PurchaseBills | RemoveLine | Purchase Bills |  | SuperAdmin,Admin,Accountant,Pharmacist,Staff | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
 | /PurchaseBills/Submit | PurchaseBills | Submit | Purchase Bills |  | SuperAdmin,Admin,Accountant,Pharmacist,Staff | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Quality/AddCapa | Quality | AddCapa | Quality |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Quality/AddCapa | Quality | AddCapa | Quality |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Quality/Capa | Quality | Capa | Quality | Corrective & Preventive Actions | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /Quality/CloseIncident | Quality | CloseIncident | Quality |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Quality/Incident | Quality | Incident | Quality | Incident INC-2026-0011 | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
+| /Quality/Incident | Quality | Incident | Quality | Incident details | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened by a suite) |
 | /Quality/Incidents | Quality | Incidents | Quality | Incidents | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /Quality/Index | Quality | Index | Quality | Quality Dashboard | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened) |
 | /Quality/ReportIncident | Quality | ReportIncident | Quality | Report Incident | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /Quality/ReportIncident | Quality | ReportIncident | Quality | Report Incident | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Quality/UpdateCapa | Quality | UpdateCapa | Quality |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /Quality/UpdateInvestigation | Quality | UpdateInvestigation | Quality |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Quality/UpdateInvestigation | Quality | UpdateInvestigation | Quality |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Quality/VerifyCapa | Quality | VerifyCapa | Quality |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
-| /QualityDocuments/Create | QualityDocuments | Create | Quality Documents | New Controlled Document | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened) |
+| /QualityDocuments/Create | QualityDocuments | Create | Quality Documents | New Controlled Document | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
 | /QualityDocuments/Create | QualityDocuments | Create | Quality Documents | New Controlled Document | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /QualityDocuments/Decide | QualityDocuments | Decide | Quality Documents |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /QualityDocuments/Details | QualityDocuments | Details | Quality Documents | Quality document | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened by a suite) |
@@ -680,7 +686,7 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Radiology/DeleteResult | Radiology | DeleteResult | Radiology |  | Admin,SuperAdmin,Staff,Doctor,Radiologist | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
 | /Radiology/DeleteTest | Radiology | DeleteTest | Radiology |  | Admin,SuperAdmin,Staff,Doctor,Radiologist | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
 | /Radiology/EditResult | Radiology | EditResult | Radiology | Edit Radiology Result | Admin,SuperAdmin,Staff,Doctor,Radiologist | GET | Page | PASSED (opened) |
-| /Radiology/EditResult | Radiology | EditResult | Radiology | Edit Radiology Result | Admin,SuperAdmin,Staff,Doctor,Radiologist | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Radiology/EditResult | Radiology | EditResult | Radiology | Edit Radiology Result | Admin,SuperAdmin,Staff,Doctor,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Radiology/EditTest | Radiology | EditTest | Radiology | Edit Radiology Test | Admin,SuperAdmin,Staff,Doctor,Radiologist | GET | Page | PASSED (opened) |
 | /Radiology/EditTest | Radiology | EditTest | Radiology | Edit Radiology Test | Admin,SuperAdmin,Staff,Doctor,Radiologist | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Radiology/GetPatientRadiologyResults | Radiology | GetPatientRadiologyResults | Radiology |  | Admin,SuperAdmin,Staff,Doctor,Radiologist | GET | Data for a page or program | PASSED (opened by a suite) |
@@ -724,12 +730,12 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Report/PayrollReport | Report | PayrollReport | Report |  | Admin,SuperAdmin,Accountant | GET | Page | PASSED (opened by a suite) |
 | /Report/Preview | Report | Preview | Report | Report Preview | Admin,SuperAdmin | GET | Page | PASSED (opened) |
 | /Report/PrintToPrinter | Report | PrintToPrinter | Report |  | Admin,SuperAdmin,Accountant,Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Report/RemoveField | Report | RemoveField | Report |  | Admin,SuperAdmin | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
+| /Report/RemoveField | Report | RemoveField | Report |  | Admin,SuperAdmin | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
 | /Report/SaveTemplate | Report | SaveTemplate | Report |  | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Report/ScheduleReport | Report | ScheduleReport | Report |  | Admin,SuperAdmin | GET | Page | PASSED (opened by a suite) |
 | /Report/ScheduleReport | Report | ScheduleReport | Report |  | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Report/StaffReport | Report | StaffReport | Report |  | Admin,SuperAdmin,Accountant | GET | Page | PASSED (opened by a suite) |
-| /Results/Acknowledge | Results | Acknowledge | Results |  | SuperAdmin,Admin,Doctor,Nurse,LabTechnician,Pathologist,Radiologist, Doctor | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Results/Acknowledge | Results | Acknowledge | Results |  | SuperAdmin,Admin,Doctor,Nurse,LabTechnician,Pathologist,Radiologist, Doctor | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Results/Index | Results | Index | Results | Results to Review | SuperAdmin,Admin,Doctor,Nurse,LabTechnician,Pathologist,Radiologist | GET | Page | PASSED (opened) |
 | /Roster/Index | Roster | Index | Roster | Staff Roster | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /Roster/Mine | Roster | Mine | Roster | My Shifts | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
@@ -754,13 +760,13 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /site/notice/{slug} | Site | NoticeDetail | Site |  | everybody | GET | Page | PASSED (opened by a suite) |
 | /Site/Notices | Site | Notices | Site | Notices | everybody | GET | Page | PASSED (opened) |
 | /site/page/{slug} | Site | Page | Site |  | everybody | GET | Page | PASSED (opened by a suite) |
-| /Specialty/Case | Specialty | Case | Specialty | Oncology | SuperAdmin,Admin,Doctor,Nurse,Staff | GET | Page | PASSED (opened by a suite) |
-| /Specialty/Charge | Specialty | Charge | Specialty |  | SuperAdmin,Admin,Doctor,Nurse,Staff | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Specialty/Case | Specialty | Case | Specialty | Oncology – SP-DEMO-003 | SuperAdmin,Admin,Doctor,Nurse,Staff | GET | Page | PASSED (opened) |
+| /Specialty/Charge | Specialty | Charge | Specialty |  | SuperAdmin,Admin,Doctor,Nurse,Staff | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Specialty/Index | Specialty | Index | Specialty | Specialist Services | SuperAdmin,Admin,Doctor,Nurse,Staff | GET | Page | PASSED (opened) |
 | /Specialty/Open | Specialty | Open | Specialty |  | SuperAdmin,Admin,Doctor,Nurse,Staff, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Specialty/Update | Specialty | Update | Specialty |  | SuperAdmin,Admin,Doctor,Nurse,Staff, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
+| /Specialty/Update | Specialty | Update | Specialty |  | SuperAdmin,Admin,Doctor,Nurse,Staff, Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Staff/Activate | Staff | Activate | Staff |  | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Staff/Bulk | Staff | Bulk | Staff | Change several people | Admin,SuperAdmin | GET | Page | PASSED (opened) |
+| /Staff/Bulk | Staff | Bulk | Staff | Change several people | Admin,SuperAdmin | GET | Page | PASSED (opened by a suite) |
 | /Staff/Bulk | Staff | Bulk | Staff | Change several people | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Staff/ChangePassword | Staff | ChangePassword | Staff | Change Password | Admin,SuperAdmin | GET | Page | PASSED (opened) |
 | /Staff/ChangePassword | Staff | ChangePassword | Staff | Change Password | Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
@@ -781,7 +787,7 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /SystemManagement/DownloadReport | SystemManagement | DownloadReport | System Management |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Pathologist,Radiologist,Staff | POST | Saves or refuses with a message | PASSED (carried out) |
 | /SystemManagement/DownloadReportFile | SystemManagement | DownloadReportFile | System Management |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Pathologist,Radiologist,Staff | GET | File or printout | PASSED (opened by a suite) |
 | /SystemManagement/EditReport | SystemManagement | EditReport | System Management | Edit Report | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Pathologist,Radiologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /SystemManagement/EditReport | SystemManagement | EditReport | System Management | Edit Report | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Pathologist,Radiologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /SystemManagement/EditReport | SystemManagement | EditReport | System Management | Edit Report | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Pathologist,Radiologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /SystemManagement/MarkUserActive | SystemManagement | MarkUserActive | System Management |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Pathologist,Radiologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /SystemManagement/MarkUserInactive | SystemManagement | MarkUserInactive | System Management |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Pathologist,Radiologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /SystemManagement/PreviewReportData | SystemManagement | PreviewReportData | System Management |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Pathologist,Radiologist,Staff, SuperAdmin,Admin | GET | Data for a page or program | PASSED (opened by a suite) |
@@ -794,7 +800,7 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /SystemManagement/UpdateReportAccess | SystemManagement | UpdateReportAccess | System Management |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Pathologist,Radiologist,Staff, SuperAdmin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /SystemManagement/UserDetails | SystemManagement | UserDetails | System Management |  | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Pathologist,Radiologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
 | /SystemManagement/UserManagement | SystemManagement | UserManagement | System Management | User Management | SuperAdmin,Admin,Doctor,Nurse,Pharmacist,Accountant,Receptionist,LabTechnician,Pathologist,Radiologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /TheatreRecords/AddMember | TheatreRecords | AddMember | Theatre Records |  | SuperAdmin,Admin,Doctor,Nurse | POST | Saves or refuses with a message | PASSED (carried out) |
+| /TheatreRecords/AddMember | TheatreRecords | AddMember | Theatre Records |  | SuperAdmin,Admin,Doctor,Nurse | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /TheatreRecords/Index | TheatreRecords | Index | Theatre Records | Theatre Records | SuperAdmin,Admin,Doctor,Nurse | GET | Page | PASSED (opened) |
 | /TheatreRecords/Operation | TheatreRecords | Operation | Theatre Records | Operation Record | SuperAdmin,Admin,Doctor,Nurse | GET | Page | PASSED (opened) |
 | /TheatreRecords/RemoveMember | TheatreRecords | RemoveMember | Theatre Records |  | SuperAdmin,Admin,Doctor,Nurse | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
@@ -807,15 +813,15 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /Tpa/Edit | Tpa | Edit | Tpa | Edit TPA Provider | Admin,SuperAdmin,Staff,Doctor,Receptionist, Admin,SuperAdmin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Tpa/Index | Tpa | Index | Tpa | TPA Management | Admin,SuperAdmin,Staff,Doctor,Receptionist | GET | Page | PASSED (opened) |
 | /Tpa/UpdateClaimStatus | Tpa | UpdateClaimStatus | Tpa |  | Admin,SuperAdmin,Staff,Doctor,Receptionist | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Training/Create | Training | Create | Training | Add Training Record | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened) |
-| /Training/Create | Training | Create | Training | Add Training Record | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
+| /Training/Create | Training | Create | Training | Add Training Record | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
+| /Training/Create | Training | Create | Training | Add Training Record | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Training/Delete | Training | Delete | Training |  | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
-| /Training/Edit | Training | Edit | Training | Edit Training Record | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened) |
+| /Training/Edit | Training | Edit | Training | Edit Training Record | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | GET | Page | PASSED (opened by a suite) |
 | /Training/Edit | Training | Edit | Training | Edit Training Record | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff, SuperAdmin,Admin | POST | Saves or refuses with a message | PASSED (carried out) |
 | /Training/Index | Training | Index | Training | My Training | SuperAdmin,Admin,Doctor,Nurse,Receptionist,Accountant,Pharmacist,LabTechnician,Radiologist,Pathologist,Staff | GET | Page | PASSED (opened) |
 | /Vendors/Create | Vendors | Create | Vendors | Add Vendor | SuperAdmin,Admin,Accountant,Pharmacist,Staff, SuperAdmin,Admin,Accountant | GET | Page | PASSED (opened) |
 | /Vendors/Create | Vendors | Create | Vendors | Add Vendor | SuperAdmin,Admin,Accountant,Pharmacist,Staff, SuperAdmin,Admin,Accountant | POST | Saves or refuses with a message | PASSED (carried out) |
-| /Vendors/Details | Vendors | Details | Vendors | Getz Pharma Distribution | SuperAdmin,Admin,Accountant,Pharmacist,Staff | GET | Page | PASSED (opened) |
+| /Vendors/Details | Vendors | Details | Vendors | CleanCare Linen & Hygiene | SuperAdmin,Admin,Accountant,Pharmacist,Staff | GET | Page | PASSED (opened) |
 | /Vendors/Edit | Vendors | Edit | Vendors | Edit Vendor | SuperAdmin,Admin,Accountant,Pharmacist,Staff, SuperAdmin,Admin,Accountant | GET | Page | PASSED (opened) |
 | /Vendors/Edit | Vendors | Edit | Vendors | Edit Vendor | SuperAdmin,Admin,Accountant,Pharmacist,Staff, SuperAdmin,Admin,Accountant | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
 | /Vendors/Index | Vendors | Index | Vendors | Vendors | SuperAdmin,Admin,Accountant,Pharmacist,Staff | GET | Page | PASSED (opened) |
@@ -833,12 +839,12 @@ The program has **871 addresses**: 454 that open or download something and 417 t
 | /PatientPortal/Account/ResetPassword | Account | ResetPassword | Patient portal: Account |  | everybody | POST | Saves or refuses with a message | PASSED (carried out) |
 | /PatientPortal/Appointments/Book | Appointments | Book | Patient portal: Appointments | Book Appointment - Patient Portal \| Medyx HMS | Patient | GET | Page | PASSED (opened) |
 | /PatientPortal/Appointments/Book | Appointments | Book | Patient portal: Appointments | Book Appointment - Patient Portal \| Medyx HMS | Patient | POST | Saves or refuses with a message | PASSED (saved, audit entry) |
-| /PatientPortal/Appointments/Cancel | Appointments | Cancel | Patient portal: Appointments |  | Patient | POST | Removes or cancels, with an audit entry | PASSED (saved, audit entry) |
+| /PatientPortal/Appointments/Cancel | Appointments | Cancel | Patient portal: Appointments |  | Patient | POST | Removes or cancels, with an audit entry | PASSED (carried out) |
 | /PatientPortal/Appointments/Details | Appointments | Details | Patient portal: Appointments | Appointment Details - Patient Portal \| Medyx HMS | Patient | GET | Page | PASSED (opened) |
 | /PatientPortal/Appointments/GetAvailableSlots | Appointments | GetAvailableSlots | Patient portal: Appointments |  | Patient | GET | Data for a page or program | PASSED (opened by a suite) |
 | /PatientPortal/Appointments | Appointments | Index | Patient portal: Appointments | My Appointments - Patient Portal \| Medyx HMS | Patient | GET | Page | PASSED (opened) |
-| /PatientPortal/Appointments/Reschedule | Appointments | Reschedule | Patient portal: Appointments | Reschedule Appointment - Patient Portal \| Medyx HMS | Patient | GET | Page | PASSED (opened) |
-| /PatientPortal/Appointments/Reschedule | Appointments | Reschedule | Patient portal: Appointments | Reschedule Appointment - Patient Portal \| Medyx HMS | Patient | POST | Saves or refuses with a message | PASSED (carried out) |
+| /PatientPortal/Appointments/Reschedule | Appointments | Reschedule | Patient portal: Appointments | Reschedule Appointment | Patient | GET | Page | PASSED (opened by a suite) |
+| /PatientPortal/Appointments/Reschedule | Appointments | Reschedule | Patient portal: Appointments | Reschedule Appointment | Patient | POST | Saves or refuses with a message | PASSED (carried out) |
 | /PatientPortal/Bills/Details | Bills | Details | Patient portal: Bills | Bill Details - Patient Portal \| Medyx HMS | Patient | GET | Page | PASSED (opened) |
 | /PatientPortal/Bills/Download | Bills | Download | Patient portal: Bills |  | Patient | GET | File or printout | PASSED (opened by a suite) |
 | /PatientPortal/Bills/Export | Bills | Export | Patient portal: Bills |  | Patient | GET | File or printout | PASSED (opened by a suite) |

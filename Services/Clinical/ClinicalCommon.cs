@@ -158,6 +158,9 @@ namespace MedyxHMS.Services.Clinical
             return value;
         }
 
+        /// <summary>May be empty, but is never cut silently: half an instruction would be dangerous.</summary>
+        public static string Optional(string? text, string label, int length) => string.IsNullOrWhiteSpace(text) ? "" : Required(text, label, length);
+
         public static string OneOf(string? value, string label, params string[] allowed) =>
             allowed.FirstOrDefault(a => a.Equals(value?.Trim(), StringComparison.OrdinalIgnoreCase))
             ?? throw new ClinicalException($"Choose a valid value for \"{label}\".");

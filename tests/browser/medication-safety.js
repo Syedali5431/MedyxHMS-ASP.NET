@@ -17,7 +17,7 @@ const reference = version => ({ name: 'reference.json', mimeType: 'application/j
     const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ ...f, __RequestVerificationToken: token }) });
     const d = new DOMParser().parseFromString(await r.text(), 'text/html'); return [r.status, [...d.querySelectorAll('.alert')].map(a => a.textContent.trim().replace(/\s+/g, ' ')).join(' | ')];
   }, [url, fields]);
-  const [first, second] = sql(`SELECT TOP 2 Id FROM Medicines WHERE IsActive = 1 AND Name NOT LIKE '%paracetamol%' AND HospitalId = (SELECT TOP 1 HospitalId FROM MedicationOrders WHERE PatientId = ${patientId}) ORDER BY Id DESC`).split(/\s+/);
+  const [first, second] = sql(`SELECT TOP 2 Id FROM Medicines WHERE IsActive = 1 AND Name NOT LIKE '%paracetamol%' AND Id NOT IN (SELECT MedicineId FROM ControlledMedicines WHERE EndedAt IS NULL) AND HospitalId = (SELECT TOP 1 HospitalId FROM MedicationOrders WHERE PatientId = ${patientId}) ORDER BY Id DESC`).split(/\s+/);
   const importFile = async (page, file) => { await visit(page, '/MedicineReference'); await page.setInputFiles('input[name=file]', file); return send(page, 'Import', { licenceConfirmed: true }); };
   const row = page => page.locator('tr', { hasText: 'Synthetic reference (test only) ' + stamp });
   const press = async (page, action, fields = {}) => { const f = row(page).locator(`form[action*="${action}"]`); for (const [k, v] of Object.entries(fields)) await f.locator(`[name=${k}]`).fill(v); await Promise.all([page.waitForNavigation(), f.locator('button').click()]); return message(page); };

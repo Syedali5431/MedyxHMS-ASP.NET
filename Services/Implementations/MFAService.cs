@@ -28,10 +28,13 @@ namespace MedyxHMS.Services.Implementations
             return (encoded, qrUri);
         }
 
-        public async Task<string> BeginSetupAsync(string userId, string email)
+        public async Task<string> BeginSetupAsync(string userId, string email, bool keepPending = false)
         {
-            var (secret, qrUri) = GenerateSetupInfo(email);
             var user = await _userManager.FindByIdAsync(userId) ?? throw new InvalidOperationException("User not found.");
+            // A second look at the page (a reload, another tab) must not make the code that was just scanned worthless.
+            if (keepPending && !string.IsNullOrEmpty(user.MFATempSecret))
+                return $"otpauth://totp/{AppName}:{email}?secret={user.MFATempSecret}&issuer={AppName}";
+            var (secret, qrUri) = GenerateSetupInfo(email);
             user.MFATempSecret = secret;
             await _userManager.UpdateAsync(user);
             await _auditService.LogActivityAsync(userId, "MFA_SETUP_BEGIN", "User", userId);
@@ -42,7 +45,8 @@ namespace MedyxHMS.Services.Implementations
         {
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || string.IsNullOrEmpty(user.MFATempSecret)) return false;
-            if (!ValidateCode(user.MFATempSecret, code))
+            // Many apps show the code with a space in the middle.
+            if (!ValidateCode(user.MFATempSecret, (code ?? "").Replace(" ", "").Replace("-", "")))
             {
                 await _auditService.LogActivityAsync(userId, "MFA_SETUP_FAILED", "User", userId);
                 return false;
@@ -81,7 +85,7 @@ namespace MedyxHMS.Services.Implementations
         {
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || !user.MFAEnabled || string.IsNullOrEmpty(user.MFASecretKey)) return true;
-            code = code.Replace(" ", "").Replace("-", "");
+            code = (code ?? "").Replace(" ", "").Replace("-", "");
             var valid = ValidateCode(user.MFASecretKey, code);
             // A code opens one sign-in only, also when somebody has watched it being typed.
             if (valid)
@@ -99,7 +103,7 @@ namespace MedyxHMS.Services.Implementations
 
         public bool ValidateCode(string secretKey, string code)
         {
-            if (string.IsNullOrEmpty(secretKey) || code.Length != 6) return false;
+            if (string.IsNullOrEmpty(secretKey) || code?.Length != 6) return false;
             var secretBytes = Base32Decode(secretKey);
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 30;
             for (long offset = -1; offset <= 1; offset++)

@@ -22,7 +22,7 @@ namespace MedyxHMS.Extensions
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
     public sealed class OneAtATimeAttribute : Attribute, IAsyncActionFilter
     {
-        public const string Beds = "Beds", Appointments = "Appointments", Stock = "Stock", Blood = "Blood", Ambulances = "Ambulances", Theatres = "Theatres";
+        public const string Beds = "Beds", Appointments = "Appointments", Stock = "Stock", Blood = "Blood", Ambulances = "Ambulances", Theatres = "Theatres", OrderSets = "OrderSets", Microbiology = "Microbiology";
         private const int WaitMilliseconds = 20000;
         private readonly string _name;
         public OneAtATimeAttribute(string name) => _name = name;

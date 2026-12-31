@@ -277,5 +277,7 @@ namespace MedyxHMS.ViewModels
     {
         public PatientPortalDto Patient { get; set; } = new();
         public MedyxHMS.Models.PatientPreference Notices { get; set; } = new();
+        [System.ComponentModel.DataAnnotations.Display(Name = "Send me SMS about my appointments")]
+        public bool Sms { get; set; }
     }
 }

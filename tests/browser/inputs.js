@@ -33,6 +33,10 @@ const ADDS = /\/(Create|Add|New|Form|Book|Register|Generate|Request|Order|Record
   fs.writeFileSync(path.join(resultsDir, 'inputs-forms.txt'), list.join('\n'));
   check(`${done.size} forms answer empty, too long, wrong and negative values without an error page`, done.size > 20 && !bad.length, bad.join(' ; ')); bad.forEach(b => console.log('  ' + b));
 
+  await attempt('no price, stock or number of days below zero was saved', async () => {
+    const below = sql("SELECT STRING_AGG(w, ', ') FROM (SELECT 'stock item' w FROM InventoryItems WHERE CurrentStock < 0 OR MinimumStock < 0 OR ReorderLevel < 0 OR UnitCost < 0 UNION ALL SELECT 'laboratory test' FROM LabTests WHERE Price < 0 OR PreparationTimeHours < 0 UNION ALL SELECT 'imaging test' FROM RadiologyTests WHERE Price < 0 OR PreparationTimeHours < 0 UNION ALL SELECT 'bed' FROM Beds WHERE DailyCharges < 0 UNION ALL SELECT 'leave type' FROM LeaveTypes WHERE DefaultDaysPerYear < 0) x");
+    if (below && below.trim() !== 'NULL') throw new Error(below); return true;
+  });
   await attempt('a double click on a form without a guard of its own sends it once', async () => {
     const page = await signIn(browser, 'receptionist'), last = 'Twice' + String(Date.now()).slice(-6); await visit(page, '/Patient/Create');
     for (const [k, v] of Object.entries({ FirstName: 'Synthetic', LastName: last, Phone: '03009000000', Email: last + '@example.com', DateOfBirth: '1980-01-01' })) await page.locator(`main [name="Patient.${k}"]`).fill(v);

@@ -33,10 +33,20 @@ public class ClinicalSafetyTests
     {
         private readonly string _role, _name;
         public Person(string role, string? name = null) : base(new HttpContextAccessor()) { _role = role; _name = name ?? role; }
-        public override string Id => "user-" + _role;
+        public override string Id => "user-" + _name;
         public override string Email => _role + "@test.local";
         public override string Name => "Test " + _name;
         public override bool IsInRole(string role) => role == _role;
+    }
+
+    /// <summary>Knows the people "nurse2", "doctor2" and "pharmacist2" with the password "right".</summary>
+    internal sealed class Second : SecondPersonCheck
+    {
+        public Second(ClinicalStore store) : base(store, null!, null!, null!) { }
+        public override Task<Signature> VerifyAsync(SecondPersonInput input, int? hospitalId) =>
+            input is { SecondUser: "nurse2" or "doctor2" or "pharmacist2", SecondPassword: "right" }
+                ? Task.FromResult(new Signature("id-" + input.SecondUser, input.SecondUser, input.SecondUser == "pharmacist2"))
+                : throw new ClinicalException("The second person did not sign.");
     }
 
     internal sealed class World
@@ -50,10 +60,20 @@ public class ClinicalSafetyTests
         public MedicationAdministrationService Doses { get; private set; } = null!;
         public OperationsService Operations { get; private set; } = null!;
         public TriageScaleService Triage { get; private set; } = null!;
+        public EarlyWarningService Warning { get; private set; } = null!;
+        public ControlledMedicineService Controlled { get; private set; } = null!;
+        public OrderSetService Sets { get; private set; } = null!;
+        public MicrobiologyService Micro { get; private set; } = null!;
+        public WaitingListService Waiting { get; private set; } = null!;
+        public PatientSmsService Sms { get; private set; } = null!;
+        public PortalAccessService Access { get; private set; } = null!;
+        public PatientMessageService Letters { get; private set; } = null!;
+        /// <summary>The SMS that would have been sent.</summary>
+        public WaitingListTests.Phone Phone { get; } = new();
 
-        public World(string role)
+        public World(string role, MedyxHMS.Services.Implementations.HospitalContext? hospital = null)
         {
-            Db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+            Db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options, hospital!);
             Db.Patients.Add(new Patient { Id = 1, PatientId = "P-TEST-1", FirstName = "Synthetic", LastName = "One", Email = "one@test.local", Phone = "0", Gender = "Other", IsActive = true });
             Db.Medicines.Add(new Medicine { Id = 1, Name = "Testamycin 250", GenericName = "testamycin", IsActive = true });
             Db.SaveChanges();
@@ -66,11 +86,19 @@ public class ClinicalSafetyTests
             Support = new DecisionSupportService(store);
             Rules = new RuleGovernanceService(store);
             Triage = new TriageScaleService(store);
+            Warning = new EarlyWarningService(store, Support);
             Reference = new MedicineReferenceService(store);
             Chart = new ChartService(store, Support);
             Orders = new OrderService(store, Chart, Support, Silent.Of<ILabService>(), Silent.Of<IRadiologyService>());
-            Doses = new MedicationAdministrationService(store, Chart, Support);
+            Sets = new OrderSetService(store, Chart, Support, Orders);
+            Controlled = new ControlledMedicineService(store, Chart, new Second(store), new MedyxHMS.Services.Implementations.PrescriptionService(Db));
+            Doses = new MedicationAdministrationService(store, Chart, Support, Controlled);
             Operations = new OperationsService(store, Chart, Silent.Of<ILabService>(), Silent.Of<IBillingService>(), null!);
+            Micro = new MicrobiologyService(store, Chart, Support, Operations, new MedyxHMS.Services.Implementations.LabTraceabilityService(Db, new Microsoft.AspNetCore.Http.HttpContextAccessor()));
+            Sms = new PatientSmsService(Db, Phone, new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), Microsoft.Extensions.Logging.Abstractions.NullLogger<PatientSmsService>.Instance) { Clock = () => DateTime.Today.AddHours(12) };
+            Waiting = new WaitingListService(store, Sms);
+            Access = new PortalAccessService(store);
+            Letters = new PatientMessageService(store, Chart, Access);
             return this;
         }
 

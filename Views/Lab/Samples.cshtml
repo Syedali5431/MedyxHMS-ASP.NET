@@ -74,6 +74,7 @@
                                     else if (tab == "result")
                                     {
                                         <a asp-action="EditResult" asp-route-id="@r.Id" class="btn btn-sm btn-warning">Enter result</a>
+                                        @if (MedyxHMS.Services.Clinical.MicrobiologyService.IsCulture(r.LabTest) && (User.IsInRole("LabTechnician") || User.IsInRole("Pathologist"))) { <a href="/Microbiology/Culture/@r.Id" class="btn btn-sm btn-primary">Culture</a> }
                                     }
                                     else if (tab == "signoff")
                                     {

@@ -1,0 +1,16 @@
+@model OrderSetUse
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Orders of a Set"; var lines = Model.Lines.OrderBy(l => l.OrderSetLine.Position).ToList(); var taken = lines.Where(l => l.ClinicalOrder != null).ToList(); var left = lines.Where(l => l.ClinicalOrder == null).ToList();
+    var waiting = taken.Count(l => l.ClinicalOrder!.Status == ClinicalOrder.AwaitingAuthorisation);
+}
+<div class="container-fluid mt-3" style="max-width:1200px">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = Model.PatientId })
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><h1 class="h4 mb-0">@Model.OrderSetVersion.Name</h1><a class="btn btn-sm btn-outline-secondary" href="/Orders?patientId=@Model.PatientId">All orders of the patient</a></div>
+    <p class="text-muted"><a href="/OrderSets/Details/@Model.OrderSetVersion.OrderSetId">Version @Model.OrderSetVersion.VersionNumber</a>, placed by @Model.PlacedBy on @ClinicalUi.When(Model.PlacedAt). @Model.ClinicalReason</p>
+    @if (waiting > 0 && User.IsInRole("Doctor")) { <form method="post" asp-action="Authorise" class="mb-3"><input type="hidden" name="id" value="@Model.Id" /><button class="btn btn-success" type="submit">Authorise the waiting orders (@waiting)</button></form> }
+    <div class="card shadow-sm table-responsive mb-3"><table class="table align-middle mb-0 stack-phone" id="taken"><thead class="table-light"><tr><th>Order</th><th>What</th><th>Priority</th><th>Status</th><th>Changed from the set</th></tr></thead><tbody>
+        @foreach (var l in taken) { var o = l.ClinicalOrder!; <tr><td><a href="/Orders/Details/@o.Id">@o.OrderNumber</a></td><td data-label="What">@o.Description <span class="small text-muted">@o.OrderType</span></td><td data-label="Priority">@ClinicalUi.Badge(o.Priority)</td><td data-label="Status">@ClinicalUi.Badge(o.Status)</td><td data-label="Changed from the set">@(l.Changes == "" ? "–" : l.Changes)</td></tr> }
+    </tbody></table></div>
+    @if (left.Count > 0) { <h2 class="h6">Left out</h2><ul id="left">@foreach (var l in left) { <li>@OrderSetService.NameOf(l.OrderSetLine) @if (OrderSetService.DetailsOf(l.OrderSetLine) is { Length: > 0 } d) { <span class="text-muted">@d</span> }</li> }</ul> }
+</div>

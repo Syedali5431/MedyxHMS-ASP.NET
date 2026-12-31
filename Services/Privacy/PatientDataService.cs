@@ -43,13 +43,14 @@ namespace MedyxHMS.Services.Privacy
         {
             ("Australian details", typeof(PatientNationalDetail)), ("Appointments", typeof(Appointment)), ("Visits", typeof(OPDVisit)), ("Hospital stays", typeof(IPDAdmission)), ("Medical records", typeof(MedicalRecord)),
             ("Laboratory", typeof(LabResult)), ("Imaging", typeof(RadiologyResult)), ("Allergies", typeof(PatientAllergy)), ("Vaccinations", typeof(Immunization)),
-            ("Consents", typeof(PatientConsent)), ("Bills", typeof(Bill)), ("Documents", typeof(PatientDocument)), ("Privacy requests", typeof(PrivacyRequest))
+            ("Consents", typeof(PatientConsent)), ("Bills", typeof(Bill)), ("Documents", typeof(PatientDocument)), ("Privacy requests", typeof(PrivacyRequest)), ("Messages", typeof(PatientMessage))
         };
         private static readonly (string Title, Type Type)[] HospitalPart =
         {
             ("Problems", typeof(PatientProblem)), ("History", typeof(PatientHistoryEntry)), ("Vital signs", typeof(VitalSign)), ("Notes", typeof(ClinicalNote)),
-            ("Forms", typeof(ClinicalFormEntry)), ("Emergency visits", typeof(EmergencyVisit)), ("Orders", typeof(ClinicalOrder)), ("Medication orders", typeof(MedicationOrder)),
-            ("Fluids", typeof(FluidRecord)), ("Care plans", typeof(NursingCarePlan)), ("Specialty", typeof(SpecialtyCase)), ("Insurance", typeof(PatientInsurance))
+            ("Forms", typeof(ClinicalFormEntry)), ("Emergency visits", typeof(EmergencyVisit)), ("Orders", typeof(ClinicalOrder)), ("Order sets placed", typeof(OrderSetUse)), ("Waiting list", typeof(WaitingListEntry)), ("Conversations", typeof(PatientConversation)), ("Parents and carers", typeof(PortalAccess)), ("Choice about SMS", typeof(PatientSmsChoice)), ("SMS about appointments", typeof(AppointmentSms)), ("Medication orders", typeof(MedicationOrder)), ("Home medicines", typeof(HomeMedicine)), ("Controlled medicines", typeof(ControlledEntry)), ("Early warning scores", typeof(EarlyWarningScore)),
+            ("Fluids", typeof(FluidRecord)), ("Care plans", typeof(NursingCarePlan)), ("Specialty", typeof(SpecialtyCase)), ("Insurance", typeof(PatientInsurance)),
+            ("Blood group tests", typeof(BloodGroupTest)), ("Transfusions", typeof(BloodTransfusion)), ("Transfusion reactions", typeof(TransfusionReaction))
         };
 
         private static readonly string[] Internal =
@@ -79,6 +80,12 @@ namespace MedyxHMS.Services.Privacy
                 // The copy the patient makes alone holds released results only. In the answer of the hospital a doctor has checked everything.
                 if (!everything && type == typeof(LabResult)) rows = (await new ReleasedResults(_db).LabsAsync(patientId)).Where(r => r.Status != ReleasedResults.Waiting).Cast<object>().ToList();
                 if (!everything && type == typeof(RadiologyResult)) rows = (await new ReleasedResults(_db).ImagingAsync(patientId)).Where(r => r.Status != ReleasedResults.Waiting).Cast<object>().ToList();
+                // Notes of the staff and what a carer wrote may concern another person: only in the checked answer of the hospital.
+                if (!everything && type == typeof(PatientMessage))
+                {
+                    var own = (await _db.PatientConversations.IgnoreQueryFilters().Where(c => c.PatientId == patientId && !c.WithCarer).Select(c => c.Id).ToListAsync()).ToHashSet();
+                    rows = rows.Cast<PatientMessage>().Where(m => m.Kind != PatientMessage.Note && own.Contains(m.PatientConversationId)).Cast<object>().ToList();
+                }
                 if (rows.Count == 0) continue;
                 var columns = _db.Model.FindEntityType(type)!.GetProperties().Where(p => p.PropertyInfo != null && p.Name != "Id" && p.Name != "PatientId" && !Internal.Contains(p.Name)
                     && (p.Name == "DoctorId" || !p.IsForeignKey()) && !p.Name.EndsWith("UserId") && p.ClrType != typeof(byte[])).ToList();
@@ -97,9 +104,36 @@ namespace MedyxHMS.Services.Privacy
                 sheet.SheetView.FreezeRows(1);
                 sheet.Columns().AdjustToContents(1, Math.Min(rows.Count + 1, 50), 8, 60);
             }
+            if (everything) await CulturesAsync(book, patientId);
             using var stream = new MemoryStream();
             book.SaveAs(stream);
             return stream.ToArray();
+        }
+
+        // One line for each antibiotic of every report given out, also the lines that the laboratory kept off the report.
+        private async Task CulturesAsync(XLWorkbook book, int patientId)
+        {
+            var releases = await _db.CultureReleases.IgnoreQueryFilters().AsNoTracking().Include(r => r.CultureReport).ThenInclude(c => c.LabResult).Where(r => r.CultureReport.LabResult.PatientId == patientId).OrderBy(r => r.CultureReportId).ThenBy(r => r.Number).ToListAsync();
+            if (releases.Count == 0) return;
+            var lines = new List<object?[]> { new object?[] { "Sample", "Report", "Kind", "Given out", "Given out by", "Site", "Microscopy", "Growth", "Comment", "Organism", "Amount", "Meaning", "Comment on the organism", "Antibiotic", "Result", "MIC", "Kept off the report" } };
+            foreach (var release in releases)
+            {
+                var c = Clinical.MicrobiologyService.Read(release);
+                var head = new object?[] { release.CultureReport.LabResult.AccessionNumber, release.Number, release.Kind, release.ReleasedAt, release.ReleasedBy, c.Site, c.Microscopy, c.Growth, c.Comment };
+                if (c.Isolates.Count == 0) lines.Add(head);
+                foreach (var i in c.Isolates)
+                {
+                    var organism = head.Concat(new object?[] { i.Organism, i.Quantity, i.Meaning, i.Comment }).ToArray();
+                    if (i.Lines.Count == 0) lines.Add(organism);
+                    lines.AddRange(i.Lines.Select(l => organism.Concat(new object?[] { l.Antibiotic, l.Result, l.Mic, l.Withheld }).ToArray()));
+                }
+            }
+            var sheet = book.AddWorksheet("Cultures");
+            for (var r = 0; r < lines.Count; r++)
+                for (var c = 0; c < lines[r].Length; c++) sheet.Cell(r + 1, c + 1).Value = Text(lines[r][c]).KeepApostrophe();
+            sheet.Row(1).Style.Font.Bold = true;
+            sheet.SheetView.FreezeRows(1);
+            sheet.Columns().AdjustToContents(1, Math.Min(lines.Count, 50), 8, 60);
         }
 
         private async Task<List<object>> RowsAsync<T>(int patientId) where T : class =>

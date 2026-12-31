@@ -60,10 +60,33 @@ namespace MedyxHMS.Services.Clinical
             _db = store.Db;
         }
 
+        /// <summary>An order that is checked but not saved yet. An order set prepares all its lines before it saves the first.</summary>
+        public sealed class Prepared
+        {
+            public ClinicalOrder Order { get; init; } = null!;
+            public MedicationOrder? Medication { get; init; }
+            public List<CheckFinding> Findings { get; set; } = new();
+            public string OverrideReason { get; set; } = "";
+        }
+
         public async Task<ClinicalOrder> PlaceAsync(OrderRequest request)
         {
             _store.User.RequireClinician();
             await _chart.RequireAccessAsync(request.PatientId);
+            var prepared = await BuildAsync(request);
+            await CheckAsync(prepared);
+            Decide(prepared, request.OverrideReason);
+            await _store.InTransactionAsync(() => SaveAsync(prepared));
+            await AuditPlacedAsync(prepared);
+            var order = prepared.Order;
+            if (order.Status == ClinicalOrder.AwaitingAuthorisation)
+                await _store.NotifyCareTeamAsync(order.PatientId, "Order awaiting authorisation", $"Order {order.OrderNumber} needs a doctor's authorisation.", "Clinical", "ClinicalOrder", order.Id);
+            return order;
+        }
+
+        /// <summary>Turns the request into an order. The caller has checked the role and the access to the chart.</summary>
+        public async Task<Prepared> BuildAsync(OrderRequest request)
+        {
             var order = new ClinicalOrder
             {
                 PatientId = request.PatientId,
@@ -76,8 +99,6 @@ namespace MedyxHMS.Services.Clinical
                 OrderedBy = _store.User.Name
             };
             MedicationOrder? medication = null;
-            var findings = new List<CheckFinding>();
-            var overrideReason = "";
             switch (order.OrderType)
             {
                 case ClinicalOrder.Laboratory:
@@ -97,56 +118,77 @@ namespace MedyxHMS.Services.Clinical
                     break;
                 default:
                     medication = await BuildMedicationAsync(request, order);
-                    findings = await _support.CheckMedicineAsync(order.PatientId, medication.MedicineName, medication.GenericName, null, medication.MedicineId);
-                    if (findings.Any(f => f.NeedsOverride))
-                    {
-                        if (string.IsNullOrWhiteSpace(request.OverrideReason)) throw new OverrideNeededException(findings);
-                        _store.User.RequireDoctor("continue in spite of this alert");
-                        overrideReason = ClinicalStore.Required(request.OverrideReason, "The reason", 1000);
-                    }
                     order.Description = ClinicalStore.Cut($"{medication.MedicineName} {medication.Dose} {medication.Route.ToLowerInvariant()}, {medication.Frequency}", 300);
                     break;
             }
 
-            await _store.InTransactionAsync(async () =>
-            {
-                if (medication != null)
-                {
-                    _db.MedicationOrders.Add(medication);
-                    await _db.SaveChangesAsync();
-                    order.MedicationOrderId = medication.Id;
-                }
-                await _store.AddNumberedAsync(order, "ORD", (o, n) => o.OrderNumber = n, o => o.Id);
-                // Every alert shown to the prescriber is kept, with the reason when it was overridden.
-                foreach (var f in findings)
-                {
-                    _db.ClinicalAlerts.Add(new ClinicalAlert
-                    {
-                        PatientId = order.PatientId, HospitalId = order.HospitalId, AlertType = f.AlertType, Severity = f.Severity,
-                        Message = ClinicalStore.Cut($"{medication!.MedicineName}: {f.Message}", 1500), ClinicalRuleId = f.RuleId,
-                        SourceType = "MedicationOrder", SourceId = medication.Id,
-                        Status = f.NeedsOverride ? ClinicalAlert.Overridden : ClinicalAlert.Acknowledged,
-                        AnsweredBy = _store.User.Name, AnsweredAt = DateTime.Now,
-                        AnswerNote = f.NeedsOverride ? overrideReason : "Shown to the prescriber when the order was placed."
-                    });
-                }
-                AddEvent(order, "Ordered", $"{order.Priority}. {order.ClinicalReason}".Trim());
-                if (_store.User.IsDoctor) await AuthoriseCoreAsync(order);
-                await _db.SaveChangesAsync();
-            });
-            await _store.AuditAsync("CREATE", "ClinicalOrder", order.Id, $"{order.OrderNumber}: {order.OrderType}, patient {order.PatientId}, {order.Status}{(overrideReason == "" ? "" : ". Alert overridden: " + overrideReason)}");
-            if (order.Status == ClinicalOrder.AwaitingAuthorisation)
-                await _store.NotifyCareTeamAsync(order.PatientId, "Order awaiting authorisation", $"Order {order.OrderNumber} needs a doctor's authorisation.", "Clinical", "ClinicalOrder", order.Id);
-            return order;
+            return new Prepared { Order = order, Medication = medication };
         }
+
+        /// <param name="together">Medicines that are ordered in the same step and are not saved yet.</param>
+        public async Task CheckAsync(Prepared p, IReadOnlyCollection<MedicationOrder>? together = null)
+        {
+            if (p.Medication is { } m) p.Findings = await _support.CheckMedicineAsync(p.Order.PatientId, m.MedicineName, m.GenericName, null, m.MedicineId, together);
+        }
+
+        /// <summary>An alert that needs a decision stops the order until a doctor gives a reason.</summary>
+        public void Decide(Prepared p, string? reason)
+        {
+            if (!p.Findings.Any(f => f.NeedsOverride)) return;
+            if (string.IsNullOrWhiteSpace(reason)) throw new OverrideNeededException(p.Findings);
+            _store.User.RequireDoctor("continue in spite of this alert");
+            p.OverrideReason = ClinicalStore.Required(reason, "The reason", 1000);
+        }
+
+        /// <summary>Saves a prepared order; a doctor's order is authorised at once. The caller has opened the transaction.</summary>
+        public async Task SaveAsync(Prepared p)
+        {
+            var (order, medication) = (p.Order, p.Medication);
+            if (medication != null)
+            {
+                _db.MedicationOrders.Add(medication);
+                await _db.SaveChangesAsync();
+                order.MedicationOrderId = medication.Id;
+            }
+            await _store.AddNumberedAsync(order, "ORD", (o, n) => o.OrderNumber = n, o => o.Id);
+            // Every alert shown to the prescriber is kept, with the reason when it was overridden.
+            foreach (var f in p.Findings)
+            {
+                _db.ClinicalAlerts.Add(new ClinicalAlert
+                {
+                    PatientId = order.PatientId, HospitalId = order.HospitalId, AlertType = f.AlertType, Severity = f.Severity,
+                    Message = ClinicalStore.Cut($"{medication!.MedicineName}: {f.Message}", 1500), ClinicalRuleId = f.RuleId,
+                    SourceType = "MedicationOrder", SourceId = medication.Id,
+                    Status = f.NeedsOverride ? ClinicalAlert.Overridden : ClinicalAlert.Acknowledged,
+                    AnsweredBy = _store.User.Name, AnsweredAt = DateTime.Now,
+                    AnswerNote = f.NeedsOverride ? p.OverrideReason : "Shown to the prescriber when the order was placed."
+                });
+            }
+            AddEvent(order, "Ordered", $"{order.Priority}. {order.ClinicalReason}".Trim());
+            if (_store.User.IsDoctor) await AuthoriseCoreAsync(order);
+            await _db.SaveChangesAsync();
+        }
+
+        public Task AuditPlacedAsync(Prepared p) =>
+            _store.AuditAsync("CREATE", "ClinicalOrder", p.Order.Id, $"{p.Order.OrderNumber}: {p.Order.OrderType}, patient {p.Order.PatientId}, {p.Order.Status}{(p.OverrideReason == "" ? "" : ". Alert overridden: " + p.OverrideReason)}");
+
+        /// <summary>Number of the open order for the same test or examination.</summary>
+        public Task<string?> OpenTwinAsync(int patientId, string orderType, int? labTestId, int? radiologyTestId) =>
+            _db.ClinicalOrders.Where(o => o.PatientId == patientId && o.LabTestId == labTestId && o.RadiologyTestId == radiologyTestId
+                    && (o.Status == ClinicalOrder.AwaitingAuthorisation || o.Status == ClinicalOrder.Authorised || o.Status == ClinicalOrder.InProgress) && o.OrderType == orderType)
+                .Select(o => (string?)o.OrderNumber).FirstOrDefaultAsync();
 
         private async Task RequireNoOpenTwinAsync(ClinicalOrder order)
         {
-            var twin = await _db.ClinicalOrders.Where(o => o.PatientId == order.PatientId && o.LabTestId == order.LabTestId && o.RadiologyTestId == order.RadiologyTestId
-                    && (o.Status == ClinicalOrder.AwaitingAuthorisation || o.Status == ClinicalOrder.Authorised || o.Status == ClinicalOrder.InProgress) && o.OrderType == order.OrderType)
-                .Select(o => o.OrderNumber).FirstOrDefaultAsync();
+            var twin = await OpenTwinAsync(order.PatientId, order.OrderType, order.LabTestId, order.RadiologyTestId);
             if (twin != null) throw new ClinicalException($"{order.Description} is already ordered for this patient and not finished (order {twin}).");
         }
+
+        /// <summary>The names under which a medicine is ordered and checked.</summary>
+        public static MedicationOrder Named(Medicine medicine) => new()
+        {
+            MedicineId = medicine.Id, MedicineName = ClinicalStore.Cut($"{medicine.Name} {medicine.Strength}", 250), GenericName = ClinicalStore.Cut(medicine.GenericName, 250)
+        };
 
         private async Task<MedicationOrder> BuildMedicationAsync(OrderRequest request, ClinicalOrder order)
         {
@@ -156,10 +198,11 @@ namespace MedyxHMS.Services.Clinical
             if (request.EndAt <= start) throw new ClinicalException("The stop time must be after the start.");
             var times = request.IsPrn ? "" : NormaliseTimes(request.ScheduleTimes);
             if (!request.IsPrn && times.Length == 0) throw new ClinicalException("Enter the times the medicine is given, or tick \"As needed\".");
+            var names = Named(medicine);
             return new MedicationOrder
             {
                 PatientId = order.PatientId, EncounterType = order.EncounterType, EncounterId = order.EncounterId, MedicineId = medicine.Id,
-                MedicineName = ClinicalStore.Cut($"{medicine.Name} {medicine.Strength}", 250), GenericName = ClinicalStore.Cut(medicine.GenericName, 250),
+                MedicineName = names.MedicineName, GenericName = names.GenericName,
                 Dose = ClinicalStore.Required(request.Dose, "Dose", 100), Route = ClinicalStore.OneOf(request.Route, "Route", MedicationOrder.Routes),
                 Frequency = ClinicalStore.Required(request.IsPrn && string.IsNullOrWhiteSpace(request.Frequency) ? "As needed" : request.Frequency, "Frequency", 60),
                 ScheduleTimes = times, IsPrn = request.IsPrn, StartAt = start, EndAt = request.EndAt, Instructions = ClinicalStore.Cut(request.Instructions, 1000),
@@ -181,7 +224,7 @@ namespace MedyxHMS.Services.Clinical
             return string.Join(",", times);
         }
 
-        public async Task AuthoriseAsync(int id)
+        public async Task AuthoriseAsync(int id, bool tell = true)
         {
             _store.User.RequireDoctor("authorise an order");
             var order = await FindAsync(id);
@@ -192,7 +235,7 @@ namespace MedyxHMS.Services.Clinical
                 await _db.SaveChangesAsync();
             });
             await _store.AuditAsync("AUTHORISE", "ClinicalOrder", id, order.OrderNumber);
-            await _store.NotifyUserAsync(order.OrderedByUserId, "Order authorised", $"Order {order.OrderNumber} was authorised.", "Clinical", "ClinicalOrder", order.Id);
+            if (tell) await _store.NotifyUserAsync(order.OrderedByUserId, "Order authorised", $"Order {order.OrderNumber} was authorised.", "Clinical", "ClinicalOrder", order.Id);
         }
 
         private async Task AuthoriseCoreAsync(ClinicalOrder order)

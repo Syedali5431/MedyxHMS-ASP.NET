@@ -46,8 +46,12 @@ namespace MedyxHMS.Services.Clinical
         private static string[] Members(ClinicalRule rule) =>
             rule.TermA.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
+        /// <summary>The other medicine as the prescriber should read it. An order without an id is part of the same order set.</summary>
+        private static string Label(MedicationOrder o) => o.Id == 0 ? $"{o.MedicineName} (chosen in the same order set)" : o.MedicineName;
+
         // ── Medicine checks ──────────────────────────────────────
-        public async Task<List<CheckFinding>> CheckMedicineAsync(int patientId, string medicine, string? generic, int? ignoreOrderId = null, int? medicineId = null)
+        /// <param name="together">Medicines that are ordered in the same step and are not saved yet; they are compared like the current ones.</param>
+        public async Task<List<CheckFinding>> CheckMedicineAsync(int patientId, string medicine, string? generic, int? ignoreOrderId = null, int? medicineId = null, IReadOnlyCollection<MedicationOrder>? together = null)
         {
             var findings = new List<CheckFinding>();
             bool Is(string? other) => NamesMatch(medicine, other) || NamesMatch(generic, other);
@@ -77,19 +81,21 @@ namespace MedyxHMS.Services.Clinical
             var active = await _db.MedicationOrders.IgnoreQueryFilters().AsNoTracking()
                 .Where(o => o.PatientId == patientId && o.Id != ignoreOrderId && (o.Status == MedicationOrder.Active || o.Status == MedicationOrder.Pending))
                 .ToListAsync();
+            if (together != null) active.AddRange(together);
             foreach (var order in active)
             {
                 bool Current(string? other) => NamesMatch(order.MedicineName, other) || NamesMatch(order.GenericName, other);
                 if (Is(order.MedicineName) || Is(order.GenericName))
                 {
-                    findings.Add(new("Duplicate medicine", "Warning", $"The patient already has an open order for {order.MedicineName} ({order.Dose}, {order.Frequency})."));
+                    findings.Add(new("Duplicate medicine", "Warning", order.Id == 0 ? $"{order.MedicineName} is chosen in the same order set." : $"The patient already has an open order for {order.MedicineName} ({order.Dose}, {order.Frequency})."));
                     continue;
                 }
                 foreach (var rule in groups.Where(g => Members(g).Any(Current)))
-                    findings.Add(new("Duplicate therapy", rule.Severity, $"{rule.Message} Current medicine: {order.MedicineName}. Source: {rule.SourceReference}", rule.Id));
+                    findings.Add(new("Duplicate therapy", rule.Severity, $"{rule.Message} Current medicine: {Label(order)}. Source: {rule.SourceReference}", rule.Id));
                 foreach (var rule in rules.Where(r => r.RuleType == ClinicalRule.Interaction && ((Is(r.TermA) && Current(r.TermB)) || (Is(r.TermB) && Current(r.TermA)))))
-                    findings.Add(new("Interaction", rule.Severity, $"{rule.Message} Current medicine: {order.MedicineName}. Source: {rule.SourceReference}", rule.Id));
+                    findings.Add(new("Interaction", rule.Severity, $"{rule.Message} Current medicine: {Label(order)}. Source: {rule.SourceReference}", rule.Id));
             }
+            findings.AddRange(await ResistanceFindingsAsync(patientId, medicineId));
             findings.AddRange(await ReferenceFindingsAsync(patientId, medicineId, medicine, active, substances));
             return findings.DistinctBy(f => f.Message).OrderByDescending(f => f.NeedsOverride).ToList();
         }
@@ -189,6 +195,8 @@ namespace MedyxHMS.Services.Clinical
             _store.User.RequireClinician();
             var alert = await _db.ClinicalAlerts.FindAsync(id) ?? throw new ClinicalException("The alert was not found.");
             if (alert.Status != ClinicalAlert.Open) throw new ClinicalException("This alert has already been answered.");
+            if (alert.SourceType == EarlyWarningService.AlertSource && !_store.User.IsDoctor && await _db.EarlyWarningScores.AnyAsync(s => s.Id == alert.SourceId && s.DoctorAnswers))
+                throw new ClinicalException("The scale of the hospital asks for a doctor's answer to this score.");
             alert.AnswerNote = alert.Severity == "Critical" ? ClinicalStore.Required(note, "What you did about this critical alert", 1000) : ClinicalStore.Cut(note, 1000);
             alert.Status = ClinicalAlert.Acknowledged;
             alert.AnsweredBy = _store.User.Name;

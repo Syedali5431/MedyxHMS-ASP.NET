@@ -1,8 +1,13 @@
 @inject MedyxHMS.Services.Interfaces.IModuleService Modules
 @inject MedyxHMS.Services.Interfaces.ILicenseService License
+@inject MedyxHMS.Services.Clinical.PortalPerson Person
 @{
     // Staff can open the sign-up page of the portal, but the menu belongs to patients.
     var signedIn = User.IsInRole("Patient");
+    // A parent or carer with the record of another person open sees only the parts the hospital has opened.
+    var acting = signedIn ? await Person.ActingAsync() : null;
+    bool Shows(string part) => acting == null || acting.May(part);
+    var here = ViewContext.RouteData.Values["controller"]?.ToString();
 }
 <!DOCTYPE html>
 @* Signed in: phones and tablets show the same desktop layout as a computer (scaled to fit, pinch to zoom). *@
@@ -22,7 +27,7 @@
     <a class="skip-link" href="#content">Skip to the content</a>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container-fluid">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="@(signedIn ? "/PatientPortal/Dashboard" : "/")">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="@(acting != null ? "/PatientPortal/People" : signedIn ? "/PatientPortal/Dashboard" : "/")">
                 <img src="~/images/logo.png" alt="Medyx Patient Portal" height="30" />
                 Medyx Patient Portal
             </a>
@@ -47,31 +52,46 @@
                     }
                     else
                     {
+                    @if (acting == null)
+                    {
                     <li class="nav-item">
                         <a class="nav-link" asp-area="PatientPortal" asp-controller="Dashboard" asp-action="Index">
                             <i class="fas fa-home"></i> Dashboard
                         </a>
                     </li>
+                    }
+                    @if (Shows(PortalAccess.Appointments))
+                    {
                     <li class="nav-item">
                         <a class="nav-link" asp-area="PatientPortal" asp-controller="Appointments" asp-action="Index">
                             <i class="fas fa-calendar-check"></i> Appointments
                         </a>
                     </li>
+                    }
+                    @if (Shows(PortalAccess.Records))
+                    {
                     <li class="nav-item">
                         <a class="nav-link" asp-area="PatientPortal" asp-controller="MedicalRecords" asp-action="Index">
                             <i class="fas fa-file-medical"></i> Medical Records
                         </a>
                     </li>
+                    }
+                    @if (Shows(PortalAccess.Records))
+                    {
                     <li class="nav-item">
                         <a class="nav-link" asp-area="PatientPortal" asp-controller="Documents" asp-action="Index">
                             <i class="fas fa-folder-open"></i> My Documents
                         </a>
                     </li>
+                    }
+                    @if (Shows(PortalAccess.Bills))
+                    {
                     <li class="nav-item">
                         <a class="nav-link" asp-area="PatientPortal" asp-controller="Bills" asp-action="Index">
                             <i class="fas fa-receipt"></i> Bills
                         </a>
                     </li>
+                    }
                     <li class="nav-item">
                         <a class="nav-link position-relative" href="/Notifications/Index" title="Notifications">
                             <i class="fas fa-bell"></i>
@@ -83,6 +103,8 @@
                             @await Component.InvokeAsync("ProfileImage", new { size = 26, linkUrl = (string?)null }) My Account
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            @if (acting == null)
+                            {
                             <li><a class="dropdown-item" asp-area="PatientPortal" asp-controller="Dashboard" asp-action="Profile">
                                 <i class="fas fa-user"></i> Profile
                             </a></li>
@@ -93,6 +115,7 @@
                                 <i class="fas fa-cog"></i> Settings
                             </a></li>
                             <li><hr class="dropdown-divider"></li>
+                            }
                             <li>
                                 <form method="post" asp-controller="Account" asp-action="Logout" class="d-inline">
                                     <button type="submit" class="dropdown-item" style="border: none; background: none; cursor: pointer;">
@@ -116,19 +139,25 @@
             <nav class="col-md-3 col-lg-3 col-xl-2 d-md-block bg-light sidebar sticky-top">
                 <div class="position-sticky pt-3">
                     <ul class="nav flex-column">
+                        @if (acting == null)
+                        {
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" 
                                asp-area="PatientPortal" asp-controller="Dashboard" asp-action="Index">
                                 <i class="fas fa-chart-line"></i> Dashboard
                             </a>
                         </li>
+                        }
+                        @if (Shows(PortalAccess.Appointments))
+                        {
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Appointments" ? "active" : "")" 
                                asp-area="PatientPortal" asp-controller="Appointments" asp-action="Index">
                                 <i class="fas fa-calendar-alt"></i> My Appointments
                             </a>
                         </li>
-                        @if (await Modules.IsModuleEnabledForUserAsync("LiveConsultation", User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "", false) && await License.IsModuleLicensedForCurrentLicenseAsync("LiveConsultation"))
+                        }
+                        @if (Shows(PortalAccess.Appointments) && await Modules.IsModuleEnabledForUserAsync("LiveConsultation", User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "", false) && await License.IsModuleLicensedForCurrentLicenseAsync("LiveConsultation"))
                         {
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "VideoVisits" ? "active" : "")" href="/PatientPortal/VideoVisits">
@@ -136,43 +165,70 @@
                             </a>
                         </li>
                         }
+                        @if (Shows(PortalAccess.Records))
+                        {
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MedicalRecords" ? "active" : "")" 
                                asp-area="PatientPortal" asp-controller="MedicalRecords" asp-action="Index">
                                 <i class="fas fa-stethoscope"></i> Medical Records
                             </a>
                         </li>
+                        }
+                        @if (Shows(PortalAccess.Records))
+                        {
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Documents" ? "active" : "")"
                                asp-area="PatientPortal" asp-controller="Documents" asp-action="Index">
                                 <i class="fas fa-folder-open"></i> My Documents
                             </a>
                         </li>
+                        }
+                        @if (Shows(PortalAccess.Records))
+                        {
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "DischargeReports" ? "active" : "")"
                                asp-area="PatientPortal" asp-controller="DischargeReports" asp-action="Index">
                                 <i class="fas fa-file-medical-alt"></i> Discharge Reports
                             </a>
                         </li>
+                        }
+                        @if (Shows(PortalAccess.Bills))
+                        {
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Bills" ? "active" : "")" 
                                asp-area="PatientPortal" asp-controller="Bills" asp-action="Index">
                                 <i class="fas fa-file-invoice-dollar"></i> Billing
                             </a>
                         </li>
+                        }
+                        @if (Shows(PortalAccess.Messages))
+                        {
+                        <li class="nav-item">
+                            <a class="nav-link @(here == "Messages" ? "active" : "")" href="/PatientPortal/Messages"><i class="fas fa-comments"></i> Messages</a>
+                        </li>
+                        }
                         <li class="nav-item"><hr></li>
+                        <li class="nav-item">
+                            <a class="nav-link @(here == "People" ? "active" : "")" href="/PatientPortal/People"><i class="fas fa-people-roof"></i> People</a>
+                        </li>
+                        @if (acting == null)
+                        {
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" && ViewContext.RouteData.Values["action"]?.ToString() == "Profile" ? "active" : "")" 
                                asp-area="PatientPortal" asp-controller="Dashboard" asp-action="Profile">
                                 <i class="fas fa-user"></i> My Profile
                             </a>
                         </li>
+                        }
+                        @if (acting == null)
+                        {
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Settings" ? "active" : "")" 
                                asp-area="PatientPortal" asp-controller="Settings" asp-action="Index">
                                 <i class="fas fa-sliders-h"></i> Settings
                             </a>
                         </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Notifications" ? "active" : "")"
                                href="/Notifications/Index">
@@ -187,6 +243,13 @@
 
             <!-- Main Content -->
             <main id="content" tabindex="-1" class="@(signedIn ? "col-md-9 ms-sm-auto col-lg-9 col-xl-10" : "col-12") px-md-4 main-content">
+                @if (acting != null)
+                {
+                    <form method="post" asp-area="PatientPortal" asp-controller="People" asp-action="Back" class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 mb-0" data-acting="@acting.PatientId">
+                        <span><i class="fas fa-people-roof me-1"></i> You have the record of <strong>@acting.Patient.FirstName @acting.Patient.LastName</strong> open.</span>
+                        <button type="submit" class="btn btn-sm btn-primary">Back to my own record</button>
+                    </form>
+                }
                 <!-- Alerts -->
                 @if (TempData["SuccessMessage"] != null)
                 {
@@ -232,7 +295,7 @@
         </div>
     </footer>
 
-    @if (signedIn)
+    @if (signedIn && acting == null)
     {
         <partial name="~/Views/Shared/_Assistant.cshtml" model="false" />
     }

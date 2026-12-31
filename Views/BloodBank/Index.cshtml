@@ -8,7 +8,12 @@
 <div class="container-fluid mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>Blood Bank</h2>
-        <a class="btn btn-primary" asp-action="Issue">Issue Blood</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary" asp-action="Units">Bags</a>
+            <a class="btn btn-outline-primary" asp-action="Tests">Blood groups and cross-match</a>
+            <a class="btn btn-outline-primary" asp-action="Transfusions">Transfusions</a>
+            <a class="btn btn-primary" asp-action="Issue">Issue Blood</a>
+        </div>
     </div>
 
     @* Blood Group Filter *@
@@ -42,6 +47,7 @@
     <div class="card mb-4">
         <div class="card-header"><strong>Inventory</strong></div>
         <div class="card-body">
+            <p class="small text-muted">Only bags with a number can be issued. Enter counted units without a number under <a asp-action="Units">Bags</a>.</p>
             <div class="table-responsive">
                 <table class="table table-bordered">
                     <thead>

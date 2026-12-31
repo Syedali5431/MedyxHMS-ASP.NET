@@ -12,7 +12,7 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <h1 class="h3 mb-0 text-gray-800">Patient Details</h1>
-                    <p class="text-muted">@Model.Patient.FullName (@Model.Patient.PatientId)</p>
+                    <p class="text-muted">@Model.Patient.FullName (@Model.Patient.PatientId)@if (ViewBag.EarlierNumbers is List<string> { Count: > 0 } earlier) { <span> · earlier number: @string.Join(", ", earlier)</span> }</p>
                 </div>
                 <div>
                     @if (await Nav.CanAccessAsync("/Patient/Edit"))
@@ -199,6 +199,16 @@
     </div>
 
     <!-- Recent Activity -->
+    @if (await Nav.CanAccessAsync("/WaitingList/Free"))
+    {
+        <partial name="_SmsChoice" model="Model.Patient.Id" />
+        <p><a href="/WaitingList/Create?patientId=@Model.Patient.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-hourglass-half me-1"></i>Add to the waiting list</a></p>
+    }
+
+    <p class="d-flex flex-wrap gap-2">
+        @if (await Nav.CanAccessAsync("/PatientMessages")) { <a href="/PatientMessages?show=all&patientId=@Model.Patient.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-comments me-1"></i>Messages of the portal</a> }
+        @if (await Nav.CanAccessAsync("/PortalAccess")) { <a href="/PortalAccess?patientId=@Model.Patient.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-people-roof me-1"></i>Parents and carers</a> }
+    </p>
     <div class="row">
         <div class="col-lg-6">
             <div class="card shadow mb-4">

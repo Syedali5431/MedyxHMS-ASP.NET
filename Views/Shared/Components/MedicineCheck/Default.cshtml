@@ -1,0 +1,10 @@
+@model MedyxHMS.Services.Clinical.StayMedicines
+@{ bool leaving = ViewBag.Leaving; var stage = leaving ? MedicineReconciliation.Discharge : Model.NextStage; var due = leaving ? !Model.DischargeReady : Model.NextStage != null; }
+<div class="alert @(due ? "alert-warning" : "alert-light border") d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 no-print d-print-none" id="medicineCheck">
+    <span><i class="fas fa-pills me-1"></i>
+        @if (leaving) { @(Model.DischargeReady ? "The medicines for home are decided. They are printed in the discharge report." : Model.ForDischarge != null ? "The medicines were changed after the decision for home. Please decide again." : "The medicines for home have not been decided yet.") }
+        else { <text>Medicines: @Model.Text.@(Model.Last == null ? "" : $" Last: {ClinicalUi.When(Model.Last.CompletedAt)}, {Model.Last.CompletedBy}")</text> }
+    </span>
+    @if (due) { <a class="btn btn-sm btn-warning" href="/MedicineReconciliation/Compare?admissionId=@Model.Stay.Id&stage=@stage">@(leaving ? "Decide now" : "Compare now")</a> }
+    else { <a class="btn btn-sm btn-outline-secondary" href="/MedicineReconciliation/Patient/@Model.Stay.PatientId">Home medicines</a> }
+</div>

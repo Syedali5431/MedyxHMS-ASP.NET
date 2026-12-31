@@ -1,4 +1,3 @@
-using System.Collections;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using MedyxHMS.Models;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
@@ -31,14 +30,18 @@ namespace MedyxHMS.Extensions
             if (!IsRecord(record)) return true;
             if (WrittenByTheProgram.TryGetValue(record, out var names) && names.Contains(name)) return false;
             if (name == nameof(IHospitalScoped.HospitalId) && typeof(IHospitalScoped).IsAssignableFrom(record)) return false;
-            // One linked record. Lists stay: some forms post their lines, and the services take over only known values.
-            return !IsRecord(type);
+            // Linked records, one or a list of them: saved with their parent, they would change records nobody checked, also of
+            // another hospital. Forms with lines post them through their own input types or parameters.
+            return !IsRecord(type) && !IsRecord(ElementOf(type));
         }
 
         private static readonly Lazy<HashSet<Type>> Records = new(() => typeof(Data.ApplicationDbContext).GetProperties()
             .Where(p => p.PropertyType.IsGenericType && p.PropertyType.GetGenericTypeDefinition() == typeof(Microsoft.EntityFrameworkCore.DbSet<>))
             .Select(p => p.PropertyType.GetGenericArguments()[0]).ToHashSet());
 
-        private static bool IsRecord(Type type) => !typeof(IEnumerable).IsAssignableFrom(type) && Records.Value.Contains(type);
+        private static Type ElementOf(Type type) => type.IsArray ? type.GetElementType()! : type.GetInterfaces().Append(type)
+            .FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>))?.GetGenericArguments()[0] ?? type;
+
+        private static bool IsRecord(Type type) => Records.Value.Contains(type);
     }
 }

@@ -91,6 +91,7 @@ These pages are open to Accountant. Fewer pages appear when a module is switched
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Finance, Notifications |
+| Patient Portal | Patient Messages |
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |
 | Staff Roster | Roster, My Shifts |
 | Purchasing | Requests and Orders, Expiry Dates, Stock Transfers |

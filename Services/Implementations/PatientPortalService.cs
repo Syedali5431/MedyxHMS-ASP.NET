@@ -301,14 +301,7 @@ namespace MedyxHMS.Services.Implementations
         /// </summary>
         public async Task<bool> IsDoctorSlotTakenAsync(int doctorId, DateTime date, TimeSpan time, int? excludeAppointmentId = null)
         {
-            var day = date.Date;
-            var nextDay = day.AddDays(1);
-            return await _context.Appointments.IgnoreQueryFilters().AnyAsync(a =>
-                a.DoctorId == doctorId &&
-                a.AppointmentDate >= day && a.AppointmentDate < nextDay &&
-                a.AppointmentTime == time &&
-                a.Status != "Cancelled" &&
-                (!excludeAppointmentId.HasValue || a.Id != excludeAppointmentId.Value));
+            return await MedyxHMS.Services.Clinical.AppointmentSlots.WhyTakenAsync(_context, doctorId, date, time, excludeAppointmentId) != null;
         }
 
         public async Task<bool> RescheduleAppointmentAsync(string appointmentId, DateTime newDate, TimeSpan newTime)

@@ -82,6 +82,8 @@ namespace MedyxHMS.Services.Implementations
                 {
                     if (admission.BedId.HasValue)
                         await VacateBedAsync(admission.BedId.Value);
+                    await MedyxHMS.Services.Clinical.MedicineReconciliationService.OnDischargeAsync(_context, admission);
+                    await MedyxHMS.Services.Clinical.EarlyWarningService.OnDischargeAsync(_context, admission);
                 }
             }
 
@@ -203,6 +205,10 @@ namespace MedyxHMS.Services.Implementations
             // Free up bed
             if (admission.BedId.HasValue)
                 await VacateBedAsync(admission.BedId.Value);
+
+            // The hospital orders end, and the home list becomes what was decided for home.
+            await MedyxHMS.Services.Clinical.MedicineReconciliationService.OnDischargeAsync(_context, admission);
+            await MedyxHMS.Services.Clinical.EarlyWarningService.OnDischargeAsync(_context, admission);
 
             await _context.SaveChangesAsync();
             await _records.SyncIpdAdmissionAsync(admission.Id);

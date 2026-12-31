@@ -112,22 +112,24 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Finance, Notifications, Audit Logs |
-| Patient Charts | Charts, Orders, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Emergency Access Review, Languages |
+| Patient Charts | Charts, Orders, Order Sets, Medicine Comparison, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Emergency Access Review, Languages |
+| Patient Portal | Patient Messages, Parents and Carers |
 | Emergency | Emergency Board, Register Arrival, Visits and Report, Triage Scale |
-| Nursing | Ward Nursing, Medicine Round |
+| Nursing | Ward Nursing, Early Warning, Medicine Round, Warning Scales |
 | Specialist Services | Specialist Services |
 | Bed Flow | Reservations and History |
+| Microbiology | Cultures, Resistance, Organisms and Antibiotics |
 | Laboratory Quality | Quality Control and Import, Analysers |
 | Imaging Worklist | Imaging Worklist |
 | Theatre Records | Theatre Records |
 | Infection and Quality | Infection Control, Quality Indicators |
-| Appointments | All Appointments, Calendar, Schedule New |
+| Appointments | All Appointments, Calendar, Schedule New, Waiting List, Free Times |
 | OPD | OPD Visits, New OPD Visit |
 | IPD | Admissions, New Admission, Discharge Reports |
-| Pharmacy | Prescriptions, Medicines |
+| Pharmacy | Prescriptions, Medicines, Controlled Medicines |
 | Pathology | Lab Tests, Results, Specimen Tracking |
 | Radiology | Tests, Results |
-| Blood Bank | Inventory, Issue Blood |
+| Blood Bank | Inventory, Bags, Groups and Cross-match, Issue Blood, Transfusions |
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |
 | Operation Theatre | OT Schedule, Add OT Case, Theatre Availability, Theatres |
 | Staff Roster | Roster, My Shifts |
@@ -136,7 +138,7 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Billing | Bills, Online Payments, New Bill |
 | Front Office | Overview, Visitors, Complaints |
 | Referral | Referrals, Create Referral |
-| Patients | Patient List, Add Patient |
+| Patients | Patient List, Add Patient, Double Records |
 | Birth / Death | Birth Records, Death Records, New Birth, New Death |
 | Human Resource | Staff, Attendance, Leave, Leave Types, Balances, Payroll, Generate Payroll |
 | Certificates | Overview, Birth Certificate, Death Certificate, Generate Certificate, Patient / Staff ID Card |

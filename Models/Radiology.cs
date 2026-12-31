@@ -8,7 +8,9 @@ namespace MedyxHMS.Models
         public string TestCode { get; set; }
         public string Category { get; set; } // X-Ray, CT Scan, MRI, Ultrasound, etc.
         public string Description { get; set; }
+        [System.ComponentModel.DataAnnotations.Range(0d, 1e9, ErrorMessage = "Enter 0 or more.")]
         public decimal Price { get; set; }
+        [System.ComponentModel.DataAnnotations.Range(0d, 8760d, ErrorMessage = "Enter 0 or more.")]
         public int PreparationTimeHours { get; set; }
         public string SpecialInstructions { get; set; }
         public bool RequiresContrast { get; set; }

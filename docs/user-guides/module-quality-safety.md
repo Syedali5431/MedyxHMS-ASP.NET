@@ -69,6 +69,10 @@ First make sure the patient is safe and inform the person in charge. The report 
 2. Find the patient and enter type, organism, date and where it was acquired. Tick **Isolation needed** if it applies.
 3. Click **Report infection**. Close the case when it is over.
 
+### How do I decide about an organism found by a culture?
+
+Open **Infection and Quality > Infection Control**. **Cultures that need a decision** stands at the top. Click **Open a case**, join an open case of the patient, or write the reason and click **No case**.
+
 ### Where are the quality indicators?
 
 Open **Infection and Quality > Quality Indicators** and choose the period. Every figure shows the counts it is made of. **Quality Dashboard** gives an overview of incidents and actions.
@@ -148,9 +152,9 @@ All pictures come from the running application with invented patients.
 
 *Reporting an incident. Page `/Quality/ReportIncident`, signed in as Nurse.*
 
-![Infection control](../screenshots/infection-control.png)
+![Infection control; a culture that needs a decision stands at the top](../screenshots/infection-control.png)
 
-*Infection control. Page `/InfectionControl`, signed in as Nurse.*
+*Infection control; a culture that needs a decision stands at the top. Page `/InfectionControl`, signed in as Nurse.*
 
 ![Quality indicators](../screenshots/quality-indicators.png)
 

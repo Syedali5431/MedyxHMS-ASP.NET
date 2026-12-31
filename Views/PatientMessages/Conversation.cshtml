@@ -1,0 +1,29 @@
+@model PatientConversation
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
+@{
+    ViewData["Title"] = "Conversation"; bool may = ViewBag.MayAnswer; string? stop = ViewBag.NoAnswer; var seen = Model.Messages.Select(m => m.Id).DefaultIfEmpty().Max(); var done = Model.Status == PatientConversation.Closed;
+}
+<div class="container mt-3" style="max-width:1000px">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4">@Model.Subject @ClinicalUi.Badge(Model.Status == PatientConversation.Open ? "Waiting" : done ? "Finished" : Model.Status)</h1><a class="btn btn-sm btn-outline-secondary align-self-start" href="/PatientMessages">Patient messages</a></div>
+    <div class="card shadow-sm mb-3"><div class="card-body d-flex flex-wrap justify-content-between gap-2"><div><strong>@Model.Patient.FirstName @Model.Patient.LastName</strong>, @Model.Patient.PatientId, born @Model.Patient.DateOfBirth.ToString("dd-MMM-yyyy"), phone @(string.IsNullOrWhiteSpace(Model.Patient.Phone) ? "none recorded" : Model.Patient.Phone)
+        <div class="small text-muted">@Model.Topic. Looked after by: @(Model.TakenBy == "" ? "nobody yet" : Model.TakenBy)</div></div>
+        <div class="d-flex flex-wrap gap-2 align-self-start">@if (await Nav.CanAccessAsync("/ClinicalChart")) { <a class="btn btn-sm btn-outline-primary" href="/ClinicalChart/Chart/@Model.PatientId">Open the chart</a> }
+            @if (may && !done) { <form method="post" asp-action="Take"><input type="hidden" name="id" value="@Model.Id" />@if (Model.TakenByUserId == Context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value) { <button class="btn btn-sm btn-outline-secondary" name="take" value="false" type="submit">Give back</button> } else { <button class="btn btn-sm btn-outline-primary" name="take" value="true" type="submit">Take it</button> }</form> }</div></div></div>
+    @if (Model.WithCarer) { <div class="alert alert-warning">You write with <strong>@Model.WithName</strong>, a parent or carer, and not with the patient.</div> }
+    @if (stop != null) { <div class="alert alert-danger" data-stop>@stop</div> }
+    @foreach (var m in Model.Messages.OrderBy(m => m.Id))
+    {
+        <div class="card shadow-sm mb-2 @(m.Kind switch { PatientMessage.FromPatient => "me-md-5", PatientMessage.Note => "border-warning bg-warning-subtle", _ => "ms-md-5 border-primary" })" data-message="@m.Id"><div class="card-body py-2"><div class="small text-muted">@m.SenderName@(m.Kind switch { PatientMessage.FromPatient => Model.WithCarer ? " (parent or carer)" : " (patient)", PatientMessage.Note => ", note for the staff only", _ => " (hospital)" }), @ClinicalUi.When(m.SentAt)@(m.Kind == PatientMessage.FromStaff ? m.ReadAt == null ? ", not read yet" : ", read " + ClinicalUi.When(m.ReadAt) : "")</div><div style="white-space:pre-line;overflow-wrap:anywhere">@m.Body</div></div></div>
+    }
+    @if (!done && may && stop == null) { <form method="post" asp-action="Answer" class="card card-body shadow-sm my-3"><input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="seen" value="@seen" /><label class="form-label" for="an">Answer to @Model.WithName</label><textarea id="an" name="body" rows="6" maxlength="4000" required class="form-control">@ViewBag.Draft</textarea><div class="form-text mb-2">Do not send urgent or upsetting news in a message. Call the patient.</div><div><button class="btn btn-primary" type="submit">Send the answer</button></div></form> }
+    @if (!may) { <div class="alert alert-info mt-3">This subject is answered by clinical staff.</div> }
+    <div class="row g-3 mt-1 mb-4">
+        <div class="col-md-6"><form method="post" asp-action="Note" class="card card-body shadow-sm h-100"><input type="hidden" name="id" value="@Model.Id" /><label class="form-label" for="no">Note for the staff</label><textarea id="no" name="body" rows="3" maxlength="4000" required class="form-control mb-2"></textarea><div><button class="btn btn-outline-primary" type="submit">Save the note</button></div></form></div>
+        @if (!done)
+        {
+            <div class="col-md-6"><form method="post" asp-action="PassOn" class="card card-body shadow-sm h-100"><input type="hidden" name="id" value="@Model.Id" /><label class="form-label" for="pt">Pass on to</label><select id="pt" name="topic" class="form-select mb-2">@foreach (var t in MedyxHMS.Services.Clinical.PatientMessageService.Topics.Where(t => t.Name != Model.Topic)) { <option value="@t.Name">@t.Name (@string.Join(", ", t.Roles))</option> }</select><input name="reason" maxlength="500" class="form-control mb-2" placeholder="Reason (optional)" aria-label="Reason for passing on" /><div><button class="btn btn-outline-primary" type="submit">Pass on</button></div></form></div>
+            @if (may) { <div class="col-12"><form method="post" asp-action="Close" class="card card-body shadow-sm"><input type="hidden" name="id" value="@Model.Id" /><input type="hidden" name="seen" value="@seen" /><label class="form-label" for="cl">@(Model.Status == PatientConversation.Open ? "Finish without a written answer, because" : "Finish (remark optional)")</label><div class="input-group"><input id="cl" name="reason" maxlength="500" required="@(Model.Status == PatientConversation.Open)" class="form-control" placeholder="For example: spoke on the phone" /><button class="btn btn-outline-secondary" type="submit">Finish</button></div></form></div> }
+        }
+        else if (may) { <div class="col-md-6"><form method="post" asp-action="Reopen"><input type="hidden" name="id" value="@Model.Id" /><button class="btn btn-outline-primary" type="submit">Open again</button></form></div> }
+    </div>
+</div>

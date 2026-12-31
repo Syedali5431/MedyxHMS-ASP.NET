@@ -141,7 +141,7 @@ namespace MedyxHMS.Controllers
                 return RedirectToAction(nameof(Details), new { id });
             }
 
-            var number = document.Versions.Max(v => v.VersionNumber) + 1;
+            var number = document.Versions.Select(v => v.VersionNumber).DefaultIfEmpty().Max() + 1;
             document.Versions.Add(NewVersion(number, changeSummary, stored!, file!, await CurrentUserNameAsync()));
             await _context.SaveChangesAsync();
             await _audit.LogActivityAsync(UserId, "CREATE", "DocumentVersion", document.Id.ToString(), null, $"{document.DocumentNumber} v{number} drafted: {changeSummary}");

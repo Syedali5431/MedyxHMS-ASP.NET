@@ -225,6 +225,21 @@ namespace MedyxHMS.ViewModels
         [MaxLength(500)]
         public string AppointmentConfirmedSmsBodyTemplate { get; set; }
 
+        [Display(Name = "Send SMS about appointments to patients who agreed")]
+        public bool SmsAppointmentReminders { get; set; }
+
+        [Display(Name = "Country code for numbers that begin with 0")]
+        [RegularExpression(@"^\+?[1-9][0-9]{0,3}$", ErrorMessage = "Enter the country code, for example +61.")]
+        public string? SmsCountryCode { get; set; }
+
+        [Display(Name = "SMS on the day before an appointment")]
+        [MaxLength(300)]
+        public string? AppointmentReminderSmsTemplate { get; set; }
+
+        [Display(Name = "SMS that offers a free time")]
+        [MaxLength(300)]
+        public string? WaitingListOfferSmsTemplate { get; set; }
+
         [Display(Name = "Email Opt-Out List")]
         public string EmailOptOutList { get; set; }
 

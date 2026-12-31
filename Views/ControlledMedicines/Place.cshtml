@@ -1,0 +1,25 @@
+@model MedyxHMS.Services.Clinical.PlaceState
+@using MedyxHMS.Services.Clinical
+@{
+    var place = Model.Place; ViewData["Title"] = "Controlled Medicines, " + place.Name; var registers = (List<ControlledRegister>)ViewBag.Registers; var counts = (List<ControlledCount>)ViewBag.Counts;
+    var keeper = SecondPersonCheck.Roles.Any(User.IsInRole); string N(decimal n) => ControlledMedicineService.Number(n);
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0">Controlled medicines, @place.Name</h1><div class="d-flex gap-2"><a class="btn btn-sm btn-outline-secondary" href="/ControlledMedicines">All places</a>@if (keeper && registers.Count > 0) { <a class="btn btn-sm btn-primary" href="/ControlledMedicines/Count/@place.Id">Count now</a> }</div></div>
+    @if (Model.State != "") { <p>Count @place.CountEvery.ToLowerInvariant(): @ClinicalUi.Badge(Model.State) <span class="text-muted">Last count: @ClinicalUi.When(place.LastCountAt)</span></p> }
+    @if (Model.OpenDifferences > 0) { <div class="alert alert-danger py-2">A difference is not settled. <a href="/ControlledMedicines">Open the overview</a></div> }
+    <div class="card shadow-sm table-responsive mb-4"><table class="table align-middle mb-0 stack-phone" id="registers"><thead class="table-light"><tr><th>Medicine</th><th>Class</th><th>Balance</th><th>Last entry</th><th></th></tr></thead><tbody>
+        @foreach (var r in registers) { <tr><td><a class="fw-semibold" href="/ControlledMedicines/Register/@r.Id">@r.ControlledMedicine.Medicine.Name</a> @r.ControlledMedicine.Medicine.Strength</td><td data-label="Class">@r.ControlledMedicine.LegalClass</td><td data-label="Balance"><strong>@N(r.Balance)</strong> @r.ControlledMedicine.Unit</td><td data-label="Last entry">No. @r.LastEntry</td><td><a class="btn btn-sm btn-outline-primary" href="/ControlledMedicines/Register/@r.Id">Open register</a></td></tr> }
+        @if (registers.Count == 0) { <tr><td colspan="5" class="text-muted text-center py-4">Nothing is kept here yet. The pharmacy sends medicines from its register.</td></tr> }
+    </tbody></table></div>
+    <h2 class="h5">Last counts</h2>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0 stack-phone" id="counts"><thead class="table-light"><tr><th>When</th><th>Counted by</th><th>Result</th></tr></thead><tbody>
+        @foreach (var c in counts)
+        {
+            var different = c.Lines.Where(l => l.Difference != 0).ToList();
+            <tr><td data-label="When">@ClinicalUi.When(c.CountedAt)<div class="small text-muted">@c.ShiftName</div></td><td data-label="Counted by">@c.CountedBy, @c.SecondPerson</td>
+                <td data-label="Result">@if (different.Count == 0) { <span>@c.Lines.Count medicine(s), everything agrees</span> } @foreach (var l in different) { <div>@l.ControlledRegister.ControlledMedicine.Medicine.Name: register @N(l.Expected), counted @N(l.Counted) @ClinicalUi.Badge(l.Status)@if (l.ClosedAt != null) { <div class="small text-muted">@l.Explanation @l.ClosedBy, @ClinicalUi.When(l.ClosedAt)</div> }</div> } @if (c.Note != "") { <div class="small text-muted">@c.Note</div> }</td></tr>
+        }
+        @if (counts.Count == 0) { <tr><td colspan="3" class="text-muted text-center py-4">Not counted yet.</td></tr> }
+    </tbody></table></div>
+</div>

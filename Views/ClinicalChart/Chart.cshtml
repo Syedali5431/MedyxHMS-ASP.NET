@@ -16,7 +16,7 @@
     @await Component.InvokeAsync("PatientBanner", new { patientId = p.Id })
     @if (Model.Grant != null && Model.Restriction != null) { <div class="alert alert-warning">You opened this confidential chart with emergency access until @Model.Grant.ExpiresAt.ToString("HH:mm").</div> }
     <div class="d-flex flex-wrap gap-2 mb-3 no-print">
-        @if (clinician) { <a class="btn btn-sm btn-primary" href="/Orders/Create?patientId=@p.Id"><i class="fas fa-plus me-1"></i>New order</a> }
+        @if (clinician) { <a class="btn btn-sm btn-primary" href="/Orders/Create?patientId=@p.Id"><i class="fas fa-plus me-1"></i>New order</a> <a class="btn btn-sm btn-outline-primary" href="/OrderSets?patientId=@p.Id">Order set</a> }
         @if (await Nav.CanAccessAsync("/Emar/Chart")) { <a class="btn btn-sm btn-outline-primary" href="/Emar/Chart/@p.Id">Medication chart</a> }
         @if (await Nav.CanAccessAsync("/PatientRecords/Index")) { <a class="btn btn-sm btn-outline-primary" href="/PatientRecords/Index/@p.Id">Documents</a> }
         @if (clinician && Model.Restriction == null && await Nav.CanAccessAsync("/ConnectedApps")) { <a class="btn btn-sm btn-outline-primary" href="/ConnectedApps?patientId=@p.Id">Connected apps</a> }
@@ -111,6 +111,8 @@
         </div>
 
         <div class="tab-pane" id="medicines" role="tabpanel">
+            <h2 class="h6">Home medicines @if (await Nav.CanAccessAsync("/MedicineReconciliation")) { <a class="btn btn-sm btn-outline-primary ms-2" href="/MedicineReconciliation/Patient/@p.Id">Open list</a> }</h2>
+            <ul>@foreach (var h in Model.HomeMedicines) { <li>@h.MedicineName, @MedicineReconciliationService.How(h)@(h.Status == HomeMedicine.Paused ? " (paused)" : "") <span class="small text-muted">@h.Source, @ClinicalUi.Day(h.RecordedAt)</span></li> } @if (!Model.HomeMedicines.Any()) { <li class="text-muted">None recorded.</li> }</ul>
             <h2 class="h6">Hospital medicine orders</h2>
             <table class="table table-sm"><thead class="table-light"><tr><th>Medicine</th><th>Dose</th><th>How often</th><th>From</th><th>Prescriber</th><th>Status</th></tr></thead><tbody>
                 @foreach (var m in Model.Medications) { <tr><td>@m.MedicineName <span class="small text-muted">@m.GenericName</span></td><td>@m.Dose @m.Route.ToLowerInvariant()</td><td>@m.Frequency @m.ScheduleTimes</td><td>@ClinicalUi.Day(m.StartAt)</td><td>@m.PrescriberName</td><td>@ClinicalUi.Badge(m.Status) <span class="small">@m.StopReason</span></td></tr> }
@@ -124,6 +126,7 @@
         </div>
 
         <div class="tab-pane" id="vitals" role="tabpanel">
+            @await Component.InvokeAsync("EarlyWarning", new { patientId = p.Id })
             @if (series.Count > 1) { <div style="height:260px" class="mb-3"><canvas id="vitalsChart" role="img" aria-label="Trend of pulse, blood pressure and oxygen saturation"></canvas></div> }
             @if (clinician) { <details class="mb-3"><summary class="btn btn-sm btn-outline-primary mb-2">Record observations</summary><partial name="_VitalsForm" model="scope" /></details> }
             <partial name="_VitalsTable" model="Model.Vitals" />
@@ -141,7 +144,7 @@
         <div class="tab-pane" id="results" role="tabpanel">
             <h2 class="h6">Laboratory</h2>
             <table class="table table-sm"><thead class="table-light"><tr><th>Test</th><th>Result</th><th>Normal range</th><th>Comment</th><th>Date</th><th>Status</th></tr></thead><tbody>
-                @foreach (var r in Model.LabResults) { <tr><td>@r.LabTest?.TestName</td><td><strong>@r.ResultValue</strong> @r.Unit</td><td>@r.NormalRange</td><td>@r.Interpretation</td><td>@ClinicalUi.Day(r.ResultDate ?? r.OrderDate)</td><td>@ClinicalUi.Badge(r.Status)</td></tr> }
+                @foreach (var r in Model.LabResults) { <tr><td>@r.LabTest?.TestName</td><td><strong>@r.ResultValue</strong> @r.Unit @if (r.LabTest != null) { <partial name="_CultureLink" model="r" /> }</td><td>@r.NormalRange</td><td>@r.Interpretation</td><td>@ClinicalUi.Day(r.ResultDate ?? r.OrderDate)</td><td>@ClinicalUi.Badge(r.Status)</td></tr> }
                 @if (!Model.LabResults.Any()) { <tr><td colspan="6" class="text-muted">No laboratory results.</td></tr> }
             </tbody></table>
             <h2 class="h6">Imaging</h2>

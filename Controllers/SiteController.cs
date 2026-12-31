@@ -493,15 +493,18 @@ namespace MedyxHMS.Controllers
             var phone = (vm.Phone ?? string.Empty).Trim();
             var email = (vm.Email ?? string.Empty).Trim();
 
-            var existingPatient = await _db.Patients.FirstOrDefaultAsync(p =>
-                p.Phone == phone || (!string.IsNullOrWhiteSpace(email) && p.Email == email));
+            var (firstName, lastName) = SplitName(vm.PatientName);
+
+            // A family often shares a phone or an e-mail address: the name must fit as well. Otherwise the request of
+            // one person would stand in the record of another one.
+            var reachable = await _db.Patients.Where(p => p.IsActive && ((phone != "" && p.Phone == phone) || (email != "" && p.Email == email))).OrderBy(p => p.Id).ToListAsync();
+            var existingPatient = Services.Clinical.PatientMatch.Named(reachable, firstName, lastName);
 
             if (existingPatient != null)
             {
                 return existingPatient;
             }
 
-            var (firstName, lastName) = SplitName(vm.PatientName);
             var estimatedDob = EstimateDateOfBirthFromAge(vm.Age);
 
             var patient = new Patient

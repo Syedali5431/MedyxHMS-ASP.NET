@@ -102,21 +102,23 @@ These pages are open to Doctor. Fewer pages appear when a module is switched off
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Notifications |
-| Patient Charts | Charts, Orders, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Languages |
+| Patient Charts | Charts, Orders, Order Sets, Medicine Comparison, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Languages |
+| Patient Portal | Patient Messages, Parents and Carers |
 | Emergency | Emergency Board, Register Arrival, Visits and Report, Triage Scale |
-| Nursing | Ward Nursing, Medicine Round |
+| Nursing | Ward Nursing, Early Warning, Medicine Round, Warning Scales |
 | Specialist Services | Specialist Services |
 | Bed Flow | Reservations and History |
+| Microbiology | Resistance, Organisms and Antibiotics |
 | Imaging Worklist | Imaging Worklist |
 | Theatre Records | Theatre Records |
 | Infection and Quality | Infection Control, Quality Indicators |
-| Appointments | All Appointments, Calendar, Schedule New |
+| Appointments | All Appointments, Calendar, Schedule New, Waiting List, Free Times |
 | OPD | OPD Visits, New OPD Visit |
 | IPD | Admissions, New Admission, Discharge Reports |
-| Pharmacy | Prescriptions, Medicines |
+| Pharmacy | Prescriptions, Medicines, Controlled Medicines |
 | Pathology | Lab Tests, Results, Specimen Tracking |
 | Radiology | Tests, Results |
-| Blood Bank | Inventory, Issue Blood |
+| Blood Bank | Inventory, Bags, Groups and Cross-match, Issue Blood, Transfusions |
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |
 | Operation Theatre | OT Schedule, Add OT Case, Theatre Availability, Theatres |
 | Staff Roster | Roster, My Shifts |

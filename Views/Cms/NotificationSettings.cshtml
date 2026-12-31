@@ -196,6 +196,18 @@
 
             <hr />
 
+            <h5 class="mb-3" id="appointment-sms">SMS About Appointments</h5>
+            <p class="text-muted small mb-3">A reminder on the day before, and free times of the waiting list. Only patients who agreed get them, between 8:00 and 20:00. Leave the doctor and the department out of the texts: other people may read them.</p>
+            <div class="row g-3">
+                <div class="col-md-7"><div class="form-check form-switch mt-md-4"><input asp-for="SmsAppointmentReminders" class="form-check-input" /><label asp-for="SmsAppointmentReminders" class="form-check-label"></label></div></div>
+                <div class="col-md-5"><label asp-for="SmsCountryCode" class="form-label"></label><input asp-for="SmsCountryCode" class="form-control" placeholder="+61" autocomplete="off" /><span asp-validation-for="SmsCountryCode" class="text-danger small"></span></div>
+                <div class="col-md-6"><label asp-for="AppointmentReminderSmsTemplate" class="form-label"></label><textarea asp-for="AppointmentReminderSmsTemplate" class="form-control" rows="3"></textarea><span asp-validation-for="AppointmentReminderSmsTemplate" class="text-danger small"></span></div>
+                <div class="col-md-6"><label asp-for="WaitingListOfferSmsTemplate" class="form-label"></label><textarea asp-for="WaitingListOfferSmsTemplate" class="form-control" rows="3"></textarea><span asp-validation-for="WaitingListOfferSmsTemplate" class="text-danger small"></span></div>
+                <div class="col-12 small text-muted">Tokens: <code>{{HospitalName}}</code>, <code>{{SupportPhone}}</code>, <code>{{Date}}</code>, <code>{{Time}}</code>, and <code>{{AnswerBy}}</code> for the offer.</div>
+            </div>
+
+            <hr />
+
             <h5 class="mb-3">Recipient Opt-Out Lists</h5>
             <p class="text-muted small mb-3">
                 Add one recipient per line or comma-separated values.

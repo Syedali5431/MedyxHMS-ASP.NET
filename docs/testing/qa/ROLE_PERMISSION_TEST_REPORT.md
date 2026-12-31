@@ -9,4 +9,4 @@
 | Account switched off, rejected, switched on again | `actions.js` |
 | Change of role while the person is signed in | `sessions.js` |
 | Second step, recovery codes, switching it off | `security.js`, `sessions.js`, `actions.js` |
-| Records of another hospital | `security.js`, `fhir.js`, `mobile-api.js` |
+| Records of another hospital | `foreign-records.js`, `security.js`, `fhir.js`, `mobile-api.js` |

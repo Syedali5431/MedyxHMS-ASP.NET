@@ -270,7 +270,7 @@ namespace MedyxHMS.Controllers.Mobile
             {
                 appointmentsToday = await MayAsync("ViewAppointments") ? await MyAppointments(DateTime.Today).CountAsync(a => a.Status != "Cancelled") : 0, patients = await patients.Distinct().CountAsync(),
                 tasks = await Db.CareTasks.CountAsync(t => t.Status == CareTask.Pending && patients.Contains(t.PatientId)), overdue = await Db.CareTasks.CountAsync(t => t.Status == CareTask.Pending && t.DueAt < now && patients.Contains(t.PatientId)),
-                messages = await Db.InternalMessages.CountAsync(m => m.RecipientId == me && !m.IsRead && !m.IsDeletedByRecipient), unread = await Db.SystemNotifications.CountAsync(n => n.UserId == me && !n.IsRead),
+                messages = await StaffMessages.Unread(Db, me).CountAsync(), unread = await Db.SystemNotifications.CountAsync(n => n.UserId == me && !n.IsRead),
                 nextShift = shift == null ? null : new { date = shift.ShiftDate, name = shift.RosterShift.Name, department = shift.Department }
             });
         }
@@ -348,18 +348,19 @@ namespace MedyxHMS.Controllers.Mobile
         public async Task<IActionResult> Messages()
         {
             var me = UserId;
-            return Ok(await (from m in Db.InternalMessages.AsNoTracking() where (m.RecipientId == me || m.IsBroadcast) && !m.IsDeletedByRecipient
+            var unread = await StaffMessages.Unread(Db, me).Select(m => m.Id).ToListAsync();
+            return Ok(await (from m in StaffMessages.Inbox(Db, me).AsNoTracking()
                              join u in Db.Users on m.SenderId equals u.Id into senders from u in senders.DefaultIfEmpty() orderby m.SentAt descending
-                             select new { id = m.Id, @from = u == null ? "" : (u.FirstName + " " + u.LastName).Trim(), subject = m.Subject, at = m.SentAt, isRead = m.IsRead || m.IsBroadcast }).Take(100).ToListAsync());
+                             select new { id = m.Id, @from = u == null ? "" : (u.FirstName + " " + u.LastName).Trim(), subject = m.Subject, at = m.SentAt, isRead = !unread.Contains(m.Id) }).Take(100).ToListAsync());
         }
 
         [HttpGet("messages/{id:int}")]
         public async Task<IActionResult> Message(int id)
         {
             var me = UserId;
-            var m = await Db.InternalMessages.FirstOrDefaultAsync(x => x.Id == id && (x.RecipientId == me || x.SenderId == me || x.IsBroadcast));
+            var m = await StaffMessages.For(Db, me).FirstOrDefaultAsync(x => x.Id == id);
             if (m == null) return Problem(404, "not_found", "The message was not found.");
-            if (m.RecipientId == me && !m.IsRead) { m.IsRead = true; m.ReadAt = DateTime.Now; await Db.SaveChangesAsync(); }
+            await StaffMessages.MarkReadAsync(Db, m, me);
             var sender = await Db.Users.AsNoTracking().Where(u => u.Id == m.SenderId).Select(u => (u.FirstName + " " + u.LastName).Trim()).FirstOrDefaultAsync();
             return Ok(new { id = m.Id, from = sender ?? "", senderId = m.SenderId, subject = m.Subject, body = m.Body, at = m.SentAt, canReply = m.SenderId != me });
         }
@@ -374,8 +375,7 @@ namespace MedyxHMS.Controllers.Mobile
                 .Select(u => new { id = u.Id, name = (u.FirstName + " " + u.LastName).Trim() == "" ? u.UserName : (u.FirstName + " " + u.LastName).Trim() }).ToListAsync());
         }
 
-        private IQueryable<ApplicationUser> StaffUsers() =>
-            Db.Users.AsNoTracking().Where(u => u.IsActive && Db.UserRoles.Any(x => x.UserId == u.Id && Db.Set<Microsoft.AspNetCore.Identity.IdentityRole>().Any(r => r.Id == x.RoleId && r.Name != "Patient")));
+        private IQueryable<ApplicationUser> StaffUsers() => StaffMessages.Colleagues(Db);
 
         [HttpPost("messages")]
         public async Task<IActionResult> Send(MobileMessageRequest r)
@@ -385,7 +385,7 @@ namespace MedyxHMS.Controllers.Mobile
             var body = r.Body?.Trim() ?? "";
             if (body.Length is 0 or > 4000) throw new ClinicalException("Write a message of at most 4000 characters.");
             if (string.IsNullOrEmpty(r.RecipientId) || r.RecipientId == me || !await StaffUsers().AnyAsync(u => u.Id == r.RecipientId)) throw new ClinicalException("Choose a colleague.");
-            if (r.ReplyTo != null && !await Db.InternalMessages.AnyAsync(m => m.Id == r.ReplyTo && (m.RecipientId == me || m.SenderId == me || m.IsBroadcast))) throw new ClinicalException("The message you answer was not found.");
+            if (r.ReplyTo != null && !await StaffMessages.For(Db, me).AnyAsync(m => m.Id == r.ReplyTo)) throw new ClinicalException("The message you answer was not found.");
             var message = new InternalMessage { SenderId = me, RecipientId = r.RecipientId, Subject = subject, Body = body, ParentMessageId = r.ReplyTo, SentAt = DateTime.Now };
             Db.InternalMessages.Add(message);
             await Db.SaveChangesAsync();

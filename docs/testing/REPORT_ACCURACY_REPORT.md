@@ -1,6 +1,6 @@
 # Accuracy of the reports
 
-> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-25. Only test copies with invented patients were used.
+> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-27. Only test copies with invented patients were used.
 
 - **`figures.js`** adds up money, visits and stock directly in the database and compares them with the pages.
 - **`figures-reports.js`** compares the totals of the 44 reports with the database.
@@ -123,7 +123,7 @@
 | a file path that is sent along is ignored | PASSED |
 | no script or server errors | PASSED |
 
-## figures-rows.js: 299 passed, 0 failed
+## figures-rows.js: 305 passed, 0 failed
 
 | Test case (expected result) | Actual result |
 |---|---|
@@ -238,13 +238,15 @@
 | R42 hospital 1 2025-03-10 to 2025-03-12 | PASSED |
 | R44 hospital 1 2025-03-10 to 2025-03-12 | PASSED |
 | R50 hospital 1 2025-03-10 to 2025-03-12 | PASSED |
-| R1 hospital 1 reportDate=2026-12-25 | PASSED |
+| R1 hospital 1 reportDate=2026-01-28 | PASSED |
 | R11 hospital 1 endDate=2027-06-30 | PASSED |
 | R17 hospital 1 | PASSED |
 | R28 hospital 1 month=2026-12 | PASSED |
 | R32 hospital 1 | PASSED |
 | R34 hospital 1 | PASSED |
-| R43 hospital 1 reportDate=2026-12-25 | PASSED |
+| R43 hospital 1 reportDate=2026-01-28 | PASSED |
+| R1 hospital 1 reportDate=2026-12-27 | PASSED |
+| R43 hospital 1 reportDate=2026-12-27 | PASSED |
 | R1 hospital 1 reportDate=2025-03-10 | PASSED |
 | R43 hospital 1 reportDate=2025-03-10 | PASSED |
 | R1 hospital 1 reportDate=2025-03-11 | PASSED |
@@ -325,13 +327,15 @@
 | R42 hospital 2 2025-03-10 to 2025-03-12 | PASSED |
 | R44 hospital 2 2025-03-10 to 2025-03-12 | PASSED |
 | R50 hospital 2 2025-03-10 to 2025-03-12 | PASSED |
-| R1 hospital 2 reportDate=2026-12-25 | PASSED |
+| R1 hospital 2 reportDate=2026-01-28 | PASSED |
 | R11 hospital 2 endDate=2027-06-30 | PASSED |
 | R17 hospital 2 | PASSED |
 | R28 hospital 2 month=2026-12 | PASSED |
 | R32 hospital 2 | PASSED |
 | R34 hospital 2 | PASSED |
-| R43 hospital 2 reportDate=2026-12-25 | PASSED |
+| R43 hospital 2 reportDate=2026-01-28 | PASSED |
+| R1 hospital 2 reportDate=2026-12-27 | PASSED |
+| R43 hospital 2 reportDate=2026-12-27 | PASSED |
 | R1 hospital 2 reportDate=2025-03-10 | PASSED |
 | R43 hospital 2 reportDate=2025-03-10 | PASSED |
 | R1 hospital 2 reportDate=2025-03-11 | PASSED |
@@ -412,13 +416,15 @@
 | R42 all hospitals 2025-03-10 to 2025-03-12 | PASSED |
 | R44 all hospitals 2025-03-10 to 2025-03-12 | PASSED |
 | R50 all hospitals 2025-03-10 to 2025-03-12 | PASSED |
-| R1 all hospitals reportDate=2026-12-25 | PASSED |
+| R1 all hospitals reportDate=2026-01-28 | PASSED |
 | R11 all hospitals endDate=2027-06-30 | PASSED |
 | R17 all hospitals | PASSED |
 | R28 all hospitals month=2026-12 | PASSED |
 | R32 all hospitals | PASSED |
 | R34 all hospitals | PASSED |
-| R43 all hospitals reportDate=2026-12-25 | PASSED |
+| R43 all hospitals reportDate=2026-01-28 | PASSED |
+| R1 all hospitals reportDate=2026-12-27 | PASSED |
+| R43 all hospitals reportDate=2026-12-27 | PASSED |
 | R1 all hospitals reportDate=2025-03-10 | PASSED |
 | R43 all hospitals reportDate=2025-03-10 | PASSED |
 | R1 all hospitals reportDate=2025-03-11 | PASSED |

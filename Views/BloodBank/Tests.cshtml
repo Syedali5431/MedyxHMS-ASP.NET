@@ -1,0 +1,84 @@
+@model List<BloodGroupTest>
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Blood Groups and Cross-match";
+    var lab = User.IsInRole("LabTechnician") || User.IsInRole("Pathologist");
+    var patient = ViewBag.Patient as Patient; var group = ViewBag.Group as string;
+    var units = (List<BloodUnit>)ViewBag.Units; var matches = (List<BloodCrossMatch>)ViewBag.CrossMatches;
+    ViewData["PickerGo"] = "/BloodBank/Tests?patientId=";
+    if (patient != null) { ViewData["PickerId"] = patient.Id; ViewData["PickerText"] = $"{patient.FirstName} {patient.LastName} ({patient.PatientId})"; }
+}
+<div class="container-fluid mt-3">
+    <h1 class="h4 mb-3"><i class="fas fa-vial text-danger me-2"></i>Blood groups and cross-match</h1>
+    <div class="card shadow-sm mb-3"><div class="card-body row g-2 align-items-end">
+        <div class="col-md-6"><span class="form-label small d-block">Patient</span><partial name="_PatientPicker" model='"patientId"' /></div>
+        <div class="col-md-6">
+            @if (patient != null)
+            {
+                <div>Tested blood group: @if (group != null) { <strong class="fs-5">@group</strong> } else { <span class="badge bg-warning text-dark">Not confirmed</span> } <a class="btn btn-sm btn-outline-primary ms-2" asp-action="Issue" asp-route-patientId="@patient.Id">Issue blood</a> <a class="btn btn-sm btn-outline-secondary" asp-action="Tests">Show all patients</a></div>
+            }
+            else { <span class="text-muted">Choose a patient to enter a test.</span> }
+        </div>
+    </div></div>
+    @if (lab && patient != null)
+    {
+        <div class="row g-3 mb-3">
+            <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-header fw-semibold">Blood group from a sample</div>
+                <form method="post" asp-action="AddGroupTest" class="card-body row g-2"><input type="hidden" name="patientId" value="@patient.Id" />
+                    <div class="col-md-6"><label class="form-label small" for="gtSample">Sample number</label><input id="gtSample" name="sampleNumber" maxlength="50" required class="form-control" autocomplete="off" /></div>
+                    <div class="col-md-6"><label class="form-label small" for="gtGroup">Blood group</label><select id="gtGroup" name="bloodGroup" required class="form-select"><option value="">Choose</option>@foreach (var g in BloodRules.Groups) { <option>@g</option> }</select></div>
+                    <div class="col-md-6"><label class="form-label small" for="gtScreen">Antibody screen</label><select id="gtScreen" name="antibodyScreen" class="form-select"><option>Not tested</option><option>Negative</option><option>Positive</option></select></div>
+                    <div class="col-md-6 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit">Save blood group</button></div>
+                </form></div></div>
+            <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-header fw-semibold">Cross-match with a bag</div>
+                @if (group == null) { <div class="card-body text-muted">Possible after the blood group is confirmed by a second person.</div> }
+                else if (!units.Any()) { <div class="card-body text-muted">There is no bag in the stock that suits group @group.</div> }
+                else
+                {
+                    <form method="post" asp-action="CrossMatch" class="card-body row g-2"><input type="hidden" name="patientId" value="@patient.Id" />
+                        <div class="col-12"><label class="form-label small" for="cmUnit">Bag</label><select id="cmUnit" name="unitId" required class="form-select"><option value="">Choose</option>@foreach (var u in units) { <option value="@u.Id">@u.BagNumber · @u.BloodGroup · @u.Component · use by @ClinicalUi.Day(u.ExpiresOn)@(u.Status == BloodUnit.Reserved ? " · kept for this patient" : "")</option> }</select></div>
+                        <div class="col-md-6"><label class="form-label small" for="cmSample">Sample number</label><input id="cmSample" name="sampleNumber" maxlength="50" required class="form-control" autocomplete="off" /></div>
+                        <div class="col-md-6"><label class="form-label small" for="cmTaken">Sample taken at</label><input id="cmTaken" type="datetime-local" name="sampleTakenAt" value="@ClinicalUi.Input(DateTime.Now)" required class="form-control" /></div>
+                        <div class="col-md-6"><label class="form-label small" for="cmResult">Result</label><select id="cmResult" name="result" required class="form-select"><option value="">Choose</option><option>Compatible</option><option>Incompatible</option></select></div>
+                        <div class="col-md-6 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit">Save cross-match</button></div>
+                    </form>
+                }</div></div>
+        </div>
+    }
+    <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Blood groups</div><div class="table-responsive"><table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Patient</th><th>Sample</th><th>Group</th><th>Antibodies</th><th>Status</th><th>Tested</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var t in Model)
+            {
+                var hide = t.Status == BloodGroupTest.Waiting;
+                <tr>
+                    <td><a asp-action="Tests" asp-route-patientId="@t.PatientId">@t.Patient.FirstName @t.Patient.LastName</a><div class="small text-muted">@t.Patient.PatientId</div></td>
+                    <td>@t.SampleNumber</td>
+                    <td>@if (hide) { <span class="text-muted small">shown after confirmation</span> } else if (t.Status == BloodGroupTest.Different) { <span>@t.BloodGroup / @t.SecondBloodGroup</span> } else { <strong>@t.BloodGroup</strong> }</td>
+                    <td>@t.AntibodyScreen</td>
+                    <td>@ClinicalUi.Badge(t.Status)<div class="small text-muted">@t.WithdrawnReason</div></td>
+                    <td class="small">@ClinicalUi.When(t.TestedAt), @t.TestedBy@if (t.ConfirmedAt != null) { <div>second: @t.ConfirmedBy</div> }</td>
+                    <td>
+                        @if (lab && t.Status == BloodGroupTest.Waiting && t.TestedByUserId != ViewContext.HttpContext.RequestServices.GetRequiredService<ClinicalUser>().Id)
+                        {
+                            <form method="post" asp-action="ConfirmGroupTest" class="d-flex gap-1"><input type="hidden" name="id" value="@t.Id" /><select name="bloodGroup" required class="form-select form-select-sm" aria-label="The blood group you found"><option value="">Your own result</option>@foreach (var g in BloodRules.Groups) { <option>@g</option> }</select><button class="btn btn-sm btn-success" type="submit">Confirm</button></form>
+                        }
+                        @if (User.IsInRole("Pathologist") && t.Status != BloodGroupTest.Withdrawn)
+                        {
+                            <details class="mt-1"><summary class="small d-inline-block py-1">Withdraw</summary><form method="post" asp-action="WithdrawGroupTest" class="d-flex gap-1"><input type="hidden" name="id" value="@t.Id" /><input name="reason" maxlength="500" required class="form-control form-control-sm" placeholder="Reason" aria-label="Reason for withdrawing" /><button class="btn btn-sm btn-outline-danger" type="submit">Withdraw</button></form></details>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">No blood group tested yet.</td></tr> }
+        </tbody></table></div></div>
+    <div class="card shadow-sm"><div class="card-header fw-semibold">Cross-matches</div><div class="table-responsive"><table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Patient</th><th>Bag</th><th>Sample</th><th>Result</th><th>Valid until</th><th>Tested</th></tr></thead>
+        <tbody>
+            @foreach (var m in matches)
+            {
+                <tr><td>@m.Patient.FirstName @m.Patient.LastName</td><td>@m.BloodUnit.BagNumber · @m.BloodUnit.BloodGroup</td><td>@m.SampleNumber</td><td><span class="badge @(m.Result == BloodCrossMatch.Compatible ? "bg-success" : "bg-danger")">@m.Result</span></td><td>@ClinicalUi.When(m.ValidUntil)@if (m.ReleasedAt != null) { <span class="badge bg-secondary ms-1">Ended</span> }</td><td class="small">@ClinicalUi.When(m.TestedAt), @m.TestedBy</td></tr>
+            }
+            @if (!matches.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">No cross-match yet.</td></tr> }
+        </tbody></table></div></div>
+</div>

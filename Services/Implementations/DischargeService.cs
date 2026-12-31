@@ -259,6 +259,23 @@ namespace MedyxHMS.Services.Implementations
             Add("Follow-up", s.FollowUpInstructions, s.FollowUpDate);
             doc.Sections.Add(clinical);
 
+            var decided = _db.MedicineReconciliations.AsNoTracking().Include(r => r.Decisions)
+                .Where(r => r.IPDAdmissionId == s.IPDAdmissionId && r.Stage == MedicineReconciliation.Discharge).OrderByDescending(r => r.Version).FirstOrDefault();
+            if (decided != null)
+            {
+                var medicines = new ReportSection
+                {
+                    Title = "Medicines at home from now on",
+                    Compact = true,
+                    Columns = { new("Medicine", ReportColumnKind.Text, 1.5f), new("How to take it", ReportColumnKind.Text, 1.8f), new("Status", ReportColumnKind.Text, 0.8f), new("Note", ReportColumnKind.Text, 1.9f) },
+                    EmptyText = "No medicines to take at home."
+                };
+                foreach (var (name, how, status, note) in MedyxHMS.Services.Clinical.MedicineReconciliationService.ForReport(decided))
+                    medicines.Rows.Add(new object?[] { name, how, status, note });
+                doc.Sections.Add(medicines);
+                doc.Notes.Add($"Medicines at home decided by {decided.CompletedBy} on {decided.CompletedAt.ToString("dd-MMM-yyyy hh:mm tt", Inv)}.");
+            }
+
             doc.Notes.Add(s.IsCompleted
                 ? $"Completed by {s.CompletedByName} on {s.CompletedAt?.ToString("dd-MMM-yyyy hh:mm tt", Inv)}. Prepared by {s.CreatedByName}."
                 : $"DRAFT – not yet completed. Prepared by {s.CreatedByName} on {s.CreatedAt.ToString("dd-MMM-yyyy hh:mm tt", Inv)}.");

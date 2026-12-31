@@ -272,7 +272,7 @@ namespace MedyxHMS.Services.Implementations
         /// <summary>Questions the help text had no answer for, most recent first. They show which topics to write next.</summary>
         public async Task<IReadOnlyList<ChatbotEventLog>> GetUnansweredAsync(int days = 30, int take = 50)
         {
-            var from = DateTime.UtcNow.AddDays(-Math.Max(1, days));
+            var from = DateTime.UtcNow.AddDays(-Math.Clamp(days, 1, 3650));
             return await _context.ChatbotEventLogs.AsNoTracking().Where(e => e.EventType == "UnansweredQuestion" && e.CreatedAtUtc >= from).OrderByDescending(e => e.Id).Take(take).ToListAsync();
         }
 
@@ -428,7 +428,7 @@ namespace MedyxHMS.Services.Implementations
 
         public async Task<ChatbotAnalyticsSnapshot> GetAnalyticsAsync(int days = 30)
         {
-            var from = DateTime.UtcNow.AddDays(-Math.Max(1, days));
+            var from = DateTime.UtcNow.AddDays(-Math.Clamp(days, 1, 3650));
 
             var sessions = await _context.ChatSessions.AsNoTracking()
                 .Where(s => s.StartedAtUtc >= from)

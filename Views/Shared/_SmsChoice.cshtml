@@ -1,0 +1,8 @@
+@model int
+@inject MedyxHMS.Services.Clinical.PatientSmsService Sms
+@{ var choice = await Sms.ChoiceAsync(Model); }
+<div class="card shadow-sm mb-3" id="sms-choice"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div><strong>SMS about appointments:</strong> @(choice == null ? "not asked yet" : choice.Allowed ? "yes" : "no")@if (choice != null) { <div class="small text-muted">@choice.How, @choice.RecordedAt.ToString("dd-MMM-yyyy")</div> }</div>
+    <form method="post" asp-controller="WaitingList" asp-action="SmsChoice" class="d-flex gap-2"><input type="hidden" name="patientId" value="@Model" />
+        @if (choice?.Allowed != true) { <button class="btn btn-sm btn-outline-success" name="allowed" value="true" type="submit">Patient agrees</button> }
+        @if (choice?.Allowed != false) { <button class="btn btn-sm btn-outline-secondary" name="allowed" value="false" type="submit">Patient does not want it</button> }</form></div></div>

@@ -1,0 +1,14 @@
+@model List<PatientConversation>
+@{ ViewData["Title"] = "Messages"; Layout = "~/Areas/PatientPortal/Views/Shared/_Layout.cshtml"; }
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 my-3"><h1 class="page-title mb-0"><i class="fas fa-comments text-primary"></i> Messages</h1><a class="btn btn-primary" href="/PatientPortal/Messages/Create"><i class="fas fa-pen me-1"></i>Write to the hospital</a></div>
+<partial name="_Notice" />
+<div class="card shadow-sm"><div class="list-group list-group-flush">
+    @foreach (var c in Model)
+    {
+        var fresh = c.Messages.Count(m => m.Kind == PatientMessage.FromStaff && m.ReadAt == null);
+        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3" href="/PatientPortal/Messages/Conversation/@c.Id" data-conversation="@c.Id">
+            <span><strong>@c.Subject</strong><span class="d-block small text-muted">@c.Topic, last message @ClinicalUi.When(c.LastAt)</span></span>
+            <span class="text-nowrap">@if (fresh > 0) { <span class="badge bg-danger">@fresh new</span> } <span class="badge @(c.Status == PatientConversation.Answered ? "bg-success" : "bg-secondary")">@(c.Status switch { PatientConversation.Open => "Waiting for an answer", PatientConversation.Answered => "Answered", _ => "Finished" })</span></span></a>
+    }
+    @if (Model.Count == 0) { <div class="list-group-item text-muted py-4 text-center">There are no messages yet.</div> }
+</div></div>

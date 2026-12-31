@@ -13,9 +13,9 @@ namespace MedyxHMS.Extensions
 
         private static readonly string[] CarePaths =
         {
-            "/ClinicalChart", "/PatientRecords", "/Patient", "/PatientLookup", "/Emergency", "/OPD", "/IPD", "/Discharge", "/Nursing", "/Emar",
-            "/Orders", "/Results", "/DecisionSupport", "/Prescription", "/Lab", "/LabQuality", "/LabDevices", "/Radiology", "/Imaging", "/BloodBank",
-            "/OperationTheatre", "/TheatreRecords", "/BedManagement", "/BedFlow", "/Specialty", "/InfectionControl", "/Appointment", "/Ambulance"
+            "/ClinicalChart", "/PatientRecords", "/Patient", "/PatientLookup", "/Emergency", "/OPD", "/IPD", "/Discharge", "/Nursing", "/Emar", "/MedicineReconciliation", "/EarlyWarning",
+            "/Orders", "/OrderSets", "/Results", "/DecisionSupport", "/Prescription", "/ControlledMedicines", "/Lab", "/LabQuality", "/Microbiology", "/LabDevices", "/Radiology", "/Imaging", "/BloodBank",
+            "/OperationTheatre", "/TheatreRecords", "/BedManagement", "/BedFlow", "/Specialty", "/InfectionControl", "/Appointment", "/WaitingList", "/PatientMessages", "/PortalAccess", "/Ambulance"
         };
 
         /// <summary>Pages every signed-in person needs to work safely: notifications, the password, signing out.</summary>

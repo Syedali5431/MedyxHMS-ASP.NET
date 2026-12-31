@@ -79,6 +79,7 @@ namespace MedyxHMS.Models
         public string Floor { get; set; } = string.Empty;
         public string RoomNumber { get; set; } = string.Empty;
         public string BedType { get; set; } = string.Empty; // General, ICU, Private, Semi-private, Isolation, Emergency
+        [System.ComponentModel.DataAnnotations.Range(0d, 1e9, ErrorMessage = "Enter 0 or more.")]
         public decimal DailyCharges { get; set; }
         // Status: Available, Occupied, Cleaning, Maintenance
         public string Status { get; set; } = string.Empty;

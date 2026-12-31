@@ -332,3 +332,342 @@ BEGIN
     COMMIT TRANSACTION;
     PRINT N'Demo video consultations added.';
 END;
+GO
+-- ── Blood bank: numbered bags of the counted stock, tested blood groups and transfusions of demo patients ──
+SET NOCOUNT ON; SET XACT_ABORT ON;
+IF OBJECT_ID(N'dbo.BloodUnits') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:Blood')
+BEGIN
+    DECLARE @today datetime2 = CONVERT(date, SYSDATETIME()), @now datetime2 = SYSDATETIME();
+    BEGIN TRANSACTION;
+    -- At most four bags per group and hospital; the other counted units have no number yet
+    INSERT BloodUnits (HospitalId, BagNumber, BloodGroup, Component, VolumeMl, ExpiresOn, Source, Status, ReservedForPatientId, ReceivedAt, ReceivedBy, DiscardReason, DiscardedBy, DiscardedAt)
+    SELECT ISNULL(b.HospitalId, 1), CONCAT(N'DEMO-', b.Id, N'-', n.N), b.BloodGroup, CASE n.N WHEN 4 THEN N'Plasma' ELSE N'Red cells' END, CASE n.N WHEN 4 THEN 250 ELSE 280 END,
+        DATEADD(day, CASE n.N WHEN 1 THEN 2 WHEN 2 THEN 12 WHEN 3 THEN 24 ELSE 200 END, @today), N'Demo blood service', N'Available', NULL, DATEADD(day, -6, @now), N'lab.main', N'', N'', NULL
+    FROM BloodInventories b CROSS JOIN (VALUES (1), (2), (3), (4)) n(N) WHERE n.N <= b.UnitsAvailable;
+    INSERT BloodGroupTests (PatientId, SampleNumber, BloodGroup, AntibodyScreen, Status, TestedAt, TestedByUserId, TestedBy, SecondBloodGroup, ConfirmedBy, ConfirmedAt, WithdrawnReason, WithdrawnBy)
+    SELECT p.Id, CONCAT(N'DEMO-S', p.Id), p.BloodGroup, N'Negative', N'Confirmed', DATEADD(day, -5, @now), N'', N'lab.main', p.BloodGroup, N'lab.isb', DATEADD(hour, 1, DATEADD(day, -5, @now)), N'', N''
+    FROM Patients p WHERE p.Id IN (1, 2, 3, 5, 101, 102, 104) AND p.BloodGroup IN (N'O-', N'O+', N'A-', N'A+', N'B-', N'B+', N'AB-', N'AB+');
+    -- Two transfusions of the past days with bags that are used up; the second one had a mild reaction
+    DECLARE @past TABLE (P int, Bag nvarchar(50), D int, S nvarchar(20), V int);
+    INSERT @past VALUES (1, N'DEMO-OLD-1', 3, N'Completed', 280), (3, N'DEMO-OLD-2', 2, N'Stopped', 90);
+    INSERT BloodUnits (HospitalId, BagNumber, BloodGroup, Component, VolumeMl, ExpiresOn, Source, Status, ReservedForPatientId, ReceivedAt, ReceivedBy, DiscardReason, DiscardedBy, DiscardedAt)
+    SELECT 1, x.Bag, t.BloodGroup, N'Red cells', 280, DATEADD(day, 9, @today), N'Demo blood service', N'Transfused', NULL, DATEADD(day, -6, @now), N'lab.main', N'', N'', NULL FROM @past x JOIN BloodGroupTests t ON t.PatientId = x.P;
+    INSERT BloodCrossMatches (HospitalId, PatientId, BloodUnitId, SampleNumber, SampleTakenAt, Result, TestedAt, TestedBy, ValidUntil, ReleasedAt)
+    SELECT 1, x.P, u.Id, CONCAT(N'DEMO-S', x.P), DATEADD(day, -x.D, @now), N'Compatible', DATEADD(day, -x.D, @now), N'lab.main', DATEADD(day, 3 - x.D, @now), NULL FROM @past x JOIN BloodUnits u ON u.BagNumber = x.Bag;
+    INSERT BloodIssues (HospitalId, PatientId, BloodGroup, UnitsIssued, IssueDate, RequestedBy, CrossMatchStatus, Notes, BillId, CreatedDate)
+    SELECT 1, x.P, u.BloodGroup, 1, DATEADD(day, -x.D, @now), N'doctor.main', N'Compatible', CONCAT(N'Demo ', x.Bag), NULL, DATEADD(day, -x.D, @now) FROM @past x JOIN BloodUnits u ON u.BagNumber = x.Bag;
+    INSERT BloodTransfusions (HospitalId, PatientId, BloodUnitId, BloodIssueId, Status, IssuedAt, IssuedBy, EmergencyRelease, EmergencyReason, StartedAt, StartedBy, CheckedBy, EndedAt, EndedBy, VolumeGivenMl, Notes)
+    SELECT 1, x.P, u.Id, i.Id, x.S, DATEADD(day, -x.D, @now), N'lab.main', 0, N'', DATEADD(minute, 20, DATEADD(day, -x.D, @now)), N'nurse.main', N'doctor.main', DATEADD(minute, 150, DATEADD(day, -x.D, @now)), N'nurse.main', x.V, CASE x.S WHEN N'Stopped' THEN N'Stopped because of a reaction' ELSE N'' END
+    FROM @past x JOIN BloodUnits u ON u.BagNumber = x.Bag JOIN BloodIssues i ON i.Notes = CONCAT(N'Demo ', x.Bag);
+    INSERT TransfusionReactions (HospitalId, PatientId, BloodTransfusionId, Severity, Signs, ActionTaken, NoticedAt, ReportedBy, ReportedAt, Status, Conclusion, ClosedBy, ClosedAt)
+    SELECT 1, t.PatientId, t.Id, N'Mild', N'Itching and a few hives on the arms', N'Transfusion stopped, doctor informed', t.EndedAt, N'nurse.main', t.EndedAt, N'Closed', N'Allergic reaction without danger. Demo record.', N'doctor.main', DATEADD(hour, 20, t.EndedAt)
+    FROM BloodTransfusions t JOIN BloodUnits u ON u.Id = t.BloodUnitId WHERE u.BagNumber = N'DEMO-OLD-2';
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:Blood', CONVERT(nvarchar(16), @now, 120), N'string', N'SampleData', N'The demo records of the blood bank were added on this date.', 1, @now, N'System', @now);
+    COMMIT TRANSACTION;
+    PRINT N'Demo records of the blood bank added.';
+END;
+GO
+
+-- ── Double records: one patient registered twice with a typing error, and twins who are two people ──
+SET NOCOUNT ON; SET XACT_ABORT ON;
+IF OBJECT_ID(N'dbo.PatientMerges') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:Double')
+BEGIN
+    BEGIN TRANSACTION;
+    INSERT Patients (PatientId, FirstName, LastName, Email, Phone, DateOfBirth, Gender, Address, City, State, Country, PostalCode, BloodGroup, EmergencyContactName, EmergencyContactPhone, EmergencyContactRelation,
+        MedicalHistory, Allergies, GuardianName, GuardianPhone, MaritalStatus, Occupation, UserId, ProfileImagePath, IsActive, CreatedDate, LastVisitDate, HasInsurance)
+    SELECT d.Number, d.FirstName, d.LastName, d.Email, d.Phone, d.Born, d.Gender, N'', N'', N'', N'', N'', N'', N'', N'', N'', N'', d.Allergies, N'', N'', N'', N'', NULL, N'', 1, DATEADD(day, -d.Days, SYSDATETIME()), NULL, 0
+    FROM (SELECT N'DEMO-D1' AS Number, p.FirstName, p.LastName + N'a' AS LastName, N'second.record@example.com' AS Email, p.Phone, p.DateOfBirth AS Born, p.Gender, N'Latex' AS Allergies, 9 AS Days FROM Patients p WHERE p.PatientId = N'PAT00002'
+        UNION ALL SELECT N'DEMO-D2', N'Tara', N'Demotwin', N'demotwin@example.com', N'0400 222 333', '2015-04-09', N'Female', N'', 8
+        UNION ALL SELECT N'DEMO-D3', N'Nina', N'Demotwin', N'demotwin@example.com', N'0400 222 333', '2015-04-09', N'Female', N'', 8) d
+    WHERE NOT EXISTS (SELECT 1 FROM Patients x WHERE x.PatientId = d.Number);
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:Double', CONVERT(nvarchar(16), SYSDATETIME(), 120), N'string', N'SampleData', N'The demo double records were added on this date.', 1, SYSDATETIME(), N'System', SYSDATETIME());
+    COMMIT TRANSACTION;
+    PRINT N'Demo double records added.';
+END;
+GO
+
+-- ── Medicines at home: one stay is compared, one is waiting with a filled list, the others have no list yet ──
+SET NOCOUNT ON; SET XACT_ABORT ON;
+IF OBJECT_ID(N'dbo.HomeMedicines') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:HomeMedicines')
+BEGIN
+    BEGIN TRANSACTION;
+    DECLARE @now datetime2 = SYSDATETIME();
+    INSERT HomeMedicines (PatientId, MedicineId, MedicineName, GenericName, Dose, Route, Frequency, Reason, LastTaken, Source, Status, StatusReason, RecordedBy, RecordedAt, ChangedBy, ChangedAt)
+    SELECT p.Id, (SELECT MIN(m.Id) FROM Medicines m WHERE m.Name = d.Name), d.Name, d.Generic, d.Dose, CASE d.Name WHEN N'Sorbitrate 5' THEN N'Sublingual' ELSE N'Oral' END, d.Often, d.Why, d.Last, d.Source, N'Taken', N'', N'nurse.main', DATEADD(hour, -20, @now), N'', NULL
+    FROM (VALUES (5, N'Atenolol 50', N'Atenolol', N'50 mg', N'Once daily', N'Blood pressure', N'This morning', N'Medicine packs brought along'),
+        (5, N'Sorbitrate 5', N'Isosorbide Dinitrate', N'5 mg', N'As needed', N'Chest pain', N'Two days ago', N'Patient'),
+        (5, N'Demo vitamin D3', N'', N'1000 units', N'Once daily', N'', N'Yesterday', N'Family or carer'),
+        (105, N'Glycomet 500', N'Metformin HCl', N'500 mg', N'Three times daily', N'Diabetes', N'This morning', N'Medicine packs brought along'),
+        (105, N'Atenolol 50', N'Atenolol', N'25 mg', N'Once daily', N'Blood pressure', N'Yesterday', N'Patient'),
+        (1, N'Cetirizine 10', N'Cetirizine HCl', N'10 mg', N'At night', N'Hay fever', N'Last night', N'Patient')) d(P, Name, Generic, Dose, Often, Why, Last, Source)
+    JOIN Patients p ON p.Id = d.P;
+    DECLARE @stay int = (SELECT TOP 1 Id FROM IPDAdmissions WHERE PatientId = 5 AND Status = N'Admitted' ORDER BY Id DESC), @r int;
+    IF @stay IS NOT NULL
+    BEGIN
+        INSERT MedicineReconciliations (HospitalId, PatientId, IPDAdmissionId, Stage, Version, WardId, WardName, NoHomeMedicines, CheckedWith, Notes, CompletedByUserId, CompletedBy, CompletedAt)
+        SELECT ISNULL(a.HospitalId, 1), 5, a.Id, N'Admission', 1, w.Id, ISNULL(w.Name, N''), 0, N'Medicine packs brought along', N'', N'', N'doctor.main', DATEADD(hour, -19, @now)
+        FROM IPDAdmissions a LEFT JOIN Beds b ON b.Id = a.BedId LEFT JOIN Wards w ON w.Id = b.WardId WHERE a.Id = @stay;
+        SET @r = SCOPE_IDENTITY();
+        INSERT MedicineDecisions (MedicineReconciliationId, HomeMedicineId, MedicationOrderId, MedicineName, AtHome, InHospital, Decision, Dose, Route, Frequency, Reason)
+        SELECT @r, h.Id, o.Id, h.MedicineName, CONCAT(h.Dose, N', ', LOWER(h.Route), N', ', h.Frequency), CASE WHEN o.Id IS NULL THEN N'' ELSE CONCAT(o.Dose, N', ', LOWER(o.Route), N', ', o.Frequency) END,
+            CASE WHEN o.Id IS NULL THEN N'Pause' ELSE N'Continue' END, h.Dose, h.Route, h.Frequency, CASE WHEN o.Id IS NULL THEN N'Not needed during the short stay. Demo record.' ELSE N'' END
+        FROM HomeMedicines h OUTER APPLY (SELECT TOP 1 * FROM MedicationOrders x WHERE x.PatientId = 5 AND x.MedicineName = h.MedicineName AND x.Status = N'Active' ORDER BY x.Id) o WHERE h.PatientId = 5;
+    END;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:HomeMedicines', CONVERT(nvarchar(16), @now, 120), N'string', N'SampleData', N'The demo home medicines were added.', 0, @now, N'', NULL);
+    COMMIT TRANSACTION;
+    PRINT N'Demo home medicines added.';
+END;
+
+-- Early warning score: an invented scale as a draft. It is not approved here on purpose; to show the score, a second demo doctor approves it in the application.
+IF OBJECT_ID(N'dbo.EarlyWarningScales') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:EarlyWarning')
+BEGIN
+    BEGIN TRANSACTION;
+    DECLARE @made datetime2 = SYSDATETIME();
+    INSERT EarlyWarningScales (Name, VersionNumber, Status, FromMonths, BelowMonths, OnlyWhenChosen, Definition, SourceReference, ChangeReason, CreatedBy, CreatedAt, ApprovingAuthority, DecidedBy, DecisionNote, EndedBy, EndReason)
+    SELECT N'Demonstration only (invented)', 1, N'Draft', 192, NULL, 0, N'{"Measurements":{"RespiratoryRate":[{"From":null,"To":9,"Points":2},{"From":10,"To":24,"Points":0},{"From":25,"To":null,"Points":2}],"OxygenSaturation":[{"From":null,"To":90,"Points":2},{"From":91,"To":null,"Points":0}],"SystolicBp":[{"From":null,"To":89,"Points":2},{"From":90,"To":179,"Points":0},{"From":180,"To":null,"Points":1}],"Pulse":[{"From":null,"To":49,"Points":2},{"From":50,"To":109,"Points":0},{"From":110,"To":129,"Points":1},{"From":130,"To":null,"Points":2}],"Temperature":[{"From":null,"To":34.9,"Points":1},{"From":35,"To":38.4,"Points":0},{"From":38.5,"To":null,"Points":1}]},"OxygenPoints":1,"Consciousness":{"Alert":0,"Confused":1,"Voice":2,"Pain":2,"Unresponsive":2},"Steps":[{"FromTotal":0,"FromSingle":null,"Name":"Demo: usual","Severity":"Info","Instruction":"Go on with the usual observations.","RepeatMinutes":480,"AnswerMinutes":0,"DoctorAnswers":false},{"FromTotal":2,"FromSingle":null,"Name":"Demo: watch","Severity":"Warning","Instruction":"Tell the nurse in charge and look at the patient again.","RepeatMinutes":60,"AnswerMinutes":30,"DoctorAnswers":false},{"FromTotal":4,"FromSingle":null,"Name":"Demo: urgent","Severity":"Critical","Instruction":"Call the doctor of the patient.","RepeatMinutes":15,"AnswerMinutes":10,"DoctorAnswers":true}]}', N'Invented for the demonstration. Never use it for patients.', N'To show how the page works', N'doctor.main', @made, N'', N'', N'', N'', N''
+    WHERE NOT EXISTS (SELECT 1 FROM EarlyWarningScales);
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:EarlyWarning', CONVERT(nvarchar(16), @made, 120), N'string', N'SampleData', N'The demo draft of an early warning scale was added.', 0, @made, N'', NULL);
+    COMMIT TRANSACTION;
+    PRINT N'Demo draft of an early warning scale added.';
+END;
+GO
+
+/* A register of controlled medicines with an invented medicine: a delivery, a ward, one dose and a count that agrees. */
+IF OBJECT_ID(N'dbo.ControlledMedicines') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:ControlledMedicines')
+BEGIN
+    BEGIN TRANSACTION;
+    DECLARE @now datetime2 = SYSDATETIME(), @who nvarchar(256) = N'Demo data', @medicine int, @controlled int, @pharmacy int, @ward int, @wardName nvarchar(150), @place int, @main int, @sub int, @count int, @patient int, @stay int;
+    SELECT TOP 1 @ward = w.Id, @wardName = w.Name, @patient = a.PatientId, @stay = a.Id FROM IPDAdmissions a JOIN Beds b ON b.Id = a.BedId JOIN Wards w ON w.Id = b.WardId WHERE a.Status = N'Admitted' AND ISNULL(a.HospitalId, 1) = 1 ORDER BY a.Id;
+    IF @ward IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ControlledMedicines)
+    BEGIN
+        INSERT Medicines (Name, GenericName, Category, DosageForm, Strength, Manufacturer, UnitPrice, StockQuantity, MinStockLevel, ExpiryDate, BatchNumber, IsActive, CreatedDate, HospitalId)
+        VALUES (N'Demonstrol (invented)', N'Demonstrol', N'Demonstration', N'Tablet', N'10mg', N'Demonstration only', 1.50, 180, 20, DATEADD(year, 2, @now), N'DEMO-1', 1, @now, 1);
+        SET @medicine = SCOPE_IDENTITY();
+        INSERT ControlledMedicines (HospitalId, MedicineId, Unit, LegalClass, MarkedBy, MarkedAt, EndedBy, EndReason) VALUES (1, @medicine, N'tablet', N'Demonstration class', @who, DATEADD(day, -3, @now), N'', N'');
+        SET @controlled = SCOPE_IDENTITY();
+        INSERT ControlledPlaces (HospitalId, Name, IsPharmacy, WardId, CountEvery, IsActive, CreatedAt, CreatedBy, LastCountAt) VALUES (1, N'Pharmacy', 1, NULL, N'Every week', 1, DATEADD(day, -3, @now), @who, DATEADD(hour, -4, @now));
+        SET @pharmacy = SCOPE_IDENTITY();
+        INSERT ControlledPlaces (HospitalId, Name, IsPharmacy, WardId, CountEvery, IsActive, CreatedAt, CreatedBy, LastCountAt) VALUES (1, @wardName, 0, @ward, N'Every week', 1, DATEADD(day, -3, @now), @who, DATEADD(hour, -2, @now));
+        SET @place = SCOPE_IDENTITY();
+        INSERT ControlledRegisters (HospitalId, ControlledMedicineId, ControlledPlaceId, Balance, LastEntry) VALUES (1, @controlled, @pharmacy, 180, 3);
+        SET @main = SCOPE_IDENTITY();
+        INSERT ControlledRegisters (HospitalId, ControlledMedicineId, ControlledPlaceId, Balance, LastEntry) VALUES (1, @controlled, @place, 17, 3);
+        SET @sub = SCOPE_IDENTITY();
+        INSERT ControlledEntries (HospitalId, ControlledRegisterId, EntryNumber, RecordedAt, Kind, QuantityIn, QuantityOut, QuantityDiscarded, BalanceAfter, PatientId, Details, EnteredByUserId, EnteredBy, SecondUserId, SecondPerson, NoSecondReason, CheckedBy, CheckNote)
+        VALUES (1, @main, 1, DATEADD(day, -3, @now), N'First count', 100, 0, 0, 100, NULL, N'Agrees with the pharmacy stock.', N'', @who, N'', @who, N'', N'', N''),
+               (1, @main, 2, DATEADD(day, -2, @now), N'Received', 100, 0, 0, 200, NULL, N'From Demonstration supplier, document DEMO-DN-1', N'', @who, N'', @who, N'', N'', N''),
+               (1, @main, 3, DATEADD(day, -1, @now), N'Sent', 0, 20, 0, 180, NULL, N'To ' + @wardName, N'', @who, N'', @who, N'', N'', N''),
+               (1, @sub, 1, DATEADD(day, -1, @now), N'Received', 20, 0, 0, 20, NULL, N'From Pharmacy, entry 3', N'', @who, N'', @who, N'', N'', N''),
+               (1, @sub, 2, DATEADD(hour, -5, @now), N'Given', 0, 1, 0.5, 19, @patient, N'Ordered by Demo doctor. Half a tablet was given', N'', @who, N'', @who, N'', N'', N''),
+               (1, @sub, 3, DATEADD(hour, -3, @now), N'Discarded', 0, 2, 2, 17, NULL, N'Dropped on the floor', N'', @who, N'', @who, N'', N'', N'');
+        INSERT ControlledCounts (HospitalId, ControlledPlaceId, CountedAt, ShiftName, CountedByUserId, CountedBy, SecondUserId, SecondPerson, Note) VALUES (1, @place, DATEADD(hour, -2, @now), N'', N'', @who, N'', @who, N'');
+        SET @count = SCOPE_IDENTITY();
+        INSERT ControlledCountLines (ControlledCountId, ControlledRegisterId, Expected, Counted, Status, Explanation, ClosedBy) VALUES (@count, @sub, 17, 17, N'Agrees', N'', N'');
+        INSERT ControlledCounts (HospitalId, ControlledPlaceId, CountedAt, ShiftName, CountedByUserId, CountedBy, SecondUserId, SecondPerson, Note) VALUES (1, @pharmacy, DATEADD(hour, -4, @now), N'', N'', @who, N'', @who, N'');
+        SET @count = SCOPE_IDENTITY();
+        INSERT ControlledCountLines (ControlledCountId, ControlledRegisterId, Expected, Counted, Status, Explanation, ClosedBy) VALUES (@count, @main, 180, 180, N'Agrees', N'', N'');
+        INSERT MedicationOrders (HospitalId, PatientId, EncounterType, EncounterId, MedicineId, MedicineName, GenericName, Dose, Route, Frequency, ScheduleTimes, IsPrn, StartAt, Instructions, Status, PrescriberUserId, PrescriberName, OrderedAt, PharmacistName, PharmacistVerifiedAt, StoppedBy, StopReason)
+        VALUES (1, @patient, N'IPD', @stay, @medicine, N'Demonstrol (invented)', N'Demonstrol', N'1 tablet', N'Oral', N'As needed', N'', 1, DATEADD(day, -1, @now), N'Demonstration only', N'Active', N'', @who, DATEADD(day, -1, @now), @who, DATEADD(day, -1, @now), N'', N'');
+    END;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:ControlledMedicines', CONVERT(nvarchar(16), @now, 120), N'string', N'SampleData', N'The demo register of controlled medicines was added.', 0, @now, N'', NULL);
+    COMMIT TRANSACTION;
+    PRINT N'Demo register of controlled medicines added.';
+END;
+GO
+
+/* Order sets with invented content: one that can be used, and one that waits for the approval of a doctor. */
+IF OBJECT_ID(N'dbo.OrderSets') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:OrderSets')
+BEGIN
+    BEGIN TRANSACTION;
+    DECLARE @at datetime2 = SYSDATETIME(), @by nvarchar(256) = N'Demo data', @set int, @version int, @tablet int;
+    IF NOT EXISTS (SELECT 1 FROM OrderSets)
+    BEGIN
+        SELECT TOP 1 @tablet = Id FROM Medicines WHERE Name = N'Demonstrol (invented)' AND HospitalId = 1 AND IsActive = 1;
+        INSERT OrderSets (HospitalId, Name, IsActive, SwitchedBy, SwitchReason, CreatedBy, CreatedAt) VALUES (1, N'Demonstration set (invented)', 1, N'', N'', @by, DATEADD(day, -5, @at));
+        SET @set = SCOPE_IDENTITY();
+        INSERT OrderSetVersions (OrderSetId, VersionNumber, Status, Name, Purpose, SourceReference, ChangeReason, CreatedBy, CreatedAt, WriterIds, SubmittedBy, SubmittedAt, DecidedByUserId, DecidedBy, DecidedAt, DecisionNote, ReviewOn)
+        VALUES (@set, 1, N'Approved', N'Demonstration set (invented)', N'Shows how an order set works. It is not a treatment and must never be used for patients.', N'Invented for the demonstration', N'', @by, DATEADD(day, -5, @at), N';demo;', @by, DATEADD(day, -4, @at), N'', @by, DATEADD(day, -3, @at), N'Only for the demonstration.', CAST(DATEADD(year, 1, @at) AS date));
+        SET @version = SCOPE_IDENTITY();
+        INSERT OrderSetLines (OrderSetVersionId, Position, OrderType, Priority, IsPreselected, Advice, LabTestId, Description, Dose, Route, Frequency, ScheduleTimes, IsPrn, Instructions)
+        SELECT @version, ROW_NUMBER() OVER (ORDER BY Id), N'Laboratory', N'Routine', 1, N'', Id, N'', N'', N'', N'', N'', 0, N'' FROM (SELECT TOP 2 Id FROM LabTests WHERE IsActive = 1 ORDER BY Id) t;
+        INSERT OrderSetLines (OrderSetVersionId, Position, OrderType, Priority, IsPreselected, Advice, RadiologyTestId, Description, Dose, Route, Frequency, ScheduleTimes, IsPrn, Instructions)
+        SELECT TOP 1 @version, 3, N'Imaging', N'Routine', 0, N'Demo advice: choose it only when it is needed.', Id, N'', N'', N'', N'', N'', 0, N'' FROM RadiologyTests WHERE IsActive = 1 ORDER BY Id;
+        IF @tablet IS NOT NULL
+            INSERT OrderSetLines (OrderSetVersionId, Position, OrderType, Priority, IsPreselected, Advice, MedicineId, Description, Dose, Route, Frequency, ScheduleTimes, IsPrn, DurationDays, Instructions)
+            VALUES (@version, 4, N'Medication', N'Routine', 1, N'Demo advice: the dose is decided for each patient.', @tablet, N'', N'', N'Oral', N'Twice a day', N'08:00,20:00', 0, 3, N'Demonstration only');
+        INSERT OrderSetLines (OrderSetVersionId, Position, OrderType, Priority, IsPreselected, Advice, Description, Dose, Route, Frequency, ScheduleTimes, IsPrn, Instructions)
+        VALUES (@version, 5, N'Procedure', N'Urgent', 1, N'', N'Demo care: explain the plan to the patient', N'', N'', N'', N'', 0, N'');
+
+        INSERT OrderSets (HospitalId, Name, IsActive, SwitchedBy, SwitchReason, CreatedBy, CreatedAt) VALUES (1, N'Demonstration set to approve (invented)', 1, N'', N'', @by, DATEADD(day, -1, @at));
+        SET @set = SCOPE_IDENTITY();
+        INSERT OrderSetVersions (OrderSetId, VersionNumber, Status, Name, Purpose, SourceReference, ChangeReason, CreatedBy, CreatedAt, WriterIds, SubmittedBy, SubmittedAt, DecidedByUserId, DecidedBy, DecisionNote)
+        VALUES (@set, 1, N'Awaiting approval', N'Demonstration set to approve (invented)', N'Shows how a doctor approves a set or sends it back. Never use it for patients.', N'Invented for the demonstration', N'', @by, DATEADD(day, -1, @at), N';demo;', @by, @at, N'', N'', N'');
+        SET @version = SCOPE_IDENTITY();
+        INSERT OrderSetLines (OrderSetVersionId, Position, OrderType, Priority, IsPreselected, Advice, Description, Dose, Route, Frequency, ScheduleTimes, IsPrn, Instructions)
+        VALUES (@version, 1, N'Procedure', N'Routine', 1, N'', N'Demo care: show the patient the ward', N'', N'', N'', N'', 0, N'');
+    END;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:OrderSets', CONVERT(nvarchar(16), @at, 120), N'string', N'SampleData', N'The demo order sets were added.', 0, @at, N'', NULL);
+    COMMIT TRANSACTION;
+    PRINT N'Demo order sets added.';
+END;
+GO
+
+/* Microbiology with invented organisms and antibiotics: finished cultures of several patients, one that infection control has to decide, one in work. */
+IF OBJECT_ID(N'dbo.CultureReports') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:Cultures')
+BEGIN
+    BEGIN TRANSACTION;
+    DECLARE @at datetime2 = SYSDATETIME(), @by nvarchar(256) = N'Demo data', @test int, @n int = 1, @patient int, @day datetime2, @result int, @report int, @isolate int, @org int, @a nchar(1), @b nchar(1), @c nchar(1), @text nvarchar(max), @lines nvarchar(max), @material nvarchar(50);
+    SELECT TOP 1 @test = Id FROM LabTests WHERE Category = N'Microbiology' AND TestName LIKE N'%culture%' AND IsActive = 1 ORDER BY Id;
+    IF @test IS NOT NULL AND NOT EXISTS (SELECT 1 FROM MicroOrganisms)
+    BEGIN
+        INSERT MicroOrganisms (HospitalId, Name, GroupName, IsActive) VALUES (1, N'Demococcus (invented)', N'Demo group 1', 1), (1, N'Examplebacter (invented)', N'Demo group 2', 1);
+        INSERT Antibiotics (HospitalId, Name, GroupName, IsActive) VALUES (1, N'Demomycin (invented)', N'Demo class A', 1), (1, N'Exemplicillin (invented)', N'Demo class A', 1), (1, N'Samplefloxin (invented)', N'Demo class B', 1);
+        DECLARE @o1 int = (SELECT Id FROM MicroOrganisms WHERE Name LIKE N'Demococcus%'), @o2 int = (SELECT Id FROM MicroOrganisms WHERE Name LIKE N'Examplebacter%'),
+                @d1 int = (SELECT Id FROM Antibiotics WHERE Name LIKE N'Demomycin%'), @d2 int = (SELECT Id FROM Antibiotics WHERE Name LIKE N'Exemplicillin%'), @d3 int = (SELECT Id FROM Antibiotics WHERE Name LIKE N'Samplefloxin%');
+        INSERT CultureAlertRules (HospitalId, Name, MicroOrganismId, AntibioticId, IsolationAdvised, IsUrgent, SourceReference, Status, WrittenById, WrittenBy, WrittenAt, ApprovedBy, ApprovedAt, OffReason)
+        VALUES (1, N'Demo alert: resistant Demococcus', @o1, @d1, 1, 0, N'Invented for the demonstration', N'Active', N'demo', @by, DATEADD(day, -90, @at), @by, DATEADD(day, -89, @at), N'');
+        IF NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'Microbiology:Standard')
+            INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'Microbiology:Standard', N'Invented for the demonstration', N'string', N'Laboratory', N'Standard for reading the tests of antibiotics', 0, @at, N'', NULL);
+        WHILE @n <= 9
+        BEGIN
+            SET @patient = NULL;
+            SELECT @patient = Id FROM (SELECT Id, ROW_NUMBER() OVER (ORDER BY Id) r FROM Patients WHERE IsActive = 1) p WHERE r = @n + 5;
+            IF @patient IS NOT NULL
+            BEGIN
+                SET @day = DATEADD(day, CASE WHEN @n >= 8 THEN -2 ELSE -7 * (9 - @n) END, @at);
+                SET @org = CASE WHEN @n IN (3, 6) THEN @o2 ELSE @o1 END;
+                SELECT @a = CASE WHEN @n IN (2, 8) THEN N'R' ELSE N'S' END, @b = CASE WHEN @n IN (2, 3, 6, 8) THEN N'R' WHEN @n = 4 THEN N'I' ELSE N'S' END, @c = CASE WHEN @n = 6 THEN N'R' ELSE N'S' END, @material = N'Sputum';
+                INSERT LabResults (HospitalId, PatientId, LabTestId, OrderNumber, OrderDate, ResultDate, ResultValue, NormalRange, Unit, Interpretation, Status, PerformedBy, VerifiedBy, Notes, CreatedDate, AccessionNumber, SampleType, SampleStatus, CollectedAt, CollectedBy, ReceivedAt, ReceivedBy, ResultEnteredBy)
+                VALUES (1, @patient, @test, CONCAT(N'LAB-DEMO-C', @n), @day, NULL, N'', N'', N'', N'', N'In Progress', N'', N'', N'', @day, CONCAT(N'DEMO-C', @n), @material, N'Received', @day, @by, DATEADD(hour, 1, @day), @by, N'');
+                SET @result = SCOPE_IDENTITY();
+                INSERT CultureReports (HospitalId, LabResultId, Site, Microscopy, GrowthResult, Comment, Stage, StartedAt, ChangedBy, ChangedAt)
+                VALUES (1, @result, N'', CASE WHEN @n = 9 THEN N'Demo: many cells' ELSE N'' END, CASE WHEN @n = 9 THEN N'' WHEN @n = 7 THEN N'No growth' ELSE N'Growth' END, N'', CASE WHEN @n = 9 THEN N'In work' ELSE N'Final' END, @day, @by, @day);
+                SET @report = SCOPE_IDENTITY();
+                IF @n < 9
+                BEGIN
+                    SELECT @lines = N'', @text = N'No growth';
+                    IF @n <> 7
+                    BEGIN
+                        INSERT CultureIsolates (CultureReportId, Number, MicroOrganismId, Quantity, Meaning, Comment, AlertText, IsolationAdvised, AlertedAt, NoCaseReason, DecidedBy, DecidedAt)
+                        VALUES (@report, 1, @org, N'many', N'Significant', N'', CASE WHEN @a = N'R' THEN N'Demo alert: resistant Demococcus' ELSE N'' END, CASE WHEN @a = N'R' THEN 1 ELSE 0 END, CASE WHEN @a = N'R' THEN @day END, CASE WHEN @n = 2 THEN N'Demo: known carrier' ELSE N'' END, CASE WHEN @n = 2 THEN @by ELSE N'' END, CASE WHEN @n = 2 THEN @day END);
+                        SET @isolate = SCOPE_IDENTITY();
+                        INSERT CultureSensitivities (CultureIsolateId, AntibioticId, Result, Mic, IsWithheld) VALUES (@isolate, @d1, @a, N'', 0), (@isolate, @d2, @b, N'', 0), (@isolate, @d3, @c, N'', 0);
+                        SELECT @lines = STRING_AGG(CONVERT(nvarchar(max), CONCAT(N'{"AntibioticId":', s.AntibioticId, N',"Antibiotic":"', d.Name, N'","Group":"', d.GroupName, N'","Result":"', s.Result, N'","Mic":"","Withheld":false}')), N',') WITHIN GROUP (ORDER BY d.GroupName, d.Name)
+                        FROM CultureSensitivities s JOIN Antibiotics d ON d.Id = s.AntibioticId WHERE s.CultureIsolateId = @isolate;
+                        SELECT @text = CONCAT(o.Name, N', many (', (SELECT STRING_AGG(CONCAT(g.Word, N': ', g.Names), N'; ') WITHIN GROUP (ORDER BY g.Place) FROM (SELECT CASE s.Result WHEN N'S' THEN 1 WHEN N'I' THEN 2 ELSE 3 END Place, CASE s.Result WHEN N'S' THEN N'sensitive' WHEN N'I' THEN N'intermediate' ELSE N'resistant' END Word, STRING_AGG(d.Name, N', ') WITHIN GROUP (ORDER BY d.GroupName, d.Name) Names FROM CultureSensitivities s JOIN Antibiotics d ON d.Id = s.AntibioticId WHERE s.CultureIsolateId = @isolate GROUP BY s.Result) g), N')') FROM MicroOrganisms o WHERE o.Id = @org;
+                        SELECT @lines = CONCAT(N'{"IsolateId":', @isolate, N',"Number":1,"OrganismId":', @org, N',"Organism":"', Name, N'","Quantity":"many","Meaning":"Significant","Comment":"","Lines":[', @lines, N']}') FROM MicroOrganisms WHERE Id = @org;
+                    END;
+                    INSERT CultureReleases (CultureReportId, Number, Kind, Content, Summary, ReleasedBy, ReleasedAt, SealHash)
+                    SELECT @report, 1, N'Final', CONCAT(N'{"Site":"', c.Site, N'","Microscopy":"","Growth":"', c.GrowthResult, N'","Comment":"","Standard":"Invented for the demonstration","MeaningOfI":"Intermediate","Isolates":[', @lines, N']}'), @text, @by, DATEADD(day, 2, @day), N'' FROM CultureReports c WHERE c.Id = @report;
+                    UPDATE LabResults SET ResultValue = @text, Interpretation = CASE WHEN @n = 7 THEN N'Normal' ELSE N'Abnormal' END, Status = N'Completed', PerformedBy = @by, ResultEnteredBy = @by, ResultEnteredAt = DATEADD(day, 2, @day), ResultDate = DATEADD(day, 2, @day) WHERE Id = @result;
+                END;
+            END;
+            SET @n += 1;
+        END;
+    END;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:Cultures', CONVERT(nvarchar(16), @at, 120), N'string', N'SampleData', N'The demo cultures were added.', 0, @at, N'', NULL);
+    COMMIT TRANSACTION;
+    PRINT N'Demo cultures added.';
+END;
+GO
+
+-- Waiting list: five patients who wait for one department, a time that a cancelled appointment has left free, and answers about SMS.
+IF OBJECT_ID(N'dbo.WaitingListEntries') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:WaitingList')
+BEGIN
+    SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @now datetime2 = SYSDATETIME(), @doctor int, @department int, @other int, @free datetime2;
+    SELECT TOP 1 @doctor = d.Id, @department = d.DepartmentId FROM Doctors d WHERE d.IsActive = 1 ORDER BY d.Id;
+    SELECT TOP 1 @other = Id FROM Doctors WHERE IsActive = 1 AND DepartmentId <> @department ORDER BY Id;
+    IF @doctor IS NOT NULL
+    BEGIN
+        DECLARE @people TABLE (Place int, PatientId int);
+        INSERT @people SELECT ROW_NUMBER() OVER (ORDER BY Id), Id FROM Patients p WHERE IsActive = 1 AND NOT EXISTS (SELECT 1 FROM DeathRecords r WHERE r.PatientId = p.Id);
+        INSERT WaitingListEntries (HospitalId, PatientId, DepartmentId, DoctorId, Urgency, SeeBy, Reason, Availability, ShortNotice, Status, AddedBy, AddedAt, ChangedAt, CloseReason)
+        SELECT 1, p.PatientId, CASE WHEN v.OtherDoctor = 1 THEN d.DepartmentId ELSE @department END, CASE WHEN v.OtherDoctor = 1 THEN @other WHEN v.Own = 1 THEN @doctor END, v.Urgency, DATEADD(day, v.SeeBy, CONVERT(date, @now)), v.Reason, v.Availability, v.ShortNotice, N'Waiting', N'demo', DATEADD(day, -v.Waited, @now), DATEADD(day, -v.Waited, @now), N''
+        FROM (VALUES (3, 1, 0, N'Urgent', 10, N'Demo: new complaint, letter of the family doctor', N'', 1, 4),
+                     (5, 0, 0, N'Soon', 21, N'Demo: check after a change of treatment', N'Only in the morning', 0, 12),
+                     (7, 0, 0, N'Routine', -3, N'Demo: yearly check', N'', 1, 48),
+                     (9, 1, 0, N'Routine', NULL, N'Demo: second opinion', N'Not on Fridays', 0, 30),
+                     (11, 0, 1, N'Soon', 14, N'Demo: review of results', N'', 1, 6)) v(Place, Own, OtherDoctor, Urgency, SeeBy, Reason, Availability, ShortNotice, Waited)
+        JOIN @people p ON p.Place = v.Place LEFT JOIN Doctors d ON d.Id = @other
+        WHERE v.OtherDoctor = 0 OR @other IS NOT NULL;
+        INSERT WaitingListEvents (WaitingListEntryId, At, [By], [Text])
+        SELECT Id, AddedAt, N'demo', CONCAT(N'Added: ', Urgency, CASE WHEN SeeBy IS NOT NULL THEN CONCAT(N', latest day ', FORMAT(SeeBy, 'dd-MMM-yyyy', 'en-US')) END) FROM WaitingListEntries WHERE AddedBy = N'demo';
+        INSERT PatientSmsChoices (PatientId, Allowed, How, RecordedBy, RecordedAt)
+        SELECT PatientId, CASE WHEN Place = 5 THEN 0 ELSE 1 END, N'Told the staff', N'demo', DATEADD(day, -4, @now) FROM @people WHERE Place IN (3, 5, 7);
+        -- A free time in one week. Not taken by another appointment of the demo data.
+        SET @free = DATEADD(minute, 16 * 60 + 40, CONVERT(datetime2, CONVERT(date, DATEADD(day, 7, @now))));
+        INSERT Appointments (HospitalId, PatientId, DoctorId, StaffId, AppointmentDate, AppointmentTime, Status, AppointmentType, Priority, Symptoms, Notes, CreatedDate, CreatedBy, UpdatedDate, UpdatedBy)
+        SELECT 1, PatientId, @doctor, CONVERT(nvarchar(20), @doctor), CONVERT(date, @free), CONVERT(time, @free), N'Cancelled', N'Consultation', N'Normal', N'', N'Demo: cancelled by the patient', DATEADD(day, -10, @now), N'demo', DATEADD(day, -1, @now), N'demo' FROM @people WHERE Place = 13;
+    END;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:WaitingList', CONVERT(nvarchar(16), @now, 120), N'string', N'SampleData', N'The demo waiting list was added.', 1, SYSDATETIME(), N'demo', SYSDATETIME());
+    COMMIT TRANSACTION;
+    PRINT N'Demo waiting list added.';
+END;
+GO
+
+-- Patient portal: messages of patients and a parent who may open the portal of a child. The two demo accounts have no password, so nobody
+-- can sign in with them. A patient of the portal who has an account already also gets a child and a conversation, to show both sides.
+IF OBJECT_ID(N'dbo.PatientConversations') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:PortalCare')
+BEGIN
+    SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @now datetime2 = SYSDATETIME(), @role nvarchar(450) = (SELECT Id FROM AspNetRoles WHERE Name = N'Patient'), @age int = 14, @member int, @memberUser nvarchar(450), @nurse nvarchar(450), @doctor nvarchar(450), @desk nvarchar(450);
+    SELECT @nurse = Id FROM AspNetUsers WHERE UserName = N'nurse.main';
+    SELECT @doctor = Id FROM AspNetUsers WHERE UserName = N'doctor.main';
+    SELECT @desk = Id FROM AspNetUsers WHERE UserName = N'admin.main';
+    -- An account that somebody can sign in with, when there is one.
+    SELECT TOP 1 @member = p.Id, @memberUser = p.UserId FROM Patients p JOIN AspNetUsers u ON u.Id = p.UserId WHERE p.IsActive = 1 AND u.IsActive = 1 AND u.PasswordHash IS NOT NULL AND p.DateOfBirth <= DATEADD(year, -18, @now) ORDER BY p.Id;
+    DECLARE @grown TABLE (Place int, PatientId int); DECLARE @children TABLE (Place int, PatientId int);
+    INSERT @grown SELECT TOP 4 ROW_NUMBER() OVER (ORDER BY Id), Id FROM Patients p WHERE IsActive = 1 AND ISNULL(UserId, N'') = N'' AND DateOfBirth <= DATEADD(year, -25, @now) AND NOT EXISTS (SELECT 1 FROM DeathRecords r WHERE r.PatientId = p.Id) AND NOT EXISTS (SELECT 1 FROM PatientRestrictions r WHERE r.PatientId = p.Id AND r.IsActive = 1);
+    INSERT @children SELECT TOP 2 ROW_NUMBER() OVER (ORDER BY DateOfBirth DESC), Id FROM Patients p WHERE IsActive = 1 AND ISNULL(UserId, N'') = N'' AND DateOfBirth > DATEADD(year, -(@age - 1), @now) AND NOT EXISTS (SELECT 1 FROM DeathRecords r WHERE r.PatientId = p.Id) AND NOT EXISTS (SELECT 1 FROM PatientRestrictions r WHERE r.PatientId = p.Id AND r.IsActive = 1);
+    IF @role IS NOT NULL AND @nurse IS NOT NULL AND @doctor IS NOT NULL AND @desk IS NOT NULL AND (SELECT COUNT(*) FROM @grown) = 4
+    BEGIN
+        INSERT AspNetUsers (Id, EmployeeId, FirstName, LastName, IsActive, CreatedDate, MFAEnabled, UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, SecurityStamp, ConcurrencyStamp, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled, AccessFailedCount)
+        SELECT CONVERT(nvarchar(36), NEWID()), CONCAT(N'DEMO-PORTAL-', g.Place), p.FirstName, p.LastName, 1, @now, 0, CONCAT(N'demo.portal', g.Place), CONCAT(N'DEMO.PORTAL', g.Place), CONCAT(N'demo.portal', g.Place, N'@example.invalid'), CONCAT(N'DEMO.PORTAL', g.Place, N'@EXAMPLE.INVALID'), 1, CONVERT(nvarchar(36), NEWID()), CONVERT(nvarchar(36), NEWID()), 0, 0, 1, 0
+        FROM @grown g JOIN Patients p ON p.Id = g.PatientId WHERE NOT EXISTS (SELECT 1 FROM AspNetUsers u WHERE u.NormalizedUserName = CONCAT(N'DEMO.PORTAL', g.Place));
+        INSERT AspNetUserRoles (UserId, RoleId) SELECT u.Id, @role FROM AspNetUsers u WHERE u.UserName LIKE N'demo.portal_' AND NOT EXISTS (SELECT 1 FROM AspNetUserRoles r WHERE r.UserId = u.Id);
+        UPDATE p SET UserId = u.Id FROM Patients p JOIN @grown g ON g.PatientId = p.Id JOIN AspNetUsers u ON u.UserName = CONCAT(N'demo.portal', g.Place);
+
+        INSERT PortalAccesses (PatientId, CarerUserId, CarerName, Basis, Evidence, MayAppointments, MayRecords, MayBills, MayMessages, GrantedBy, GrantedAt, EndsAt, LastUsedAt, EndedBy, EndReason)
+        SELECT c.PatientId, p.UserId, CONCAT(p.FirstName, N' ', p.LastName), N'Parent of a child', N'Demo: identity card and birth certificate', 1, 1, 1, 1, N'admin.main', DATEADD(day, -20, @now), DATEADD(year, @age, CONVERT(datetime2, CONVERT(date, k.DateOfBirth))), CASE WHEN c.Place = 1 THEN DATEADD(day, -2, @now) END, N'', N''
+        FROM @children c JOIN Patients k ON k.Id = c.PatientId JOIN Patients p ON p.Id = CASE WHEN c.Place = 1 THEN (SELECT PatientId FROM @grown WHERE Place = 1) ELSE ISNULL(@member, (SELECT PatientId FROM @grown WHERE Place = 2)) END;
+        INSERT PortalAccesses (PatientId, CarerUserId, CarerName, Basis, Evidence, MayAppointments, MayRecords, MayBills, MayMessages, GrantedBy, GrantedAt, EndsAt, EndedAt, EndedBy, EndReason)
+        SELECT a.PatientId, p.UserId, CONCAT(p.FirstName, N' ', p.LastName), N'Agreement of the patient', N'Demo: written agreement, both people were at the desk', 1, 0, 1, 0, N'admin.main', DATEADD(day, -40, @now), DATEADD(month, 6, CONVERT(datetime2, CONVERT(date, @now))), CASE WHEN a.Place = 4 THEN DATEADD(day, -3, @now) END, CASE WHEN a.Place = 4 THEN N'nurse.main' ELSE N'' END, CASE WHEN a.Place = 4 THEN N'Demo: the patient asked for it' ELSE N'' END
+        FROM @grown a JOIN @grown b ON b.Place = CASE a.Place WHEN 3 THEN 2 ELSE 1 END JOIN Patients p ON p.Id = b.PatientId WHERE a.Place IN (3, 4);
+
+        DECLARE @talk TABLE (Id int IDENTITY, PatientId int, WithPatient int, Topic nvarchar(50), Subject nvarchar(200), Question nvarchar(500), Answer nvarchar(500), Hours int, ByNurse bit, Closed bit);
+        INSERT @talk (PatientId, WithPatient, Topic, Subject, Question, Answer, Hours, ByNurse, Closed)
+        SELECT g.PatientId, g.PatientId, v.Topic, v.Subject, v.Question, v.Answer, v.Hours, v.ByNurse, v.Closed
+        FROM (VALUES (1, N'My health', N'Demo: dressing after the operation', N'Demo: may I have a shower with the dressing?', NULL, 5, 1, 0),
+                     (2, N'Medicines', N'Demo: tablets are nearly finished', N'Demo: I have tablets for three more days. How do I get new ones?', NULL, 70, 0, 0),
+                     (3, N'Appointments', N'Demo: another day', N'Demo: can I come on another day next week?', N'Demo: yes. Please choose a new time under My Appointments.', 26, 0, 0),
+                     (4, N'Test results', N'Demo: question about my results', N'Demo: what does the mark next to the result mean?', N'Demo: the doctor explains it at your visit on Monday.', 90, 0, 1)) v(Place, Topic, Subject, Question, Answer, Hours, ByNurse, Closed)
+        JOIN @grown g ON g.Place = v.Place;
+        INSERT @talk (PatientId, WithPatient, Topic, Subject, Question, Answer, Hours, ByNurse, Closed)
+        SELECT c.PatientId, (SELECT PatientId FROM @grown WHERE Place = 1), N'My health', N'Demo: vaccination of my child', N'Demo: is the next vaccination due this month?', N'Demo: yes. Bring the vaccination record, please.', 50, 1, 0 FROM @children c WHERE c.Place = 1;
+        IF @member IS NOT NULL INSERT @talk (PatientId, WithPatient, Topic, Subject, Question, Answer, Hours, ByNurse, Closed) VALUES (@member, @member, N'My health', N'Demo: exercises at home', N'Demo: how often should I do the exercises?', N'Demo: twice a day. Stop when it hurts, and call us.', 30, 1, 0);
+
+        DECLARE @i int = 1, @last int = (SELECT MAX(Id) FROM @talk), @new int;
+        WHILE @i <= @last
+        BEGIN
+            INSERT PatientConversations (HospitalId, PatientId, Topic, Subject, WithUserId, WithName, WithCarer, Status, StartedAt, LastAt, WaitingSince, TakenByUserId, TakenBy)
+            SELECT 1, t.PatientId, t.Topic, t.Subject, p.UserId, CONCAT(p.FirstName, N' ', p.LastName), CASE WHEN t.PatientId <> t.WithPatient THEN 1 ELSE 0 END, CASE WHEN t.Closed = 1 THEN N'Closed' WHEN t.Answer IS NULL THEN N'Open' ELSE N'Answered' END, DATEADD(hour, -t.Hours, @now), DATEADD(hour, CASE WHEN t.Answer IS NULL THEN -t.Hours ELSE 3 - t.Hours END, @now), CASE WHEN t.Answer IS NULL THEN DATEADD(hour, -t.Hours, @now) END,
+                CASE WHEN t.Answer IS NULL THEN N'' WHEN t.Topic = N'Appointments' THEN @desk WHEN t.ByNurse = 1 THEN @nurse ELSE @doctor END, CASE WHEN t.Answer IS NULL THEN N'' WHEN t.Topic = N'Appointments' THEN N'admin.main' WHEN t.ByNurse = 1 THEN N'nurse.main' ELSE N'doctor.main' END
+            FROM @talk t JOIN Patients p ON p.Id = t.WithPatient WHERE t.Id = @i;
+            SET @new = SCOPE_IDENTITY();
+            INSERT PatientMessages (PatientConversationId, PatientId, Kind, Body, SenderUserId, SenderName, SentAt, ReadAt, ReadBy)
+            SELECT @new, t.PatientId, N'Patient', t.Question, c.WithUserId, c.WithName, c.StartedAt, CASE WHEN t.Answer IS NOT NULL THEN DATEADD(hour, 2, c.StartedAt) END, c.TakenBy FROM @talk t JOIN PatientConversations c ON c.Id = @new WHERE t.Id = @i;
+            INSERT PatientMessages (PatientConversationId, PatientId, Kind, Body, SenderUserId, SenderName, SentAt, ReadBy)
+            SELECT @new, t.PatientId, N'Staff', t.Answer, c.TakenByUserId, ISNULL(NULLIF(LTRIM(RTRIM(CONCAT(u.FirstName, N' ', u.LastName))), N''), N'Hospital staff'), c.LastAt, N'' FROM @talk t JOIN PatientConversations c ON c.Id = @new JOIN AspNetUsers u ON u.Id = c.TakenByUserId WHERE t.Id = @i AND t.Answer IS NOT NULL;
+            INSERT PatientMessages (PatientConversationId, PatientId, Kind, Body, SenderUserId, SenderName, SentAt, ReadBy)
+            SELECT @new, t.PatientId, N'Note', CASE WHEN t.Closed = 1 THEN N'Finished.' ELSE N'Demo: told the ward as well.' END, c.TakenByUserId, c.TakenBy, DATEADD(minute, 5, c.LastAt), N'' FROM @talk t JOIN PatientConversations c ON c.Id = @new WHERE t.Id = @i AND (t.Closed = 1 OR t.PatientId <> t.WithPatient);
+            SET @i += 1;
+        END;
+    END;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:PortalCare', CONVERT(nvarchar(16), @now, 120), N'string', N'SampleData', N'The demo messages and carers of the portal were added.', 1, SYSDATETIME(), N'demo', SYSDATETIME());
+    COMMIT TRANSACTION;
+    PRINT N'Demo messages and carers of the portal added.';
+END;
+GO

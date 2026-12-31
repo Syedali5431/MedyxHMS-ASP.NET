@@ -63,7 +63,7 @@
                         @foreach (var medicine in Model.Medicines)
                         {
                             <tr>
-                                <td>@medicine.Name</td>
+                                <td>@medicine.Name @if (((HashSet<int>)ViewBag.Controlled).Contains(medicine.Id)) { <a href="/ControlledMedicines/Medicines" class="badge bg-dark text-decoration-none">Controlled</a> }</td>
                                 @if (HospitalContext.ShowHospitalColumn) { <td class="small">@HospitalContext.HospitalName(medicine.HospitalId)</td> }
                                 <td>@(medicine.GenericName ?? "-")</td>
                                 <td>@(medicine.DosageForm ?? "-")</td>

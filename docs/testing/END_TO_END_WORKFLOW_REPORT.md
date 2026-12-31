@@ -1,6 +1,6 @@
 # End-to-end workflows
 
-> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-25. Only test copies with invented patients were used.
+> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-27. Only test copies with invented patients were used.
 
 | Workflow | Suites |
 |---|---|
@@ -189,12 +189,12 @@ Every step is checked in the database or on the page of the next person, not by 
 | doctor: reviews the result and discharges | PASSED |
 | billing: bill, part payment, rest | PASSED |
 | patient: portal pages of the checklist | PASSED |
-| lab: menu entries stand where the checklist says | PASSED |
 | accountant: menu entries stand where the checklist says | PASSED |
+| lab: menu entries stand where the checklist says | PASSED |
 | nurse: menu entries stand where the checklist says | PASSED |
 | doctor: menu entries stand where the checklist says | PASSED |
-| pharmacist: menu entries stand where the checklist says | PASSED |
 | receptionist: menu entries stand where the checklist says | PASSED |
+| pharmacist: menu entries stand where the checklist says | PASSED |
 | admin: menu entries stand where the checklist says | PASSED |
 
 ## claims.js: 10 passed, 0 failed
@@ -231,7 +231,7 @@ Every step is checked in the database or on the page of the next person, not by 
 | salaries and other sensitive reports are closed for the front desk and open for the accounts office | PASSED |
 | no errors in the browser | PASSED |
 
-## medication-safety.js: 23 passed, 0 failed
+## medication-safety.js: 24 passed, 0 failed
 
 | Test case (expected result) | Actual result |
 |---|---|
@@ -249,6 +249,7 @@ Every step is checked in the database or on the page of the next person, not by 
 | the first medicine is ordered | PASSED |
 | the interaction of the reference stops the second one | PASSED |
 | two nurses record the same dose at once: one is kept | PASSED |
+| a late dose of yesterday is on today's chart and can be recorded | PASSED |
 | two nurses record the same as-needed dose at once: one is kept | PASSED |
 | a doctor and a nurse record the same allergy at once: one is kept | PASSED |
 | a new allergy is unverified; a nurse cannot verify it | PASSED |
@@ -430,6 +431,30 @@ Every step is checked in the database or on the page of the next person, not by 
 | the delete question closes with Cancel and with the cross: /Staff | PASSED |
 | the delete question closes with Cancel and with the cross: /Appointment | PASSED |
 | the delete question closes with Cancel and with the cross: /Staff/Details | PASSED |
+
+## messages.js: 8 passed, 0 failed
+
+| Test case (expected result) | Actual result |
+|---|---|
+| a nurse writes to a doctor, who sees it as unread and reads it | PASSED |
+| somebody else cannot open, answer or delete it | PASSED |
+| a forged answer does not show the text of other people | PASSED |
+| a message saved with such a number before does not show it either | PASSED |
+| only an administrator announces: a forged mark is ignored, the page is closed | PASSED |
+| an announcement: each person reads it alone | PASSED |
+| an announcement: one person deletes it, the others keep it | PASSED |
+| patients are not in the list of colleagues, an empty message is refused with a reason | PASSED |
+
+## deletions.js: 6 passed, 0 failed
+
+| Test case (expected result) | Actual result |
+|---|---|
+| Lab: a test with a result in another hospital is switched off, the result stays | PASSED |
+| Lab: a test nobody has used is deleted | PASSED |
+| Radiology: a test with a result in another hospital is switched off, the result stays | PASSED |
+| Radiology: a test nobody has used is deleted | PASSED |
+| a visit with a diagnosis and notes is not deleted by a doctor | PASSED |
+| a visit nobody has written in is deleted by a doctor | PASSED |
 
 ## remaining.js: 8 passed, 0 failed
 

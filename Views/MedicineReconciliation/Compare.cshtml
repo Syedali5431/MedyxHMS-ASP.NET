@@ -1,0 +1,53 @@
+@model MedyxHMS.Services.Clinical.MedicineComparison
+@using MedyxHMS.Services.Clinical
+@{
+    var stage = Model.Stage; var going = stage == MedicineReconciliation.Discharge; var first = stage == MedicineReconciliation.Admission;
+    ViewData["Title"] = going ? "Medicines For Home" : "Compare Medicines"; var input = (ComparisonInput)ViewBag.Input; var doctor = User.IsInRole("Doctor"); var i = 0;
+    (string Value, string Text)[] Choices(MedicineRow r) => going
+        ? r.Home == null ? new[] { ("Continue", "Take on at home (new)"), ("Change", "Take on at home, other dose (new)"), ("Stop", "Only in the hospital") } : new[] { ("Continue", "As before at home"), ("Change", "Change"), ("Pause", "Pause"), ("Stop", "Stop for good") }
+        : r.Home == null ? new[] { ("Continue", "Continue"), ("Change", "Change"), ("Stop", "Stop") } : new[] { ("Continue", first ? "Continue as at home" : r.Order == null ? "Start again as at home" : "Continue as ordered"), ("Change", "Change"), ("Pause", "Pause during the stay"), ("Stop", "Stop for good") };
+}
+<div class="container-fluid mt-3">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = Model.Stay.PatientId })
+    <h1 class="h4">@(going ? "Medicines for home" : first ? "Medicines at admission" : "Medicines after a move")</h1>
+    <p class="text-muted">@(going ? "Decide for each medicine what the patient takes at home. The list is printed in the discharge report. It is applied when the patient is discharged." : "Decide about each medicine. Pause and Stop also end the hospital order. To continue or change a medicine, order it on the next page.")</p>
+    @if (Model.LastVersion > 0) { <div class="alert alert-info py-2">This step was done before. Your decisions become version @(Model.LastVersion + 1); the earlier one stays in the history.</div> }
+    @if (!ViewData.ModelState.IsValid) { <div class="alert alert-danger" role="alert" id="compareProblem">@Html.ValidationSummary(false)</div> }
+    @if (!doctor) { <div class="alert alert-info py-2">A doctor decides. You can complete the list of <a href="/MedicineReconciliation/Patient/@Model.Stay.PatientId">home medicines</a>.</div> }
+    <form method="post" asp-action="Compare">
+        <input type="hidden" name="AdmissionId" value="@Model.Stay.Id" /><input type="hidden" name="Stage" value="@stage" /><input type="hidden" name="Basis" value="@Model.Basis" />
+        <div class="card shadow-sm mb-3"><div class="table-responsive"><table class="table align-middle mb-0 stack-phone">
+            <thead class="table-light"><tr><th style="min-width:200px">Medicine</th><th style="min-width:150px">At home</th><th style="min-width:150px">In the hospital</th><th style="min-width:340px">Decision</th></tr></thead><tbody>
+            @foreach (var r in Model.Rows)
+            {
+                var typed = input.Decisions.FirstOrDefault(d => d.Key == r.Key); var p = $"Decisions[{i}]"; i++;
+                var differs = r.Home != null && r.Order != null && (r.Home.Dose.Replace(" ", "").ToLowerInvariant() != r.Order.Dose.Replace(" ", "").ToLowerInvariant() || r.Home.Frequency.ToLowerInvariant() != r.Order.Frequency.ToLowerInvariant() || r.Home.Route != r.Order.Route);
+                <tr>
+                    <td><strong>@r.Name</strong>@if (r.Home != null && r.Order != null && r.Home.MedicineName != r.Order.MedicineName) { <div class="small">Ordered as @r.Order.MedicineName</div> }
+                        @foreach (var f in r.Findings) { <div class="small mt-1">@ClinicalUi.Badge(f.Severity) @f.Message</div> }
+                        @if (r.Earlier != null) { <div class="small text-muted mt-1">@r.Earlier.MedicineReconciliation.Stage: @r.Earlier.Decision.ToLowerInvariant()@(r.Earlier.Reason == "" ? "" : $" ({r.Earlier.Reason})")</div> }</td>
+                    <td data-label="At home">@if (r.Home == null) { <span class="text-muted">Not taken at home</span> } else { @MedicineReconciliationService.How(r.Home) if (r.Home.Status == HomeMedicine.Paused) { <div class="small fw-semibold">Paused: @r.Home.StatusReason</div> } if (r.Home.LastTaken != "") { <div class="small text-muted">Last taken: @r.Home.LastTaken</div> } }</td>
+                    <td data-label="In the hospital">@if (r.Order == null) { <span class="text-muted">Not ordered</span> } else { @MedicineReconciliationService.How(r.Order) if (r.Order.Status == MedicationOrder.Pending) { <div class="small">@r.Order.Status</div> } }@if (differs) { <div><span class="badge bg-warning text-dark">Differs</span></div> }</td>
+                    <td><input type="hidden" name="@(p).Key" value="@r.Key" />
+                        <select name="@(p).Decision" class="form-select form-select-sm" required disabled="@(!doctor)" data-shows="change@(i)" aria-label="Decision about @r.Name"><option value="">Decide…</option>@foreach (var (value, text) in Choices(r)) { <option value="@value" selected="@(typed?.Decision == value)">@text</option> }</select>
+                        <div data-when-change@(i)="Change" class="row g-1 mt-1">
+                            <div class="col-4"><input name="@(p).Dose" value="@(typed?.Dose ?? r.Order?.Dose ?? r.Home?.Dose)" required maxlength="100" class="form-control form-control-sm" placeholder="New dose" aria-label="New dose of @r.Name" /></div>
+                            <div class="col-4"><select name="@(p).Route" class="form-select form-select-sm" aria-label="New route of @r.Name">@foreach (var route in MedicationOrder.Routes) { <option selected="@(route == (typed?.Route ?? r.Order?.Route ?? r.Home?.Route))">@route</option> }</select></div>
+                            <div class="col-4"><input name="@(p).Frequency" value="@(typed?.Frequency ?? r.Order?.Frequency ?? r.Home?.Frequency)" required maxlength="60" class="form-control form-control-sm" placeholder="How often" aria-label="How often @r.Name is taken" /></div>
+                        </div>
+                        <input name="@(p).Reason" value="@typed?.Reason" maxlength="500" disabled="@(!doctor)" class="form-control form-control-sm mt-1" placeholder="@(r.NeedsReason ? "Reason (needed because of the alert)" : "Reason (needed unless it goes on as before)")" aria-label="Reason for the decision about @r.Name" /></td>
+                </tr>
+            }
+            @if (Model.Rows.Count == 0) { <tr><td colspan="4" class="text-muted">No home medicines and no hospital orders.</td></tr> }
+            </tbody></table></div></div>
+        @if (doctor)
+        {
+            <div class="card shadow-sm mb-3"><div class="card-body row g-3">
+                @if (Model.Rows.All(r => r.Home == null)) { <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="none" name="NoHomeMedicines" value="true" checked="@input.NoHomeMedicines" /><label class="form-check-label" for="none">I have asked: the patient takes no medicines at home.</label></div></div> }
+                @if (first) { <div class="col-md-4"><label class="form-label" for="cw">The home list was checked with</label><select id="cw" name="CheckedWith" required class="form-select"><option value="">Choose…</option>@foreach (var s in HomeMedicine.Sources.Where(s => s != "Discharge")) { <option selected="@(s == input.CheckedWith)">@s</option> }</select></div> }
+                <div class="col-md-8"><label class="form-label" for="no">Notes</label><input id="no" name="Notes" value="@input.Notes" maxlength="1000" class="form-control" /></div>
+                <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Save decisions</button><a class="btn btn-outline-secondary" href="/MedicineReconciliation/Patient/@Model.Stay.PatientId">Home medicines</a></div>
+            </div></div>
+        }
+    </form>
+</div>

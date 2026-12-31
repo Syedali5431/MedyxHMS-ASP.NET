@@ -1,4 +1,6 @@
 @model (MedicationOrder Order, DateTime? DueAt)
+@using MedyxHMS.Services.Clinical
+@{ var sources = (ViewBag.Controlled as Dictionary<int, List<DoseSource>>)?.GetValueOrDefault(Model.Order.Id); var key = $"{Model.Order.Id}-{Model.DueAt:MMddHHmm}"; }
 <form method="post" asp-action="Record" class="border rounded p-2 mt-2 row g-2">
     <input type="hidden" name="OrderId" value="@Model.Order.Id" />@if (Model.DueAt.HasValue) { <input type="hidden" name="ScheduledAt" value="@Model.DueAt.Value.ToString("yyyy-MM-ddTHH:mm:ss")" /> }
     <div class="col-6"><label class="form-label small" for="emar_doseform-Outcome-1">Outcome</label><select id="emar_doseform-Outcome-1" name="Outcome" class="form-select form-select-sm">@foreach (var o in MedicationAdministration.Outcomes.Where(o => Model.DueAt.HasValue || o is "Given" or "Refused")) { <option>@o</option> }</select></div>
@@ -7,6 +9,22 @@
     <div class="col-6"><label class="form-label small" for="emar_doseform-DoseCode-4">Scan dose label</label><input id="emar_doseform-DoseCode-4" name="DoseCode" maxlength="50" autocomplete="off" class="form-control form-control-sm" /></div>
     <div class="col-12"><label class="small"><input type="checkbox" name="ManualCheck" value="true" /> No scanner: I checked patient, medicine, dose, route and time myself</label></div>
     <div class="col-6"><input name="Reason" maxlength="500" class="form-control form-control-sm" placeholder="Reason, if not given" aria-label="Reason" /></div>
-    <div class="col-6"><input name="WitnessName" maxlength="256" class="form-control form-control-sm" placeholder="Witness, if needed" aria-label="Witness" /></div>
+    @if (sources == null)
+    {
+        <div class="col-6"><input name="WitnessName" maxlength="256" class="form-control form-control-sm" placeholder="Witness, if needed" aria-label="Witness" /></div>
+    }
+    else
+    {
+        <div class="col-12"><div class="border border-dark rounded p-2 controlled-dose"><div class="fw-semibold small mb-1">Controlled medicine: fill in when the dose is given</div><div class="row g-2">
+            <div class="col-12"><label class="form-label small" for="reg-@key">Taken from</label><select id="reg-@key" name="RegisterId" class="form-select form-select-sm">
+                @if (!sources.Any(s => s.IsHere)) { <option value="">Choose</option> }
+                @foreach (var s in sources) { <option value="@s.RegisterId">@s.Place: @s.Medicine (@ControlledMedicineService.Number(s.Balance) @s.Unit)</option> }
+                <option value="0">Not from a register (write the reason)</option></select></div>
+            <div class="col-6"><label class="form-label small" for="taken-@key">Taken out@(sources.Count > 0 ? $" ({sources[0].Unit})" : "")</label><input id="taken-@key" type="number" step="0.01" min="0" name="TakenQuantity" class="form-control form-control-sm" /></div>
+            <div class="col-6"><label class="form-label small" for="waste-@key">Of that discarded</label><input id="waste-@key" type="number" step="0.01" min="0" name="DiscardedQuantity" value="0" class="form-control form-control-sm" /></div>
+            <partial name="_SecondPerson" model='"d" + key' />
+            <div class="col-12"><label class="small"><input type="checkbox" name="NoSecondPerson" value="true" /> Nobody can sign now. A supervisor checks this entry.</label><input name="NoSecondReason" maxlength="500" class="form-control form-control-sm" placeholder="Why nobody can sign" aria-label="Why nobody can sign" /></div>
+        </div></div></div>
+    }
     <div class="col-12"><button class="btn btn-sm btn-success w-100" type="submit">Save</button></div>
 </form>

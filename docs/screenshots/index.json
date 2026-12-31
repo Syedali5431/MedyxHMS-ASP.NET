@@ -281,8 +281,8 @@
  },
  "blood-issue": {
   "caption": "Issuing blood",
-  "page": "/BloodBank/Issue",
-  "role": "nurse"
+  "page": "/BloodBank/Issue?patientId={id}",
+  "role": "doctor"
  },
  "ambulance-dispatches": {
   "caption": "Ambulance trips",
@@ -430,7 +430,7 @@
   "role": "nurse"
  },
  "infection-control": {
-  "caption": "Infection control",
+  "caption": "Infection control; a culture that needs a decision stands at the top",
   "page": "/InfectionControl",
   "role": "nurse"
  },
@@ -818,5 +818,245 @@
   "caption": "A nurse decides whether an app may read a record",
   "page": "/ConnectedApps/Authorize?response_type=code&client_id=medyx-picture&redirect_uri=https%3A%2F%2Fapp.example%2Fcallback&scope=launch%2Fpatient+patient%2F*.rs&state=picture&aud=http%3A%2F%2Flocalhost%3A5617%2Ffhir&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&patientId={id}",
   "role": "nurse"
+ },
+ "blood-bags": {
+  "caption": "Bags of blood",
+  "page": "/BloodBank/Units",
+  "role": "lab"
+ },
+ "blood-tests": {
+  "caption": "Blood group and cross-match of a patient",
+  "page": "/BloodBank/Tests?patientId={id}",
+  "role": "lab"
+ },
+ "blood-transfusions": {
+  "caption": "Transfusions and reactions",
+  "page": "/BloodBank/Transfusions",
+  "role": "nurse"
+ },
+ "patient-similar": {
+  "caption": "A similar patient exists already: nothing is saved yet",
+  "page": "/Patient/Create",
+  "role": "receptionist"
+ },
+ "double-records": {
+  "caption": "Possible double records",
+  "page": "/DuplicatePatients",
+  "role": "admin"
+ },
+ "double-records-compare": {
+  "caption": "Comparing two records before a merge",
+  "page": "/DuplicatePatients",
+  "role": "admin"
+ },
+ "medicine-comparison": {
+  "caption": "Medicine comparison: who still needs one",
+  "page": "/MedicineReconciliation?show=all",
+  "role": "doctor"
+ },
+ "home-medicines": {
+  "caption": "Home medicines of a patient",
+  "page": "/MedicineReconciliation/Patient/{id}",
+  "role": "nurse"
+ },
+ "medicine-compare": {
+  "caption": "Deciding about the medicines for home",
+  "page": "/MedicineReconciliation/Compare?stage=Discharge&admissionId={id}",
+  "role": "doctor"
+ },
+ "discharge-medicines": {
+  "caption": "The discharge page says whether the medicines are decided",
+  "page": "/Discharge/Patient?admissionId={id}",
+  "role": "doctor"
+ },
+ "medicine-decisions": {
+  "caption": "Decisions at admission and what is ordered",
+  "page": "/MedicineReconciliation/Details/{id}",
+  "role": "doctor"
+ },
+ "early-warning": {
+  "caption": "Early warning: the most urgent patients first",
+  "page": "/EarlyWarning",
+  "role": "doctor"
+ },
+ "early-warning-patient": {
+  "caption": "Score of a patient with its points, the alert and the course",
+  "page": "/Nursing/Patient/{id}",
+  "role": "nurse"
+ },
+ "early-warning-scales": {
+  "caption": "The scales of the hospital with their versions",
+  "page": "/EarlyWarning/Scales",
+  "role": "doctor"
+ },
+ "early-warning-scale": {
+  "caption": "A draft: try it, then a second doctor decides (invented values)",
+  "page": "/EarlyWarning/Scale/{id}?tried=true&Pulse=134&RespiratoryRate=28",
+  "role": "doctor"
+ },
+ "early-warning-new": {
+  "caption": "Entering a scale (invented values)",
+  "page": "/EarlyWarning/Propose?from=2",
+  "role": "doctor"
+ },
+ "controlled-medicines": {
+  "caption": "Controlled medicines: places, counts and open points",
+  "page": "/ControlledMedicines",
+  "role": "pharmacist"
+ },
+ "controlled-count": {
+  "caption": "Counting with a second person",
+  "page": "/ControlledMedicines/Count/{id}",
+  "role": "nurse"
+ },
+ "controlled-setup": {
+  "caption": "Which medicines are controlled, and where they are kept",
+  "page": "/ControlledMedicines/Medicines",
+  "role": "pharmacist"
+ },
+ "controlled-register": {
+  "caption": "Register of a ward with the balance after each entry (invented medicine)",
+  "page": "/ControlledMedicines/Register/{id}",
+  "role": "nurse"
+ },
+ "controlled-dose": {
+  "caption": "A dose of a controlled medicine on the medication chart (invented medicine)",
+  "page": "/Emar/Chart/{id}",
+  "role": "nurse"
+ },
+ "order-sets": {
+  "caption": "Order sets that can be used, and those that wait for an approval (invented content)",
+  "page": "/OrderSets",
+  "role": "doctor"
+ },
+ "order-set-place": {
+  "caption": "Placing a set: every line can be left out, the notes of the checks are at the line",
+  "page": "/OrderSets/Place/{id}?patientId={id}",
+  "role": "doctor"
+ },
+ "order-set-placed": {
+  "caption": "The orders of a set, with what was changed and left out",
+  "page": "/OrderSets/Placed/{id}",
+  "role": "doctor"
+ },
+ "order-set-draft": {
+  "caption": "Writing a set",
+  "page": "/OrderSets/Edit/{id}",
+  "role": "doctor"
+ },
+ "order-set-approve": {
+  "caption": "A second doctor approves a set or sends it back",
+  "page": "/OrderSets/Details/{id}",
+  "role": "doctor"
+ },
+ "cultures": {
+  "caption": "Cultures in work",
+  "page": "/Microbiology",
+  "role": "lab"
+ },
+ "culture-entry": {
+  "caption": "Entering a culture",
+  "page": "/Microbiology/Culture/{id}",
+  "role": "lab"
+ },
+ "culture-isolate": {
+  "caption": "An organism with its table of antibiotics (invented content)",
+  "page": "/Microbiology/Isolate/{id}",
+  "role": "lab"
+ },
+ "culture-report": {
+  "caption": "The report as the ward reads it (invented content)",
+  "page": "/Microbiology/Report/{id}",
+  "role": "doctor"
+ },
+ "resistance": {
+  "caption": "Resistance in a period (invented content)",
+  "page": "/Microbiology/Resistance",
+  "role": "doctor"
+ },
+ "microbiology-lists": {
+  "caption": "Organisms, antibiotics, standard and alert rules of the hospital (invented content)",
+  "page": "/Microbiology/Lists",
+  "role": "pathologist"
+ },
+ "waiting-list": {
+  "caption": "Patients who wait for an appointment",
+  "page": "/WaitingList",
+  "role": "receptionist"
+ },
+ "waiting-list-add": {
+  "caption": "Adding a patient to the waiting list",
+  "page": "/WaitingList/Create",
+  "role": "receptionist"
+ },
+ "free-times": {
+  "caption": "Free times and open offers",
+  "page": "/WaitingList/Free",
+  "role": "receptionist"
+ },
+ "waiting-list-offer": {
+  "caption": "Who is next for this time?",
+  "page": "/WaitingList/Offer?doctorId={id}&startsAt={id}T16:40",
+  "role": "receptionist"
+ },
+ "waiting-list-entry": {
+  "caption": "An entry with SMS choice and history",
+  "page": "/WaitingList/Details/{id}",
+  "role": "receptionist"
+ },
+ "sms-settings": {
+  "caption": "SMS about appointments in the notification settings",
+  "page": "/Cms/NotificationSettings",
+  "role": "admin"
+ },
+ "portal-offer": {
+  "caption": "A free time offered in the portal",
+  "page": "/PatientPortal/Appointments",
+  "role": "patient"
+ },
+ "patient-messages": {
+  "caption": "Messages of patients that wait for an answer",
+  "page": "/PatientMessages",
+  "role": "nurse"
+ },
+ "patient-conversation": {
+  "caption": "A conversation with a parent, with a note for the staff",
+  "page": "/PatientMessages/Conversation/{id}",
+  "role": "nurse"
+ },
+ "patient-message-new": {
+  "caption": "Writing to a parent",
+  "page": "/PatientMessages/Create?patientId={id}",
+  "role": "nurse"
+ },
+ "portal-access": {
+  "caption": "Parents and carers with access to the portal, and the rules",
+  "page": "/PortalAccess",
+  "role": "admin"
+ },
+ "portal-access-give": {
+  "caption": "Giving a parent or carer access",
+  "page": "/PortalAccess/Create",
+  "role": "admin"
+ },
+ "portal-messages": {
+  "caption": "Messages in the patient portal",
+  "page": "/PatientPortal/Messages",
+  "role": "patient"
+ },
+ "portal-message-write": {
+  "caption": "Writing to the hospital",
+  "page": "/PatientPortal/Messages/Create",
+  "role": "patient"
+ },
+ "portal-people": {
+  "caption": "People you care for",
+  "page": "/PatientPortal/People",
+  "role": "patient"
+ },
+ "portal-acting": {
+  "caption": "The record of a child is open",
+  "page": "/PatientPortal/People",
+  "role": "patient"
  }
 }

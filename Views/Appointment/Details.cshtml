@@ -122,6 +122,12 @@
                                 <i class="fas fa-pencil-alt"></i> Edit Details
                             </a>
                         }
+                        @if (Model.Appointment.Status == "Cancelled" && Model.Appointment.AppointmentDate.Date + Model.Appointment.AppointmentTime > DateTime.Now && await Nav.CanAccessAsync("/WaitingList/Free"))
+                        {
+                            <a href="/WaitingList/Offer?doctorId=@Model.Appointment.DoctorId&startsAt=@((Model.Appointment.AppointmentDate.Date + Model.Appointment.AppointmentTime).ToString("yyyy-MM-ddTHH:mm"))" class="btn btn-primary">
+                                <i class="fas fa-hourglass-half"></i> Offer This Time to the Waiting List
+                            </a>
+                        }
                         @if (await Nav.CanAccessAsync("/Patient/Details"))
                         {
                             <a href="@Url.Action("Details", "Patient", new { id = Model.Appointment.PatientId })" class="btn btn-info">

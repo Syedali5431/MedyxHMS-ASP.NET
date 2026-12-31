@@ -1,0 +1,30 @@
+@model List<WaitingListEntry>
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
+@{
+    ViewData["Title"] = "Waiting List"; bool closed = ViewBag.Closed; int? dep = ViewBag.DepartmentId, doc = ViewBag.DoctorId; string? urg = ViewBag.Urgency; var place = 0;
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4"><i class="fas fa-hourglass-half text-primary me-2"></i>Waiting list</h1>
+        <div class="d-flex gap-2 align-self-start">@if (await Nav.CanAccessAsync("/WaitingList/Free")) { <a class="btn btn-sm btn-outline-primary" href="/WaitingList/Free">Free times</a> } @if (await Nav.CanAccessAsync("/WaitingList/Create")) { <a class="btn btn-sm btn-primary" href="/WaitingList/Create"><i class="fas fa-plus me-1"></i>Add a patient</a> }</div></div>
+    <form method="get" class="card card-body shadow-sm mb-3"><div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label" for="fd">Department</label><select id="fd" name="departmentId" class="form-select"><option value="">All</option>@foreach (Department d in ViewBag.Departments) { <option value="@d.Id" selected="@(d.Id == dep)">@d.Name</option> }</select></div>
+        <div class="col-md-3"><label class="form-label" for="fo">Doctor</label><select id="fo" name="doctorId" class="form-select"><option value="">All</option>@foreach (Doctor d in ViewBag.Doctors) { <option value="@d.Id" selected="@(d.Id == doc)">@d.Name</option> }</select></div>
+        <div class="col-md-2"><label class="form-label" for="fu">Urgency</label><select id="fu" name="urgency" class="form-select"><option value="">All</option>@foreach (var u in WaitingListEntry.Urgencies) { <option selected="@(u == urg)">@u</option> }</select></div>
+        <div class="col-md-2"><label class="form-label" for="fs">Show</label><select id="fs" name="show" class="form-select"><option value="">Waiting now</option><option value="closed" selected="@closed">Finished</option></select></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Show</button></div></div></form>
+    @if (!closed) { <p>@Model.Count waiting@(Model.Count == 0 ? "" : $", the longest for {Model.Max(e => e.DaysWaited)} days"). Past the latest day: @Model.Count(e => e.IsLate).</p> }
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr>@if (!closed) { <th>Place</th> }<th>Patient</th><th>For</th><th>Urgency</th><th>Waited</th><th>State</th><th></th></tr></thead><tbody>
+        @foreach (var e in Model)
+        {
+            var offer = e.Offers.FirstOrDefault(o => o.Status == WaitingListOffer.Open);
+            <tr data-entry="@e.Id">@if (!closed) { <td>@(++place)</td> }<td>@e.Patient.FirstName @e.Patient.LastName<div class="small text-muted">@e.Patient.PatientId</div></td>
+                <td>@e.Department.Name<div class="small text-muted">@(e.Doctor == null ? "Any doctor" : "Dr. " + e.Doctor.Name)</div></td>
+                <td>@ClinicalUi.Badge(e.Urgency)@if (e.SeeBy != null) { <div class="small @(e.IsLate ? "text-danger fw-semibold" : "text-muted")">@(e.IsLate ? "Was due" : "Until") @e.SeeBy.Value.ToString("dd-MMM-yyyy")</div> }</td>
+                <td>@e.DaysWaited @(e.DaysWaited == 1 ? "day" : "days")</td>
+                <td>@ClinicalUi.Badge(e.Status)@if (offer != null) { <div class="small text-muted">@offer.StartsAt.ToString("dd-MMM HH:mm"), answer until @offer.AnswerBy.ToString("dd-MMM HH:mm")</div> } else if (closed) { <div class="small text-muted">@e.CloseReason</div> }</td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/WaitingList/Details/@e.Id" aria-label="Open the entry of @e.Patient.FirstName @e.Patient.LastName">Open</a></td></tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">Nobody in this list.</td></tr> }
+    </tbody></table></div>
+    @if (!closed) { <p class="small text-muted mt-2">Order: urgency, then patients whose latest day has passed, then the longest wait.</p> }
+</div>

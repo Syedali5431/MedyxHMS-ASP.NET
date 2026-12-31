@@ -35,7 +35,7 @@ namespace MedyxHMS.Services.Implementations
 
             var hospitalSettings = await _settingService.GetHospitalSettingsAsync();
             var dateText = request.PreferredDate.ToString("dd MMM yyyy");
-            var timeText = request.PreferredTime.ToString(@"hh\\:mm");
+            var timeText = request.PreferredTime.ToString(@"hh\:mm");
             var supportPhone = await _settingService.GetSettingValueAsync("PublicSitePhone") ?? "+000-000-0000";
 
             var subjectTemplate = await _settingService.GetSettingValueAsync("Notification:Templates:AppointmentConfirmed:EmailSubject")
@@ -69,17 +69,8 @@ namespace MedyxHMS.Services.Implementations
                 await _smsProvider.SendAsync(request.Phone.Trim(), smsMessage);
             }
 
-            _logger.LogInformation(
-                "PUBLIC BOOKING CONFIRMED NOTIFICATION DISPATCHED | RequestId={RequestId} | Patient={PatientName} | Phone={Phone} | Email={Email} | EmailEnabled={EmailEnabled} | SmsEnabled={SmsEnabled} | Doctor={Doctor} | Date={Date} | Time={Time}",
-                request.Id,
-                request.PatientName,
-                request.Phone,
-                string.IsNullOrWhiteSpace(request.Email) ? "N/A" : request.Email,
-                hospitalSettings.EnableEmailNotifications,
-                hospitalSettings.EnableSMSNotifications,
-                doctorDisplayName,
-                request.PreferredDate.ToString("yyyy-MM-dd"),
-                request.PreferredTime.ToString(@"hh\\:mm"));
+            // Without name, phone and e-mail: the log is read by people who have no right to the record.
+            _logger.LogInformation("Confirmation of public booking request {RequestId} handled. E-mail on: {EmailEnabled}, SMS on: {SmsEnabled}", request.Id, hospitalSettings.EnableEmailNotifications, hospitalSettings.EnableSMSNotifications);
         }
 
         private static string ApplyTemplate(string template, IReadOnlyDictionary<string, string> tokens)

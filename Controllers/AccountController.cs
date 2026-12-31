@@ -79,7 +79,7 @@ namespace MedyxHMS.Controllers
                 ModelState.AddModelError(nameof(model.RequestedRole), "Invalid role selection.");
             }
 
-            if (await _userManager.FindByEmailAsync(model.Email) != null)
+            if (!string.IsNullOrWhiteSpace(model.Email) && await _userManager.FindByEmailAsync(model.Email) != null)
             {
                 ModelState.AddModelError(nameof(model.Email), "Email is already in use.");
             }
@@ -360,7 +360,7 @@ namespace MedyxHMS.Controllers
                 return refused();
             }
 
-            foreach (var key in new[] { "MFA_UserId", "MFA_RememberMe", "MFA_ReturnUrl", "MFA_Attempts", "MFA_Role", "MFA_Hospital", "ForcePwd_UserId" }) HttpContext.Session.Remove(key);
+            foreach (var key in new[] { "MFA_UserId", "MFA_RememberMe", "MFA_ReturnUrl", "MFA_Attempts", "MFA_Role", "MFA_Hospital", "MFA_SetupFor", "ForcePwd_UserId" }) HttpContext.Session.Remove(key);
             await _signInManager.SignInAsync(user, rememberMe);
             await _auditService.LogActivityAsync(user.Id, auditAction, "User", user.Id);
             // Written directly: saving the whole account collided when the same person signed in on two devices at once.
@@ -703,7 +703,9 @@ namespace MedyxHMS.Controllers
                 return RedirectToAction("Profile");
             }
             var mfaService = HttpContext.RequestServices.GetRequiredService<IMFAService>();
-            var qrUri = await mfaService.BeginSetupAsync(userId, user.Email);
+            // The same key for the whole sign-in; a new sign-in gets a new one, so a key somebody saw earlier is not used again.
+            var qrUri = await mfaService.BeginSetupAsync(userId, user.Email, keepPending: HttpContext.Session.GetString("MFA_SetupFor") == userId);
+            HttpContext.Session.SetString("MFA_SetupFor", userId);
             var secret = new Uri(qrUri).Query.TrimStart('?').Split('&')
                 .FirstOrDefault(p => p.StartsWith("secret="))?.Replace("secret=", "") ?? "";
             ViewBag.SecretKey = secret;

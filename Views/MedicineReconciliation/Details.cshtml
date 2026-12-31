@@ -1,0 +1,27 @@
+@model MedicineReconciliation
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Compared Medicines"; var orders = (Dictionary<int, string>?)ViewBag.Orders; var may = User.IsInRole("Doctor") || User.IsInRole("Nurse"); var going = Model.Stage == MedicineReconciliation.Discharge;
+    string Order(MedicineDecision d) => "/Orders/Create" + QueryString.Create(new Dictionary<string, string?> { ["patientId"] = Model.PatientId.ToString(), ["encounterType"] = EncounterTypes.Ipd, ["encounterId"] = Model.IPDAdmissionId.ToString(), ["orderType"] = ClinicalOrder.Medication, ["medicineId"] = d.HomeMedicine?.MedicineId?.ToString() ?? "", ["dose"] = d.Dose, ["route"] = d.Route, ["frequency"] = d.Frequency, ["clinicalReason"] = "Home medicine" });
+}
+<div class="container-fluid mt-3">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = Model.PatientId })
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0">@(going ? "Medicines for home" : Model.Stage == MedicineReconciliation.Admission ? "Medicines at admission" : "Medicines after a move")</h1>
+        <div class="d-flex flex-wrap gap-2 no-print"><a class="btn btn-sm btn-outline-secondary" href="/MedicineReconciliation/Patient/@Model.PatientId">Home medicines</a><a class="btn btn-sm btn-outline-secondary" href="/IPD/Details/@Model.IPDAdmissionId">Hospital stay</a>
+            @if (going && Model.IPDAdmission.Status == "Admitted" && await Nav.CanAccessAsync("/Discharge/Patient")) { <a class="btn btn-sm btn-success" href="/Discharge/Patient?admissionId=@Model.IPDAdmissionId">Discharge patient</a> }</div></div>
+    <p class="text-muted">@ClinicalUi.When(Model.CompletedAt), @Model.CompletedBy@(Model.WardName == "" ? "" : ", " + Model.WardName)@(Model.CheckedWith == "" ? "" : ". Home list checked with: " + Model.CheckedWith)@(Model.Version > 1 ? $". Version {Model.Version}" : "")</p>
+    @if (Model.NoHomeMedicines) { <div class="alert alert-light border py-2">The patient takes no medicines at home.</div> }
+    @if (Model.Notes != "") { <p>@Model.Notes</p> }
+    <div class="card shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Medicine</th><th>At home</th><th>In the hospital</th><th>Decision</th><th>From now on</th><th>Reason</th>@if (orders != null) { <th>Hospital order now</th> }</tr></thead><tbody>
+        @foreach (var d in Model.Decisions.OrderBy(d => d.Id))
+        {
+            <tr><td class="fw-semibold">@d.MedicineName</td><td>@(d.AtHome == "" ? "–" : d.AtHome)</td><td>@(d.InHospital == "" ? "–" : d.InHospital)</td>
+                <td><span class="badge @(d.GoesOn ? "bg-success" : d.Decision == MedicineDecision.Pause ? "bg-warning text-dark" : "bg-danger")">@(going && d.HomeMedicineId == null ? d.GoesOn ? "New" : "Hospital only" : d.Decision)</span></td>
+                <td>@(d.GoesOn ? MedicineReconciliationService.How(d) : "–")</td><td>@d.Reason</td>
+                @if (orders != null) { var o = orders.GetValueOrDefault(d.Id, ""); <td><span class="@(o is "Ordered" or "" ? "text-success" : "text-danger fw-semibold")">@(o == "" ? "–" : o)</span>@if (may && o == "Not ordered") { <div><a class="btn btn-sm btn-primary mt-1" href="@Order(d)">Order now</a></div> } else if (o != "Ordered" && o != "") { <div><a class="btn btn-sm btn-outline-primary mt-1" href="/Emar/Chart/@Model.PatientId">Medication chart</a></div> }</td> }</tr>
+        }
+        @if (!Model.Decisions.Any()) { <tr><td colspan="7" class="text-muted">There were no medicines to compare.</td></tr> }
+        </tbody></table></div></div>
+</div>

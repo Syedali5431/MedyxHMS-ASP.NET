@@ -10,7 +10,28 @@ namespace MedyxHMS.BedManagement.Tests;
 /// <summary>The real list of pages and actions, read from the program. MEDYX_INVENTORY=file writes it for the page and role tests.</summary>
 public class PageInventoryTests
 {
-    public sealed record Entry(string Area, string Controller, string Action, string Route, string Method, bool Anonymous, bool SignedIn, string[][] Roles, string[] Parameters);
+    public sealed record Entry(string Area, string Controller, string Action, string Route, string Method, bool Anonymous, bool SignedIn, string[][] Roles, string[] Parameters, string[] Fields);
+
+    // The fields a form can send for the parameters, "name:kind", for the test with odd values (tests/browser/odd-values.js).
+    private static IEnumerable<string> FieldsOf(Type type, string prefix, int depth)
+    {
+        var plain = Nullable.GetUnderlyingType(type) ?? type;
+        if (plain == typeof(string)) yield return prefix + ":text";
+        else if (plain == typeof(bool)) yield return prefix + ":bool";
+        else if (plain == typeof(DateTime) || plain == typeof(DateOnly)) yield return prefix + ":date";
+        else if (plain == typeof(TimeSpan) || plain == typeof(TimeOnly)) yield return prefix + ":time";
+        else if (plain.IsEnum || plain == typeof(int) || plain == typeof(long)) yield return prefix + ":whole";
+        else if (plain == typeof(decimal) || plain == typeof(double)) yield return prefix + ":number";
+        else if (typeof(Microsoft.AspNetCore.Http.IFormFile).IsAssignableFrom(plain)) yield return prefix + ":file";
+        else if (plain.IsGenericType && plain != typeof(string) && typeof(System.Collections.IEnumerable).IsAssignableFrom(plain))
+        {
+            if (plain.GetGenericArguments().Length == 1)
+                foreach (var f in FieldsOf(plain.GetGenericArguments()[0], prefix + "[0]", depth + 1)) yield return f;
+        }
+        else if (depth < 3 && plain.IsClass && plain.Assembly == typeof(MedyxHMS.Data.ApplicationDbContext).Assembly)
+            foreach (var p in plain.GetProperties().Where(p => p.CanWrite))
+                foreach (var f in FieldsOf(p.PropertyType, prefix == "" ? p.Name : prefix + "." + p.Name, depth + 1)) yield return f;
+    }
 
     public static List<Entry> Read()
     {
@@ -31,8 +52,10 @@ public class PageInventoryTests
                 var auth = type.GetCustomAttributes<AuthorizeAttribute>(true).Concat(m.GetCustomAttributes<AuthorizeAttribute>(true)).ToList();
                 var anonymous = m.GetCustomAttribute<AllowAnonymousAttribute>(true) != null || type.GetCustomAttribute<AllowAnonymousAttribute>(true) != null;
                 var parameters = m.GetParameters().Where(p => p.GetCustomAttribute<FromServicesAttribute>() == null && p.ParameterType != typeof(CancellationToken)).Select(p => p.Name + (p.HasDefaultValue || Nullable.GetUnderlyingType(p.ParameterType) != null || !p.ParameterType.IsValueType ? "?" : "")).ToArray();
+                var fields = m.GetParameters().Where(p => p.GetCustomAttribute<FromServicesAttribute>() == null && p.ParameterType != typeof(CancellationToken))
+                    .SelectMany(p => FieldsOf(p.ParameterType, p.ParameterType.Assembly == type.Assembly && p.ParameterType.IsClass ? "" : p.Name!, 0)).Distinct().ToArray();
                 foreach (var verb in verbs)
-                    list.Add(new Entry(area, name, m.Name, route, verb, anonymous, auth.Count > 0, auth.Where(a => !string.IsNullOrEmpty(a.Roles)).Select(a => a.Roles!.Split(',', StringSplitOptions.TrimEntries)).ToArray(), parameters!));
+                    list.Add(new Entry(area, name, m.Name, route, verb, anonymous, auth.Count > 0, auth.Where(a => !string.IsNullOrEmpty(a.Roles)).Select(a => a.Roles!.Split(',', StringSplitOptions.TrimEntries)).ToArray(), parameters!, fields));
             }
         }
         return list.OrderBy(e => e.Area).ThenBy(e => e.Controller).ThenBy(e => e.Action).ThenBy(e => e.Method).ToList();

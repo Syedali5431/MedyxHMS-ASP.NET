@@ -1,0 +1,75 @@
+@model List<HomeMedicine>
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Home Medicines"; int patientId = ViewBag.PatientId; var stay = (StayMedicines?)ViewBag.Stay;
+    var may = MedicineReconciliationService.Recorders.Split(',').Any(User.IsInRole); var dispensed = (List<Prescription>)ViewBag.Dispensed;
+}
+<div class="container-fluid mt-3">
+    @await Component.InvokeAsync("PatientBanner", new { patientId })
+    @await Component.InvokeAsync("MedicineCheck", new { patientId })
+    <h1 class="h4">Home medicines</h1>
+    <p class="text-muted">Everything the patient takes outside the hospital, also without a prescription. Ask and look at the packs.</p>
+    @if (stay != null)
+    {
+        <div class="d-flex flex-wrap gap-2 mb-3 align-items-center"><span>Compare with the hospital orders:</span>
+            @foreach (var (stage, text) in new[] { (MedicineReconciliation.Admission, "At admission"), (MedicineReconciliation.Transfer, "After a move"), (MedicineReconciliation.Discharge, "Before going home") })
+            { <a class="btn btn-sm btn-outline-primary" href="/MedicineReconciliation/Compare?admissionId=@stay.Stay.Id&stage=@stage">@text</a> }
+        </div>
+    }
+    <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Current list</div><div class="table-responsive"><table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Medicine</th><th>How it is taken</th><th>For</th><th>Last taken</th><th>Source</th><th></th></tr></thead><tbody>
+        @foreach (var h in Model.Where(h => h.IsCurrent))
+        {
+            <tr><td><strong>@h.MedicineName</strong> @if (h.Status == HomeMedicine.Paused) { <span class="badge bg-warning text-dark">Paused</span> }<div class="small text-muted">@h.GenericName</div></td>
+                <td>@MedicineReconciliationService.How(h)@if (h.Dose == "" || h.Frequency == "") { <div class="small text-danger">Dose or time not known yet</div> }@if (h.Status == HomeMedicine.Paused) { <div class="small">@h.StatusReason</div> }</td>
+                <td>@h.Reason</td><td>@h.LastTaken</td><td>@h.Source<div class="small text-muted">@h.RecordedBy, @ClinicalUi.Day(h.RecordedAt)</div></td>
+                <td>@if (may)
+                    {
+                        <details><summary class="btn btn-sm btn-outline-secondary">Change</summary>
+                            <form method="post" asp-action="Change" class="row g-1 mt-1"><input type="hidden" name="id" value="@h.Id" />
+                                <div class="col-6"><input name="dose" value="@h.Dose" maxlength="100" class="form-control form-control-sm" placeholder="Dose" aria-label="Dose" /></div>
+                                <div class="col-6"><select name="route" class="form-select form-select-sm" aria-label="Route">@foreach (var r in MedicationOrder.Routes) { <option selected="@(r == h.Route)">@r</option> }</select></div>
+                                <div class="col-6"><input name="frequency" value="@h.Frequency" maxlength="60" class="form-control form-control-sm" placeholder="How often" aria-label="How often" /></div>
+                                <div class="col-6"><input name="lastTaken" value="@h.LastTaken" maxlength="100" class="form-control form-control-sm" placeholder="Last taken" aria-label="Last taken" /></div>
+                                <div class="col-8"><input name="reason" required maxlength="500" class="form-control form-control-sm" placeholder="Reason for the change" aria-label="Reason for the change" /></div>
+                                <div class="col-4"><button class="btn btn-sm btn-primary w-100" type="submit">Save</button></div></form>
+                            <form method="post" asp-action="End" class="row g-1 mt-1"><input type="hidden" name="id" value="@h.Id" />
+                                <div class="col-6"><input name="reason" required maxlength="500" class="form-control form-control-sm" placeholder="Why the entry ends" aria-label="Why the entry ends" /></div>
+                                <div class="col-6"><select name="inError" class="form-select form-select-sm" aria-label="What happened"><option value="false">Not taken any more</option><option value="true">Entered in error</option></select></div>
+                                <div class="col-12"><button class="btn btn-sm btn-outline-danger" type="submit">Close entry</button></div></form>
+                        </details>
+                    }</td></tr>
+        }
+        @if (!Model.Any(h => h.IsCurrent)) { <tr><td colspan="6" class="text-muted">No home medicines are recorded.</td></tr> }
+        </tbody></table></div></div>
+    @if (may)
+    {
+        <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Add a medicine</div><form method="post" asp-action="Add" class="card-body row g-2"><input type="hidden" name="patientId" value="@patientId" />
+            <div class="col-md-4"><label class="form-label small" for="hm-name">Medicine and strength</label><input id="hm-name" name="name" list="hm-names" required maxlength="250" class="form-control" autocomplete="off" /><datalist id="hm-names">@foreach (var n in (List<string>)ViewBag.Names) { <option value="@n"></option> }</datalist></div>
+            <div class="col-md-2"><label class="form-label small" for="hm-dose">Dose</label><input id="hm-dose" name="dose" maxlength="100" class="form-control" placeholder="e.g. 500 mg" /></div>
+            <div class="col-md-2"><label class="form-label small" for="hm-route">Route</label><select id="hm-route" name="route" class="form-select">@foreach (var r in MedicationOrder.Routes) { <option>@r</option> }</select></div>
+            <div class="col-md-4"><label class="form-label small" for="hm-often">How often</label><input id="hm-often" name="frequency" maxlength="60" class="form-control" placeholder="e.g. twice a day" /></div>
+            <div class="col-md-4"><label class="form-label small" for="hm-for">Taken for</label><input id="hm-for" name="takenFor" maxlength="200" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label small" for="hm-last">Last taken</label><input id="hm-last" name="lastTaken" maxlength="100" class="form-control" placeholder="e.g. this morning" /></div>
+            <div class="col-md-3"><label class="form-label small" for="hm-source">Who or what says so?</label><select id="hm-source" name="source" class="form-select">@foreach (var s in HomeMedicine.Sources.Where(s => s != "Discharge")) { <option>@s</option> }</select></div>
+            <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit">Add</button></div></form></div>
+        @if (dispensed.Count > 0)
+        {
+            <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Given out by the hospital pharmacy in the last six months, not on the list</div><ul class="list-group list-group-flush">
+                @foreach (var d in dispensed)
+                {
+                    <li class="list-group-item d-flex flex-wrap justify-content-between gap-2"><span><strong>@d.Medicine.Name @d.Medicine.Strength</strong> @d.Dosage @d.Frequency <span class="text-muted small">@ClinicalUi.Day(d.PharmacyBill.BillDate)</span></span>
+                        <form method="post" asp-action="Add"><input type="hidden" name="patientId" value="@patientId" /><input type="hidden" name="name" value="@($"{d.Medicine.Name} {d.Medicine.Strength}".Trim())" /><input type="hidden" name="dose" value="@d.Dosage" /><input type="hidden" name="frequency" value="@d.Frequency" /><input type="hidden" name="source" value="Pharmacy" /><button class="btn btn-sm btn-outline-primary" type="submit">The patient takes it: add</button></form></li>
+                }
+            </ul></div>
+        }
+    }
+    <div class="row g-3">
+        <div class="col-lg-6"><div class="card shadow-sm"><div class="card-header fw-semibold">Comparisons</div><ul class="list-group list-group-flush">
+            @foreach (var r in (List<MedicineReconciliation>)ViewBag.History) { <li class="list-group-item"><a href="/MedicineReconciliation/Details/@r.Id">@r.Stage, @ClinicalUi.When(r.CompletedAt)</a> <span class="text-muted small">@r.CompletedBy, @r.WardName</span></li> }
+            @if (((List<MedicineReconciliation>)ViewBag.History).Count == 0) { <li class="list-group-item text-muted">None yet.</li> }</ul></div></div>
+        <div class="col-lg-6"><div class="card shadow-sm"><div class="card-header fw-semibold">Earlier medicines</div><ul class="list-group list-group-flush">
+            @foreach (var h in Model.Where(h => !h.IsCurrent)) { <li class="list-group-item"><span class="@(h.Status == HomeMedicine.InError ? "struck" : "")">@h.MedicineName, @MedicineReconciliationService.How(h)</span> <span class="text-muted small">@h.Status, @ClinicalUi.Day(h.ChangedAt), @h.ChangedBy: @h.StatusReason</span></li> }
+            @if (Model.All(h => h.IsCurrent)) { <li class="list-group-item text-muted">None.</li> }</ul></div></div>
+    </div>
+</div>

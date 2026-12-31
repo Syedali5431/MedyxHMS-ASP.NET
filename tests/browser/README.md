@@ -25,6 +25,15 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 |---|---|
 | `clinical.js` | Registration to the ward: emergency, chart, orders, alerts, medicine round, handover. Creates the patient the others use |
 | `operations.js` | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, specialist cases, and the discharge of that patient. Run `clinical.js` before it |
+| `blood-bank.js` | Bags, blood group by two people, cross-match, refusals, emergency release, bedside check, reaction, return |
+| `medicine-comparison.js` | Home medicines, comparison at admission, after a move and at discharge, order form, two doctors at once, list in the discharge report, end of the hospital orders |
+| `early-warning.js` | Early warning score: scale from draft to approval, score with missing values, alert, reminder, late observations, strike-out, choice for one patient, way back (runs two to three minutes, because it waits for the reminders) |
+| `controlled-medicines.js` | Register of controlled medicines: marking, second person, deliveries, movements, dose on the chart, giving out with the bill, counts, differences, two people at the same moment, end (about one and a half minutes, because it waits for a reminder) |
+| `order-sets.js` | Order sets: writing, approval by another doctor, placing with allergy, double medicine and open dose, orders of a nurse authorised together, new version, switching off, the same page sent twice, phone (about one minute) |
+| `microbiology.js` | Cultures: lists, alert rule approved by another person, table of antibiotics, preliminary and final report, signature and seal, warning about a current and a new medicine, infection control, correction, resistance overview and CSV, phone (about half a minute) |
+| `waiting-list.js` | Waiting list: rights, order, change with a reason, free time after a cancellation, offer to the next patient, kept time, answers at the desk, in the portal and by two people at once, withdrawal, SMS choice and settings; sends no SMS (about half a minute) |
+| `portal-care.js` | Patient portal: messages with the no-emergency notice, rights by subject, notes, an old page, passing on, finishing; access of a parent with age limit, opened parts, two windows, confidential chart, end of the access (just under a minute) |
+| `double-records.js` | Warning at registration, list of double records, merge, old number, records saved late, taking a merge back. Searches every table of the database for the closed record |
 | `medication-safety.js` | Reference data, allergy verification, two people recording the same dose at once. Run `clinical.js` before it |
 | `fhir.js` | The FHIR interface over HTTP. Run `clinical.js` before it |
 | `smart-app.js` | Sign-in of a doctor or nurse from another app (SMART App Launch) with a simulated app. Run `clinical.js` before it |
@@ -45,6 +54,11 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `actions.js` | Saving actions no other suite reaches: stopping, rejecting, withdrawing, deciding, passwords, printers, beds, rules. Run `telemedicine.js`, `assistant.js` and `claims.js` on the same copy first |
 | `remaining.js` | The addresses no other suite asks for: beds for other programs, provider settings and messages, portal sign-in and password, columns of an own report |
 | `sessions.js` | An open sign-in: no activity, a changed role, a changed password, recovery codes. `LONG=1` waits until the ten minutes are over |
+| `odd-values.js` | Every address with eleven kinds of odd values in its fields: no server error. Needs `inventory.json`. Use a copy of its own |
+| `foreign-records.js` | Every saving action with the numbers of records of other hospitals: nothing of theirs may change. Needs `inventory.json`. Use a copy of its own |
+| `deletions.js` | What goes with a deleted record: results of a test, notes of a visit |
+| `messages.js` | Messages between staff: who may read, answer, delete and announce |
+| `empty.js` | Every page, file and list of a new hospital without a single record. Use a copy whose tables were emptied |
 | `lists.js` | Search, sorting, next page and exports of every list. `SHARD=1/3` for a part |
 | `screens.js` | The main pages on nine screens from 360 to 2560 px. `MEDYX_BROWSER=msedge` repeats it in Edge |
 | `trial.js` | Every step of the trial checklists with one patient, from sign-up to discharge and bill. The sheets are made by `guides/trial.js` |

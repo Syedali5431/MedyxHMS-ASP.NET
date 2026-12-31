@@ -1,0 +1,55 @@
+@model List<MedyxHMS.Services.Clinical.PlaceState>
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Controlled Medicines"; var differences = (List<ControlledCountLine>)ViewBag.Differences; var unsigned = (List<ControlledEntry>)ViewBag.Unsigned;
+    var supervisor = ControlledMedicineService.Supervisors.Split(',').Any(User.IsInRole); var keeper = SecondPersonCheck.Roles.Any(User.IsInRole); string N(decimal n) => ControlledMedicineService.Number(n);
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0"><i class="fas fa-lock text-primary me-2"></i>Controlled medicines</h1>@if (supervisor) { <a class="btn btn-sm btn-outline-primary" href="/ControlledMedicines/Medicines">Medicines and places</a> }</div>
+    @if (Model.Count == 0) { <div class="alert alert-warning">No medicine is marked as controlled. @(supervisor ? "Mark the first one under Medicines and places." : "A pharmacist or an administrator decides which medicines are controlled.")</div> }
+    else { <p class="text-muted">Every unit is written into the register of its place and signed by two people. Open a place to see its registers.</p> }
+    <div class="row g-2 mb-3">
+        @foreach (var t in new[] { ("Places", Model.Count, false), ("Counts late", Model.Count(p => p.State == "Late"), true), ("Differences not settled", differences.Count, true), ("Doses without a second person", unsigned.Count, true) }) { <div class="col-6 col-md"><div class="stat-tile @(t.Item3 && t.Item2 > 0 ? "alerting" : "")"><div class="value">@t.Item2</div><div class="small text-muted">@t.Item1</div></div></div> }
+    </div>
+    <div class="card shadow-sm table-responsive mb-4"><table class="table align-middle mb-0 stack-phone" id="places"><thead class="table-light"><tr><th>Place</th><th>Registers</th><th>Count</th><th>Last count</th><th></th></tr></thead><tbody>
+        @foreach (var p in Model)
+        {
+            <tr><td><a class="fw-semibold" href="/ControlledMedicines/Place/@p.Place.Id">@p.Place.Name</a></td><td data-label="Registers">@p.Medicines</td>
+                <td data-label="Count">@if (p.State != "") { @ClinicalUi.Badge(p.State) } <span class="small text-muted">@p.Place.CountEvery.ToLowerInvariant()</span> @if (p.OpenDifferences > 0) { <span class="badge bg-danger">Difference</span> }</td>
+                <td data-label="Last count">@ClinicalUi.When(p.Place.LastCountAt)</td>
+                <td>@if (keeper && p.Medicines > 0) { <a class="btn btn-sm @(p.State == "Counted" ? "btn-outline-primary" : "btn-primary")" href="/ControlledMedicines/Count/@p.Place.Id">Count now</a> }</td></tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="5" class="text-muted text-center py-4">No places.</td></tr> }
+    </tbody></table></div>
+
+    @if (differences.Count > 0)
+    {
+        <h2 class="h5">Differences not settled</h2>
+        <p class="text-muted">Look first for a dose or a delivery that was not written down, and add it to the register. Then somebody who did not count settles the difference with a second person, by counting again.</p>
+        <div id="differences">@foreach (var l in differences)
+        {
+            <div class="card shadow-sm border-danger mb-3"><div class="card-body">
+                <strong>@l.ControlledRegister.ControlledMedicine.Medicine.Name, @l.ControlledCount.ControlledPlace.Name</strong>: register @N(l.Expected), counted @N(l.Counted) <span class="badge bg-danger">@(l.Difference > 0 ? "+" : "")@N(l.Difference)</span>
+                <div class="small text-muted">Counted on @ClinicalUi.When(l.ControlledCount.CountedAt) by @l.ControlledCount.CountedBy and @l.ControlledCount.SecondPerson. The register shows @N(l.ControlledRegister.Balance) now. <a href="/ControlledMedicines/Register/@l.ControlledRegisterId">Open the register</a></div>
+                @if (supervisor)
+                {
+                    <details class="mt-2"><summary class="btn btn-sm btn-outline-primary">Settle</summary><form method="post" asp-action="Settle" class="row g-2 mt-1"><input type="hidden" name="lineId" value="@l.Id" />
+                        <div class="col-md-3"><label class="form-label small" for="now-@l.Id">Counted now</label><input id="now-@l.Id" type="number" step="0.01" min="0" name="countedNow" required class="form-control form-control-sm" /></div>
+                        <div class="col-md-9"><label class="form-label small" for="why-@l.Id">Explanation</label><input id="why-@l.Id" name="explanation" required maxlength="900" class="form-control form-control-sm" /></div>
+                        <partial name="_SecondPerson" model='"l" + l.Id' /><div class="col-12"><button class="btn btn-sm btn-success" type="submit">Settle the difference</button> <span class="small text-muted">If the register differs from the number counted now, a correction is written.</span></div></form></details>
+                }
+            </div></div>
+        }</div>
+    }
+    @if (unsigned.Count > 0)
+    {
+        <h2 class="h5">Doses without a second person</h2>
+        <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0 stack-phone" id="unsigned"><thead class="table-light"><tr><th>When</th><th>Medicine</th><th>Given by</th><th>Reason</th><th>Check</th></tr></thead><tbody>
+            @foreach (var e in unsigned)
+            {
+                <tr><td data-label="When">@ClinicalUi.When(e.RecordedAt)</td><td data-label="Medicine"><a href="/ControlledMedicines/Register/@e.ControlledRegisterId">@e.ControlledRegister.ControlledMedicine.Medicine.Name</a>, @N(e.QuantityOut), @e.ControlledRegister.ControlledPlace.Name, entry @e.EntryNumber</td><td data-label="Given by">@e.EnteredBy</td><td data-label="Reason">@e.NoSecondReason</td>
+                    <td>@if (supervisor) { <form method="post" asp-action="CheckEntry" class="d-flex gap-1"><input type="hidden" name="entryId" value="@e.Id" /><input name="note" required maxlength="500" class="form-control form-control-sm" placeholder="What you found" aria-label="What you found" /><button class="btn btn-sm btn-success" type="submit">Checked</button></form> } else { <span class="small text-muted">Waiting for the pharmacist</span> }</td></tr>
+            }
+        </tbody></table></div>
+    }
+</div>

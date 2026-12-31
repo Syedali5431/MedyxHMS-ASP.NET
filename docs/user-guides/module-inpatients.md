@@ -60,10 +60,10 @@ The bed is then shown as occupied. A patient can have one open admission at a ti
 1. Open **IPD > Admissions** and find the patient.
 2. Click **Discharge Patient**.
 3. Enter the discharge date and time, the condition at discharge and the final diagnosis. These are required.
-4. Add the course in hospital, medicines on discharge, advice and follow-up.
+4. If the line about the medicines says that they are not decided yet, click **Decide now** first. Then add the course in hospital, remarks on medicines, advice and follow-up.
 5. Click **Discharge and save draft** if the report needs more work, or **Discharge and complete report** when it is finished.
 
-The bed is freed and set to Cleaning, and the IPD bill is completed. A completed report is locked. Only an administrator can reopen it.
+The bed is freed and set to Cleaning, the IPD bill is completed and open hospital medicine orders end. A completed report is locked. Only an administrator can reopen it.
 
 ### Where do I find a discharge report?
 
@@ -195,7 +195,7 @@ Open **Bed Management > Bed Overview**, open the menu of the bed and set it to A
 1. The doctor decides to admit. The nurse opens **New Admission** and chooses patient, doctor, ward and a free bed.
 2. The bed turns to occupied. The nurse is assigned under **Nursing**.
 3. During the stay orders, medicines and notes are recorded on the patient chart.
-4. The doctor clicks **Discharge Patient** and completes the report. The bed turns to cleaning and the bill is completed.
+4. The doctor decides about the medicines for home, clicks **Discharge Patient** and completes the report. The bed turns to cleaning and the bill is completed.
 
 ## 11. Screenshots
 
@@ -248,6 +248,7 @@ An administrator.
 
 ## 15. Related modules
 
+- [Home medicines and medicine comparison](module-home-medicines.md)
 - [Nursing](module-nursing.md)
 - [Patient chart (electronic health record)](module-patient-chart.md)
 - [Billing and finance](module-billing.md)

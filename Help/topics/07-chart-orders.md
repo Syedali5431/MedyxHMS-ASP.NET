@@ -8,7 +8,7 @@
 The chart brings together problems, allergies, medicines, vital signs, notes, forms, orders, results and visits. The banner at the top always shows the allergies.
 
 ## How do I record an allergy?
-> url: /ClinicalChart/Chart | open: /ClinicalChart | keywords: allergy, reaction, intolerance, add allergy
+> url: /ClinicalChart/Chart | open: /ClinicalChart | keywords: allergy, reaction, reacts to, allergic to, penicillin, intolerance, add allergy
 1. Open the patient's chart under **Patient Charts > Charts**. The **Overview** tab opens.
 2. Open **Add allergy**, enter the substance, the type, the reaction and the severity, and save it.
 
@@ -47,6 +47,31 @@ A signed note cannot be changed. Corrections are added as a new version, and the
 
 A doctor's order goes straight to the laboratory, radiology or the ward. An order entered by a nurse waits until a doctor authorises it. If an alert appears, choose another medicine or, as a doctor, enter the reason why you continue.
 
+## How do I record the medicines a patient takes at home?
+> url: /MedicineReconciliation/Patient | open: /MedicineReconciliation | keywords: home medicines, medicines at home, own medicines, medication history, medicine list, takes at home, current medication, regular medicines
+1. Open **Patient Charts > Medicine Comparison** and click the patient. **All patients in the hospital** also shows those with nothing to do. For other patients open the chart, tab **Medicines**, and click **Open list**.
+2. Under **Add a medicine** enter the name and strength, the dose, how often it is taken, when it was last taken and who says so. Click **Add**.
+3. Medicines from your own pharmacy of the last six months are offered below the form. Click **The patient takes it: add** when that is true.
+
+Use **Change** in the row to correct a dose or to close an entry. A reason is needed. Doctors, nurses and pharmacists can do this. An allergy to the medicine is shown at once.
+
+## How do I compare home medicines with the hospital orders?
+> url: /MedicineReconciliation/Compare | open: /MedicineReconciliation | keywords: medicine reconciliation, medication reconciliation, compare medicines, medicines at admission, medicines after transfer, continue change stop, home medicines forgotten
+1. As a doctor open **Patient Charts > Medicine Comparison** and click **Compare** in the row of the patient.
+2. Choose for each medicine: continue, change, pause or stop. A reason is needed unless it goes on as before, and always when a critical alert is shown.
+3. Choose with whom the home list was checked and click **Save decisions**.
+4. The next page shows which medicines are **Not ordered** yet. Click **Order now** to order them.
+
+**Pause** and **Stop** end the hospital order at once. Nothing is ordered by itself. The comparison is due at admission, after a move to another ward and before discharge. If it was not done 24 hours after the admission, a clinical alert reminds the care team; the hospital can change this time.
+
+## How do I decide which medicines a patient takes after discharge?
+> url: /MedicineReconciliation/Compare | open: /MedicineReconciliation | keywords: medicines for home, discharge medicines, medicines after discharge, take home medicines, medicines on discharge report
+1. On the page **Discharge Patient** click **Decide now** in the line about the medicines.
+2. Decide for each medicine: as before, change, pause or stop. A medicine that was new in the hospital can be taken on at home or marked **Only in the hospital**.
+3. Click **Save decisions**, then **Discharge patient**.
+
+The discharge report prints the list with the words new, changed, unchanged, paused and stopped. At the discharge the home list is brought up to date and all hospital orders end. You can discharge without this list, but the report then has only the free text.
+
 ## How do I authorise or cancel an order?
 > url: /Orders | keywords: authorise, approve order, verbal order, cancel order, pending order, stop medicine
 Open **Patient Charts > Orders**. **To authorise** lists orders that wait for a doctor. Open one with a click and authorise or reject it. To cancel an open order, open it, enter the reason and click **Cancel order**. A running medicine is stopped on the medication chart with **Stop** and a reason.
@@ -79,3 +104,21 @@ The chart is marked confidential. It opens for the staff who treat the patient. 
 ## How do I make a chart confidential?
 > url: /ClinicalChart/Chart | open: /ClinicalChart | keywords: restrict, privacy, vip, sensitive, protect record
 A doctor or administrator opens the patient's chart, opens **Confidentiality**, enters the reason and saves it. **Open to all clinical staff** ends it again.
+
+## How do I use an order set?
+> url: /OrderSets/Place | open: /OrderSets | keywords: order set, order sets, use a set, group of orders, bundle of orders, order several things together, standard orders, place set
+1. Open the ward page, the emergency visit or the chart of the patient and click **Order set**. Then click **Use this set**.
+2. Remove the tick from every line this patient does not need. Lines that are ordered already cannot be ticked.
+3. Read the notes under the medicines. Enter each dose marked **to be decided**.
+4. Write the reason and click **Place the ticked orders**.
+
+Every line goes through the same checks as a single order. If one line needs a correction, nothing is ordered yet and what you typed stays. Only a doctor can continue in spite of an alert, with a reason. The set of a nurse waits for a doctor, who can authorise all its lines together.
+
+## How do I write or approve an order set?
+> url: /OrderSets/Edit | open: /OrderSets | keywords: write order set, create order set, change order set, approve order set, new version of set, switch off set, review of set, send set back
+1. As a doctor open **Patient Charts > Order Sets** and click **Write a set**. Enter the name, for which patients it is meant and the clinical source.
+2. Click **Add a line** for each test, examination, medicine or procedure.
+3. Click **Send for approval**.
+4. A doctor who did not write on it opens the set, reads it, enters the date of the next review and clicks **Approve**, or **Send back** with a reason.
+
+An approved set is not changed: start a new version. The old one stays in use until the new one is approved. An administrator or a doctor can switch a set off at once. MedyxHMS brings no sets of its own.

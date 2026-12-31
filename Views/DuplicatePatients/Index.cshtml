@@ -1,0 +1,61 @@
+@model List<MedyxHMS.Services.Clinical.PossiblePair>
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Double Records";
+    int current = ViewBag.Page, pages = ViewBag.Pages; var merges = (List<PatientMerge>)ViewBag.Merges;
+}
+@functions { static string Colour(int strength) => strength == PatientMatch.Strong ? "bg-danger" : strength == PatientMatch.Likely ? "bg-warning text-dark" : "bg-secondary"; }
+<div class="container-fluid mt-3">
+    <h1 class="h4 mb-2"><i class="fas fa-user-friends text-primary me-2"></i>Double records</h1>
+    <p class="text-muted">Two records of one person are dangerous: an allergy may stand in the one, the medicine in the other. The program shows similar records. You decide.</p>
+    <details class="card shadow-sm mb-3"><summary class="card-header fw-semibold">Compare two records of your choice</summary>
+        <form method="get" asp-action="Compare" class="card-body row g-2 align-items-end">
+            <div class="col-md-5"><span class="form-label small d-block">Record that stays</span><partial name="_PatientPicker" model='"keep"' /></div>
+            <div class="col-md-5"><span class="form-label small d-block">Record that is closed</span><partial name="_PatientPicker" model='"close"' /></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Compare</button></div>
+        </form></details>
+    <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Possible double records (@(ViewBag.Total >= PatientIdentityService.MostPairs ? "first " : "")@ViewBag.Total)</div>
+        @if (ViewBag.Total >= PatientIdentityService.MostPairs) { <div class="card-body py-2 small">There are more. The next ones follow when you have decided about these.</div> }
+        @if (Model.Count == 0) { <div class="card-body text-muted">No similar records were found.</div> }
+        else
+        {
+            <div class="table-responsive"><table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th>First record</th><th>Second record</th><th>Why</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        @foreach (var k in new[] { p.First, p.Second }) { <td><span class="fw-semibold">@k.FirstName @k.LastName</span><div class="small">@k.Number · born @k.Born.ToString("dd-MMM-yyyy") · @k.Gender</div><div class="small text-muted">@k.Phone · @k.Email</div></td> }
+                        <td><span class="badge @Colour(p.Strength)">@(p.Strength == PatientMatch.Strong ? "Very likely" : p.Strength == PatientMatch.Likely ? "Likely" : "Possible")</span><div class="small">@p.Why</div></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Compare" asp-route-keep="@p.First.Id" asp-route-close="@p.Second.Id">Compare</a></td>
+                    </tr>
+                }
+                </tbody></table></div>
+        }
+    </div>
+    @if (pages > 1)
+    {
+        <nav aria-label="Pages of possible double records" class="mb-3 d-flex gap-2 align-items-center">
+            @if (current > 1) { <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-page="@(current - 1)">Previous</a> }
+            <span>Page @current of @pages</span>
+            @if (current < pages) { <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-page="@(current + 1)">Next</a> }
+        </nav>
+    }
+    <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Merged records</div>
+        @if (merges.Count == 0) { <div class="card-body text-muted">No records have been merged yet.</div> }
+        else
+        {
+            <div class="table-responsive"><table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th>Closed record</th><th>Kept record</th><th>Merged</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var m in merges)
+                {
+                    <tr><td>@m.RemovedPatient.FirstName @m.RemovedPatient.LastName<div class="small">@m.RemovedNumber</div></td><td>@m.KeptPatient.FirstName @m.KeptPatient.LastName<div class="small">@m.KeptPatient.PatientId</div></td>
+                        <td class="small">@ClinicalUi.When(m.MergedAt), @m.MergedBy<div>@m.Reason</div></td>
+                        <td>@if (m.UndoneAt == null) { <span class="badge bg-success">Merged</span> } else { <span class="badge bg-secondary">Taken back</span> }</td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@m.Id">Open</a></td></tr>
+                }
+                </tbody></table></div>
+        }
+    </div>
+</div>

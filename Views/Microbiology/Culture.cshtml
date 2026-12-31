@@ -1,0 +1,39 @@
+@model CultureReport
+@{
+    ViewData["Title"] = "Culture"; LabResult sample = ViewBag.Sample; string? locked = ViewBag.Locked; CultureReport f = ViewBag.Typed ?? Model; var seen = Model.Id == 0 ? 0 : Model.ChangedAt.Ticks; var last = Model.Releases.MaxBy(r => r.Number); var hadFinal = Model.Releases.Any(r => r.Kind == CultureRelease.Final);
+}
+<div class="container mt-3" style="max-width:1000px">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4">Culture @ClinicalUi.Badge(Model.Id == 0 ? "To start" : Model.Stage)</h1><div class="d-flex gap-2 align-self-start">@if (last != null) { <a class="btn btn-sm btn-outline-primary" href="/Microbiology/Report/@sample.Id">Reports given out</a> }<a class="btn btn-sm btn-outline-secondary" href="/Microbiology">All cultures</a></div></div>
+    <partial name="_Sample" model="sample" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    @if (locked != null)
+    {
+        <div class="alert alert-info">@locked</div>
+        @if (Model.Stage == CultureReport.Final && sample.SignedOffAt == null) { <form method="post" asp-action="Reopen" class="card card-body shadow-sm mb-3"><input type="hidden" name="id" value="@sample.Id" /><label class="form-label" for="re">Reason for the correction</label><div class="input-group"><input id="re" name="reason" required maxlength="500" class="form-control" /><button class="btn btn-warning" type="submit">Open again</button></div></form> }
+    }
+    else
+    {
+        <form method="post" asp-action="Culture" asp-route-id="@sample.Id" class="card shadow-sm mb-3"><div class="card-body row g-3"><input type="hidden" name="seen" value="@seen" />
+            <div class="col-md-4"><label class="form-label" for="gr">Growth</label><select id="gr" name="growth" class="form-select"><option value="">Not read yet</option>@foreach (var g in CultureReport.Growths) { <option selected="@(f.GrowthResult == g)">@g</option> }</select></div>
+            <div class="col-md-8"><label class="form-label" for="st">Site of the sample</label><input id="st" name="site" value="@f.Site" maxlength="200" class="form-control" placeholder="For example: left lower leg" /></div>
+            <div class="col-md-6"><label class="form-label" for="mi">Microscopy</label><textarea id="mi" name="microscopy" maxlength="2000" rows="3" class="form-control">@f.Microscopy</textarea></div>
+            <div class="col-md-6"><label class="form-label" for="co">Comment on the report@(hadFinal ? " (what was corrected)" : "")</label><textarea id="co" name="comment" maxlength="2000" rows="3" class="form-control">@f.Comment</textarea></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit">Save</button></div></div></form>
+        <div class="d-flex justify-content-between mb-2"><h2 class="h5">Organisms</h2>@if (Model.GrowthResult is "" or CultureReport.Growth) { <a class="btn btn-sm btn-outline-primary align-self-start" href="/Microbiology/Isolate/@sample.Id"><i class="fas fa-plus me-1"></i>Add an organism</a> }</div>
+        @foreach (var i in Model.Isolates.OrderBy(i => i.Number))
+        {
+            <div class="card shadow-sm mb-2" data-isolate="@i.Id"><div class="card-body"><div class="d-flex flex-wrap justify-content-between gap-2"><div><strong>@i.MicroOrganism.Name</strong> @i.Quantity <span class="small text-muted">@i.Meaning</span></div>
+                <div class="d-flex gap-2"><a class="btn btn-sm btn-outline-primary" href="/Microbiology/Isolate/@sample.Id?isolateId=@i.Id" aria-label="Change @i.MicroOrganism.Name">Change</a><form method="post" asp-action="RemoveIsolate" asp-route-id="@sample.Id"><input type="hidden" name="seen" value="@seen" /><input type="hidden" name="isolateId" value="@i.Id" /><button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Remove @i.MicroOrganism.Name">Remove</button></form></div></div>
+                @if (i.Comment != "") { <div>@i.Comment</div> }
+                <div class="small mt-1">@if (!i.Sensitivities.Any()) { <span class="text-muted">No antibiotics entered.</span> } else { @string.Join(" · ", i.Sensitivities.OrderBy(s => s.Antibiotic.GroupName).ThenBy(s => s.Antibiotic.Name).Select(s => $"{s.Antibiotic.Name} {s.Result}{(s.Mic == "" ? "" : $" ({s.Mic})")}{(s.IsWithheld ? " [laboratory only]" : "")}")) }</div></div></div>
+        }
+        @if (!Model.Isolates.Any()) { <p class="text-muted">None entered.</p> }
+        @if (Model.Id != 0)
+        {
+            <div class="card shadow-sm mt-3"><div class="card-body d-flex flex-wrap gap-2 align-items-center">
+                @if (!hadFinal) { <form method="post" asp-action="Release" asp-route-id="@sample.Id"><input type="hidden" name="seen" value="@seen" /><input type="hidden" name="final" value="false" /><button class="btn btn-outline-primary" type="submit">Give out a preliminary report</button></form> }
+                <form method="post" asp-action="Release" asp-route-id="@sample.Id"><input type="hidden" name="seen" value="@seen" /><input type="hidden" name="final" value="true" /><button class="btn btn-success" type="submit">Give out the final report</button></form>
+                <span class="small text-muted">Save your entries first. A report is given out as it is shown here.</span></div></div>
+        }
+    }
+</div>

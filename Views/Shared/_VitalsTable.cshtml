@@ -1,12 +1,14 @@
 @model IEnumerable<VitalSign>
+@inject MedyxHMS.Services.Clinical.EarlyWarningService Warning
+@{ var scores = await Warning.ForVitalsAsync(Model.Select(v => v.Id)); }
 <div class="table-responsive">
     <table class="table table-sm align-middle mb-0">
-        <thead class="table-light"><tr><th>Time</th><th>Observations</th><th>Notes</th><th>Recorded by</th><th></th></tr></thead>
+        <thead class="table-light"><tr><th>Time</th><th>Observations</th>@if (scores.Count > 0) { <th>Early warning</th> }<th>Notes</th><th>Recorded by</th><th></th></tr></thead>
         <tbody>
             @foreach (var v in Model)
             {
                 <tr class="@(v.IsStruckOut ? "struck" : "")">
-                    <td class="text-nowrap small">@ClinicalUi.When(v.RecordedAt)</td><td>@ClinicalUi.Vitals(v)</td><td class="small">@v.Notes @(v.IsStruckOut ? $"Struck out: {v.StrikeOutReason}" : "")</td><td class="small text-muted">@v.RecordedBy</td>
+                    <td class="text-nowrap small">@ClinicalUi.When(v.RecordedAt)</td><td>@ClinicalUi.Vitals(v)</td>@if (scores.Count > 0) { var s = scores.GetValueOrDefault(v.Id); <td class="small">@if (s != null) { @ClinicalUi.Score(s) <div class="text-muted">@string.Join(", ", MedyxHMS.Services.Clinical.EarlyWarningService.ReadParts(s).Where(x => x.Points > 0).Select(x => $"{x.Name} {x.Points}"))</div> if (!s.IsComplete) { <div>Not measured: @s.Missing</div> } }</td> }<td class="small">@v.Notes @(v.IsStruckOut ? $"Struck out: {v.StrikeOutReason}" : "")</td><td class="small text-muted">@v.RecordedBy</td>
                     <td class="text-end">
                         @if (!v.IsStruckOut && (User.IsInRole("Doctor") || User.IsInRole("Nurse")))
                         {
@@ -15,7 +17,7 @@
                     </td>
                 </tr>
             }
-            @if (!Model.Any()) { <tr><td colspan="5" class="text-muted text-center py-3">No observations recorded.</td></tr> }
+            @if (!Model.Any()) { <tr><td colspan="6" class="text-muted text-center py-3">No observations recorded.</td></tr> }
         </tbody>
     </table>
 </div>

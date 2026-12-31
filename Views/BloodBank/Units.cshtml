@@ -1,0 +1,61 @@
+@model List<BloodUnit>
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Blood Bags";
+    var keeper = BloodSafetyService.Keepers.Split(',').Any(User.IsInRole);
+    var status = ViewBag.Status as string; var group = ViewBag.Group as string;
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h1 class="h4"><i class="fas fa-tint text-danger me-2"></i>Blood bags</h1><a class="btn btn-sm btn-outline-secondary align-self-start" asp-action="Index">Stock</a></div>
+    @if (keeper)
+    {
+        <details class="card shadow-sm mb-3"><summary class="card-header fw-semibold">Add a bag</summary>
+            <form method="post" asp-action="AddUnit" class="card-body row g-2">
+                <div class="col-md-3"><label class="form-label small" for="bagNumber">Bag number</label><input id="bagNumber" name="BagNumber" maxlength="50" required class="form-control" autocomplete="off" /></div>
+                <div class="col-md-2"><label class="form-label small" for="bagGroup">Blood group</label><select id="bagGroup" name="BloodGroup" required class="form-select"><option value="">Choose</option>@foreach (var g in BloodRules.Groups) { <option>@g</option> }</select></div>
+                <div class="col-md-3"><label class="form-label small" for="bagComponent">Component</label><select id="bagComponent" name="Component" class="form-select">@foreach (var c in BloodUnit.Components) { <option>@c</option> }</select></div>
+                <div class="col-md-2"><label class="form-label small" for="bagVolume">Volume (ml)</label><input id="bagVolume" type="number" name="VolumeMl" min="1" max="1000" class="form-control" /></div>
+                <div class="col-md-2"><label class="form-label small" for="bagExpiry">Use by</label><input id="bagExpiry" type="date" name="ExpiresOn" min="@DateTime.Today.ToString("yyyy-MM-dd")" required class="form-control" /></div>
+                <div class="col-md-5"><label class="form-label small" for="bagSource">Source, for example the blood service</label><input id="bagSource" name="Source" maxlength="200" class="form-control" /></div>
+                <div class="col-md-5 d-flex align-items-end"><label><input type="checkbox" name="alreadyCounted" value="true" /> This unit is in the counted stock already</label></div>
+                <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit">Add bag</button></div>
+            </form>
+        </details>
+    }
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-auto"><select name="status" class="form-select form-select-sm" aria-label="Status" data-do="submit" data-on="change"><option value="">In stock</option>@foreach (var s in new[] { BloodUnit.Available, BloodUnit.Reserved, BloodUnit.Issued, BloodUnit.Transfused, BloodUnit.Discarded, "All" }) { <option selected="@(s == status)">@s</option> }</select></div>
+        <div class="col-auto"><select name="bloodGroup" class="form-select form-select-sm" aria-label="Blood group" data-do="submit" data-on="change"><option value="">All groups</option>@foreach (var g in BloodRules.Groups) { <option selected="@(g == group)">@g</option> }</select></div>
+    </form>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Bag</th><th>Group</th><th>Component</th><th>Use by</th><th>Status</th><th>Received</th>@if (keeper) { <th>Actions</th> }</tr></thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                var inStock = u.Status is BloodUnit.Available or BloodUnit.Reserved;
+                var days = (u.ExpiresOn.Date - DateTime.Today).Days;
+                <tr>
+                    <td class="fw-semibold">@u.BagNumber<div class="small text-muted">@u.Source</div></td>
+                    <td>@u.BloodGroup</td>
+                    <td>@u.Component@(u.VolumeMl.HasValue ? $", {u.VolumeMl} ml" : "")</td>
+                    <td>@ClinicalUi.Day(u.ExpiresOn) @if (inStock && days < 0) { <span class="badge bg-danger">Expired</span> } else if (inStock && days <= 3) { <span class="badge bg-warning text-dark">@(days == 0 ? "Last day" : $"{days} day(s) left")</span> }</td>
+                    <td>@ClinicalUi.Badge(u.Status)@if (u.ReservedForPatient != null) { <div class="small">for <a asp-action="Tests" asp-route-patientId="@u.ReservedForPatientId">@u.ReservedForPatient.FirstName @u.ReservedForPatient.LastName</a></div> }@if (u.DiscardReason.Length > 0) { <div class="small text-muted">@u.DiscardReason</div> }</td>
+                    <td class="small">@ClinicalUi.Day(u.ReceivedAt)<div class="text-muted">@u.ReceivedBy</div></td>
+                    @if (keeper)
+                    {
+                        <td>
+                            @if (inStock)
+                            {
+                                <form method="post" asp-action="DiscardUnit" class="d-flex gap-1"><input type="hidden" name="id" value="@u.Id" /><input name="reason" maxlength="500" required class="form-control form-control-sm" placeholder="Reason" aria-label="Reason for discarding bag @u.BagNumber" /><button class="btn btn-sm btn-outline-danger" type="submit">Discard</button></form>
+                            }
+                            @if (u.Status == BloodUnit.Reserved)
+                            {
+                                <form method="post" asp-action="ReleaseUnit" class="mt-1"><input type="hidden" name="id" value="@u.Id" /><button class="btn btn-sm btn-outline-secondary" type="submit">Make free again</button></form>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+            @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">No bags found.</td></tr> }
+        </tbody>
+    </table></div>
+</div>

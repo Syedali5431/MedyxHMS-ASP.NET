@@ -88,17 +88,18 @@ These pages are open to Nurse. Fewer pages appear when a module is switched off.
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Notifications |
-| Patient Charts | Charts, Orders, Results to Review, Clinical Alerts, Alert Rules |
+| Patient Charts | Charts, Orders, Order Sets, Medicine Comparison, Results to Review, Clinical Alerts, Alert Rules |
+| Patient Portal | Patient Messages, Parents and Carers |
 | Emergency | Emergency Board, Register Arrival, Visits and Report |
-| Nursing | Ward Nursing, Medicine Round |
+| Nursing | Ward Nursing, Early Warning, Medicine Round |
 | Specialist Services | Specialist Services |
 | Bed Flow | Reservations and History |
 | Theatre Records | Theatre Records |
 | Infection and Quality | Infection Control |
-| Appointments | All Appointments, Calendar |
+| Appointments | All Appointments, Calendar, Waiting List |
 | IPD | Admissions, New Admission, Discharge Reports |
-| Pharmacy | Prescriptions, Medicines |
-| Blood Bank | Inventory, Issue Blood |
+| Pharmacy | Prescriptions, Medicines, Controlled Medicines |
+| Blood Bank | Inventory, Bags, Groups and Cross-match, Issue Blood, Transfusions |
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |
 | Operation Theatre | OT Schedule, Add OT Case, Theatre Availability, Theatres |
 | Staff Roster | Roster, My Shifts |

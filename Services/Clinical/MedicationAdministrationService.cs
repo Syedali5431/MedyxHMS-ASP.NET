@@ -8,7 +8,7 @@ namespace MedyxHMS.Services.Clinical
     /// <summary>One dose on the chart. State: Charted, Overdue, Due, Upcoming.</summary>
     public sealed record DoseSlot(MedicationOrder Order, DateTime DueAt, MedicationAdministration? Record, string State);
 
-    public sealed class ChartDoseRequest
+    public sealed class ChartDoseRequest : SecondPersonInput
     {
         public int OrderId { get; set; }
         public DateTime? ScheduledAt { get; set; }
@@ -22,6 +22,13 @@ namespace MedyxHMS.Services.Clinical
         /// <summary>The nurse confirms patient, medicine, dose, route and time were checked by hand.</summary>
         public bool ManualCheck { get; set; }
         public string? WitnessName { get; set; }
+        /// <summary>Controlled medicine: the register the dose was taken from; 0 = not from a register.</summary>
+        public int? RegisterId { get; set; }
+        public decimal? TakenQuantity { get; set; }
+        public decimal? DiscardedQuantity { get; set; }
+        /// <summary>Nobody could sign as second person; the reason is checked by a supervisor.</summary>
+        public bool NoSecondPerson { get; set; }
+        public string? NoSecondReason { get; set; }
     }
 
     public class MedicationAdministrationService
@@ -29,13 +36,15 @@ namespace MedyxHMS.Services.Clinical
         private readonly ClinicalStore _store;
         private readonly ChartService _chart;
         private readonly DecisionSupportService _support;
+        private readonly ControlledMedicineService _controlled;
         private readonly Data.ApplicationDbContext _db;
 
-        public MedicationAdministrationService(ClinicalStore store, ChartService chart, DecisionSupportService support)
+        public MedicationAdministrationService(ClinicalStore store, ChartService chart, DecisionSupportService support, ControlledMedicineService controlled)
         {
             _store = store;
             _chart = chart;
             _support = support;
+            _controlled = controlled;
             _db = store.Db;
         }
 
@@ -84,6 +93,8 @@ namespace MedyxHMS.Services.Clinical
             var now = DateTime.Now;
             var query = _db.MedicationOrders.AsNoTracking().Include(o => o.Patient).Include(o => o.Administrations.Where(a => a.AdministeredAt > now.AddDays(-2)))
                 .Where(o => o.Status == MedicationOrder.Active && !o.IsPrn && o.StartAt <= now.AddHours(hoursAhead) && (o.EndAt == null || o.EndAt > now.AddDays(-1)));
+            // Orders of a stay that has ended are not part of the round, also those from before the discharge ended them.
+            query = query.Where(o => o.EncounterType != EncounterTypes.Ipd || !_db.IPDAdmissions.Any(a => a.Id == o.EncounterId && a.Status == "Discharged"));
             if (patientIds != null) query = query.Where(o => patientIds.Contains(o.PatientId));
             return Slots(await query.ToListAsync(), now.AddHours(-24), now.AddHours(hoursAhead), now, await WindowMinutesAsync()).Where(s => s.State != "Charted").ToList();
         }
@@ -136,16 +147,21 @@ namespace MedyxHMS.Services.Clinical
                     throw new ClinicalException($"Do not give this dose. {allergy.Message} Contact the prescriber.");
             }
 
-            await using var turn = order.IsPrn ? await TakeTurnAsync(order.Id, now) : null;
-            _db.MedicationAdministrations.Add(new MedicationAdministration
+            // A controlled medicine leaves the cupboard with an entry in its register, signed by two people.
+            var controlled = outcome == "Given" ? await _controlled.CheckDoseAsync(order, request, reason) : null;
+
+            await using var turn = order.IsPrn ? await TakeTurnAsync(order.Id, now) : controlled != null && _db.Database.IsRelational() && _db.Database.CurrentTransaction == null ? await _db.Database.BeginTransactionAsync() : null;
+            var given = new MedicationAdministration
             {
                 MedicationOrderId = order.Id, ScheduledAt = request.ScheduledAt, Outcome = outcome, AdministeredAt = now,
                 DoseGiven = outcome == "Given" ? ClinicalStore.Cut(string.IsNullOrWhiteSpace(request.DoseGiven) ? order.Dose : request.DoseGiven, 100) : "",
-                Reason = reason, VerificationMethod = method, NurseUserId = _store.User.Id, NurseName = _store.User.Name, WitnessName = ClinicalStore.Cut(request.WitnessName, 256)
-            });
+                Reason = reason, VerificationMethod = method, NurseUserId = _store.User.Id, NurseName = _store.User.Name, WitnessName = controlled?.Second?.Name ?? ClinicalStore.Cut(request.WitnessName, 256)
+            };
+            _db.MedicationAdministrations.Add(given);
             try
             {
                 await _db.SaveChangesAsync();
+                if (controlled != null) await _controlled.WriteDoseAsync(controlled, order, given);
                 if (turn != null) await turn.CommitAsync();
             }
             catch (DbUpdateException)
@@ -154,6 +170,7 @@ namespace MedyxHMS.Services.Clinical
                 _db.ChangeTracker.Clear();
                 throw new ClinicalException("This dose has just been recorded by someone else. Reload the chart.");
             }
+            if (controlled != null) await _controlled.TellAboutDoseAsync(controlled, order);
             await _store.AuditAsync("ADMINISTER", "MedicationOrder", order.Id, $"{order.MedicineName}, {outcome}{(request.ScheduledAt.HasValue ? $", due {request.ScheduledAt:yyyy-MM-dd HH:mm}" : ", as needed")}{(method == "" ? "" : ", " + method)}{(reason == "" ? "" : ", " + reason)}");
         }
 

@@ -11,14 +11,14 @@
 The bed is then shown as occupied. A patient can have one open admission at a time. To admit someone from the emergency department, use **Admit** on the emergency visit.
 
 ## How do I discharge a patient?
-> url: /Discharge/Patient | open: /IPD | keywords: discharge, release patient, send home, leave hospital, discharge summary
+> url: /Discharge/Patient | open: /IPD | keywords: discharge, release patient, send home, goes home, going home, leave hospital, discharge summary
 1. Open **IPD > Admissions** and find the patient.
 2. Click **Discharge Patient**.
 3. Enter the discharge date and time, the condition at discharge and the final diagnosis. These are required.
-4. Add the course in hospital, medicines on discharge, advice and follow-up.
+4. If the line about the medicines says that they are not decided yet, click **Decide now** first. Then add the course in hospital, remarks on medicines, advice and follow-up.
 5. Click **Discharge and save draft** if the report needs more work, or **Discharge and complete report** when it is finished.
 
-The bed is freed and set to Cleaning, and the IPD bill is completed. A completed report is locked. Only an administrator can reopen it.
+The bed is freed and set to Cleaning, the IPD bill is completed and open hospital medicine orders end. A completed report is locked. Only an administrator can reopen it.
 
 ## Where do I find a discharge report?
 > url: /Discharge | keywords: discharge summary, print discharge, pdf, report, reopen

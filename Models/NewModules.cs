@@ -148,6 +148,18 @@ namespace MedyxHMS.Models
         public InternalMessage? ParentMessage { get; set; }
     }
 
+    /// <summary>What one person did with an announcement to all staff.</summary>
+    public class InternalMessageState
+    {
+        public int Id { get; set; }
+        public int InternalMessageId { get; set; }
+        public InternalMessage InternalMessage { get; set; } = null!;
+        [System.ComponentModel.DataAnnotations.StringLength(450)]
+        public string UserId { get; set; } = string.Empty;
+        public DateTime? ReadAt { get; set; }
+        public bool IsDeleted { get; set; }
+    }
+
     // ── M18 · Inventory ──────────────────────────────────────────
     public class InventoryItem : IHospitalScoped
     {
@@ -159,9 +171,13 @@ namespace MedyxHMS.Models
         public string Name { get; set; } = string.Empty;
         public string Category { get; set; } = string.Empty;   // Consumable, Equipment, Drug, Linen
         public string Unit { get; set; } = string.Empty;       // Pieces, Box, Kg, Litre
+        [System.ComponentModel.DataAnnotations.Range(0d, 1e9, ErrorMessage = "Enter 0 or more.")]
         public decimal CurrentStock { get; set; }
+        [System.ComponentModel.DataAnnotations.Range(0d, 1e9, ErrorMessage = "Enter 0 or more.")]
         public decimal MinimumStock { get; set; }
+        [System.ComponentModel.DataAnnotations.Range(0d, 1e9, ErrorMessage = "Enter 0 or more.")]
         public decimal ReorderLevel { get; set; }
+        [System.ComponentModel.DataAnnotations.Range(0d, 1e9, ErrorMessage = "Enter 0 or more.")]
         public decimal UnitCost { get; set; }
         public string Supplier { get; set; } = string.Empty;
         /// <summary>Vendor from the vendors master (the Supplier text is kept for older items).</summary>

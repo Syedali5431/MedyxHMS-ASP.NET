@@ -21,11 +21,13 @@
     @{
         var clinicalGroups = new (string Module, string Id, string Icon, string Title, (string Url, string Text)[] Links)[]
         {
-            ("ClinicalChart", "chart", "fa-notes-medical", "Patient Charts", new[] { ("/ClinicalChart", "Charts"), ("/Orders", "Orders"), ("/Results", "Results to Review"), ("/DecisionSupport", "Clinical Alerts"), ("/DecisionSupport/Rules", "Alert Rules"), ("/MedicineReference", "Medicine Reference"), ("/ClinicalChart/AccessReview", "Emergency Access Review"), ("/Languages", "Languages") }),
+            ("ClinicalChart", "chart", "fa-notes-medical", "Patient Charts", new[] { ("/ClinicalChart", "Charts"), ("/Orders", "Orders"), ("/OrderSets", "Order Sets"), ("/MedicineReconciliation", "Medicine Comparison"), ("/Results", "Results to Review"), ("/DecisionSupport", "Clinical Alerts"), ("/DecisionSupport/Rules", "Alert Rules"), ("/MedicineReference", "Medicine Reference"), ("/ClinicalChart/AccessReview", "Emergency Access Review"), ("/Languages", "Languages") }),
+            ("PatientPortal", "portal", "fa-comments", "Patient Portal", new[] { ("/PatientMessages", "Patient Messages"), ("/PortalAccess", "Parents and Carers") }),
             ("Emergency", "emergency", "fa-truck-medical", "Emergency", new[] { ("/Emergency", "Emergency Board"), ("/Emergency/Register", "Register Arrival"), ("/Emergency/Report", "Visits and Report"), ("/Emergency/Categories", "Triage Scale") }),
-            ("Nursing", "nursing", "fa-user-nurse", "Nursing", new[] { ("/Nursing", "Ward Nursing"), ("/Emar", "Medicine Round") }),
+            ("Nursing", "nursing", "fa-user-nurse", "Nursing", new[] { ("/Nursing", "Ward Nursing"), ("/EarlyWarning", "Early Warning"), ("/Emar", "Medicine Round"), ("/EarlyWarning/Scales", "Warning Scales") }),
             ("Specialty", "specialty", "fa-hospital-user", "Specialist Services", new[] { ("/Specialty", "Specialist Services") }),
             ("BedManagement", "bedflow", "fa-bed-pulse", "Bed Flow", new[] { ("/BedFlow", "Reservations and History") }),
+            ("Lab", "micro", "fa-bacterium", "Microbiology", new[] { ("/Microbiology", "Cultures"), ("/Microbiology/Resistance", "Resistance"), ("/Microbiology/Lists", "Organisms and Antibiotics") }),
             ("Lab", "labqc", "fa-vial-circle-check", "Laboratory Quality", new[] { ("/LabQuality", "Quality Control and Import"), ("/LabDevices", "Analysers") }),
             ("Radiology", "imaging", "fa-x-ray", "Imaging Worklist", new[] { ("/Imaging", "Imaging Worklist") }),
             ("OperationTheatre", "theatrerec", "fa-file-waveform", "Theatre Records", new[] { ("/TheatreRecords", "Theatre Records") }),
@@ -51,23 +53,25 @@
     }
 
     @* M3 · Appointments *@
-    @if ((Model.ModuleOn("Appointment")) && await Nav.CanAccessAnyAsync("/Appointment", "/Appointment/Calendar", "/Appointment/Create"))
+    @if ((Model.ModuleOn("Appointment")) && await Nav.CanAccessAnyAsync("/Appointment", "/Appointment/Calendar", "/Appointment/Create", "/WaitingList"))
     {
         <li class="nav-item">
             <a href="#sb-appointment"
                data-bs-toggle="collapse"
-               class="staff-sidebar-link @(Model.IsActive("/Appointment") ? "" : "collapsed")"
-               aria-expanded="@(Model.IsActive("/Appointment") ? "true" : "false")">
+               class="staff-sidebar-link @((Model.IsActive("/Appointment") || Model.IsActive("/WaitingList")) ? "" : "collapsed")"
+               aria-expanded="@((Model.IsActive("/Appointment") || Model.IsActive("/WaitingList")) ? "true" : "false")">
                 <i class="fas fa-calendar-check staff-sidebar-icon"></i>
                 <span class="flex-grow-1">Appointments</span>
                 <i class="fas fa-chevron-down staff-sidebar-chevron"></i>
             </a>
             <div id="sb-appointment"
-                 class="collapse @(Model.IsActive("/Appointment") ? "show" : "")">
+                 class="collapse @((Model.IsActive("/Appointment") || Model.IsActive("/WaitingList")) ? "show" : "")">
                 <ul class="nav flex-column ms-3">
                     @if (await Nav.CanAccessAsync("/Appointment")) { <li><a href="/Appointment" class="staff-sidebar-sublink">All Appointments</a></li> }
                     @if (await Nav.CanAccessAsync("/Appointment/Calendar")) { <li><a href="/Appointment/Calendar" class="staff-sidebar-sublink">Calendar</a></li> }
                     @if (await Nav.CanAccessAsync("/Appointment/Create")) { <li><a href="/Appointment/Create" class="staff-sidebar-sublink">Schedule New</a></li> }
+                    @if (await Nav.CanAccessAsync("/WaitingList")) { <li><a href="/WaitingList" class="staff-sidebar-sublink">Waiting List</a></li> }
+                    @if (await Nav.CanAccessAsync("/WaitingList/Free")) { <li><a href="/WaitingList/Free" class="staff-sidebar-sublink">Free Times</a></li> }
                 </ul>
             </div>
         </li>
@@ -117,22 +121,24 @@
     }
 
     @* M6 · Pharmacy *@
-    @if ((Model.ModuleOn("Prescription")) && await Nav.CanAccessAnyAsync("/Prescription", "/Prescription/Medicines"))
+    @if ((Model.ModuleOn("Prescription")) && await Nav.CanAccessAnyAsync("/Prescription", "/Prescription/Medicines", "/ControlledMedicines"))
     {
+        var pharmacyHere = Model.IsActive("/Prescription") || Model.IsActive("/ControlledMedicines");
         <li class="nav-item">
             <a href="#sb-pharmacy"
                data-bs-toggle="collapse"
-               class="staff-sidebar-link @(Model.IsActive("/Prescription") ? "" : "collapsed")"
-               aria-expanded="@(Model.IsActive("/Prescription") ? "true" : "false")">
+               class="staff-sidebar-link @(pharmacyHere ? "" : "collapsed")"
+               aria-expanded="@(pharmacyHere ? "true" : "false")">
                 <i class="fas fa-pills staff-sidebar-icon"></i>
                 <span class="flex-grow-1">Pharmacy</span>
                 <i class="fas fa-chevron-down staff-sidebar-chevron"></i>
             </a>
             <div id="sb-pharmacy"
-                 class="collapse @(Model.IsActive("/Prescription") ? "show" : "")">
+                 class="collapse @(pharmacyHere ? "show" : "")">
                 <ul class="nav flex-column ms-3">
                     @if (await Nav.CanAccessAsync("/Prescription")) { <li><a href="/Prescription" class="staff-sidebar-sublink">Prescriptions</a></li> }
                     @if (await Nav.CanAccessAsync("/Prescription/Medicines")) { <li><a href="/Prescription/Medicines" class="staff-sidebar-sublink">Medicines</a></li> }
+                    @if (await Nav.CanAccessAsync("/ControlledMedicines")) { <li><a href="/ControlledMedicines" class="staff-sidebar-sublink">Controlled Medicines</a></li> }
                 </ul>
             </div>
         </li>
@@ -183,7 +189,7 @@
     }
 
     @* M9 · Blood Bank *@
-    @if ((Model.ModuleOn("BloodBank")) && await Nav.CanAccessAnyAsync("/BloodBank", "/BloodBank/Issue"))
+    @if ((Model.ModuleOn("BloodBank")) && await Nav.CanAccessAnyAsync("/BloodBank", "/BloodBank/Units", "/BloodBank/Tests", "/BloodBank/Issue", "/BloodBank/Transfusions"))
     {
         <li class="nav-item">
             <a href="#sb-bloodbank"
@@ -198,7 +204,10 @@
                  class="collapse @(Model.IsActive("/BloodBank") ? "show" : "")">
                 <ul class="nav flex-column ms-3">
                     @if (await Nav.CanAccessAsync("/BloodBank")) { <li><a href="/BloodBank" class="staff-sidebar-sublink">Inventory</a></li> }
+                    @if (await Nav.CanAccessAsync("/BloodBank/Units")) { <li><a href="/BloodBank/Units" class="staff-sidebar-sublink">Bags</a></li> }
+                    @if (await Nav.CanAccessAsync("/BloodBank/Tests")) { <li><a href="/BloodBank/Tests" class="staff-sidebar-sublink">Groups and Cross-match</a></li> }
                     @if (await Nav.CanAccessAsync("/BloodBank/Issue")) { <li><a href="/BloodBank/Issue" class="staff-sidebar-sublink">Issue Blood</a></li> }
+                    @if (await Nav.CanAccessAsync("/BloodBank/Transfusions")) { <li><a href="/BloodBank/Transfusions" class="staff-sidebar-sublink">Transfusions</a></li> }
                 </ul>
             </div>
         </li>
@@ -352,22 +361,23 @@
     <li class="staff-sidebar-section">Patients</li>
 
     @* Patient Management *@
-    @if ((Model.ModuleOn("Patient")) && await Nav.CanAccessAnyAsync("/Patient", "/Patient/Create"))
+    @if ((Model.ModuleOn("Patient")) && await Nav.CanAccessAnyAsync("/Patient", "/Patient/Create", "/DuplicatePatients"))
     {
         <li class="nav-item">
             <a href="#sb-patient"
                data-bs-toggle="collapse"
-               class="staff-sidebar-link @(Model.IsActive("/Patient") ? "" : "collapsed")"
-               aria-expanded="@(Model.IsActive("/Patient") ? "true" : "false")">
+               class="staff-sidebar-link @(Model.IsActive("/Patient") || Model.IsActive("/DuplicatePatients") ? "" : "collapsed")"
+               aria-expanded="@(Model.IsActive("/Patient") || Model.IsActive("/DuplicatePatients") ? "true" : "false")">
                 <i class="fas fa-user-injured staff-sidebar-icon"></i>
                 <span class="flex-grow-1">Patients</span>
                 <i class="fas fa-chevron-down staff-sidebar-chevron"></i>
             </a>
             <div id="sb-patient"
-                 class="collapse @(Model.IsActive("/Patient") ? "show" : "")">
+                 class="collapse @(Model.IsActive("/Patient") || Model.IsActive("/DuplicatePatients") ? "show" : "")">
                 <ul class="nav flex-column ms-3">
                     @if (await Nav.CanAccessAsync("/Patient")) { <li><a href="/Patient" class="staff-sidebar-sublink">Patient List</a></li> }
                     @if (await Nav.CanAccessAsync("/Patient/Create")) { <li><a href="/Patient/Create" class="staff-sidebar-sublink">Add Patient</a></li> }
+                    @if (await Nav.CanAccessAsync("/DuplicatePatients")) { <li><a href="/DuplicatePatients" class="staff-sidebar-sublink">Double Records</a></li> }
                 </ul>
             </div>
         </li>

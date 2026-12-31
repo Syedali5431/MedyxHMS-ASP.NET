@@ -1,0 +1,12 @@
+@* The lines of one version, read only. ViewData["Left"]: how often each line was left out. *@
+@using MedyxHMS.Services.Clinical
+@model OrderSetVersion
+@{ var left = ViewData["Left"] as Dictionary<int, int>; }
+<div class="table-responsive"><table class="table table-sm align-middle mb-0 stack-phone"><thead class="table-light"><tr><th>Order</th><th>Type</th><th>Priority</th><th>When the set is opened</th>@if (left != null) { <th>Left out (90 days)</th> }</tr></thead><tbody>
+    @foreach (var l in Model.Lines.OrderBy(l => l.Position))
+    {
+        <tr><td><strong>@OrderSetService.NameOf(l)</strong> @if (OrderSetService.DetailsOf(l) is { Length: > 0 } d) { <div>@d</div> } @if (l.Advice != "") { <div class="small text-muted">@l.Advice</div> } @if (OrderSetService.BlockedBecause(l) is { Length: > 0 } b) { <div class="small text-danger">@b</div> }</td>
+            <td data-label="Type">@l.OrderType</td><td data-label="Priority">@ClinicalUi.Badge(l.Priority)</td><td data-label="When the set is opened">@(l.IsPreselected ? "Ticked" : "To be chosen")</td>@if (left != null) { <td data-label="Left out (90 days)">@left.GetValueOrDefault(l.Id)</td> }</tr>
+    }
+    @if (Model.Lines.Count == 0) { <tr><td colspan="5" class="text-muted text-center py-3">No lines yet.</td></tr> }
+</tbody></table></div>

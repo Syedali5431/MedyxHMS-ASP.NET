@@ -19,6 +19,8 @@
         The details below are taken from the admission, operations and test results – check and complete them. You can save the report as a draft and complete it later.
     </div>
 
+    @await Component.InvokeAsync("MedicineCheck", new { admissionId = Model.AdmissionId, leaving = true })
+
     <form asp-action="Patient" method="post" id="dischargeForm">
         @Html.AntiForgeryToken()
         <partial name="_DischargeForm" model="Model" />

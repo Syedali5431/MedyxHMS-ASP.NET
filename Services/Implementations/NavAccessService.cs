@@ -38,6 +38,11 @@ namespace MedyxHMS.Services.Implementations
             ["Appointment/Edit"] = "EditAppointments",
             ["Appointment/UpdateStatus"] = "EditAppointments",
             ["Appointment/Delete"] = "DeleteAppointments",
+            ["WaitingList/Index"] = "ViewAppointments",
+            ["WaitingList/Details"] = "ViewAppointments",
+            ["WaitingList/Create"] = "AddAppointments",
+            ["WaitingList/Free"] = "EditAppointments",
+            ["WaitingList/Offer"] = "EditAppointments",
         };
 
         public NavAccessService(

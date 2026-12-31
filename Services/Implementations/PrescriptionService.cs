@@ -41,6 +41,8 @@ namespace MedyxHMS.Services.Implementations
         {
             var medicine = await _context.Medicines.IgnoreQueryFilters().FirstOrDefaultAsync(m => m.Id == medicineId)
                 ?? throw new InvalidOperationException("Choose a medicine.");
+            if (await IsControlledAsync(medicineId))
+                throw new InvalidOperationException($"{medicine.Name} is a controlled medicine. It is given out under Pharmacy > Controlled Medicines, signed by two people.");
             var billHospital = await _context.PharmacyBills.IgnoreQueryFilters()
                 .Where(b => b.Id == pharmacyBillId).Select(b => b.HospitalId).FirstOrDefaultAsync();
             if (billHospital.HasValue && medicine.HospitalId.HasValue && medicine.HospitalId != billHospital)
@@ -50,10 +52,65 @@ namespace MedyxHMS.Services.Implementations
             medicine.StockQuantity -= quantity;
         }
 
+        public Task<bool> IsControlledAsync(int medicineId) =>
+            _context.ControlledMedicines.IgnoreQueryFilters().AnyAsync(c => c.MedicineId == medicineId && c.EndedAt == null);
+
+        /// <summary>
+        /// The line on the pharmacy bill for a controlled medicine that was given out. The stock was already taken by the
+        /// entry in the register. Returns the number of the bill.
+        /// </summary>
+        public async Task<string> AddDispensedAsync(int patientId, Prescription line, int? hospitalId, string createdBy)
+        {
+            var bill = await GetOrOpenPharmacyBillAsync(patientId, hospitalId, createdBy);
+            line.PharmacyBillId = bill.Id;
+            line.CreatedDate = DateTime.Now;
+            line.TotalPrice = line.Quantity * line.UnitPrice;
+            _context.Prescriptions.Add(line);
+            await _context.SaveChangesAsync();
+            await RecalculatePharmacyBillAsync(bill.Id);
+            return bill.BillNumber;
+        }
+
+        /// <summary>The patient's open pharmacy bill of today in this hospital, or a new one (RXBILL-yyyy-nnnn).</summary>
+        public async Task<PharmacyBill> GetOrOpenPharmacyBillAsync(int patientId, int? hospitalId, string createdBy)
+        {
+            var today = DateTime.Today;
+            var bill = await _context.PharmacyBills
+                .Where(b => b.PatientId == patientId && b.Status == "Pending" && b.BillDate >= today && (hospitalId == null || b.HospitalId == hospitalId))
+                .OrderByDescending(b => b.Id)
+                .FirstOrDefaultAsync();
+            if (bill != null) return bill;
+
+            var prefix = $"RXBILL-{today.Year}-";
+            var numbers = await _context.PharmacyBills.IgnoreQueryFilters()
+                .Where(b => b.BillNumber.StartsWith(prefix))
+                .Select(b => b.BillNumber)
+                .ToListAsync();
+            var next = numbers.Select(n => int.TryParse(n.Substring(prefix.Length, Math.Min(4, n.Length - prefix.Length)), out var x) ? x : 0)
+                .DefaultIfEmpty(0).Max() + 1;
+            bill = new PharmacyBill
+            {
+                PatientId = patientId,
+                HospitalId = hospitalId,
+                BillNumber = $"{prefix}{next:D4}",
+                BillDate = DateTime.Now,
+                TotalAmount = 0,
+                PaidAmount = 0,
+                Status = "Pending",
+                PaymentMethod = string.Empty,
+                Notes = string.Empty,
+                CreatedBy = createdBy
+            };
+            _context.PharmacyBills.Add(bill);
+            await _context.SaveChangesAsync();
+            return bill;
+        }
+
         private async Task ReturnToStockAsync(int medicineId, int quantity)
         {
             var medicine = await _context.Medicines.IgnoreQueryFilters().FirstOrDefaultAsync(m => m.Id == medicineId);
-            if (medicine != null && quantity > 0)
+            // The stock of a controlled medicine only changes through its register.
+            if (medicine != null && quantity > 0 && !await IsControlledAsync(medicineId))
                 medicine.StockQuantity += quantity;
         }
 
@@ -199,7 +256,7 @@ namespace MedyxHMS.Services.Implementations
 
         public async Task<IEnumerable<Medicine>> GetExpiringMedicinesAsync(int daysAhead = 30)
         {
-            var expiryDate = DateTime.Now.AddDays(daysAhead);
+            var expiryDate = DateTime.Now.AddDays(Math.Clamp(daysAhead, 0, 3650));
             return await _context.Medicines
                 .Where(m => m.IsActive && m.ExpiryDate <= expiryDate && m.ExpiryDate > DateTime.Now)
                 .OrderBy(m => m.ExpiryDate)
@@ -222,7 +279,7 @@ namespace MedyxHMS.Services.Implementations
         public async Task<bool> UpdateMedicineStockAsync(int medicineId, int quantityUsed)
         {
             var medicine = await _context.Medicines.FindAsync(medicineId);
-            if (medicine == null || medicine.StockQuantity < quantityUsed)
+            if (medicine == null || medicine.StockQuantity < quantityUsed || await IsControlledAsync(medicineId))
                 return false;
 
             medicine.StockQuantity -= quantityUsed;

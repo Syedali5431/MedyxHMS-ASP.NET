@@ -20,12 +20,21 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 |---|---|---|
 | Charts | `/ClinicalChart` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist |
 | Orders | `/Orders` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist |
+| Order Sets | `/OrderSets` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Medicine Comparison | `/MedicineReconciliation` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Results to Review | `/Results` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist, Radiologist |
 | Clinical Alerts | `/DecisionSupport` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Alert Rules | `/DecisionSupport/Rules` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Medicine Reference | `/MedicineReference` | SuperAdmin, Admin, Doctor, Pharmacist |
 | Emergency Access Review | `/ClinicalChart/AccessReview` | SuperAdmin, Admin |
 | Languages | `/Languages` | SuperAdmin, Admin, Doctor |
+
+## Patient Portal
+
+| Entry | Address | Roles |
+|---|---|---|
+| Patient Messages | `/PatientMessages` | SuperAdmin, Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist |
+| Parents and Carers | `/PortalAccess` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 
 ## Emergency
 
@@ -41,7 +50,9 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Entry | Address | Roles |
 |---|---|---|
 | Ward Nursing | `/Nursing` | SuperAdmin, Admin, Doctor, Nurse |
+| Early Warning | `/EarlyWarning` | SuperAdmin, Admin, Doctor, Nurse |
 | Medicine Round | `/Emar` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Warning Scales | `/EarlyWarning/Scales` | SuperAdmin, Admin, Doctor |
 
 ## Specialist Services
 
@@ -54,6 +65,14 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Entry | Address | Roles |
 |---|---|---|
 | Reservations and History | `/BedFlow` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
+
+## Microbiology
+
+| Entry | Address | Roles |
+|---|---|---|
+| Cultures | `/Microbiology` | SuperAdmin, Admin, LabTechnician, Pathologist |
+| Resistance | `/Microbiology/Resistance` | SuperAdmin, Admin, Doctor, Pharmacist, LabTechnician, Pathologist |
+| Organisms and Antibiotics | `/Microbiology/Lists` | SuperAdmin, Admin, Doctor, Pharmacist, LabTechnician, Pathologist |
 
 ## Laboratory Quality
 
@@ -88,6 +107,8 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | All Appointments | `/Appointment` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 | Calendar | `/Appointment/Calendar` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
 | Schedule New | `/Appointment/Create` | SuperAdmin, Admin, Doctor, Receptionist |
+| Waiting List | `/WaitingList` | SuperAdmin, Admin, Doctor, Nurse, Receptionist |
+| Free Times | `/WaitingList/Free` | SuperAdmin, Admin, Doctor, Receptionist |
 
 ## OPD
 
@@ -110,6 +131,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 |---|---|---|
 | Prescriptions | `/Prescription` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Medicines | `/Prescription/Medicines` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Controlled Medicines | `/ControlledMedicines` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 
 ## Pathology
 
@@ -130,8 +152,11 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 
 | Entry | Address | Roles |
 |---|---|---|
-| Inventory | `/BloodBank` | SuperAdmin, Admin, Doctor, Nurse |
-| Issue Blood | `/BloodBank/Issue` | SuperAdmin, Admin, Doctor, Nurse |
+| Inventory | `/BloodBank` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist |
+| Bags | `/BloodBank/Units` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist |
+| Groups and Cross-match | `/BloodBank/Tests` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist |
+| Issue Blood | `/BloodBank/Issue` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist |
+| Transfusions | `/BloodBank/Transfusions` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist |
 
 ## Ambulance
 
@@ -201,6 +226,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 |---|---|---|
 | Patient List | `/Patient` | All staff |
 | Add Patient | `/Patient/Create` | SuperAdmin, Admin, Nurse, Receptionist, Accountant, Pharmacist, LabTechnician, Pathologist, Radiologist |
+| Double Records | `/DuplicatePatients` | SuperAdmin, Admin |
 
 ## Birth / Death
 

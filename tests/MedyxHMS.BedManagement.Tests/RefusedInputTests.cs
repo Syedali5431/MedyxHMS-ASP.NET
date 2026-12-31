@@ -27,4 +27,14 @@ public class RefusedInputTests
         Assert.Null(RefusedInput.Reason(new NullReferenceException()));
         Assert.DoesNotContain("inside detail", new Exception("inside detail").ForUser());
     }
+
+    /// <summary>V85: a limit written in whole numbers stopped with an error instead of refusing a huge decimal value.</summary>
+    [Fact]
+    public void HugeObservations_AreRefusedWithoutAnError()
+    {
+        var v = new MedyxHMS.Models.VitalSign { Temperature = decimal.MaxValue, BloodGlucose = decimal.MaxValue, WeightKg = decimal.MaxValue, HeightCm = decimal.MinValue };
+        var found = new List<System.ComponentModel.DataAnnotations.ValidationResult>();
+        Assert.False(System.ComponentModel.DataAnnotations.Validator.TryValidateObject(v, new(v), found, true));
+        Assert.Equal(4, found.Count);
+    }
 }

@@ -16,6 +16,23 @@ The nurse then finds these patients in the ward list. To plan who works when, us
 
 Impossible values are refused. A wrong entry is not deleted: click **Strike out** and give the reason. Doctors can also record vital signs on the patient chart.
 
+## What does the early warning score show?
+> url: /EarlyWarning | open: /EarlyWarning | keywords: early warning, warning score, news score, deteriorating patient, patient getting worse, repeat observations, observations late, high score, answer early warning
+1. Open **Nursing > Early Warning**. Patients with an unanswered alert and with high scores are at the top.
+2. Click the patient. The box **Early warning** shows the score, the points of each value, what to do and when to repeat the observations.
+3. When an alert is shown, write what was done and click **Answer**. Some steps need the answer of a doctor.
+
+The score is calculated when observations are saved. **At least** means that a value is missing: measure it, because the real score may be higher. If nobody answers in time, the care team gets a reminder, and from the second one also the managers. No score appears when the hospital has no approved scale. The score never replaces looking at the patient.
+
+## How do I set up the early warning scale?
+> url: /EarlyWarning/Scales | open: /EarlyWarning/Scales | keywords: warning scale, early warning scale, set up warning score, approve warning scale, change warning scale, points for vital signs
+1. As a doctor or administrator open **Nursing > Warning Scales** and click **New scale**.
+2. Enter the ages, the points for each value and the steps of the scale your hospital has adopted. Click **Save the draft**.
+3. Check the draft under **Try it** with some values.
+4. A second doctor opens the draft, enters the approving authority and the date of the next review and clicks **Approve**.
+
+MedyxHMS brings no scale of its own. From then on new observations get a score. A doctor can go back to an earlier version or take a scale out of use, with a reason. For one patient a doctor can choose another scale, or none, in the box **Early warning** on the page of the patient.
+
 ## How do I add and finish nursing tasks?
 > url: /Nursing/Patient | open: /Nursing | keywords: task, to do, overdue, reminder, nursing task, reminder, remind
 1. Open the patient under **Nursing > Ward Nursing** and choose the **Tasks** tab.

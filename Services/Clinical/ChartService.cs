@@ -24,6 +24,7 @@ namespace MedyxHMS.Services.Clinical
         public List<ClinicalFormEntry> Forms { get; init; } = new();
         public List<PatientConsent> Consents { get; init; } = new();
         public List<MedicationOrder> Medications { get; init; } = new();
+        public List<HomeMedicine> HomeMedicines { get; init; } = new();
         public List<Prescription> Prescriptions { get; init; } = new();
         public List<ClinicalOrder> Orders { get; init; } = new();
         public List<LabResult> LabResults { get; init; } = new();
@@ -55,6 +56,9 @@ namespace MedyxHMS.Services.Clinical
         public async Task RequireAccessAsync(int patientId)
         {
             if (!await _db.Patients.AnyAsync(p => p.Id == patientId)) throw new ClinicalException("The patient was not found.");
+            // A page of a closed record may still be open somewhere: nothing more is written to it.
+            var newer = await _db.PatientMerges.Where(m => m.RemovedPatientId == patientId && m.UndoneAt == null).Select(m => m.KeptPatient.PatientId).FirstOrDefaultAsync();
+            if (newer != null) throw new ClinicalException($"This record was merged into {newer}. Open that patient.");
             if (!await _db.PatientRestrictions.AnyAsync(r => r.PatientId == patientId && r.IsActive)) return;
             if (await ActiveGrantAsync(patientId) != null || await IsTreatingAsync(patientId)) return;
             throw new ChartRestrictedException(patientId);
@@ -165,6 +169,7 @@ namespace MedyxHMS.Services.Clinical
                 Forms = await _db.ClinicalFormEntries.AsNoTracking().Where(a => a.PatientId == patientId && a.IsCurrent).OrderByDescending(a => a.WrittenAt).Take(100).ToListAsync(),
                 Consents = await _db.PatientConsents.AsNoTracking().Where(a => a.PatientId == patientId).OrderByDescending(a => a.RecordedAt).ToListAsync(),
                 Medications = await _db.MedicationOrders.IgnoreQueryFilters().AsNoTracking().Where(a => a.PatientId == patientId).OrderByDescending(a => a.OrderedAt).ToListAsync(),
+                HomeMedicines = await _db.HomeMedicines.AsNoTracking().Where(h => h.PatientId == patientId && (h.Status == HomeMedicine.Taken || h.Status == HomeMedicine.Paused)).OrderBy(h => h.MedicineName).ToListAsync(),
                 Prescriptions = await _db.Prescriptions.IgnoreQueryFilters().AsNoTracking().Include(p => p.Medicine).Include(p => p.PharmacyBill)
                     .Where(p => p.PharmacyBill.PatientId == patientId).OrderByDescending(p => p.Id).Take(50).ToListAsync(),
                 Orders = await _db.ClinicalOrders.IgnoreQueryFilters().AsNoTracking().Where(a => a.PatientId == patientId).OrderByDescending(a => a.OrderedAt).Take(100).ToListAsync(),
@@ -411,6 +416,7 @@ namespace MedyxHMS.Services.Clinical
             _db.VitalSigns.Add(v);
             await _db.SaveChangesAsync();
             await _store.AuditAsync("CREATE", "VitalSign", v.Id, $"Patient {v.PatientId}");
+            await new EarlyWarningService(_store, _support).ScoreAsync(v);
             return await _support.CheckVitalsAsync(v);
         }
 
@@ -423,6 +429,7 @@ namespace MedyxHMS.Services.Clinical
             v.IsStruckOut = true;
             await _db.SaveChangesAsync();
             await _store.AuditAsync("STRIKE_OUT", "VitalSign", id, v.StrikeOutReason);
+            await new EarlyWarningService(_store, _support).OnStruckOutAsync(v);
         }
 
         // ── Notes ────────────────────────────────────────────────

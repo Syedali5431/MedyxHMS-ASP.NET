@@ -2,6 +2,8 @@
 
 Measured on 24 December 2026 with `tests/browser/performance.js`.
 
+> **Repeated on 27 December 2026:** 230 pages, none above one second at the second opening (audit log at the first: 1.4 s). 100 people at once without a pause: 75 pages a second, half within 1.0 s, 95 of 100 within 3.3 s, none refused.
+
 ## How it was measured
 
 | | |

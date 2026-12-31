@@ -35,6 +35,8 @@ Mozilla Firefox 162.0.2 for Windows, the ordinary version, without a visible win
 
 ## AU Core
 
+> **Repeated on 27 December 2026** with 305 resources: 0 errors.
+
 | Item | Value |
 |---|---|
 | Tool | HL7 validator 7.0.10 (`validator_cli.jar`), checksum compared with the one of the publisher |

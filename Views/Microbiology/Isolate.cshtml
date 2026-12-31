@@ -1,0 +1,31 @@
+@model MedyxHMS.Services.Clinical.IsolateInput
+@{
+    ViewData["Title"] = "Organism of a Culture"; LabResult sample = ViewBag.Sample; var drugs = (List<Antibiotic>)ViewBag.Antibiotics; var organisms = (List<MicroOrganism>)ViewBag.Organisms; string meaningOfI = ViewBag.MeaningOfI; string? group = null; var n = 0;
+}
+<div class="container mt-3" style="max-width:1000px">
+    <h1 class="h4">@(Model.Id == 0 ? "Add an organism" : "Change an organism")</h1>
+    <partial name="_Sample" model="sample" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    @if (!organisms.Any()) { <div class="alert alert-warning">The list of organisms is empty. <a href="/Microbiology/Lists">Enter the organisms of your laboratory first.</a></div> }
+    <form method="post" asp-action="Isolate" asp-route-id="@sample.Id"><input type="hidden" name="seen" value="@ViewBag.Seen" /><input type="hidden" name="isolateId" value="@Model.Id" />
+        <div class="card shadow-sm mb-3"><div class="card-body row g-3">
+            <div class="col-md-6"><label class="form-label" for="or">Organism</label><select id="or" name="microOrganismId" required class="form-select"><option value="">Choose</option>@foreach (var o in organisms) { <option value="@o.Id" selected="@(o.Id == Model.MicroOrganismId)">@o.Name</option> }</select></div>
+            <div class="col-md-3"><label class="form-label" for="qu">Amount</label><input id="qu" name="quantity" value="@Model.Quantity" maxlength="100" class="form-control" placeholder="For example: many" /></div>
+            <div class="col-md-3"><label class="form-label" for="me">Meaning</label><select id="me" name="meaning" class="form-select">@foreach (var m in CultureIsolate.Meanings) { <option selected="@(m == Model.Meaning)">@m</option> }</select></div>
+            <div class="col-12"><label class="form-label" for="cm">Comment</label><input id="cm" name="comment" value="@Model.Comment" maxlength="1000" class="form-control" /></div></div></div>
+        <div class="card shadow-sm mb-3"><div class="card-header bg-light"><h2 class="h6 mb-0">Antibiotics</h2><div class="small text-muted">Leave the lines empty that were not tested. "Laboratory only" keeps a line off the report; that is not possible for resistant.</div></div>
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0" id="drugs"><thead class="table-light"><tr><th>Antibiotic</th><th>Result</th><th>MIC</th><th>Laboratory only</th></tr></thead><tbody>
+                @foreach (var a in drugs)
+                {
+                    var l = Model.Lines.FirstOrDefault(x => x.AntibioticId == a.Id); var k = n++;
+                    if (a.GroupName != group) { group = a.GroupName; if (group != "") { <tr class="table-light"><th colspan="4" scope="rowgroup" class="small">@group</th></tr> } }
+                    <tr><td>@a.Name<input type="hidden" name="lines[@k].AntibioticId" value="@a.Id" /></td>
+                        <td><select name="lines[@k].Result" class="form-select form-select-sm" aria-label="Result for @a.Name"><option value="">Not tested</option>@foreach (var r in new[] { "S", "I", "R" }) { <option value="@r" selected="@(l?.Result == r)">@r – @MedyxHMS.Services.Clinical.MicrobiologyService.ResultName(r, meaningOfI)</option> }</select></td>
+                        <td><input name="lines[@k].Mic" value="@l?.Mic" maxlength="20" class="form-control form-control-sm" aria-label="MIC for @a.Name" /></td>
+                        <td><input type="checkbox" name="lines[@k].Withheld" value="true" checked="@(l?.Withheld == true)" class="form-check-input" aria-label="Laboratory only: @a.Name" /></td></tr>
+                }
+                @if (!drugs.Any()) { <tr><td colspan="4" class="text-muted">The list of antibiotics is empty. <a href="/Microbiology/Lists">Enter the antibiotics you test.</a></td></tr> }
+            </tbody></table></div></div>
+        <button class="btn btn-primary" type="submit">Save the organism</button> <a class="btn btn-outline-secondary" href="/Microbiology/Culture/@sample.Id">Back</a>
+    </form>
+</div>

@@ -1,0 +1,27 @@
+@model OrderSetLine
+@{ var version = (OrderSetVersion)ViewBag.Version; ViewData["Title"] = Model.Id == 0 ? "Add a Line" : "Change a Line"; }
+<div class="container mt-3" style="max-width:900px">
+    <h1 class="h4">@(Model.Id == 0 ? "Add a line" : "Change a line") <span class="small text-muted">@version.Name</span></h1>
+    @if (!ViewData.ModelState.IsValid) { <div class="alert alert-danger" role="alert">@Html.ValidationSummary(false)</div> }
+    <form method="post" asp-action="Line" class="card shadow-sm"><div class="card-body row g-3">
+        <input type="hidden" name="id" value="@version.Id" /><input type="hidden" name="lineId" value="@Model.Id" />
+        <div class="col-md-6"><label class="form-label" for="ot">What is ordered?</label><select id="ot" name="orderType" class="form-select" data-shows="order">@foreach (var t in ClinicalOrder.Types) { <option selected="@(t == Model.OrderType)">@t</option> }</select></div>
+        <div class="col-md-6"><label class="form-label" for="pr">Priority</label><select id="pr" name="priority" class="form-select">@foreach (var t in new[] { "Routine", "Urgent", "STAT" }) { <option selected="@(t == Model.Priority)" value="@t">@(t == "STAT" ? "STAT – immediately" : t)</option> }</select></div>
+        <div class="col-12" data-when-order="Laboratory"><label class="form-label" for="lt">Laboratory test</label><select id="lt" name="labTestId" required class="form-select"><option value="">Choose…</option>@foreach (var t in (List<LabTest>)ViewBag.LabTests) { <option value="@t.Id" selected="@(t.Id == Model.LabTestId)">@t.TestName</option> }</select></div>
+        <div class="col-12" data-when-order="Imaging"><label class="form-label" for="rt">Examination</label><select id="rt" name="radiologyTestId" required class="form-select"><option value="">Choose…</option>@foreach (var t in (List<RadiologyTest>)ViewBag.RadiologyTests) { <option value="@t.Id" selected="@(t.Id == Model.RadiologyTestId)">@t.TestName</option> }</select></div>
+        <div class="col-12" data-when-order="Procedure"><label class="form-label" for="ds">Procedure or care</label><input id="ds" name="description" value="@Model.Description" required maxlength="300" class="form-control" /></div>
+        <div class="col-12" data-when-order="Medication"><div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="mi">Medicine</label><select id="mi" name="medicineId" required class="form-select"><option value="">Choose…</option>@foreach (var m in (List<Medicine>)ViewBag.Medicines) { <option value="@m.Id" selected="@(m.Id == Model.MedicineId)">@m.Name @m.Strength @(string.IsNullOrEmpty(m.GenericName) ? "" : $"({m.GenericName})")</option> }</select></div>
+            <div class="col-md-3"><label class="form-label" for="ro">Route</label><select id="ro" name="route" class="form-select">@foreach (var r in MedicationOrder.Routes) { <option selected="@(r == Model.Route)">@r</option> }</select></div>
+            <div class="col-md-3"><label class="form-label" for="dd">Days (empty: until stopped)</label><input id="dd" type="number" name="durationDays" value="@Model.DurationDays" min="1" max="365" class="form-control" /></div>
+            <div class="col-12"><label class="form-label" for="do">Dose</label><input id="do" name="dose" value="@Model.Dose" maxlength="100" class="form-control" /><div class="form-text">Leave it empty when the dose depends on the patient, for example on the weight. It must then be entered each time.</div></div>
+            <div class="col-md-4"><label class="form-label" for="fr">How often</label><input id="fr" name="frequency" value="@Model.Frequency" maxlength="60" placeholder="e.g. three times a day" class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label" for="st">At which times</label><input id="st" name="scheduleTimes" value="@Model.ScheduleTimes" maxlength="200" placeholder="08:00, 14:00, 20:00" class="form-control" /></div>
+            <div class="col-md-4 d-flex align-items-end"><label><input type="checkbox" name="isPrn" value="true" checked="@Model.IsPrn" /> Only as needed, without fixed times</label></div>
+            <div class="col-12"><label class="form-label" for="ins">Instructions for the nurse</label><input id="ins" name="instructions" value="@Model.Instructions" maxlength="500" class="form-control" /></div>
+        </div></div>
+        <div class="col-12"><label class="form-label" for="ad">Advice for the person who orders (optional)</label><input id="ad" name="advice" value="@Model.Advice" maxlength="500" class="form-control" /></div>
+        <div class="col-12"><label><input type="checkbox" name="isPreselected" value="true" checked="@Model.IsPreselected" /> Already ticked when the set is opened</label></div>
+        <div class="col-12"><button class="btn btn-primary" type="submit">Save the line</button> <a class="btn btn-outline-secondary" href="/OrderSets/Edit/@version.Id">Back</a></div>
+    </div></form>
+</div>

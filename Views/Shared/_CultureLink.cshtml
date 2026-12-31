@@ -1,0 +1,5 @@
+@model LabResult
+@if (MedyxHMS.Services.Clinical.MicrobiologyService.IsCulture(Model.LabTest) && !string.IsNullOrEmpty(Model.ResultValue) && MedyxHMS.Services.Clinical.MicrobiologyService.Readers.Split(',').Any(User.IsInRole))
+{
+    <a class="small text-nowrap" href="/Microbiology/Report/@Model.Id">Culture report</a>
+}

@@ -41,10 +41,17 @@ namespace MedyxHMS.Controllers
         {
             var id = n.RelatedEntityId;
             if (string.IsNullOrEmpty(id) || !id.All(char.IsLetterOrDigit)) return null;
-            if (isPatient) return n.RelatedEntityType == "Appointment" ? "/PatientPortal/Appointments/Details/" + id : null;
+            if (isPatient) return n.RelatedEntityType switch
+            {
+                "Appointment" => "/PatientPortal/Appointments/Details/" + id,
+                "PatientConversation" => "/PatientPortal/Messages/Conversation/" + id,
+                "PortalAccess" => "/PatientPortal/People",
+                _ => null
+            };
             return n.RelatedEntityType switch
             {
                 "ClinicalOrder" => "/Orders/Details/" + id,
+                "PatientConversation" => "/PatientMessages/Conversation/" + id,
                 "ResultReview" => "/Results",
                 "ClinicalAlert" when n.PatientId != null => "/ClinicalChart/Chart/" + n.PatientId,
                 "EmergencyAccess" => "/ClinicalChart/AccessReview",

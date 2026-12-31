@@ -11,13 +11,20 @@ namespace MedyxHMS.Extensions
         {
             var css = text switch
             {
-                "Critical" or "Failed" or "Severe" or "Refuted" or "STAT" or "Overdue" or "Rejected" or "Missed" or "Refused" or "Hospital acquired" => "bg-danger",
-                "Warning" or "Unverified" or "Imported" or "Urgent" or "Moderate" or "Due" or "Awaiting authorisation" or "Awaiting review" or "Awaiting triage" or "Waiting" or "Withheld" or "Pending" or "Submitted" or "Under investigation" or "Under review" => "bg-warning text-dark",
-                "Active" or "Processed" or "Verified" or "Completed" or "Given" or "Done" or "Authorised" or "Acknowledged" or "Approved" or "Settled" or "In control" or "Discharged" or "Goal met" or "Available" => "bg-success",
+                "Critical" or "Failed" or "Severe" or "Refuted" or "STAT" or "Overdue" or "Late" or "Rejected" or "Missed" or "Refused" or "Hospital acquired" => "bg-danger",
+                "Warning" or "Unverified" or "Imported" or "Urgent" or "Moderate" or "Due" or "Awaiting authorisation" or "Awaiting approval" or "Awaiting review" or "Awaiting triage" or "Waiting" or "Withheld" or "Pending" or "Submitted" or "Under investigation" or "Under review" => "bg-warning text-dark",
+                "Active" or "Processed" or "Verified" or "Completed" or "Given" or "Done" or "Authorised" or "Acknowledged" or "Approved" or "Settled" or "In control" or "Discharged" or "Goal met" or "Counted" or "Available" => "bg-success",
                 "In progress" or "In Progress" or "In treatment" or "Observation" or "Admitted" or "Ordered" or "Open" or "Scheduled" or "Reserved" => "bg-primary",
                 _ => "bg-secondary"
             };
             return new HtmlString($"<span class=\"badge {css}\">{WebUtility.HtmlEncode(text)}</span>");
+        }
+
+        /// <summary>The early warning score. With missing values the real score may be higher, so "at least" is written.</summary>
+        public static IHtmlContent Score(Models.EarlyWarningScore s)
+        {
+            var css = s.Severity switch { "Critical" => "bg-danger", "Warning" => "bg-warning text-dark", _ => "bg-secondary" };
+            return new HtmlString($"<span class=\"badge {css}\">Score {(s.IsComplete ? "" : "at least ")}{s.Total}</span>");
         }
 
         public static int Age(DateTime born) => Math.Max(0, DateTime.Today.Year - born.Year - (DateTime.Today.DayOfYear < born.DayOfYear ? 1 : 0));

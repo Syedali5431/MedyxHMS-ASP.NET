@@ -396,9 +396,9 @@ namespace MedyxHMS.Controllers
             try
             {
                 // Validate appointment doesn't conflict
-                if (await HasAppointmentConflict(model.Appointment.DoctorId, model.Appointment.AppointmentDate, model.Appointment.AppointmentTime))
+                if (await MedyxHMS.Services.Clinical.AppointmentSlots.WhyTakenAsync(_context, model.Appointment.DoctorId, model.Appointment.AppointmentDate, model.Appointment.AppointmentTime) is { } taken)
                 {
-                    ModelState.AddModelError("", "This doctor already has an appointment at the selected time.");
+                    ModelState.AddModelError("", taken);
                     model.AvailableDoctors = await GetAvailableDoctorsAsync();
                     model.RecentPatients = await GetRecentPatientsAsync();
                     return View(model);
@@ -508,6 +508,7 @@ namespace MedyxHMS.Controllers
             if (!ModelState.IsValid)
             {
                 var reloaded = await _appointmentService.GetAppointmentByIdAsync(id);
+                if (reloaded == null) return NotFound();
                 model.CurrentAppointment = MapToDto(reloaded);
                 model.AvailableDoctors = await GetAvailableDoctorsAsync();
                 model.Patient = reloaded?.Patient != null ? MapPatientToDto(reloaded.Patient) : null;
@@ -528,9 +529,9 @@ namespace MedyxHMS.Controllers
                     existingAppointment.AppointmentDate.Date != model.Appointment.AppointmentDate.Date ||
                     existingAppointment.AppointmentTime != model.Appointment.AppointmentTime)
                 {
-                    if (await HasAppointmentConflict(model.Appointment.DoctorId, model.Appointment.AppointmentDate, model.Appointment.AppointmentTime, id))
+                    if (await MedyxHMS.Services.Clinical.AppointmentSlots.WhyTakenAsync(_context, model.Appointment.DoctorId, model.Appointment.AppointmentDate, model.Appointment.AppointmentTime, id) is { } taken)
                     {
-                        ModelState.AddModelError("", "This doctor already has an appointment at the selected time.");
+                        ModelState.AddModelError("", taken);
                         model.CurrentAppointment = MapToDto(existingAppointment);
                         model.AvailableDoctors = await GetAvailableDoctorsAsync();
                         model.Patient = MapPatientToDto(existingAppointment.Patient);
@@ -589,6 +590,7 @@ namespace MedyxHMS.Controllers
                 );
 
                 var reloaded = await _appointmentService.GetAppointmentByIdAsync(id);
+                if (reloaded == null) return NotFound();
                 model.CurrentAppointment = MapToDto(reloaded);
                 model.AvailableDoctors = await GetAvailableDoctorsAsync();
                 model.Patient = reloaded?.Patient != null ? MapPatientToDto(reloaded.Patient) : null;
@@ -868,20 +870,8 @@ namespace MedyxHMS.Controllers
         public async Task<IActionResult> IsFree(int doctorId, DateTime date, TimeSpan time, int? id = null)
         {
             if (!await HasPermissionAsync("Appointment", "Edit")) return Forbid();
-            return Json(new { free = !await HasAppointmentConflict(doctorId, date, time, id) });
-        }
-
-        private async Task<bool> HasAppointmentConflict(int doctorId, DateTime date, TimeSpan time, int? excludeAppointmentId = null)
-        {
-            // Checked across all hospitals of the group: a doctor cannot be booked at two branches at the same time.
-            var day = date.Date;
-            var nextDay = day.AddDays(1);
-            return await _context.Appointments.IgnoreQueryFilters().AnyAsync(a =>
-                a.DoctorId == doctorId &&
-                a.AppointmentDate >= day && a.AppointmentDate < nextDay &&
-                a.AppointmentTime == time &&
-                a.Status != "Cancelled" &&
-                (!excludeAppointmentId.HasValue || a.Id != excludeAppointmentId.Value));
+            if (!ModelState.IsValid || time < TimeSpan.Zero || time >= TimeSpan.FromDays(1)) return BadRequest();
+            return Json(new { free = await MedyxHMS.Services.Clinical.AppointmentSlots.WhyTakenAsync(_context, doctorId, date, time, id) == null });
         }
 
         private async Task<bool> HasPermissionAsync(string module, string action)

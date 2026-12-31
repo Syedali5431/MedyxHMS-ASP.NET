@@ -49,7 +49,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 ### How do I change or print an OPD visit?
 
-Open **OPD > OPD Visits** and find the visit. **Edit** changes diagnosis, treatment, prescription, notes and payment status. If the visit has a bill, its payment status follows the bill: record the payment on the bill and the visit shows **Paid**. **View Details** has the **Print Slip** button.
+Open **OPD > OPD Visits** and find the visit. **Edit** changes diagnosis, treatment, prescription, notes and payment status. If the visit has a bill, its payment status follows the bill: record the payment on the bill and the visit shows **Paid**. **View Details** has the **Print Slip** button. A visit with a diagnosis, treatment or notes can only be deleted by an administrator.
 
 ### How do I refer a patient to another doctor or hospital?
 

@@ -50,6 +50,7 @@ namespace MedyxHMS.Data
         public DbSet<FhirClient> FhirClients { get; set; }
         public DbSet<FhirApp> FhirApps { get; set; }
         public DbSet<FhirAppSession> FhirAppSessions { get; set; }
+        public DbSet<InternalMessageState> InternalMessageStates { get; set; }
         public DbSet<PatientNationalDetail> PatientNationalDetails { get; set; }
         public DbSet<DoctorNationalNumber> DoctorNationalNumbers { get; set; }
         public DbSet<HospitalNationalNumber> HospitalNationalNumbers { get; set; }
@@ -89,6 +90,59 @@ namespace MedyxHMS.Data
         public DbSet<InfectionCase> InfectionCases { get; set; }
         public DbSet<SpecialtyCase> SpecialtyCases { get; set; }
 
+        // Blood bank
+        public DbSet<BloodUnit> BloodUnits { get; set; }
+        public DbSet<BloodGroupTest> BloodGroupTests { get; set; }
+        public DbSet<BloodCrossMatch> BloodCrossMatches { get; set; }
+        public DbSet<BloodTransfusion> BloodTransfusions { get; set; }
+        public DbSet<TransfusionReaction> TransfusionReactions { get; set; }
+
+        // One person, one record
+        public DbSet<PatientMerge> PatientMerges { get; set; }
+        public DbSet<NotSamePatient> NotSamePatients { get; set; }
+        public DbSet<EarlyWarningScale> EarlyWarningScales { get; set; }
+        public DbSet<EarlyWarningScore> EarlyWarningScores { get; set; }
+        public DbSet<EarlyWarningChoice> EarlyWarningChoices { get; set; }
+
+        // Register of controlled medicines
+        public DbSet<ControlledMedicine> ControlledMedicines { get; set; }
+        public DbSet<ControlledPlace> ControlledPlaces { get; set; }
+        public DbSet<ControlledRegister> ControlledRegisters { get; set; }
+        public DbSet<ControlledEntry> ControlledEntries { get; set; }
+        public DbSet<ControlledCount> ControlledCounts { get; set; }
+        public DbSet<ControlledCountLine> ControlledCountLines { get; set; }
+
+        // Order sets
+        public DbSet<OrderSet> OrderSets { get; set; }
+        public DbSet<OrderSetVersion> OrderSetVersions { get; set; }
+        public DbSet<OrderSetLine> OrderSetLines { get; set; }
+        public DbSet<OrderSetUse> OrderSetUses { get; set; }
+        public DbSet<OrderSetUseLine> OrderSetUseLines { get; set; }
+
+        // Waiting list and SMS about appointments
+        public DbSet<WaitingListEntry> WaitingListEntries { get; set; }
+        public DbSet<WaitingListOffer> WaitingListOffers { get; set; }
+        public DbSet<WaitingListEvent> WaitingListEvents { get; set; }
+        public DbSet<PatientConversation> PatientConversations { get; set; }
+        public DbSet<PatientMessage> PatientMessages { get; set; }
+        public DbSet<PortalAccess> PortalAccesses { get; set; }
+        public DbSet<PatientSmsChoice> PatientSmsChoices { get; set; }
+        public DbSet<AppointmentSms> AppointmentSms { get; set; }
+
+        // Microbiology
+        public DbSet<MicroOrganism> MicroOrganisms { get; set; }
+        public DbSet<Antibiotic> Antibiotics { get; set; }
+        public DbSet<AntibioticMedicine> AntibioticMedicines { get; set; }
+        public DbSet<CultureAlertRule> CultureAlertRules { get; set; }
+        public DbSet<CultureReport> CultureReports { get; set; }
+        public DbSet<CultureIsolate> CultureIsolates { get; set; }
+        public DbSet<CultureSensitivity> CultureSensitivities { get; set; }
+        public DbSet<CultureRelease> CultureReleases { get; set; }
+
+        public DbSet<HomeMedicine> HomeMedicines { get; set; }
+        public DbSet<MedicineReconciliation> MedicineReconciliations { get; set; }
+        public DbSet<MedicineDecision> MedicineDecisions { get; set; }
+
         // Privacy: the patient's choices, requests about their data and the register of data breaches
         public DbSet<PatientPreference> PatientPreferences { get; set; }
         public DbSet<PrivacyRequest> PrivacyRequests { get; set; }
@@ -111,7 +165,16 @@ namespace MedyxHMS.Data
             typeof(LabDevice), typeof(LabDeviceTest), typeof(LabDeviceMessage), typeof(LabDeviceResult), typeof(VideoVisit), typeof(PaymentOrder),
             typeof(ClaimProfile), typeof(ClaimBatch), typeof(ClaimBatchLine), typeof(ClaimResponse),
             typeof(PatientNationalDetail), typeof(DoctorNationalNumber), typeof(HospitalNationalNumber),
-            typeof(FhirApp), typeof(FhirAppSession)
+            typeof(FhirApp), typeof(FhirAppSession), typeof(InternalMessageState),
+            typeof(BloodUnit), typeof(BloodGroupTest), typeof(BloodCrossMatch), typeof(BloodTransfusion), typeof(TransfusionReaction),
+            typeof(PatientMerge), typeof(NotSamePatient),
+            typeof(HomeMedicine), typeof(MedicineReconciliation), typeof(MedicineDecision),
+            typeof(EarlyWarningScale), typeof(EarlyWarningScore), typeof(EarlyWarningChoice),
+            typeof(ControlledMedicine), typeof(ControlledPlace), typeof(ControlledRegister), typeof(ControlledEntry), typeof(ControlledCount), typeof(ControlledCountLine),
+            typeof(OrderSet), typeof(OrderSetVersion), typeof(OrderSetLine), typeof(OrderSetUse), typeof(OrderSetUseLine),
+            typeof(MicroOrganism), typeof(Antibiotic), typeof(AntibioticMedicine), typeof(CultureAlertRule), typeof(CultureReport), typeof(CultureIsolate), typeof(CultureSensitivity), typeof(CultureRelease),
+            typeof(WaitingListEntry), typeof(WaitingListOffer), typeof(WaitingListEvent), typeof(PatientSmsChoice), typeof(AppointmentSms),
+            typeof(PatientConversation), typeof(PatientMessage), typeof(PortalAccess)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -169,6 +232,48 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<EmergencyVisit>().HasIndex(v => v.PatientId).IsUnique()
                 .HasFilter("[DispositionAt] IS NULL").HasDatabaseName("UX_EmergencyVisits_OpenPatient");
 
+            // A record is closed by one merge at a time, and a pair is decided once.
+            modelBuilder.Entity<PatientMerge>().HasIndex(m => m.RemovedPatientId).IsUnique().HasFilter("[UndoneAt] IS NULL").HasDatabaseName("UX_PatientMerges_OnePerRecord");
+            modelBuilder.Entity<PatientMerge>().HasIndex(m => m.RemovedNumber);
+            modelBuilder.Entity<NotSamePatient>().HasIndex(n => new { n.FirstPatientId, n.SecondPatientId }).IsUnique();
+
+            // Two doctors who compare the same step at the same moment: the second one is told.
+            modelBuilder.Entity<MedicineReconciliation>().HasIndex(r => new { r.IPDAdmissionId, r.Stage, r.Version }).IsUnique();
+            modelBuilder.Entity<EarlyWarningScale>().HasIndex(s => new { s.Name, s.VersionNumber }).IsUnique();
+            modelBuilder.Entity<EarlyWarningScore>().HasIndex(s => s.VitalSignId).IsUnique();
+            modelBuilder.Entity<EarlyWarningScore>().HasIndex(s => new { s.PatientId, s.TakenAt });
+            modelBuilder.Entity<EarlyWarningScore>().HasIndex(s => s.NextDueAt);
+            modelBuilder.Entity<ControlledMedicine>().HasIndex(m => m.MedicineId).IsUnique().HasFilter("[EndedAt] IS NULL");
+            modelBuilder.Entity<ControlledPlace>().HasIndex(p => new { p.HospitalId, p.Name }).IsUnique();
+            modelBuilder.Entity<ControlledRegister>().HasIndex(r => new { r.ControlledMedicineId, r.ControlledPlaceId }).IsUnique();
+            modelBuilder.Entity<ControlledEntry>().HasIndex(e => new { e.ControlledRegisterId, e.EntryNumber }).IsUnique();
+            modelBuilder.Entity<ControlledCount>().HasIndex(c => new { c.ControlledPlaceId, c.CountedAt });
+            modelBuilder.Entity<ControlledCountLine>().HasIndex(l => l.Status);
+            modelBuilder.Entity<ControlledCountLine>().Ignore(l => l.Difference);
+            // One version is in use, and one is being written, at most.
+            modelBuilder.Entity<OrderSetVersion>().HasIndex(v => new { v.OrderSetId, v.VersionNumber }).IsUnique();
+            modelBuilder.Entity<OrderSetVersion>().HasIndex(v => v.OrderSetId).IsUnique().HasFilter("[Status] = N'Approved'");
+            modelBuilder.Entity<OrderSetLine>().HasIndex(l => new { l.OrderSetVersionId, l.Position });
+            modelBuilder.Entity<OrderSetUse>().HasIndex(u => u.FormKey).IsUnique();
+            modelBuilder.Entity<OrderSetUse>().HasIndex(u => new { u.PatientId, u.PlacedAt });
+            modelBuilder.Entity<MicroOrganism>().HasIndex(o => new { o.HospitalId, o.Name }).IsUnique();
+            modelBuilder.Entity<Antibiotic>().HasIndex(a => new { a.HospitalId, a.Name }).IsUnique();
+            modelBuilder.Entity<AntibioticMedicine>().HasIndex(l => new { l.AntibioticId, l.MedicineId }).IsUnique();
+            // One culture per sample, one line per antibiotic, one number per report given out.
+            modelBuilder.Entity<CultureReport>().HasIndex(c => c.LabResultId).IsUnique();
+            modelBuilder.Entity<CultureIsolate>().HasIndex(i => new { i.CultureReportId, i.Number }).IsUnique();
+            modelBuilder.Entity<CultureSensitivity>().HasIndex(s => new { s.CultureIsolateId, s.AntibioticId }).IsUnique();
+            modelBuilder.Entity<CultureRelease>().HasIndex(r => new { r.CultureReportId, r.Number }).IsUnique();
+            modelBuilder.Entity<HomeMedicine>().HasIndex(h => new { h.PatientId, h.Status });
+
+            // A bag is in the list once, and it is out for one patient at a time.
+            modelBuilder.Entity<BloodUnit>().HasIndex(u => new { u.HospitalId, u.BagNumber, u.Component }).IsUnique();
+            modelBuilder.Entity<BloodTransfusion>().HasIndex(t => t.BloodUnitId).IsUnique().HasFilter("[Status] <> N'Returned'").HasDatabaseName("UX_BloodTransfusions_OnePerBag");
+            modelBuilder.Entity<BloodUnit>().HasIndex(u => new { u.Status, u.ExpiresOn });
+            modelBuilder.Entity<BloodGroupTest>().HasIndex(t => new { t.PatientId, t.Status });
+            modelBuilder.Entity<BloodCrossMatch>().HasIndex(m => new { m.PatientId, m.BloodUnitId });
+            modelBuilder.Entity<TransfusionReaction>().HasIndex(r => new { r.PatientId, r.Status });
+
             modelBuilder.Entity<ClinicalRuleVersion>().HasIndex(v => new { v.ClinicalRuleId, v.VersionNumber }).IsUnique();
             modelBuilder.Entity<MedicineReferenceSet>().HasIndex(s => s.Name).IsUnique().HasFilter("[Status] = N'Active'").HasDatabaseName("UX_MedicineReferenceSets_OneActive");
             modelBuilder.Entity<MedicineReferenceItem>().HasIndex(i => new { i.MedicineReferenceSetId, i.CodeSystem, i.Code }).IsUnique();
@@ -178,6 +283,7 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => r.PatientAllergyId).IsUnique();
             modelBuilder.Entity<PatientAllergyReview>().HasIndex(r => new { r.PatientId, r.SubstanceKey }).IsUnique().HasFilter("[IsActive] = 1");
 
+            modelBuilder.Entity<InternalMessageState>().ToTable("InternalMessageStates").HasIndex(s => new { s.InternalMessageId, s.UserId }).IsUnique();
             modelBuilder.Entity<FhirClient>().HasIndex(c => c.ClientId).IsUnique();
             modelBuilder.Entity<FhirApp>().HasIndex(a => a.FhirClientId).IsUnique();
             modelBuilder.Entity<FhirAppSession>().HasIndex(s => s.CodeHash).IsUnique();
@@ -228,6 +334,7 @@ namespace MedyxHMS.Data
             ApplyHospitalFilter<PaymentOrder>(modelBuilder);
             ApplyHospitalFilter<ClaimBatch>(modelBuilder);
             ApplyHospitalFilter<ClaimResponse>(modelBuilder);
+            modelBuilder.Entity<MedicineLink>().HasQueryFilter(l => !HospitalFilterEnabled || l.Medicine.HospitalId == HospitalFilterId);
             modelBuilder.Entity<ClaimBatchLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.ClaimBatch.HospitalId == HospitalFilterId);
             modelBuilder.Entity<VideoVisit>().HasQueryFilter(v => !HospitalFilterEnabled || v.Session.HospitalId == HospitalFilterId);
             ApplyHospitalFilter<LabDeviceMessage>(modelBuilder);
@@ -239,8 +346,54 @@ namespace MedyxHMS.Data
             ApplyHospitalFilter<RosterEntry>(modelBuilder);
             ApplyHospitalFilter<InfectionCase>(modelBuilder);
             ApplyHospitalFilter<SpecialtyCase>(modelBuilder);
+            // The blood group belongs to the patient and is shared by the group; bags and transfusions belong to one hospital.
+            ApplyHospitalFilter<BloodUnit>(modelBuilder);
+            ApplyHospitalFilter<BloodCrossMatch>(modelBuilder);
+            ApplyHospitalFilter<BloodTransfusion>(modelBuilder);
+            ApplyHospitalFilter<TransfusionReaction>(modelBuilder);
+            // The list of the medicines at home belongs to the patient and is shared; the comparisons belong to the stay.
+            ApplyHospitalFilter<MedicineReconciliation>(modelBuilder);
+            ApplyHospitalFilter<EarlyWarningScore>(modelBuilder);
+            ApplyHospitalFilter<ControlledMedicine>(modelBuilder);
+            ApplyHospitalFilter<ControlledPlace>(modelBuilder);
+            ApplyHospitalFilter<ControlledRegister>(modelBuilder);
+            ApplyHospitalFilter<ControlledEntry>(modelBuilder);
+            ApplyHospitalFilter<ControlledCount>(modelBuilder);
+            modelBuilder.Entity<ControlledCountLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.ControlledCount.HospitalId == HospitalFilterId);
+            ApplyHospitalFilter<OrderSet>(modelBuilder);
+            ApplyHospitalFilter<OrderSetUse>(modelBuilder);
+            modelBuilder.Entity<OrderSetVersion>().HasQueryFilter(v => !HospitalFilterEnabled || v.OrderSet.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<OrderSetLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.OrderSetVersion.OrderSet.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<OrderSetUseLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.OrderSetUse.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<WaitingListEntry>().HasIndex(e => new { e.DepartmentId, e.Status });
+            modelBuilder.Entity<WaitingListOffer>().HasIndex(o => new { o.DoctorId, o.StartsAt });
+            modelBuilder.Entity<WaitingListOffer>().HasIndex(o => new { o.Status, o.AnswerBy });
+            modelBuilder.Entity<PatientSmsChoice>().HasIndex(c => new { c.PatientId, c.RecordedAt });
+            modelBuilder.Entity<AppointmentSms>().HasIndex(m => m.MessageKey).IsUnique();
+            ApplyHospitalFilter<WaitingListEntry>(modelBuilder);
+            ApplyHospitalFilter<AppointmentSms>(modelBuilder);
+            modelBuilder.Entity<WaitingListOffer>().HasQueryFilter(o => !HospitalFilterEnabled || o.WaitingListEntry.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<WaitingListEvent>().HasQueryFilter(e => !HospitalFilterEnabled || e.WaitingListEntry.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<PatientConversation>().HasIndex(c => new { c.Status, c.WaitingSince });
+            modelBuilder.Entity<PatientConversation>().HasIndex(c => new { c.WithUserId, c.PatientId });
+            modelBuilder.Entity<PatientMessage>().HasIndex(m => m.PatientId);
+            modelBuilder.Entity<PatientMessage>().HasIndex(m => new { m.SenderUserId, m.SentAt });
+            // The access belongs to the patient and counts in the whole group, as the portal shows the records of all hospitals.
+            modelBuilder.Entity<PortalAccess>().HasIndex(a => new { a.CarerUserId, a.EndedAt });
+            ApplyHospitalFilter<PatientConversation>(modelBuilder);
+            modelBuilder.Entity<PatientMessage>().HasQueryFilter(m => !HospitalFilterEnabled || m.PatientConversation.HospitalId == HospitalFilterId);
+            ApplyHospitalFilter<MicroOrganism>(modelBuilder);
+            ApplyHospitalFilter<Antibiotic>(modelBuilder);
+            ApplyHospitalFilter<CultureAlertRule>(modelBuilder);
+            ApplyHospitalFilter<CultureReport>(modelBuilder);
+            modelBuilder.Entity<AntibioticMedicine>().HasQueryFilter(l => !HospitalFilterEnabled || l.Antibiotic.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<CultureIsolate>().HasQueryFilter(i => !HospitalFilterEnabled || i.CultureReport.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<CultureSensitivity>().HasQueryFilter(s => !HospitalFilterEnabled || s.CultureIsolate.CultureReport.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<CultureRelease>().HasQueryFilter(r => !HospitalFilterEnabled || r.CultureReport.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<EarlyWarningChoice>().HasQueryFilter(c => !HospitalFilterEnabled || c.IPDAdmission.HospitalId == HospitalFilterId);
             modelBuilder.Entity<ClinicalOrderEvent>().HasQueryFilter(e => !HospitalFilterEnabled || e.ClinicalOrder.HospitalId == HospitalFilterId);
             modelBuilder.Entity<MedicationAdministration>().HasQueryFilter(a => !HospitalFilterEnabled || a.MedicationOrder.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<MedicineDecision>().HasQueryFilter(d => !HospitalFilterEnabled || d.MedicineReconciliation.HospitalId == HospitalFilterId);
             modelBuilder.Entity<NurseAssignment>().HasQueryFilter(a => !HospitalFilterEnabled || a.IPDAdmission.HospitalId == HospitalFilterId);
             modelBuilder.Entity<NursingCarePlan>().HasQueryFilter(p => !HospitalFilterEnabled || p.IPDAdmission.HospitalId == HospitalFilterId);
             modelBuilder.Entity<FluidRecord>().HasQueryFilter(f => !HospitalFilterEnabled || f.IPDAdmission.HospitalId == HospitalFilterId);

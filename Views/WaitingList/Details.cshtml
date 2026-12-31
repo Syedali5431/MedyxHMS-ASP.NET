@@ -1,0 +1,38 @@
+@model WaitingListEntry
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
+@{
+    ViewData["Title"] = "Waiting List Entry"; var offer = Model.Offers.FirstOrDefault(o => o.Status == WaitingListOffer.Open); var others = (List<Appointment>)ViewBag.Others; string? noSms = ViewBag.NoSms; var may = await Nav.CanAccessAsync("/WaitingList/Free");
+}
+<div class="container mt-3" style="max-width:1000px">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4">@Model.Patient.FirstName @Model.Patient.LastName @ClinicalUi.Badge(Model.Status)</h1>
+        <div class="d-flex gap-2 align-self-start">@if (Model.IsOpen && may) { <a class="btn btn-sm btn-outline-primary" href="/WaitingList/Edit/@Model.Id">Change</a> }<a class="btn btn-sm btn-outline-secondary" href="/WaitingList">Waiting list</a></div></div>
+    @if (offer != null)
+    {
+        <div class="card border-primary shadow-sm mb-3" data-offer="@offer.Id"><div class="card-body"><h2 class="h5">Offered: @offer.StartsAt.ToString("dddd, dd-MMM-yyyy HH:mm"), Dr. @offer.Doctor.Name</h2>
+            <p class="mb-2">Answer until <strong>@offer.AnswerBy.ToString("dd-MMM HH:mm")</strong>. @(offer.ToldBy == "" ? "The patient was not told by the program." : $"Told by: {offer.ToldBy}.") Phone: <strong>@(string.IsNullOrWhiteSpace(Model.Patient.Phone) ? "none recorded" : Model.Patient.Phone)</strong></p>
+            @if (may)
+            {
+                <form method="post" asp-action="Answer" class="row g-2 align-items-end"><input type="hidden" name="offerId" value="@offer.Id" /><div class="col-md-6"><label class="form-label" for="an">Note (optional)</label><input id="an" name="note" maxlength="500" class="form-control" /></div>
+                    <div class="col-md-6 d-flex gap-2"><button class="btn btn-success" name="accepted" value="true" type="submit">Accepts: book it</button><button class="btn btn-outline-secondary" name="accepted" value="false" type="submit">Declines</button></div></form>
+                <details class="mt-2"><summary>Withdraw the offer</summary><form method="post" asp-action="Withdraw" class="input-group mt-2"><input type="hidden" name="offerId" value="@offer.Id" /><input name="reason" required maxlength="500" class="form-control" placeholder="Reason" aria-label="Reason for withdrawing the offer" /><button class="btn btn-outline-danger" type="submit">Withdraw</button></form></details>
+            }</div></div>
+    }
+    @if (Model.Appointment != null) { <div class="alert alert-success">Booked: <a href="/Appointment/Details/@Model.AppointmentId">@Model.Appointment.AppointmentDate.ToString("dd-MMM-yyyy") @Model.Appointment.AppointmentTime.ToString(@"hh\:mm")</a> (@Model.Appointment.Status)</div> }
+    @if (Model.IsOpen && others.Any()) { <div class="alert alert-warning">The patient already has an appointment in this department: @string.Join(", ", others.Select(a => $"{a.AppointmentDate:dd-MMM-yyyy} {a.AppointmentTime:hh\\:mm} with Dr. {a.Doctor.Name}")). Is the place on the list still needed?</div> }
+    <div class="card shadow-sm mb-3"><div class="card-body"><dl class="row mb-0">
+        <dt class="col-sm-4">Patient</dt><dd class="col-sm-8"><a href="/Patient/Details/@Model.PatientId">@Model.Patient.PatientId</a>, born @Model.Patient.DateOfBirth.ToString("dd-MMM-yyyy"), @Model.Patient.Phone</dd>
+        <dt class="col-sm-4">Department and doctor</dt><dd class="col-sm-8">@Model.Department.Name, @(Model.Doctor == null ? "any doctor" : "Dr. " + Model.Doctor.Name)</dd>
+        <dt class="col-sm-4">Reason</dt><dd class="col-sm-8">@Model.Reason</dd>
+        <dt class="col-sm-4">Urgency</dt><dd class="col-sm-8">@Model.Urgency@(Model.SeeBy == null ? "" : $", latest day {Model.SeeBy:dd-MMM-yyyy}") @if (Model.IsLate) { <span class="badge bg-danger">Has passed</span> }</dd>
+        <dt class="col-sm-4">Can come</dt><dd class="col-sm-8">@(Model.Availability == "" ? "No limits recorded" : Model.Availability)@(Model.ShortNotice ? ", also at short notice" : "")</dd>
+        <dt class="col-sm-4">On the list since</dt><dd class="col-sm-8">@ClinicalUi.When(Model.AddedAt), @Model.DaysWaited @(Model.DaysWaited == 1 ? "day" : "days"), added by @Model.AddedBy</dd>
+        <dt class="col-sm-4">SMS</dt><dd class="col-sm-8">@(noSms ?? "The patient gets an SMS about an offer.")</dd></dl></div></div>
+    @if (may)
+    {
+        <partial name="_SmsChoice" model="Model.PatientId" />
+        @if (Model.IsOpen) { <form method="post" asp-action="Remove" class="card card-body shadow-sm mb-3"><input type="hidden" name="id" value="@Model.Id" /><label class="form-label" for="rm">Take off the list, because</label><div class="input-group"><input id="rm" name="reason" required maxlength="500" class="form-control" placeholder="For example: was seen elsewhere" /><button class="btn btn-outline-danger" type="submit">Take off the list</button></div></form> }
+        else { <form method="post" asp-action="Return" class="card card-body shadow-sm mb-3"><input type="hidden" name="id" value="@Model.Id" /><label class="form-label" for="rt">Put back on the list, because</label><div class="input-group"><input id="rt" name="reason" required maxlength="500" class="form-control" /><button class="btn btn-outline-primary" type="submit">Put back</button></div><div class="small text-muted mt-1">The wait counts from the first day.</div></form> }
+    }
+    <h2 class="h5">History</h2>
+    <ul class="list-group shadow-sm mb-3">@foreach (var e in Model.Events.OrderByDescending(e => e.At).ThenByDescending(e => e.Id)) { <li class="list-group-item">@e.Text<div class="small text-muted">@ClinicalUi.When(e.At), @e.By</div></li> }</ul>
+</div>

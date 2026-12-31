@@ -1,0 +1,51 @@
+@model EarlyWarningScale
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Early Warning Scale"; var d = EarlyWarningService.Read(Model); var r = (WarningResult?)ViewBag.Result; var v = (VitalSign?)ViewBag.Values; bool used = ViewBag.IsInUse; var doctor = User.IsInRole("Doctor"); var draft = Model.Status == EarlyWarningScale.Draft;
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0">@Model.Name, version @Model.VersionNumber @if (used) { @ClinicalUi.Badge("Active") } else { @ClinicalUi.Badge(Model.Status) }</h1>
+        <div class="d-flex gap-2"><a class="btn btn-sm btn-outline-secondary" href="/EarlyWarning/Scales">All scales</a><a class="btn btn-sm btn-outline-primary" href="/EarlyWarning/Propose?from=@Model.Id">Use as a template</a></div></div>
+    <p>@(Model.OnlyWhenChosen ? "Only when a doctor chooses it for a patient." : "For patients: " + EarlyWarningService.Ages(Model) + ".") Source: @Model.SourceReference.TrimEnd('.'). Reason: @Model.ChangeReason.TrimEnd('.'). Entered by @Model.CreatedBy on @ClinicalUi.When(Model.CreatedAt).
+        @if (Model.DecidedAt != null) { <text>@Model.Status by @Model.DecidedBy on @ClinicalUi.When(Model.DecidedAt). @Model.ApprovingAuthority @Model.DecisionNote </text> } @if (Model.ReviewOn != null) { <text>Next review: @ClinicalUi.Day(Model.ReviewOn). </text> } @if (Model.EndedAt != null) { <text>Taken out of use by @Model.EndedBy on @ClinicalUi.When(Model.EndedAt): @Model.EndReason</text> }</p>
+    <div class="row g-3">
+        <div class="col-lg-5"><div class="card shadow-sm h-100"><div class="card-header fw-semibold">Points</div><div class="table-responsive"><table class="table table-sm mb-0"><tbody>
+            @foreach (var m in EarlyWarningService.Measures.Where(m => d.Measurements.ContainsKey(m.Key))) { <tr><th scope="row" class="fw-normal">@m.Label</th><td>@foreach (var b in d.Measurements[m.Key]) { <span class="text-nowrap me-3">@EarlyWarningService.Range(b): <strong>@b.Points</strong></span> }</td></tr> }
+            @if (d.OxygenPoints > 0) { <tr><th scope="row" class="fw-normal">On oxygen</th><td><strong>@d.OxygenPoints</strong></td></tr> }
+            @if (d.Consciousness.Count > 0) { <tr><th scope="row" class="fw-normal">Consciousness</th><td>@foreach (var c in d.Consciousness) { <span class="text-nowrap me-3">@c.Key: <strong>@c.Value</strong></span> }</td></tr> }
+        </tbody></table></div></div></div>
+        <div class="col-lg-7"><div class="card shadow-sm h-100"><div class="card-header fw-semibold">Steps</div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>From</th><th>Step</th><th>Repeat after</th><th>Answer within</th></tr></thead><tbody>
+            @foreach (var s in d.Steps) { <tr><td>@s.FromTotal@(s.FromSingle == null ? "" : $", or {s.FromSingle} for one measurement")</td><td><strong>@s.Name</strong> @ClinicalUi.Badge(s.Severity)<div class="small">@s.Instruction</div></td><td>@s.RepeatMinutes min</td><td>@(s.AnswerMinutes == 0 ? "No alert" : $"{s.AnswerMinutes} min{(s.DoctorAnswers ? ", by a doctor" : "")}")</td></tr> }
+        </tbody></table></div></div></div>
+    </div>
+
+    <div class="card shadow-sm my-3"><div class="card-header fw-semibold">Try it</div><div class="card-body">
+        <form class="row g-2" id="tryScale"><input type="hidden" name="tried" value="true" />
+            @foreach (var (key, label, value, step) in new[] { ("RespiratoryRate", "Respirations", (object?)v?.RespiratoryRate, "1"), ("OxygenSaturation", "Oxygen %", v?.OxygenSaturation, "1"), ("SystolicBp", "Systolic BP", v?.SystolicBp, "1"), ("Pulse", "Pulse", v?.Pulse, "1"), ("Temperature", "Temperature", v?.Temperature?.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture), "0.1") })
+            { <div class="col-6 col-md-2"><label class="form-label small" for="try-@key">@label</label><input id="try-@key" type="number" min="0" step="@step" name="@key" value="@value" class="form-control form-control-sm" /></div> }
+            <div class="col-6 col-md-2"><label class="form-label small" for="try-c">Consciousness</label><select id="try-c" name="Consciousness" class="form-select form-select-sm"><option value="">–</option>@foreach (var l in EarlyWarningService.Levels) { <option selected="@(l == v?.Consciousness)">@l</option> }</select></div>
+            <div class="col-6 col-md-2"><div class="form-check"><input class="form-check-input" type="checkbox" id="try-o" name="OnOxygen" value="true" checked="@(v?.OnOxygen == true)" /><label class="form-check-label" for="try-o">On oxygen</label></div></div>
+            <div class="col-6 col-md-2"><button class="btn btn-sm btn-primary w-100">Calculate</button></div></form>
+        @if (r != null) { <div class="alert alert-light border mt-3 mb-0" id="tryResult"><strong>Score @(r.Missing.Count > 0 ? "at least " : "")@r.Total: @r.Step.Name</strong> @ClinicalUi.Badge(r.Step.Severity)<div>@r.Step.Instruction</div><div class="small text-muted">@string.Join(" · ", r.Parts.Select(p => $"{p.Name} {p.Value}: {p.Points}"))</div>@if (r.Missing.Count > 0) { <div class="small">Not measured: @string.Join(", ", r.Missing)</div> }</div> }
+        <p class="small text-muted mb-0 mt-2">Nothing is saved here.</p></div></div>
+
+    @if (draft && doctor)
+    {
+        <div class="card shadow-sm mb-3 border-warning"><div class="card-header fw-semibold">Decide about the draft</div><div class="card-body">
+            <form method="post" asp-action="Approve" asp-route-id="@Model.Id" class="row g-2 align-items-end mb-3">
+                <div class="col-md-4"><label class="form-label small" for="ew-authority">Approving authority</label><input id="ew-authority" name="authority" required maxlength="300" class="form-control" placeholder="For example the committee, with the minute" /></div>
+                <div class="col-md-3"><label class="form-label small" for="ew-review">Next review</label><input id="ew-review" type="date" name="reviewOn" required class="form-control" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" max="@DateTime.Today.AddYears(3).ToString("yyyy-MM-dd")" /></div>
+                <div class="col-md-3"><label class="form-label small" for="ew-note">Note</label><input id="ew-note" name="note" maxlength="1000" class="form-control" /></div><div class="col-md-2"><button class="btn btn-success w-100" type="submit">Approve</button></div></form>
+            <form method="post" asp-action="Reject" asp-route-id="@Model.Id" class="row g-2 align-items-end"><div class="col-md-10"><label class="form-label small" for="ew-reject">Reason for the rejection</label><input id="ew-reject" name="note" required maxlength="1000" class="form-control" /></div><div class="col-md-2"><button class="btn btn-outline-danger w-100" type="submit">Reject</button></div></form>
+        </div></div>
+    }
+    else if (draft) { <p>A doctor who did not write the draft approves or rejects it.</p> }
+    @if (doctor && used)
+    {
+        <form method="post" asp-action="EndScale" asp-route-id="@Model.Id" class="row g-2 mb-3"><div class="col-md-9"><input name="reason" required maxlength="500" class="form-control" placeholder="Reason for taking this scale out of use" aria-label="Reason for taking this scale out of use" /></div><div class="col-md-3"><button class="btn btn-outline-danger w-100" type="submit">Take out of use</button></div></form>
+    }
+    else if (doctor && Model.Status == EarlyWarningScale.Approved)
+    {
+        <form method="post" asp-action="RollBack" asp-route-id="@Model.Id" class="row g-2 mb-3"><div class="col-md-9"><input name="reason" required maxlength="400" class="form-control" placeholder="Reason for using this version again" aria-label="Reason for using this version again" /></div><div class="col-md-3"><button class="btn btn-outline-primary w-100" type="submit">Use this version again</button></div></form>
+    }
+</div>

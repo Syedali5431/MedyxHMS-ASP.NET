@@ -1,0 +1,4 @@
+@model OrderSetVersion
+<div class="col-12"><label class="form-label" for="nm">Name</label><input id="nm" name="name" value="@Model.Name" required maxlength="150" class="form-control" /></div>
+<div class="col-12"><label class="form-label" for="pu">For which patients, and for which not</label><textarea id="pu" name="purpose" required maxlength="1000" rows="3" class="form-control">@Model.Purpose</textarea></div>
+<div class="col-12"><label class="form-label" for="so">Clinical source</label><input id="so" name="source" value="@Model.SourceReference" required maxlength="500" class="form-control" /><div class="form-text">The guideline or decision of the hospital on which the set is based, with its edition.</div></div>

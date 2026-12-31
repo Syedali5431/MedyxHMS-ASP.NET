@@ -6,13 +6,13 @@
 
 | State | 2.1 | 2.2 |
 |---|---:|---:|
-| VERIFIED COMPLETE | 42 | 51 |
+| VERIFIED COMPLETE | 42 | 52 |
 | IMPLEMENTED BUT BROKEN | 5 | 0 |
+| NOT IMPLEMENTED | 14 | 0 |
+| REQUIRES CLINICAL VALIDATION | 5 | 14 |
 | IMPLEMENTED, NOT FULLY TESTED | 5 | 5 |
 | PARTIALLY IMPLEMENTED | 2 | 1 |
 | BLOCKED BY EXTERNAL DEPENDENCY | 5 | 6 |
-| REQUIRES CLINICAL VALIDATION | 5 | 6 |
-| NOT IMPLEMENTED | 5 | 0 |
 
 | ID | Requirement | 2.1 | 2.2 | Remark |
 |---|---|---|---|---|
@@ -26,6 +26,15 @@
 | MD8 | Laboratory from order to signature | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
 | MD9 | Radiology from order to report | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
 | MD10 | Blood stock and issue | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
+| MD72 | Medicine comparison: home medicines, decision at admission, transfer and discharge, list in the discharge report, reminder | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | A clinical pharmacist approves how names are matched, which salts count as one medicine and the time of the reminder |
+| MD73 | Early warning score: approved scales, score with parts and course, alert with time for the answer, reminders, task to repeat | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The hospital enters the scale it has adopted; a doctor and the responsible committee approve it, its steps and its times |
+| MD74 | Register of controlled medicines: signed by two people, running balance per place, doses from the chart, counts, differences settled | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The pharmacist in charge decides which medicines are controlled and whether the register may replace the one the law asks for |
+| MD75 | Order sets: written by one doctor and approved by another, versions, every line can be left out and is checked, orders of a nurse authorised together | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The hospital writes and approves the content of every set |
+| MD76 | Microbiology: cultures with growth, organisms and table of antibiotics, reports that are never changed, signature, warning about resistant medicines, decision of infection control, overview of resistance | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The hospital enters its organisms, antibiotics, standard and alert rules |
+| MD77 | Waiting list with urgency, free times offered to the next patient, answers at the desk and in the portal, reminders by SMS to patients who agreed | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | Real SMS were not sent: that needs an account with an SMS provider |
+| MD78 | Messages between patients and the hospital, answered by subject and reported when overdue; access of parents and carers to the portal, given and ended by the hospital, with an age limit | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The age limit, the subjects and the time for an answer need the approval of the hospital |
+| MD71 | One patient, one record: warning at registration, list of double records, merge and way back | NOT IMPLEMENTED | VERIFIED COMPLETE |  |
+| MD70 | Blood bank safety: bags, tested groups, cross-match, bedside check, reactions | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The transfusion lead approves the compatibility rules and the validity of the cross-match |
 | MD11 | Theatre schedule without double booking | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
 | MD12 | Front office, births and deaths, ambulance | VERIFIED COMPLETE | VERIFIED COMPLETE |  |
 | MD13 | Attendance | VERIFIED COMPLETE | VERIFIED COMPLETE |  |

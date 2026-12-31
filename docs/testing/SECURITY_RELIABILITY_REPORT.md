@@ -1,14 +1,18 @@
 # Security and reliability
 
-> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-25. Only test copies with invented patients were used.
+> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-27. Only test copies with invented patients were used.
 
 Automatic tests against known kinds of attack, on a test copy. They do not replace a test by an independent security company: **REQUIRES EXTERNAL VALIDATION**.
+
+**Records of other hospitals.** `foreign-records.js` sends every saving action with the numbers of records of other hospitals, as the roles that may use it, and then compares all records of those hospitals. It found that deleting a test from the catalogue removed results in every hospital (V77). `deletions.js` checks what goes with a deleted record.
+
+**Messages between staff.** `messages.js`: nobody reads, answers or deletes a message of other people (V71).
 
 **Backup and restore.** `backups.js` makes a backup, restores it into a separate, disposable database and compares it. Nothing was restored over an existing database.
 
 **Assistant and network.** Loss of the language model is tested in `assistant-offline.js`, a payment provider that does not answer in `payments.js`, a lost video connection in `telemedicine.js`.
 
-## security.js: 75 passed, 0 failed
+## security.js: 74 passed, 0 failed
 
 | Test case (expected result) | Actual result |
 |---|---|
@@ -28,7 +32,6 @@ Automatic tests against known kinds of attack, on a test copy. They do not repla
 | accountant cannot open /PurchaseBills/Details/{id} of another hospital | PASSED |
 | patient opens the own /PatientPortal/Appointments/Details?id={id} | PASSED |
 | patient cannot open /PatientPortal/Appointments/Details?id={id} of somebody else | PASSED |
-| patient opens the own /PatientPortal/Appointments/Reschedule?id={id} | PASSED |
 | patient cannot open /PatientPortal/Appointments/Reschedule?id={id} of somebody else | PASSED |
 | patient opens the own /PatientPortal/Bills/Details?id={id} | PASSED |
 | patient cannot open /PatientPortal/Bills/Details?id={id} of somebody else | PASSED |
@@ -111,6 +114,39 @@ Automatic tests against known kinds of attack, on a test copy. They do not repla
 | forged fields do not change somebody else's record | PASSED |
 | no server errors | PASSED |
 
+## foreign-records.js: 1 passed, 0 failed
+
+| Test case (expected result) | Actual result |
+|---|---|
+| 341 saving actions with numbers of other hospitals (24156 requests): no record of another hospital is changed | PASSED |
+
+## messages.js: 8 passed, 0 failed
+
+| Test case (expected result) | Actual result |
+|---|---|
+| a nurse writes to a doctor, who sees it as unread and reads it | PASSED |
+| somebody else cannot open, answer or delete it | PASSED |
+| a forged answer does not show the text of other people | PASSED |
+| a message saved with such a number before does not show it either | PASSED |
+| only an administrator announces: a forged mark is ignored, the page is closed | PASSED |
+| an announcement: each person reads it alone | PASSED |
+| an announcement: one person deletes it, the others keep it | PASSED |
+| patients are not in the list of colleagues, an empty message is refused with a reason | PASSED |
+
+## odd-values.js: 1 passed, 0 failed
+
+| Test case (expected result) | Actual result |
+|---|---|
+| 770 addresses with 11 kinds of odd values (7170 requests): no server error | PASSED |
+
+## inputs.js: 3 passed, 0 failed
+
+| Test case (expected result) | Actual result |
+|---|---|
+| 57 forms answer empty, too long, wrong and negative values without an error page | PASSED |
+| a double click on a form without a guard of its own sends it once | PASSED |
+| an ambulance needs a number of its own, when added and when changed | PASSED |
+
 ## sessions.js: 10 passed, 0 failed
 
 | Test case (expected result) | Actual result |
@@ -123,8 +159,8 @@ Automatic tests against known kinds of attack, on a test copy. They do not repla
 | the page notices typing and clicking | PASSED |
 | a changed role works in the open session within a minute | PASSED |
 | a changed password ends the open session and the old one no longer works | PASSED |
+| setting up two-step sign-in: a second look at the page, an empty and a wrong code do not make the scanned key worthless | PASSED |
 | a recovery code replaces the telephone once, a second time it is refused; new codes make the old ones worthless | PASSED |
-| after ten minutes without activity the page leaves for the sign-in | PASSED |
 
 ## permissions.js: 4 passed, 0 failed
 
@@ -165,13 +201,12 @@ Automatic tests against known kinds of attack, on a test copy. They do not repla
 | two copies of a page out of date: a form without a valid token is refused with a message | PASSED |
 | nothing technical is shown for an address that does not exist or a number that makes no sense | PASSED |
 
-## licence-expired.js: 43 passed, 0 failed
+## licence-expired.js: 41 passed, 0 failed
 
 | Test case (expected result) | Actual result |
 |---|---|
 | doctor can sign in | PASSED |
 | doctor opens /ClinicalChart | PASSED |
-| doctor opens /ClinicalChart/Chart/{id} | PASSED |
 | doctor opens /Patient | PASSED |
 | doctor opens /Orders | PASSED |
 | doctor opens /Results | PASSED |
@@ -190,7 +225,6 @@ Automatic tests against known kinds of attack, on a test copy. They do not repla
 | nurse opens /Emar | PASSED |
 | nurse opens /Emergency | PASSED |
 | nurse opens /BedManagement | PASSED |
-| nurse opens /ClinicalChart/Chart/{id} | PASSED |
 | nurse: /Roster is closed | PASSED |
 | nurse: /Inventory is closed | PASSED |
 | no script or server errors for nurse | PASSED |

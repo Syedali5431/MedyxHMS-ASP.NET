@@ -8,9 +8,11 @@ namespace MedyxHMS.Models
         public string TestCode { get; set; } = string.Empty;
         public string Category { get; set; } = string.Empty; // Hematology, Biochemistry, Microbiology, etc.
         public string Description { get; set; } = string.Empty;
+        [System.ComponentModel.DataAnnotations.Range(0d, 1e9, ErrorMessage = "Enter 0 or more.")]
         public decimal Price { get; set; }
         public string NormalRange { get; set; } = string.Empty;
         public string Unit { get; set; } = string.Empty;
+        [System.ComponentModel.DataAnnotations.Range(0d, 8760d, ErrorMessage = "Enter 0 or more.")]
         public int PreparationTimeHours { get; set; }
         public bool IsActive { get; set; } = true;
         public DateTime CreatedDate { get; set; } = DateTime.Now;

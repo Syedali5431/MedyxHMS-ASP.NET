@@ -29,6 +29,7 @@ builder.Services.AddControllersWithViews(options =>
     // Every form post needs the token of its own page. Exceptions are marked at the action (mobile API, payment gateways).
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
     options.Filters.Add(new MedyxHMS.Extensions.RefusedInput());
+    options.ModelBinderProviders.Insert(0, new MedyxHMS.Extensions.PlainInputBinderProvider());
     options.Filters.Add(new MedyxHMS.Extensions.SendOnce());
     options.Filters.Add(new MedyxHMS.Extensions.RecordViewAudit());
     options.Filters.Add(new MedyxHMS.Extensions.SaveAudit());

@@ -1,0 +1,35 @@
+@model List<OrderSetVersion>
+@{
+    ViewData["Title"] = "Order Sets"; int? patientId = ViewBag.PatientId; var others = (List<OrderSet>)ViewBag.Others;
+    var doctor = User.IsInRole("Doctor"); var clinician = doctor || User.IsInRole("Nurse");
+    string Use(int id) => $"/OrderSets/Place/{id}" + (patientId == null ? "" : QueryString.Create(new Dictionary<string, string?> { ["patientId"] = patientId.ToString(), ["encounterType"] = (string?)ViewBag.EncounterType, ["encounterId"] = ((int?)ViewBag.EncounterId)?.ToString() }.Where(p => !string.IsNullOrEmpty(p.Value))).ToString());
+}
+<div class="container-fluid mt-3">
+    @if (patientId != null) { @await Component.InvokeAsync("PatientBanner", new { patientId }) }
+    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><h1 class="h4 mb-0"><i class="fas fa-layer-group text-primary me-2"></i>Order sets</h1>@if (doctor && patientId == null) { <a class="btn btn-primary" href="/OrderSets/Create"><i class="fas fa-plus me-1"></i>Write a set</a> }</div>
+    <p class="text-muted">@(patientId != null ? "Choose the set for this patient. You see every line and what the checks say before anything is ordered." : "Orders that belong together. One doctor writes a set, another one approves it.")</p>
+    <div class="row g-3 mb-4" id="sets">
+        @foreach (var v in Model)
+        {
+            <div class="col-md-6 col-xl-4"><div class="card shadow-sm h-100"><div class="card-body d-flex flex-column">
+                <h2 class="h6"><a href="/OrderSets/Details/@v.OrderSetId">@v.Name</a></h2>
+                <p class="small mb-2">@v.Purpose</p>
+                <p class="small text-muted mb-3">@(v.Lines.Count == 1 ? "1 line" : $"{v.Lines.Count} lines"): @string.Join(", ", v.Lines.GroupBy(l => l.OrderType).Select(g => $"{g.Count()} {g.Key.ToLowerInvariant()}"))</p>
+                @if (v.ReviewOn < DateTime.Today) { <p class="small text-danger mb-2">The review was due on @ClinicalUi.Day(v.ReviewOn).</p> }
+                @if (clinician) { <a class="btn btn-sm btn-primary mt-auto align-self-start" href="@Use(v.Id)" aria-label="Use the set @v.Name">Use this set</a> }
+            </div></div></div>
+        }
+        @if (Model.Count == 0) { <div class="col-12"><div class="alert alert-info mb-0">No order set can be used yet. @(doctor ? "Write the first one; another doctor approves it." : "The doctors of the hospital write and approve them.")</div></div> }
+    </div>
+    @if (patientId == null && others.Count > 0)
+    {
+        <h2 class="h5">Drafts, sets to approve and sets not in use</h2>
+        <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0 stack-phone" id="others"><thead class="table-light"><tr><th>Set</th><th>Status</th><th>Written by</th></tr></thead><tbody>
+            @foreach (var s in others)
+            {
+                var v = s.Versions.OrderByDescending(v => v.VersionNumber).First();
+                <tr><td><a href="/OrderSets/Details/@s.Id">@v.Name</a></td><td data-label="Status">@ClinicalUi.Badge(v.Status) <span class="small text-muted">version @v.VersionNumber@(s.IsActive ? "" : ", switched off")</span></td><td data-label="Written by">@v.CreatedBy, @ClinicalUi.Day(v.CreatedAt)</td></tr>
+            }
+        </tbody></table></div>
+    }
+</div>

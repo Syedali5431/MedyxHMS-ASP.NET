@@ -1,10 +1,11 @@
 # Interfaces and integrations
 
-> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-25. Only test copies with invented patients were used.
+> Written by `tests/browser/qa-reports.js` from the results of the tests on 2026-12-27. Only test copies with invented patients were used.
 
 | Interface | How it was tested | What only the partner can confirm |
 |---|---|---|
-| FHIR R4 | Over HTTP: access keys, rights, hospitals, search, wrong requests | An exchange with a real system; conformance to AU Core was not validated |
+| FHIR R4 | Over HTTP: access keys, rights, hospitals, search, wrong requests | An exchange with a real system; a sample was checked against AU Core with the HL7 validator (`docs/testing/FIREFOX_AU_CORE_REPORT.md`), conformance as a whole is not claimed |
+| Apps with SMART App Launch | `smart-app.js`: approval, codes, wrong secrets and addresses, one patient for one hour | The app itself, the official Inferno tests |
 | Mobile app | Over HTTP as patient, nurse and doctor; tokens, devices, slow-down of many sign-ins | Real telephones, push messages of Apple and Google |
 | HL7, ASTM | A simulated analyser over the network | The analyser of the hospital |
 | DICOMweb | A simulated image archive with invented pictures | The archive of the hospital |
@@ -97,7 +98,7 @@ Simulated partners show that the program behaves as specified. They do not prove
 | a new address forgets the saved password | PASSED |
 | no script or server errors | PASSED |
 
-## mobile-api.js: 34 passed, 0 failed
+## mobile-api.js: 35 passed, 0 failed
 
 | Test case (expected result) | Actual result |
 |---|---|
@@ -122,6 +123,7 @@ Simulated partners show that the program behaves as specified. They do not prove
 | a task of an assigned patient appears and is finished with a trace | PASSED |
 | a confidential chart stays closed | PASSED |
 | a message reaches the colleague; nobody else can read it, no patient can get one | PASSED |
+| the search for a colleague finds staff and never a patient | PASSED |
 | a hospital without access cannot be chosen | PASSED |
 | an administrator without two-step sign-in gets nothing | PASSED |
 | a refresh gives new keys; the old one used again ends the session | PASSED |
@@ -135,6 +137,70 @@ Simulated partners show that the program behaves as specified. They do not prove
 | without https only this computer is served | PASSED |
 | many sign-ins from one address are slowed down | PASSED |
 | no script errors on the way | PASSED |
+
+## smart-app.js: 30 passed, 0 failed
+
+| Test case (expected result) | Actual result |
+|---|---|
+| an app without a return address or with an unsafe one is refused | PASSED |
+| an app on a server gets a secret, an app in a browser none | PASSED |
+| the list shows that people sign in | PASSED |
+| the description names the addresses and is open to every site | PASSED |
+| a person who is not signed in signs in first and then sees the question of the app | PASSED |
+| the nurse finds the patient, sees what is asked for and allows it | PASSED |
+| the token reads this patient | PASSED |
+| no other patient can be read or found | PASSED |
+| kinds of data the app has no right for are closed | PASSED |
+| nothing can be written | PASSED |
+| the token does not open the website or the mobile interface | PASSED |
+| a chart that becomes confidential closes at once | PASSED |
+| a doctor opens the app from the chart: the patient is fixed | PASSED |
+| the person sees the access and ends it | PASSED |
+| nobody ends the access of somebody else | PASSED |
+| an app in a browser works without a secret, called from its own page | PASSED |
+| other sites are not let in by the browser | PASSED |
+| an unknown app or return address gets nobody sent anywhere | PASSED |
+| mistakes go back to the app with the name of the standard | PASSED |
+| the person can refuse | PASSED |
+| a code works once, and the second use ends the token | PASSED |
+| of ten simultaneous uses of a code at most one gets a token | PASSED |
+| wrong secret word, secret or address: no token | PASSED |
+| an app for people never gets a token without a person | PASSED |
+| a forged form of another site is refused | PASSED |
+| people of the office cannot allow an app | PASSED |
+| the audit log names the person, the app and the patient | PASSED |
+| the code is stored as a fingerprint only | PASSED |
+| switching the app off ends every token at once | PASSED |
+| no script or server errors | PASSED |
+
+## au-core.js: 24 passed, 0 failed
+
+| Test case (expected result) | Actual result |
+|---|---|
+| the test data has every vital sign of AU Core | PASSED |
+| the test data has every kind of resource | PASSED |
+| the validator looked at every file | PASSED |
+| Appointment (R4): 19 checked | PASSED |
+| DiagnosticReport (R4): 21 checked | PASSED |
+| DocumentReference (R4): 5 checked | PASSED |
+| MedicationAdministration (R4): 7 checked | PASSED |
+| Observation (R4): 43 checked | PASSED |
+| ServiceRequest (R4): 8 checked | PASSED |
+| au-core-allergyintolerance: 8 checked | PASSED |
+| au-core-bloodpressure: 22 checked | PASSED |
+| au-core-bodyheight: 6 checked | PASSED |
+| au-core-bodytemp: 22 checked | PASSED |
+| au-core-bodyweight: 6 checked | PASSED |
+| au-core-condition: 9 checked | PASSED |
+| au-core-diagnosticresult-path: 19 checked | PASSED |
+| au-core-encounter: 27 checked | PASSED |
+| au-core-heartrate: 22 checked | PASSED |
+| au-core-medicationrequest: 5 checked | PASSED |
+| au-core-organization: 1 checked | PASSED |
+| au-core-patient: 9 checked | PASSED |
+| au-core-practitioner: 15 checked | PASSED |
+| au-core-procedure: 10 checked | PASSED |
+| au-core-resprate: 21 checked | PASSED |
 
 ## payments.js: 21 passed, 0 failed
 
