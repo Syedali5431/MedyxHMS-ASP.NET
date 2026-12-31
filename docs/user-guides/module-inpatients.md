@@ -97,6 +97,29 @@ The reserved bed can only be given to that patient. The same page shows the hist
 
 Open **Bed Management > Bed Overview**, open the menu of the bed and set it to Available once it is clean. An occupied bed cannot be changed this way: discharge or transfer the patient first.
 
+### How do I see how many beds will be free?
+
+1. Open **Bed Flow > Free Beds Ahead**. The table shows the free beds of every ward for the evening of each day.
+2. Choose 7, 14 or 28 days.
+
+The numbers come only from what was entered: beds that can be used, expected days, planned admissions and reservations for today. A patient without an expected day, or whose day has passed, counts as staying. A red field means that more patients are planned than there are beds.
+
+### How do I enter the expected day of discharge?
+
+1. Open the admission, or **Bed Flow > Free Beds Ahead** and the row of the patient.
+2. Enter the day, and what the discharge waits for, for example transport.
+3. Click **Save**. A new day replaces the old one.
+
+This does not discharge the patient.
+
+### How do I plan an admission?
+
+1. Open **Bed Flow > Free Beds Ahead**.
+2. Choose the patient and the ward, enter the day, the nights and the reason, and click **Plan**.
+3. When the patient has come and is admitted, click **Arrived**. If the patient does not come, click **Cancel** and enter the reason.
+
+A plan keeps no bed. On the day itself reserve a bed under **Reservations and History**.
+
 ## 8. Important buttons
 
 | Button | On the page | What it does |
@@ -110,6 +133,7 @@ Open **Bed Management > Bed Overview**, open the menu of the bed and set it to A
 | **Cancel** | Create IPD Admission | Leaves the page without saving. |
 | **Create Admission** | Create IPD Admission | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Back to List** | IPD Admission Details | It leaves the page without saving what you entered. Buttons that cancel a record say so, for example **Cancel order** or **Cancel booking**, and usually ask for a reason. |
+| **Save** | IPD Admission Details | It checks the form and stores it. If a required field is empty or wrong, nothing is stored and the field is marked in red. |
 | **Add Beds** | Bed Management | Opens the form for a new entry, or saves it when you are already on the form. |
 | **Clear Filters** | Bed Management | Removes the filters and shows everything again. |
 | **Mark Occupied** | Bed Management | Saves this step with your name and the time. |
@@ -122,7 +146,6 @@ Open **Bed Management > Bed Overview**, open the menu of the bed and set it to A
 | **Clear** | Discharge Reports | Removes the filters and shows everything again. |
 | **Show reports** | Discharge Reports | Opens the entry. |
 | **Download PDF** | Discharge Reports | They save the list or report you see as a file on your computer. CSV opens in Excel. The file may contain patient data, so keep it safe. |
-| **Complete** | Discharge Reports | Saves this step with your name and the time. |
 
 ## 9. Important form fields
 
@@ -139,6 +162,13 @@ Open **Bed Management > Bed Overview**, open the menu of the bed and set it to A
 | Diagnosis | Yes | text |
 | Treatment | No | text |
 | Notes | No | text |
+
+**IPD Admission Details**
+
+| Field | Required | Kind |
+|---|---|---|
+| Expected day | Yes | date |
+| What the discharge waits for | No | text |
 
 **Bed Management**
 
@@ -172,23 +202,6 @@ Open **Bed Management > Bed Overview**, open the menu of the bed and set it to A
 | Keep until | Yes | date and time |
 | Reason | Yes | text |
 | Find a patient | No | text |
-
-**Discharge Patient**
-
-| Field | Required | Kind |
-|---|---|---|
-| Discharge date and time | Yes | date and time |
-| Condition at discharge | Yes | choose from a list |
-| Final diagnosis | Yes | text |
-| Attending doctor | No | text |
-| Reason for admission | No | text |
-| Course in hospital and treatment given | No | text |
-| Procedures / operations | No | text |
-| Investigations and results | No | text |
-| Medicines on discharge | No | text |
-| Advice (diet, activity, wound care) | No | text |
-| Follow-up instructions | No | text |
-| Follow-up date | No | date |
 
 ## 10. Example
 

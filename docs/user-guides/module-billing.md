@@ -89,6 +89,12 @@ Open **Finance** in the menu. Choose the period and click **Generate**. Use **PD
 
 Open **Billing > Online Payments**. Under **Compare with the statement of the provider** choose the provider and the dates, choose the CSV file and click **Compare**. The list shows payments that match, that are missing here and that are missing in the statement.
 
+### How do bills and payments get into the ledger?
+
+Click **Post bills and payments** in the ledger. Bills, payments, pharmacy bills, supplier bills and salaries that are new are posted. If one was changed or cancelled, only the difference is posted. Pressing the button twice posts nothing twice.
+
+The page shows income and expenses, the balance sheet, all accounts, and whether the books agree with the bills. **Excel** saves the accounts and postings of the chosen days.
+
 ## 8. Important buttons
 
 | Button | On the page | What it does |

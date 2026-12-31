@@ -24,6 +24,9 @@ namespace MedyxHMS.Services.Clinical
             // The PACS answers directly: a redirect could carry the sign-in elsewhere.
             services.AddHttpClient("pacs").ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
             services.AddScoped<ChartService>();
+            services.AddScoped<GrowthService>();
+            services.AddScoped<BedForecastService>();
+            services.AddScoped<LedgerService>();
             services.AddScoped<OrderService>();
             services.AddScoped<OrderSetService>();
             services.AddScoped<MicrobiologyService>();

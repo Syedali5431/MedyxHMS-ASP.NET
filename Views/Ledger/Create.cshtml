@@ -1,0 +1,25 @@
+@model List<LedgerAccount>
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "New Posting";
+    var lines = (List<LedgerLineInput>)ViewBag.Lines;
+    var rows = Math.Max(6, Math.Min(20, lines.Count + 1));
+    string Text(decimal? v) => v?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "";
+}
+<div class="container-fluid mt-3" style="max-width:960px">
+    <h1 class="h4">New posting</h1>
+    <partial name="_Menu" />
+    @if (ViewBag.Problem is string problem) { <div class="alert alert-danger" role="alert">@problem</div> }
+    <p class="text-muted">For everything that no bill or salary covers, such as rent, electricity, money brought to the bank or the first balance of cash and bank. Debit and credit must have the same sum.</p>
+    <form method="post" asp-action="Create" class="card shadow-sm"><div class="card-body row g-2">
+        <div class="col-md-3"><label class="form-label small" for="c-on">Day</label><input id="c-on" type="date" name="on" required max="@DateTime.Today.ToString("yyyy-MM-dd")" value="@(((DateTime)ViewBag.On).ToString("yyyy-MM-dd"))" class="form-control" /></div>
+        <div class="col-md-9"><label class="form-label small" for="c-text">Text</label><input id="c-text" name="text" required maxlength="300" value="@ViewBag.Text" class="form-control" /></div></div>
+        <div class="table-responsive"><table class="table table-sm mb-0"><thead class="table-light"><tr><th>Account</th><th style="width:10rem">Debit</th><th style="width:10rem">Credit</th></tr></thead><tbody>
+            @for (var i = 0; i < rows; i++)
+            {
+                var l = i < lines.Count ? lines[i] : null;
+                <tr><td><select name="lines[@i].AccountId" aria-label="Account of line @(i + 1)" class="form-select form-select-sm"><option value="0">–</option>@foreach (var a in Model) { <option value="@a.Id" selected="@(a.Id == l?.AccountId)">@a.Code @a.Name</option> }</select></td>
+                    <td><input type="number" step="0.01" min="0" name="lines[@i].Debit" value="@Text(l?.Debit)" aria-label="Debit of line @(i + 1)" class="form-control form-control-sm" /></td><td><input type="number" step="0.01" min="0" name="lines[@i].Credit" value="@Text(l?.Credit)" aria-label="Credit of line @(i + 1)" class="form-control form-control-sm" /></td></tr>
+            }</tbody></table></div>
+        <div class="card-body"><button class="btn btn-primary" type="submit">Post</button> <span class="small text-muted ms-2">A posting cannot be changed afterwards, only reversed.</span></div></form>
+</div>

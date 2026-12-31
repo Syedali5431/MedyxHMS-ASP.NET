@@ -1,0 +1,44 @@
+@model MedyxHMS.Services.Clinical.LedgerOverview
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Ledger";
+    var b = Model.Book;
+    var shown = Model.Accounts.Where(a => a.Account.IsActive || a.After != 0 || a.Debit != 0 || a.Credit != 0).ToList();
+    var manager = User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
+    string Money(decimal v) => v.ToString("N2");
+    string days = $"from={Model.From:yyyy-MM-dd}&until={Model.Until:yyyy-MM-dd}";
+}
+<div class="container-fluid mt-3">
+    <h1 class="h4"><i class="fas fa-book text-primary me-2"></i>Ledger</h1>
+    <partial name="_Menu" />
+    @if (ViewBag.Problem is string problem) { <div class="alert alert-danger py-2" role="alert">@problem</div> }
+    <div class="card shadow-sm mb-3 no-print"><div class="card-body d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-end"><div><label class="form-label small mb-0" for="l-from">From</label><input id="l-from" type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div><div><label class="form-label small mb-0" for="l-until">Until</label><input id="l-until" type="date" name="until" value="@Model.Until.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div><button class="btn btn-sm btn-primary" type="submit">Show</button><a class="btn btn-sm btn-outline-success" href="/Ledger/Export?@days">Excel</a></form>
+        <form method="post" asp-action="Collect" class="text-end"><button class="btn btn-sm @(Model.NotPosted > 0 ? "btn-warning" : "btn-outline-primary")" type="submit">Post bills and payments@(Model.NotPosted > 0 ? $" ({Model.NotPosted})" : "")</button><div class="small text-muted">@(b.CollectedAt == null ? "Not posted yet" : $"Last time {ClinicalUi.When(b.CollectedAt.Value)}, {b.CollectedBy}")</div></form></div></div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-4"><div class="card shadow-sm h-100"><div class="card-header fw-semibold">Income and expenses in these days</div><table class="table table-sm mb-0"><tbody>
+            <tr><td>Income</td><td class="text-end">@Money(shown.Where(a => a.Account.Kind == LedgerAccount.Income).Sum(a => a.Credit - a.Debit))</td></tr><tr><td>Expenses</td><td class="text-end">@Money(shown.Where(a => a.Account.Kind == LedgerAccount.Expense).Sum(a => a.Debit - a.Credit))</td></tr><tr class="fw-semibold"><td>Result</td><td class="text-end">@Money(Model.ResultOfPeriod)</td></tr></tbody></table></div></div>
+        <div class="col-lg-4"><div class="card shadow-sm h-100"><div class="card-header fw-semibold">Balance sheet on @ClinicalUi.Day(Model.Until)</div><table class="table table-sm mb-0"><tbody>
+            <tr><td>Assets</td><td class="text-end">@Money(Model.Of(LedgerAccount.Asset))</td></tr><tr><td>Liabilities</td><td class="text-end">@Money(Model.Of(LedgerAccount.Liability))</td></tr><tr><td>Equity</td><td class="text-end">@Money(Model.Of(LedgerAccount.Equity))</td></tr><tr><td>Result since the first day</td><td class="text-end">@Money(Model.Result)</td></tr>
+            <tr class="fw-semibold"><td>Liabilities, equity and result</td><td class="text-end">@Money(Model.Of(LedgerAccount.Liability) + Model.Of(LedgerAccount.Equity) + Model.Result)</td></tr></tbody></table></div></div>
+        <div class="col-lg-4"><div class="card shadow-sm h-100"><div class="card-header fw-semibold">Compared with the bills today</div><table class="table table-sm mb-0"><thead><tr><th></th><th class="text-end">Books</th><th class="text-end">Bills</th></tr></thead><tbody>
+            <tr class="@(Model.PatientsInBooks == Model.PatientsOnBills ? "" : "table-warning")"><td>Owed by patients</td><td class="text-end">@Money(Model.PatientsInBooks)</td><td class="text-end">@Money(Model.PatientsOnBills)</td></tr><tr class="@(Model.SuppliersInBooks == Model.SuppliersOnBills ? "" : "table-warning")"><td>Owed to suppliers</td><td class="text-end">@Money(Model.SuppliersInBooks)</td><td class="text-end">@Money(Model.SuppliersOnBills)</td></tr></tbody></table>
+            <div class="card-body small text-muted py-2">@(Model.PatientsInBooks == Model.PatientsOnBills && Model.SuppliersInBooks == Model.SuppliersOnBills ? "Books and bills agree." : Model.NotPosted > 0 ? "Post the bills and payments first." : "A posting by hand on one of these accounts makes the difference.")</div></div></div>
+    </div>
+
+    <div class="card shadow-sm table-responsive mb-3"><table class="table table-sm table-hover align-middle mb-0"><thead class="table-light"><tr><th>Account</th><th>Name</th><th>Kind</th><th class="text-end">Before</th><th class="text-end">Debit</th><th class="text-end">Credit</th><th class="text-end">Balance, debit</th><th class="text-end">Balance, credit</th></tr></thead><tbody>
+        @foreach (var a in shown)
+        {
+            <tr><td><a href="/Ledger/Account/@a.Account.Id?@days">@a.Account.Code</a></td><td>@a.Account.Name</td><td>@a.Account.Kind</td><td class="text-end">@Money(a.Account.GrowsWithDebit ? a.Before : -a.Before)</td><td class="text-end">@Money(a.Debit)</td><td class="text-end">@Money(a.Credit)</td><td class="text-end">@(a.After > 0 ? Money(a.After) : "")</td><td class="text-end">@(a.After < 0 ? Money(-a.After) : "")</td></tr>
+        }
+        <tr class="fw-semibold table-light"><td></td><td>Sum</td><td></td><td></td><td class="text-end">@Money(shown.Sum(a => a.Debit))</td><td class="text-end">@Money(shown.Sum(a => a.Credit))</td><td class="text-end">@Money(Model.DebitSum)</td><td class="text-end">@Money(Model.CreditSum)</td></tr>
+    </tbody></table></div>
+    @if (!Model.Balanced) { <div class="alert alert-danger">Debit and credit are not the same. Tell the person who looks after the program.</div> }
+
+    <div class="card shadow-sm mb-3 no-print"><div class="card-header fw-semibold">Closed days</div><div class="card-body">
+        <p>The books start on @ClinicalUi.Day(b.StartsOn). @(b.ClosedUntil == null ? "No days are closed." : $"Closed until {ClinicalUi.Day(b.ClosedUntil.Value)}: nothing is posted on these days. Changes to older bills come on the first open day.")</p>
+        <div class="d-flex flex-wrap gap-4"><form method="post" asp-action="Close" class="d-flex gap-2"><input type="date" name="until" required aria-label="Close until" max="@DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd")" class="form-control form-control-sm" /><button class="btn btn-sm btn-outline-primary text-nowrap" type="submit">Close until this day</button></form>
+            @if (manager && b.ClosedUntil != null) { <form method="post" asp-action="Reopen" class="d-flex flex-wrap gap-2"><input type="date" name="until" aria-label="Closed until, empty for none" class="form-control form-control-sm w-auto" /><input name="reason" required maxlength="300" placeholder="Reason" aria-label="Reason" class="form-control form-control-sm w-auto" /><button class="btn btn-sm btn-outline-danger" type="submit">Open the days after it</button></form> }</div></div></div>
+    <p class="small text-muted">Bills count on their day, payments when they are completed, supplier bills when the goods have arrived, salaries when they are processed. Used stock is not posted: medicines and supplies are an expense when they arrive. This ledger does not replace the advice of an accountant.</p>
+</div>

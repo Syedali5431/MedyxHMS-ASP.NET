@@ -76,3 +76,31 @@ An administrator sets up the **File layout** of each insurer once.
 3. Lines that do not fit are listed under **Answers** and change nothing.
 
 A settled claim is not put on the bill by itself: click **Put on the bill** under the open questions.
+
+## How do I open the ledger of the hospital?
+> url: /Ledger | open: Billing > Ledger | for: Accountant, Admin | keywords: ledger, bookkeeping, open books, accounting, general ledger, start accounting
+1. Choose one hospital at the top of the page. Every hospital has its own books.
+2. Open **Billing > Ledger**, enter the first day and click **Open the books**. The first day cannot be changed later.
+3. Click **Post bills and payments**.
+4. Enter the money in cash and at the bank with **New posting**: debit the cash or bank account, credit **Opening balances**.
+
+## How do bills and payments get into the ledger?
+> url: /Ledger | open: Billing > Ledger | for: Accountant, Admin | keywords: post bills, collect payments, ledger update, books and bills differ, trial balance, balance sheet, income and expenses
+Click **Post bills and payments** in the ledger. Bills, payments, pharmacy bills, supplier bills and salaries that are new are posted. If one was changed or cancelled, only the difference is posted. Pressing the button twice posts nothing twice.
+
+The page shows income and expenses, the balance sheet, all accounts, and whether the books agree with the bills. **Excel** saves the accounts and postings of the chosen days.
+
+## How do I make a posting by hand?
+> url: /Ledger/Create | open: Billing > Ledger | for: Accountant, Admin | keywords: manual posting, journal entry, rent, electricity, bank deposit, debit credit, reverse posting
+1. Open **Billing > Ledger** and click **New posting**.
+2. Enter the day and the text. Choose the accounts and enter each amount in debit or credit.
+3. Click **Post**. Debit and credit must have the same sum.
+
+A posting cannot be changed. Open it under **Postings**, enter a reason and click **Reverse**. Postings of bills and payments are corrected at the bill or payment itself.
+
+## How do I close a month in the ledger?
+> url: /Ledger | open: Billing > Ledger | for: Accountant, Admin | keywords: close month, close period, closed days, reopen month, year end
+1. Click **Post bills and payments** first.
+2. Under **Closed days** enter the last day of the month and click **Close until this day**.
+
+Nothing more is posted on closed days. If an older bill changes, the difference comes on the first open day. Only an administrator can open closed days again, with a reason.

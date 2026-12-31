@@ -86,6 +86,10 @@ The chart is marked confidential. It opens for the staff who treat the patient. 
 
 A doctor or administrator opens the patient's chart, opens **Confidentiality**, enters the reason and saves it. **Open to all clinical staff** ends it again.
 
+### Why does the growth chart show no percentiles?
+
+There are four reasons. No growth reference has been approved. The approved one does not cover this age. The sex at birth is not recorded as male or female. Or the child was born early and has not reached the day it was due.
+
 ## 8. Important buttons
 
 | Button | On the page | What it does |

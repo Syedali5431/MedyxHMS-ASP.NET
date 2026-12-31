@@ -48,6 +48,9 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | [Payroll](module-payroll.md) | Record what each person is paid and when. |
 | [Reports, messages and files](module-reports.md) | Get figures out of the system and reach colleagues inside it. |
 | [Patient messages, parents and carers](module-patient-messages.md) | Simple questions do not need a call, no question is forgotten, and a parent uses an own account instead of the password of somebody else. |
+| [Growth charts](module-growth.md) | A child who grows differently is seen in one picture, and the numbers behind the curves have a known source. |
+| [Free beds ahead](module-bed-forecast.md) | The ward sees early when beds run out, and what the discharges wait for. |
+| [Ledger](module-ledger.md) | Bills, payments, purchases and salaries come together in one place, without typing them twice. |
 | [Waiting list and SMS](module-waiting-list.md) | A cancelled time does not stay empty, the most urgent patient is asked first, and fewer patients forget their appointment. |
 | [Microbiology and resistance](module-microbiology.md) | The ward learns early which medicine will not work, and infection control hears of organisms that need a decision. |
 | [Quality, safety and infection control](module-quality-safety.md) | Learn from what went wrong and show that the hospital follows its rules. |
@@ -106,6 +109,9 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I reserve a bed? | [Inpatients, beds and discharge](module-inpatients.md) |
 | How do I add beds or wards? | [Inpatients, beds and discharge](module-inpatients.md) |
 | A bed stays on Cleaning. How do I free it? | [Inpatients, beds and discharge](module-inpatients.md) |
+| How do I see how many beds will be free? | [Inpatients, beds and discharge](module-inpatients.md) |
+| How do I enter the expected day of discharge? | [Inpatients, beds and discharge](module-inpatients.md) |
+| How do I plan an admission? | [Inpatients, beds and discharge](module-inpatients.md) |
 | How do I register an emergency patient? | [Emergency department](module-emergency.md) |
 | How do I triage an emergency patient? | [Emergency department](module-emergency.md) |
 | How do I admit, discharge or transfer an emergency patient? | [Emergency department](module-emergency.md) |
@@ -139,6 +145,9 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I make a chart confidential? | [Patient chart (electronic health record)](module-patient-chart.md) |
 | How do I use an order set? | [Orders, results and clinical alerts](module-orders-results.md) |
 | How do I write or approve an order set? | [Orders, results and clinical alerts](module-orders-results.md) |
+| How do I record the growth of a child? | [Growth charts](module-growth.md) |
+| Why does the growth chart show no percentiles? | [Patient chart (electronic health record)](module-patient-chart.md) |
+| How do I put a growth reference into use? | [Growth charts](module-growth.md) |
 | How do I check pharmacy stock? | [Pharmacy](module-pharmacy.md) |
 | How do I add a medicine or change its stock? | [Pharmacy](module-pharmacy.md) |
 | How do I create a prescription? | [Pharmacy](module-pharmacy.md) |
@@ -190,6 +199,10 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I compare online payments with the provider's statement? | [Billing and finance](module-billing.md) |
 | How do I send claims to an insurer as a file? | [Insurance claims (TPA)](module-insurance.md) |
 | How do I read the answer file of an insurer? | [Insurance claims (TPA)](module-insurance.md) |
+| How do I open the ledger of the hospital? | [Ledger](module-ledger.md) |
+| How do bills and payments get into the ledger? | [Billing and finance](module-billing.md) |
+| How do I make a posting by hand? | [Ledger](module-ledger.md) |
+| How do I close a month in the ledger? | [Ledger](module-ledger.md) |
 | How do I check the stock of supplies? | [Inventory and purchasing](module-inventory-purchasing.md) |
 | How do I add stock or a new item? | [Inventory and purchasing](module-inventory-purchasing.md) |
 | How do I record supplies used on a ward? | [Inventory and purchasing](module-inventory-purchasing.md) |

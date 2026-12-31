@@ -23,8 +23,8 @@ $DbName = "MedyxHMS_Validate_$(Get-Random)"
 $TempScript = Join-Path $env:TEMP "temp_validate_$DbName.sql"
 $Failures = New-Object System.Collections.Generic.List[string]
 
-# Expected objects (229 tables / 307 foreign keys) and baseline rows of the -Full script.
-$Expected = @{ Tables = 229; ForeignKeys = 307 }
+# Expected objects (238 tables / 314 foreign keys) and baseline rows of the -Full script.
+$Expected = @{ Tables = 238; ForeignKeys = 314 }
 $ExpectedRows = [ordered]@{
     'AspNetRoles' = 12; 'AspNetUsers' = 1; 'Roles' = 12; 'Features' = 28; 'RoleFeatures' = 122;
     'SystemModules' = 30; 'Hospitals' = 1; 'CmsPages' = 3; 'CmsMenuItems' = 7; 'CmsNotices' = 2

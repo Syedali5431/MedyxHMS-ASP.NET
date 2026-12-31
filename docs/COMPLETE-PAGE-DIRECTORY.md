@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-356 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+366 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -167,8 +167,16 @@
 - **Address:** `/BedFlow`
 - **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist
 - **Fields:** Find a patient, Bed \*, Keep until \*, Reason \*
-- **Buttons:** Reserve
+- **Buttons:** Reserve, Free beds ahead
 - **Table columns:** WARD, BEDS, OCCUPIED, FREE, RESERVED, CLEANING, OUT OF USE, OCCUPANCY
+
+### Free Beds Ahead
+
+- **Address:** `/BedFlow/Forecast`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Receptionist
+- **Fields:** Patient \*, Ward \*, Day \*, Nights \*, Reason \*, Expected day \*, What the discharge waits for
+- **Buttons:** 7 days, 14 days, 28 days, Reservations, Plan, Arrived, Cancel, Save
+- **Table columns:** WARD, BEDS, NO DAY ENTERED, DAY HAS PASSED, EXPECTED TO GO HOME
 
 ## Bed Management
 
@@ -435,7 +443,7 @@
 - **Address:** `/ClinicalChart/Chart`
 - **In the menu of:** opened from another page
 - **Fields:** Substance \*, Type, Reaction, Responsible clinician, Severity, Category, Description \*, When, Vaccine \*, Dose, Given on \*, Batch, Next dose due, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Notes, Note type, Title \*, Note \*, Consent for, Decision, Given by, if not the patient, Details, Valid until
-- **Buttons:** Chart, Medication chart, Documents, Open to all clinical staff, Overview, History, Medicines, Vital signs, Notes and forms, Orders, Results, Visits and referrals, Consent, New order, Add to the list, Add, Add history, Save observations, Save note, Record consent
+- **Buttons:** Chart, Medication chart, Documents, Open to all clinical staff, Overview, History, Medicines, Vital signs, Notes and forms, Orders, Results, Visits and referrals, Consent, New order, Add to the list, Add, Add history, Save observations, Save note, Record consent, Growth
 - **Table columns:** Vaccine, Dose, Given, Batch, Next due, Medicine, How often, From, Prescriber, Status, Instructions, Date, Bill, Time, Observations, Notes, Recorded by, Order, What, Priority, Ordered, Test, Result, Normal range, Comment
 
 ### Nursing admission assessment
@@ -902,6 +910,30 @@
 - **Buttons:** Back, Add, Check Out
 - **Table columns:** NAME, PHONE, PURPOSE, MEET, IN, OUT, STATUS, ACTION
 
+## Growth
+
+### Growth Charts
+
+- **Address:** `/Growth`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist
+- **Fields:** Find a patient
+- **Buttons:** References
+
+### Growth
+
+- **Address:** `/Growth/Patient`
+- **In the menu of:** opened from another page
+- **Fields:** Day \*, Weight (kg), Length or height (cm), Measured, Head circumference (cm), Note, Weeks at birth \*, Days \*
+- **Buttons:** Back to the chart, Print, Save, Save weeks, Strike out
+- **Table columns:** DAY, AGE, WEIGHT KG, PERCENTILE, LENGTH OR HEIGHT CM, HEAD CM, BMI, RECORDED
+
+### Growth References
+
+- **Address:** `/Growth/References`
+- **In the menu of:** SuperAdmin, Admin, Doctor
+- **Fields:** From (months) \*, Until (months) \*, Name \*, Source \*, Why you may use it \*, File \*, Approving authority or reason \*
+- **Buttons:** Growth charts, Load as a draft, Approve, Reject, Take out of use
+
 ## Home
 
 ### Privacy policy
@@ -1128,7 +1160,8 @@
 
 - **Address:** `/IPD/Details`
 - **In the menu of:** opened from another page
-- **Buttons:** Chart, Back to List, Edit, Discharge report
+- **Fields:** Expected day \*, What the discharge waits for
+- **Buttons:** Chart, Back to List, Edit, Discharge report, Save
 - **Table columns:** BILL NUMBER, DATE, AMOUNT, STATUS
 
 ### Edit IPD Admission
@@ -1308,6 +1341,55 @@
 - **Fields:** Name \*, Description, Default Days Per Year \*, Active
 - **Buttons:** Back to Leave Requests, Create
 - **Table columns:** NAME, DESCRIPTION, DAYS/YEAR, STATUS
+
+## Ledger
+
+### Ledger
+
+- **Address:** `/Ledger`
+- **In the menu of:** SuperAdmin, Admin, Accountant
+- **Fields:** First day \*, From, Until
+- **Buttons:** Open the books, Post bills and payments, Show, Excel, Close until this day, Open the days after it, New posting
+- **Table columns:** ACCOUNT, NAME, KIND, BEFORE, DEBIT, CREDIT, BALANCE, DEBIT, BALANCE, CREDIT
+
+### Account
+
+- **Address:** `/Ledger/Account`
+- **In the menu of:** opened from another page
+- **Fields:** From, Until
+- **Buttons:** Show
+- **Table columns:** DAY, NUMBER, TEXT, DEBIT, CREDIT, BALANCE
+
+### Ledger Accounts
+
+- **Address:** `/Ledger/Accounts`
+- **In the menu of:** opened from another page
+- **Fields:** Number \*, Name \*, Kind, in use
+- **Buttons:** Change, Save, Add
+- **Table columns:** ACCOUNT, KIND, USED BY, STATUS
+
+### New Posting
+
+- **Address:** `/Ledger/Create`
+- **In the menu of:** opened from another page
+- **Fields:** Day \*, Text \*, Account \*, Debit, Credit
+- **Buttons:** Post
+- **Table columns:** ACCOUNT, DEBIT, CREDIT
+
+### Ledger Postings
+
+- **Address:** `/Ledger/Entries`
+- **In the menu of:** opened from another page
+- **Fields:** From, First day, Last day
+- **Buttons:** Show
+- **Table columns:** NUMBER, DAY, TEXT, FROM, ACCOUNTS
+
+### Posting
+
+- **Address:** `/Ledger/Entry`
+- **In the menu of:** opened from another page
+- **Fields:** Reason \*
+- **Buttons:** Reverse
 
 ## License
 

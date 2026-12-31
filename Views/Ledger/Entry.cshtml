@@ -1,0 +1,13 @@
+@model LedgerEntry
+@{
+    ViewData["Title"] = $"Posting {Model.Label}"; var reversed = (LedgerEntry?)ViewBag.ReversedBy;
+    var link = Model.SourceId == null ? null : Model.Source switch { LedgerEntry.Bill => $"/Billing/Details/{Model.SourceId}", LedgerEntry.Reversal => $"/Ledger/Entry/{Model.SourceId}", _ => null };
+}
+<div class="container-fluid mt-3" style="max-width:900px">
+    <h1 class="h4">Posting @Model.Label</h1>
+    <partial name="_Menu" />
+    <div class="card shadow-sm mb-3"><div class="card-body pb-2"><p class="mb-1">@Model.Text</p><p class="small text-muted mb-2">@ClinicalUi.Day(Model.EntryDate). From: @if (link == null) { @Model.Source } else { <a href="@link">@Model.Source</a> }. Posted by @Model.PostedBy, @ClinicalUi.When(Model.PostedAt)</p></div><div class="table-responsive"><partial name="_Lines" /></div></div>
+    @if (reversed != null) { <div class="alert alert-info">Reversed with <a href="/Ledger/Entry/@reversed.Id">@reversed.Label</a>.</div> }
+    else if (Model.Source == LedgerEntry.Manual) { <form method="post" asp-action="Reverse" class="d-flex gap-2"><input type="hidden" name="id" value="@Model.Id" /><input name="reason" required maxlength="200" placeholder="Reason" aria-label="Reason" class="form-control" /><button class="btn btn-outline-danger text-nowrap" type="submit">Reverse</button></form> }
+    else { <p class="small text-muted">This posting was made by the program. Correct the bill, payment or salary itself; the difference is posted the next time.</p> }
+</div>

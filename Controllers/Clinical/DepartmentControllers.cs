@@ -29,6 +29,25 @@ namespace MedyxHMS.Controllers
             return View(await Db.BedReservations.AsNoTracking().Include(r => r.Bed).ThenInclude(b => b.Ward).Include(r => r.Patient).Where(r => r.Status == "Active").OrderBy(r => r.ReservedUntil).ToListAsync());
         }
 
+        // ── Free beds of the coming days ──
+        private BedForecastService Forecasts => HttpContext.RequestServices.GetRequiredService<BedForecastService>();
+
+        [HttpGet]
+        public async Task<IActionResult> Forecast(int days = 7)
+        {
+            ViewBag.Days = days = days is 14 or 28 ? days : 7;
+            return View(await Forecasts.ForecastAsync(days));
+        }
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Clinicians)]
+        public Task<IActionResult> Expected(int admissionId, DateTime? expectedOn, string? waitsFor) => Do(() => Forecasts.SetExpectedAsync(admissionId, expectedOn, waitsFor), "The expected day was saved.");
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Clinicians)]
+        public Task<IActionResult> Plan(PlannedAdmissionInput input) => Do(() => Forecasts.PlanAsync(input), "The admission is planned.", "/BedFlow/Forecast");
+
+        [HttpPost, Authorize(Roles = ClinicalRoles.Clinicians)]
+        public Task<IActionResult> ClosePlan(int id, bool arrived, string? reason) => Do(() => Forecasts.ClosePlanAsync(id, arrived, reason), arrived ? "Marked as arrived." : "The planned admission was cancelled.", "/BedFlow/Forecast");
+
         [HttpPost, Authorize(Roles = ClinicalRoles.Ward)]
         public Task<IActionResult> Reserve(int bedId, int patientId, DateTime until, string? reason) => Do(() => _operations.ReserveBedAsync(bedId, patientId, until, reason), "Bed reserved.");
 

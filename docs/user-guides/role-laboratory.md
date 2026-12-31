@@ -78,7 +78,7 @@ These pages are open to Lab Technician / Pathologist. Fewer pages appear when a 
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Notifications |
-| Patient Charts | Charts, Orders, Results to Review |
+| Patient Charts | Charts, Growth Charts, Orders, Results to Review |
 | Microbiology | Cultures, Resistance, Organisms and Antibiotics |
 | Laboratory Quality | Quality Control and Import, Analysers |
 | Infection and Quality | Infection Control |

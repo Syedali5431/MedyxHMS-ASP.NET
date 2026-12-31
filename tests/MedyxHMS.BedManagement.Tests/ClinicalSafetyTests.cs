@@ -68,6 +68,8 @@ public class ClinicalSafetyTests
         public PatientSmsService Sms { get; private set; } = null!;
         public PortalAccessService Access { get; private set; } = null!;
         public PatientMessageService Letters { get; private set; } = null!;
+        public GrowthService Growth { get; private set; } = null!;
+        public BedForecastService Forecast { get; private set; } = null!;
         /// <summary>The SMS that would have been sent.</summary>
         public WaitingListTests.Phone Phone { get; } = new();
 
@@ -99,8 +101,12 @@ public class ClinicalSafetyTests
             Waiting = new WaitingListService(store, Sms);
             Access = new PortalAccessService(store);
             Letters = new PatientMessageService(store, Chart, Access);
+            Growth = new GrowthService(store, Chart);
+            Forecast = new BedForecastService(store, Chart);
             return this;
         }
+
+        public ClinicalStore Store(string role, string? name = null) => new(Db, new Person(role, name), Silent.Of<IAuditService>(), Silent.Of<ISystemNotificationService>());
 
         public void Rule(string type, string a, string b = "", bool validated = true, string severity = "Critical", decimal? low = null, decimal? high = null, int? test = null)
         {

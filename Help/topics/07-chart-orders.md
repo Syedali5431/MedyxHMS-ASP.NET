@@ -122,3 +122,24 @@ Every line goes through the same checks as a single order. If one line needs a c
 4. A doctor who did not write on it opens the set, reads it, enters the date of the next review and clicks **Approve**, or **Send back** with a reason.
 
 An approved set is not changed: start a new version. The old one stays in use until the new one is approved. An administrator or a doctor can switch a set off at once. MedyxHMS brings no sets of its own.
+
+## How do I record the growth of a child?
+> url: /Growth | open: Patient Charts > Growth Charts | keywords: growth chart, percentile, child weight, child height, head circumference, baby weight, growth curve, premature, corrected age
+1. Open **Patient Charts > Growth Charts** and choose the child, or click **Growth** in the chart of the child.
+2. Open **Record a measurement**, enter the day and the values: weight in kilograms, length or height and head circumference in centimetres.
+3. Choose **Lying** or **Standing**. The curves for the two are different.
+4. Click **Save**.
+
+For a child born before 37 weeks enter the weeks at birth and click **Save weeks**. The page then uses the corrected age until the age the hospital has set. Weight and height from the vital signs are shown on the same page. A wrong value is struck out with a reason. A percentile is no diagnosis.
+
+## Why does the growth chart show no percentiles?
+> url: /Growth/References | open: Patient Charts > Growth References | keywords: no percentiles, no curves, growth reference, CDC, WHO growth, approve reference
+There are four reasons. No growth reference has been approved. The approved one does not cover this age. The sex at birth is not recorded as male or female. Or the child was born early and has not reached the day it was due.
+
+## How do I put a growth reference into use?
+> url: /Growth/References | open: Patient Charts > Growth References | for: Doctor, Admin | keywords: growth reference, CDC growth charts, WHO table, LMS, approve growth, load percentile table
+1. Open **Patient Charts > Growth References**.
+2. Enter the ages and click **Load as a draft** under the CDC growth charts, or load a table of your own with its source and your right to use it.
+3. A different doctor opens **Tables and values to compare with the source**, compares, enters the approving authority and clicks **Approve**.
+
+Two references cannot be in use for the same age. To change one, click **Take out of use** first.

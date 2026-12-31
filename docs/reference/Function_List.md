@@ -437,6 +437,10 @@ Search used by the patient pickers: name, patient number or phone, at most 15 ma
 | Action | Kind | Roles, if different | Purpose |
 |---|---|---|---|
 | `Index` | GET | – | Main page of this area |
+| `Forecast` | GET | – | Shows: forecast |
+| `Expected` | POST | Doctor, Nurse | Saves: expected |
+| `Plan` | POST | Doctor, Nurse | Saves: plan |
+| `ClosePlan` | POST | Doctor, Nurse | Saves: close plan |
 | `Reserve` | POST | SuperAdmin, Admin, Doctor, Nurse | Saves: reserve |
 | `EndReservation` | POST | SuperAdmin, Admin, Doctor, Nurse | Saves: end reservation |
 
@@ -536,6 +540,23 @@ Search used by the patient pickers: name, patient number or phone, at most 15 ma
 | `EndScale` | POST | ClinicalRoles.Doctor | Saves: end scale |
 | `RollBack` | POST | ClinicalRoles.Doctor | Saves: roll back |
 
+### GrowthController
+
+**File:** `Controllers/Clinical/GrowthController.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Patient` | GET | – | Shows: patient |
+| `Add` | POST | Doctor, Nurse | Saves: add |
+| `StrikeOut` | POST | Doctor, Nurse | Saves: strike out |
+| `Gestation` | POST | Doctor, Nurse | Saves: gestation |
+| `References` | GET | Office | ── References ── |
+| `LoadCdc` | POST | Office | Saves: load cdc |
+| `Import` | POST | Office | Saves: import |
+| `Decide` | POST | ClinicalRoles.Doctor | Saves: decide |
+| `End` | POST | ClinicalRoles.Doctor | Saves: end |
+
 ### LanguagesController
 
 **File:** `Controllers/Clinical/LanguagesController.cs` · **Roles:** SuperAdmin, Admin, Doctor
@@ -559,6 +580,27 @@ The language list at the top of every page. Also works before the sign-in.
 | Action | Kind | Roles, if different | Purpose |
 |---|---|---|---|
 | `Choose` | POST | – | Saves: choose |
+
+### LedgerController
+
+**File:** `Controllers/Clinical/LedgerController.cs` · **Roles:** LedgerService.Users
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Open` | POST | – | Saves: open |
+| `Collect` | POST | – | Saves: collect |
+| `Close` | POST | – | Saves: close |
+| `Reopen` | POST | SuperAdmin, Admin | Saves: reopen |
+| `Account` | GET | – | Shows: account |
+| `Entries` | GET | – | Shows: entries |
+| `Entry` | GET | – | Shows: entry |
+| `Create` | GET | – | Shows: create |
+| `Create` | POST | – | Saves: create |
+| `Reverse` | POST | – | Saves: reverse |
+| `Accounts` | GET | – | Shows: accounts |
+| `SaveAccount` | POST | – | Saves: save account |
+| `Export` | GET | – | Shows: export |
 
 ### MedicineReconciliationController
 
@@ -1835,6 +1877,8 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `AustralianNumbers` | – | `Services/Clinical/AustralianData.cs` | The form of the numbers. |
 | `AustralianCodes` | – | `Services/Clinical/AustralianData.cs` | Australian healthcare identifiers and background details: the rules of the numbers, the official codes, saving. |
 | `NationalDataService` | – | `Services/Clinical/AustralianData.cs` | Australian healthcare identifiers and background details: the rules of the numbers, the official codes, saving. |
+| `BedForecast` | – | `Services/Clinical/BedForecastService.cs` | Free beds of the coming days, counted from what the staff entered. |
+| `BedForecastService` | – | `Services/Clinical/BedForecastService.cs` | Free beds of the coming days, counted from what the staff entered. |
 | `BloodRules` | – | `Services/Clinical/BloodSafetyService.cs` | ABO and Rh D compatibility. |
 | `BloodSafetyService` | – | `Services/Clinical/BloodSafetyService.cs` | Blood bank safety. |
 | `PatientChart` | – | `Services/Clinical/ChartService.cs` | The longitudinal chart of a patient: safety information, history, observations, versioned notes and forms, consent, and confidential charts with emergency ("break-glass") access. |
@@ -1853,6 +1897,11 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `WarningDefinition` | – | `Services/Clinical/EarlyWarningService.cs` | Early warning score. |
 | `EarlyWarningService` | – | `Services/Clinical/EarlyWarningService.cs` | Early warning score. |
 | `EmergencyService` | – | `Services/Clinical/EmergencyService.cs` | Emergency visits from arrival and triage to discharge, admission or transfer. |
+| `GrowthPage` | – | `Services/Clinical/GrowthService.cs` | Growth of a child: measurements from the growth page and from the vital signs, compared with the approved references. |
+| `GrowthService` | – | `Services/Clinical/GrowthService.cs` | Growth of a child: measurements from the growth page and from the vital signs, compared with the approved references. |
+| `GrowthTables` | – | `Services/Clinical/GrowthTables.cs` | The tables of one reference by measure and sex. |
+| `LedgerOverview` | – | `Services/Clinical/LedgerService.cs` | The books of the active hospital. |
+| `LedgerService` | – | `Services/Clinical/LedgerService.cs` | The books of the active hospital. |
 | `ChartDoseRequest` | – | `Services/Clinical/MedicationAdministrationService.cs` | Electronic medication administration record (eMAR): which doses are due, and what happened to each of them. |
 | `MedicationAdministrationService` | – | `Services/Clinical/MedicationAdministrationService.cs` | Electronic medication administration record (eMAR): which doses are due, and what happened to each of them. |
 | `MedicineComparison` | – | `Services/Clinical/MedicineReconciliationService.cs` | The list of medicines a patient takes at home, and the comparison of it with the hospital orders at admission, at a move to another ward and at discharge. |
@@ -2061,6 +2110,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 105 |
-| Actions | 1016 |
-| Service classes | 231 |
+| Controllers | 107 |
+| Actions | 1044 |
+| Service classes | 238 |

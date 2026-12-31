@@ -97,6 +97,7 @@ namespace MedyxHMS.Services.Clinical
                 ("Languages:Default", "en", "string", "Languages", "Language of the interface for people who have not chosen one."),
                 ("Mobile:Enabled", "false", "bool", "Mobile", "Patients and staff may use the mobile app."),
                 ("Portal:MessageAnswerHours", "48", "int", "Portal", "Hours after which a message of a patient without an answer is reported to the administrators."),
+                ("Growth:CorrectUntilMonths", "24", "int", "Clinical", "Age in months until which children born before 37 weeks are compared by their corrected age. The medical board decides."),
                 ("Portal:EmergencyNumber", "000", "string", "Portal", "Emergency number shown above the messages of patients."),
                 ("Portal:ParentAccessUntilAge", "14", "int", "Portal", "Birthday at which the access of a parent or guardian to the portal of a child ends by itself. To be approved by the hospital."),
                 ("Portal:CarerAccessMonths", "12", "int", "Portal", "Longest access of a carer of an adult before it must be given again."),
