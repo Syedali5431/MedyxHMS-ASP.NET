@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-366 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+367 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -443,7 +443,7 @@
 - **Address:** `/ClinicalChart/Chart`
 - **In the menu of:** opened from another page
 - **Fields:** Substance \*, Type, Reaction, Responsible clinician, Severity, Category, Description \*, When, Vaccine \*, Dose, Given on \*, Batch, Next dose due, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Notes, Note type, Title \*, Note \*, Consent for, Decision, Given by, if not the patient, Details, Valid until
-- **Buttons:** Chart, Medication chart, Documents, Open to all clinical staff, Overview, History, Medicines, Vital signs, Notes and forms, Orders, Results, Visits and referrals, Consent, New order, Add to the list, Add, Add history, Save observations, Save note, Record consent, Growth
+- **Buttons:** Chart, Medication chart, Documents, Open to all clinical staff, Overview, History, Medicines, Vital signs, Notes and forms, Orders, Results, Visits and referrals, Consent, New order, Add to the list, Add, Add history, Save observations, Save note, Record consent, Growth, Prepare a draft
 - **Table columns:** Vaccine, Dose, Given, Batch, Next due, Medicine, How often, From, Prescriber, Status, Instructions, Date, Bill, Time, Observations, Notes, Recorded by, Order, What, Priority, Ordered, Test, Result, Normal range, Comment
 
 ### Nursing admission assessment
@@ -717,7 +717,7 @@
 - **Address:** `/Discharge/Patient`
 - **In the menu of:** opened from another page
 - **Fields:** Discharge date and time \*, Condition at discharge \*, Attending doctor, Reason for admission, Final diagnosis \*, Course in hospital and treatment given, Procedures / operations, Investigations and results, Medicines on discharge, Advice (diet, activity, wound care), Follow-up instructions, Follow-up date
-- **Buttons:** Back to admission, Cancel, Discharge and save draft, Discharge and complete report
+- **Buttons:** Back to admission, Cancel, Discharge and save draft, Discharge and complete report, Prepare a draft
 
 ## Download Center
 
@@ -734,6 +734,16 @@
 - **In the menu of:** SuperAdmin, Admin
 - **Fields:** Title \*, Description, Category, Visible to all users (not just admins), File \*
 - **Buttons:** Upload, Cancel
+
+## Drafts
+
+### Drafts of Notes
+
+- **Address:** `/Drafts`
+- **In the menu of:** SuperAdmin, Admin, Doctor
+- **Fields:** Doctors may use drafts, Approved by (name, role and date), Keep the working text (days) \*
+- **Buttons:** Save
+- **Table columns:** ASKED, DOCTOR, PATIENT, FOR, STATUS, LINES OFFERED, LEFT OUT, TAKEN, SAVED AS
 
 ## Duplicate Patients
 

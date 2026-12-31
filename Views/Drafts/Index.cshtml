@@ -1,0 +1,36 @@
+@model List<NoteDraft>
+@{
+    ViewData["Title"] = "Drafts of Notes";
+    var done = Model.Where(d => d.Status == NoteDraft.Ready).ToList();
+    var saved = done.Count(d => d.SavedId != null);
+    int offered = done.Sum(d => d.LinesOffered), left = done.Sum(d => d.LinesLeftOut), taken = done.Where(d => d.SavedId != null).Sum(d => d.LinesTaken);
+}
+<div class="container-fluid mt-3">
+    <h1 class="h4">Drafts of Notes</h1>
+    <p class="text-muted">A language model on the hospital's own computer prepares lines from the record. A doctor compares every line, changes the text and saves it as the own note. Nothing is saved by itself.</p>
+    <p>
+        @if (!(bool)ViewBag.On) { <span class="badge text-bg-secondary">Switched off</span> <span>An administrator switches drafts on below, after the hospital has approved their use.</span> }
+        else if (!(bool)ViewBag.Local) { <span class="badge text-bg-danger">Not available</span> <span>No model on the hospital's own computer is set up. Patient data is not sent anywhere else.</span> }
+        else { <span class="badge text-bg-success">Switched on</span> <span>Model: @ViewBag.Model, on the hospital's own computer.@(ViewBag.ApprovedBy == "" ? "" : $" Approved by {ViewBag.ApprovedBy}.")</span> }
+    </p>
+    @if (done.Count > 0)
+    {
+        <p class="small">Last @done.Count finished drafts: @saved saved by a doctor, of which @done.Count(d => d.SavedId != null && d.WasChanged) changed before saving. @offered lines offered, @left left out by the check, @taken taken over.</p>
+    }
+    <div class="table-responsive"><table class="table table-sm align-middle"><thead class="table-light"><tr><th>Asked</th><th>Doctor</th><th>Patient</th><th>For</th><th>Status</th><th>Lines offered</th><th>Left out</th><th>Taken</th><th>Saved as</th></tr></thead><tbody>
+        @foreach (var d in Model)
+        {
+            <tr><td>@ClinicalUi.When(d.RequestedAt)</td><td>@d.RequestedBy</td><td>@d.Patient.FirstName @d.Patient.LastName</td><td>@(d.Kind == NoteDraft.Discharge ? "Course in hospital" : "Note")</td><td>@d.Status @if (d.Problem != "") { <div class="small text-muted">@d.Problem</div> }</td><td>@d.LinesOffered</td><td>@d.LinesLeftOut</td><td>@d.LinesTaken</td>
+                <td>@if (d.SavedAs == nameof(ClinicalNote)) { <a href="/ClinicalChart/Note/@d.SavedId">Note</a> } else if (d.SavedId != null) { <a href="/Discharge/Details/@d.SavedId">Discharge report</a> } else { <span class="text-muted">not saved</span> } @if (d.SavedId != null) { <div class="small text-muted">@(d.WasChanged ? "changed by the doctor" : "unchanged")</div> }</td></tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="9" class="text-muted">No drafts yet.</td></tr> }
+    </tbody></table></div>
+    @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"))
+    {
+        <form method="post" asp-action="Rules" class="card shadow-sm mb-4"><div class="card-body"><h2 class="h5">Rules for all hospitals of this program</h2><div class="row g-3 align-items-end">
+            <div class="col-md-3"><div class="form-check"><input id="don" name="on" type="checkbox" value="true" checked="@((bool)ViewBag.On)" class="form-check-input" /><label class="form-check-label" for="don">Doctors may use drafts</label></div></div>
+            <div class="col-md-6"><label class="form-label" for="dap">Approved by (name, role and date)</label><input id="dap" name="approvedBy" maxlength="200" value="@ViewBag.ApprovedBy" class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label" for="dkd">Keep the working text (days)</label><input id="dkd" name="keepDays" type="number" min="1" max="365" required value="@ViewBag.KeepDays" class="form-control" /></div></div>
+            <p class="small text-muted mt-2">Switch drafts on only after the medical director and the person responsible for privacy have approved them.</p><button class="btn btn-primary" type="submit">Save</button></div></form>
+    }
+</div>

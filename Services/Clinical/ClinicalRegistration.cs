@@ -27,6 +27,9 @@ namespace MedyxHMS.Services.Clinical
             services.AddScoped<GrowthService>();
             services.AddScoped<BedForecastService>();
             services.AddScoped<LedgerService>();
+            services.AddSingleton<DraftQueue>();
+            services.AddScoped<DraftService>();
+            services.AddHostedService<DraftWorker>();
             services.AddScoped<OrderService>();
             services.AddScoped<OrderSetService>();
             services.AddScoped<MicrobiologyService>();

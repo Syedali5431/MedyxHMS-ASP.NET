@@ -1,5 +1,6 @@
 @model List<ClinicalNote>
 @inject MedyxHMS.Services.Clinical.ClinicalUser Me
+@inject MedyxHMS.Services.Clinical.DraftService Drafts
 @{
     var n = Model.First();
     ViewData["Title"] = "Clinical Note";
@@ -10,6 +11,7 @@
         <h1 class="h5">@n.Title</h1>
         <p class="small text-muted">@n.NoteType · @n.AuthorName (@n.AuthorRole) · @ClinicalUi.When(n.WrittenAt) · version @n.Version@(n.AmendReason == "" ? "" : $" · changed because: {n.AmendReason}")</p>
         <div class="note-body">@n.Body</div>
+        @if ((await Drafts.MarkedNotesAsync(n.PatientId)).Contains(n.RootNoteId ?? n.Id)) { <div class="small text-muted mt-2">Prepared with a draft by the program and checked by the author.</div> }
     </div></div>
     @if (n.AuthorUserId == Me.Id)
     {

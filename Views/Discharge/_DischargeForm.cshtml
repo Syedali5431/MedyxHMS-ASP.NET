@@ -51,8 +51,9 @@
                 <span asp-validation-for="FinalDiagnosis" class="text-danger small"></span>
             </div>
             <div class="col-12">
+                <partial name="_DraftPanel" model="(MedyxHMS.Models.NoteDraft.Discharge, 0, MedyxHMS.Models.EncounterTypes.Ipd, (int?)Model.AdmissionId, nameof(Model.HospitalCourse))" />
                 <label asp-for="HospitalCourse" class="form-label fw-semibold"></label>
-                <textarea asp-for="HospitalCourse" class="form-control" rows="3" placeholder="Treatment given and how the patient progressed"></textarea>
+                <textarea asp-for="HospitalCourse" class="form-control" rows="6" maxlength="4000" placeholder="Treatment given and how the patient progressed"></textarea>
             </div>
             <div class="col-md-6">
                 <label asp-for="ProceduresPerformed" class="form-label fw-semibold"></label>

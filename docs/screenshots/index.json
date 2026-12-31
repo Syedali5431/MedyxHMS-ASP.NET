@@ -1103,5 +1103,15 @@
   "caption": "Accounts of the ledger",
   "page": "/Ledger/Accounts",
   "role": "accountant"
+ },
+ "draft-note": {
+  "caption": "A draft of a note beside the entries of the record",
+  "page": "/ClinicalChart/Chart/{id}",
+  "role": "doctor"
+ },
+ "draft-overview": {
+  "caption": "Drafts of notes and how they were used",
+  "page": "/Drafts",
+  "role": "doctor"
  }
 }

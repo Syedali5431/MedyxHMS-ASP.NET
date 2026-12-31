@@ -49,6 +49,7 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | [Reports, messages and files](module-reports.md) | Get figures out of the system and reach colleagues inside it. |
 | [Patient messages, parents and carers](module-patient-messages.md) | Simple questions do not need a call, no question is forgotten, and a parent uses an own account instead of the password of somebody else. |
 | [Growth charts](module-growth.md) | A child who grows differently is seen in one picture, and the numbers behind the curves have a known source. |
+| [Drafts of notes](module-note-drafts.md) | Less typing of what is already in the record, without giving patient data to anybody outside. |
 | [Free beds ahead](module-bed-forecast.md) | The ward sees early when beds run out, and what the discharges wait for. |
 | [Ledger](module-ledger.md) | Bills, payments, purchases and salaries come together in one place, without typing them twice. |
 | [Waiting list and SMS](module-waiting-list.md) | A cancelled time does not stay empty, the most urgent patient is asked first, and fewer patients forget their appointment. |
@@ -148,6 +149,9 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I record the growth of a child? | [Growth charts](module-growth.md) |
 | Why does the growth chart show no percentiles? | [Patient chart (electronic health record)](module-patient-chart.md) |
 | How do I put a growth reference into use? | [Growth charts](module-growth.md) |
+| How do I get a draft of a note? | [Patient chart (electronic health record)](module-patient-chart.md) |
+| Why is a line left out of a draft, or no draft offered? | [Drafts of notes](module-note-drafts.md) |
+| How do I allow or stop drafts of notes? | [Patient chart (electronic health record)](module-patient-chart.md) |
 | How do I check pharmacy stock? | [Pharmacy](module-pharmacy.md) |
 | How do I add a medicine or change its stock? | [Pharmacy](module-pharmacy.md) |
 | How do I create a prescription? | [Pharmacy](module-pharmacy.md) |

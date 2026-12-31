@@ -14,10 +14,11 @@ const HOME = 1, plain = "TYPE_NAME(c.user_type_id) NOT IN ('xml','text','ntext',
   const of_ = t => columns[t].map(c => `x.[${c}]`).join(','), scoped = Object.keys(columns).filter(t => columns[t].includes('HospitalId')), own = scoped.map(t => [t, of_(t)]);
   const below = sql("SET NOCOUNT ON; SELECT CONCAT(OBJECT_NAME(k.parent_object_id), '|', COL_NAME(k.parent_object_id, k.parent_column_id), '|', OBJECT_NAME(k.referenced_object_id)) FROM sys.foreign_key_columns k").split('\n').map(l => l.trim().split('|')).filter(([t, , p]) => p && scoped.includes(p) && !scoped.includes(t)).map(x => [...x, of_(x[0])]);
   // The program itself adds new results of every hospital to the review lists once a minute: only the rows from before the test count there.
+  // It also reminds by itself of home medicines that nobody compared within a day; that one kind of new alert is left out, every other counts.
   const begun = sql("SET NOCOUNT ON; SELECT CONVERT(varchar(23), SYSDATETIME(), 126)").trim();
   // Marks of use (who was online when) and the group's own accounts are not records of a hospital.
   const skip = /^(UserHospitalAccesses|MobileSessions|FhirClients|FhirAppSessions)$/;
-  const parts = [...own.filter(([t]) => !skip.test(t)).map(([t, c]) => `SELECT '${t}' AS T, COUNT(*) AS N, CHECKSUM_AGG(BINARY_CHECKSUM(${c})) AS S FROM [${t}] x WHERE x.HospitalId <> ${HOME}${t === 'ResultReviews' ? ` AND x.CreatedAt < '${begun}'` : ''}`),
+  const parts = [...own.filter(([t]) => !skip.test(t)).map(([t, c]) => `SELECT '${t}' AS T, COUNT(*) AS N, CHECKSUM_AGG(BINARY_CHECKSUM(${c})) AS S FROM [${t}] x WHERE x.HospitalId <> ${HOME}${t === 'ResultReviews' ? ` AND x.CreatedAt < '${begun}'` : t === 'ClinicalAlerts' ? ` AND NOT (x.RaisedAt >= '${begun}' AND x.AlertType = 'Medicines not compared')` : ''}`),
     ...below.filter(([t, , p]) => !skip.test(t) && !skip.test(p)).map(([t, f, p, c]) => `SELECT '${t} of ${p}', COUNT(*), CHECKSUM_AGG(BINARY_CHECKSUM(${c})) FROM [${t}] x JOIN [${p}] p ON p.Id = x.[${f}] WHERE p.HospitalId <> ${HOME}`)];
   const query = path.join(resultsDir, 'foreign-records.sql'); fs.writeFileSync(query, "SET NOCOUNT ON; SELECT CONCAT(T, '=', N, '/', S) FROM (" + parts.join('\n UNION ALL ') + ') a');
   // From a file: the question is too long for a command line.

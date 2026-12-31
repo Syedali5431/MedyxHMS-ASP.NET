@@ -143,3 +143,26 @@ There are four reasons. No growth reference has been approved. The approved one 
 3. A different doctor opens **Tables and values to compare with the source**, compares, enters the approving authority and clicks **Approve**.
 
 Two references cannot be in use for the same age. To change one, click **Take out of use** first.
+
+## How do I get a draft of a note?
+> url: /ClinicalChart/Chart | open: /ClinicalChart | for: Doctor | keywords: draft note, prepare a draft, write note automatically, automatic note, AI note, model writes, course in hospital draft, discharge report draft
+1. Open **Write a note** in the chart, or the discharge form of the patient, and click **Prepare a draft**. It can take a minute or two. You can go on writing.
+2. Compare each line with the entry of the record shown below it. A yellow remark names words or numbers that are not in the entry.
+3. Mark the lines that are right and click **Put the marked lines into the text**.
+4. Read **In the record but not in the draft** and add what is missing. Change the text as you need, then save it.
+
+Nothing is saved until you save it, and it is then your own note. A language model on the hospital's own computer writes the lines. They can be wrong or incomplete.
+
+## Why is a line left out of a draft, or no draft offered?
+> url: /Drafts | open: Patient Charts > Drafts of Notes | for: Doctor, Admin | keywords: draft left out, no draft, draft switched off, prepare a draft missing, draft does not work, draft failed
+A line is left out when it names a number, a medicine or an act that is not in the entry it comes from, or says the opposite. The reason is shown under the lines left out.
+
+The button is only there for doctors, when the hospital has switched drafts on and a language model runs on its own computer. The page **Drafts of Notes** shows how drafts are used.
+
+## How do I allow or stop drafts of notes?
+> url: /Drafts | open: Patient Charts > Drafts of Notes | for: Admin | keywords: allow drafts, AI notes setting, approve drafts, stop drafts
+1. Open **Patient Charts > Drafts of Notes**.
+2. Tick or untick **Doctors may use drafts**. To switch on, enter who approved the use in the hospital.
+3. Click **Save**.
+
+The setting counts everywhere and every change is recorded. Drafts can only be switched on when a language model runs on the hospital's own computer.

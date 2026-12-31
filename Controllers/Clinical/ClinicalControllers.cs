@@ -83,8 +83,10 @@ namespace MedyxHMS.Controllers
     {
         private readonly ChartService _chart;
         private readonly EarlyWarningService _warning;
-        public ClinicalChartController(ChartService chart, EarlyWarningService warning)
+        private readonly DraftService _drafts;
+        public ClinicalChartController(ChartService chart, EarlyWarningService warning, DraftService drafts)
         {
+            _drafts = drafts;
             _chart = chart;
             _warning = warning;
         }
@@ -180,8 +182,8 @@ namespace MedyxHMS.Controllers
             Do(() => _chart.AddConsentAsync(patientId, consentType, decision, givenBy, details, validUntil), "Consent recorded.");
 
         [HttpPost]
-        public Task<IActionResult> AddNote(int patientId, string? encounterType, int? encounterId, string? noteType, string? title, string? body) =>
-            Do(() => _chart.AddNoteAsync(patientId, encounterType, encounterId, noteType, title, body), "Note saved.");
+        public Task<IActionResult> AddNote(int patientId, string? encounterType, int? encounterId, string? noteType, string? title, string? body, int? draftId) =>
+            Do(async () => await _drafts.SavedAsync(draftId, patientId, nameof(ClinicalNote), await _chart.AddNoteAsync(patientId, encounterType, encounterId, noteType, title, body), body), "Note saved.");
 
         [HttpGet]
         public async Task<IActionResult> Note(int id) => View(await _chart.NoteVersionsAsync(id));

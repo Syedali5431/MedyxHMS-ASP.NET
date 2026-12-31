@@ -508,6 +508,18 @@ Search used by the patient pickers: name, patient number or phone, at most 15 ma
 | `Update` | POST | Doctor, Nurse | Saves: update |
 | `Indicators` | GET | SuperAdmin, Admin, Doctor | Indicators calculated from the records of a period. |
 
+### DraftsController
+
+**File:** `Controllers/Clinical/DraftsController.cs` · **Roles:** SuperAdmin, Admin, Doctor
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Rules` | POST | SuperAdmin, Admin | Saves: rules |
+| `Start` | POST | ClinicalRoles.Doctor | Saves: start |
+| `State` | GET | ClinicalRoles.Doctor | Shows: state |
+| `Take` | POST | ClinicalRoles.Doctor | Saves: take |
+
 ### DuplicatePatientsController
 
 **File:** `Controllers/Clinical/DuplicatePatientsController.cs` · **Roles:** SuperAdmin, Admin
@@ -1894,6 +1906,10 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.cs` | Clinical decision support. |
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.Cultures.cs` | Clinical decision support. |
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.Reference.cs` | Clinical decision support. |
+| `DraftChecker` | – | `Services/Clinical/DraftChecker.cs` | Compares every line the language model wrote with the entries of the record it names. |
+| `DraftQueue` | – | `Services/Clinical/DraftService.cs` | Drafts of a note or of the course in hospital, written by the language model on the hospital's own computer. |
+| `DraftService` | – | `Services/Clinical/DraftService.cs` | Drafts of a note or of the course in hospital, written by the language model on the hospital's own computer. |
+| `DraftWorker` | background job | `Services/Clinical/DraftService.cs` | Drafts of a note or of the course in hospital, written by the language model on the hospital's own computer. |
 | `WarningDefinition` | – | `Services/Clinical/EarlyWarningService.cs` | Early warning score. |
 | `EarlyWarningService` | – | `Services/Clinical/EarlyWarningService.cs` | Early warning score. |
 | `EmergencyService` | – | `Services/Clinical/EmergencyService.cs` | Emergency visits from arrival and triage to discharge, admission or transfer. |
@@ -2110,6 +2126,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 107 |
-| Actions | 1044 |
-| Service classes | 238 |
+| Controllers | 108 |
+| Actions | 1049 |
+| Service classes | 242 |

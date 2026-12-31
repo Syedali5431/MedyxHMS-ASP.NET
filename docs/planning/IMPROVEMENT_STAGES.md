@@ -19,7 +19,7 @@
 | 9 | Portal: messages and access for parents and carers | Built and tested, 31 December 2026; the age limit needs the approval of the hospital |
 | 10 | Growth charts, bed forecast, ledger | Built and tested, 31 December 2026; the growth reference needs the approval of the medical board |
 | 11 | Australian connections | Needs outside partners |
-| 12 | Drafts of notes by a local model | Needs a decision |
+| 12 | Drafts of notes by a local model | Built and tested, 1 January 2027; switched off until the hospital approves its use |
 | 13 | Proof in use | Needs the hospital |
 
 ## Stage 1: Blood bank safety
@@ -100,7 +100,7 @@
 2. Electronic prescriptions: conformance scheme and a prescription exchange
 3. Licensed medicine data
 
-## Stage 12: Drafts of notes (needs a decision)
+## Stage 12: Drafts of notes (built; the use needs a decision of the hospital)
 
 1. Draft of a note or discharge report by a model on the hospital's own computer; patient data does not leave the hospital
 2. Nothing is saved without the doctor's review

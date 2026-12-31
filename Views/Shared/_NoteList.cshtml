@@ -1,9 +1,12 @@
 @model IEnumerable<ClinicalNote>
+@inject MedyxHMS.Services.Clinical.DraftService Drafts
+@{ var drafted = Model.Any() ? await Drafts.MarkedNotesAsync(Model.First().PatientId) : new HashSet<int>(); }
 @foreach (var n in Model)
 {
     <article class="border rounded p-2 mb-2">
         <div class="d-flex justify-content-between flex-wrap"><strong>@n.Title</strong><span class="small text-muted">@n.NoteType · @n.AuthorName (@n.AuthorRole) · @ClinicalUi.When(n.WrittenAt)@(n.Version > 1 ? $" · version {n.Version}" : "")</span></div>
         <div class="note-body">@n.Body</div>
+        @if (drafted.Contains(n.RootNoteId ?? n.Id)) { <div class="small text-muted">Prepared with a draft by the program and checked by the author.</div> }
         <a class="small" href="/ClinicalChart/Note/@n.Id">Open, amend or see versions</a>
     </article>
 }

@@ -167,6 +167,8 @@ const shots = [
   ['growth-chart', 'nurse', `/Growth/Patient/${one("SELECT TOP 1 PatientId FROM GrowthMeasurements GROUP BY PatientId ORDER BY COUNT(*) DESC, PatientId DESC")}`, 'Growth of a child with the percentiles of the approved reference', null, 'full'],
   ['growth-record', 'nurse', `/Growth/Patient/${one("SELECT TOP 1 PatientId FROM GrowthMeasurements GROUP BY PatientId ORDER BY COUNT(*) DESC, PatientId DESC")}`, 'Recording a measurement', async p => { await p.locator('main details > summary').first().click(); }],
   ['growth-references', 'doctor', '/Growth/References', 'Growth references with source and approval', async p => { await p.locator('main details > summary').first().click(); }, 'full'],
+  ['draft-note', 'doctor', `/ClinicalChart/Chart/${one("SELECT TOP 1 PatientId FROM IPDAdmissions WHERE Status = 'Admitted' AND HospitalId = 1 ORDER BY Id")}`, 'A draft of a note beside the entries of the record', async p => { await p.locator('#t-notes').click(); await p.locator('#notes details > summary').first().click(); await p.locator('[data-draft-ask]').first().click(); await p.locator('[data-draft-lines] input').first().waitFor({ timeout: 240000 }); await p.locator('[data-draft-lines] input').first().check(); await p.locator('.draft-panel').first().scrollIntoViewIfNeeded(); }, 'full'],
+  ['draft-overview', 'doctor', '/Drafts', 'Drafts of notes and how they were used', null, 'full'],
   ['bed-forecast', 'nurse', '/BedFlow/Forecast', 'Free beds of the coming days', null, 'full'],
   ['ledger', 'accountant', '/Ledger', 'Ledger with income, balance sheet and accounts', null, 'full'],
   ['ledger-postings', 'accountant', '/Ledger/Entries', 'Postings'],

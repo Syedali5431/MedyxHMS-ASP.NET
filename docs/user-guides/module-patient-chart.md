@@ -90,6 +90,23 @@ A doctor or administrator opens the patient's chart, opens **Confidentiality**, 
 
 There are four reasons. No growth reference has been approved. The approved one does not cover this age. The sex at birth is not recorded as male or female. Or the child was born early and has not reached the day it was due.
 
+### How do I get a draft of a note?
+
+1. Open **Write a note** in the chart, or the discharge form of the patient, and click **Prepare a draft**. It can take a minute or two. You can go on writing.
+2. Compare each line with the entry of the record shown below it. A yellow remark names words or numbers that are not in the entry.
+3. Mark the lines that are right and click **Put the marked lines into the text**.
+4. Read **In the record but not in the draft** and add what is missing. Change the text as you need, then save it.
+
+Nothing is saved until you save it, and it is then your own note. A language model on the hospital's own computer writes the lines. They can be wrong or incomplete.
+
+### How do I allow or stop drafts of notes?
+
+1. Open **Patient Charts > Drafts of Notes**.
+2. Tick or untick **Doctors may use drafts**. To switch on, enter who approved the use in the hospital.
+3. Click **Save**.
+
+The setting counts everywhere and every change is recorded. Drafts can only be switched on when a language model runs on the hospital's own computer.
+
 ## 8. Important buttons
 
 | Button | On the page | What it does |

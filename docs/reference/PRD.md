@@ -208,6 +208,7 @@ State: **I** implemented, **P** partly (see section 29), **E** implemented, but 
 | MD79 | Growth charts: weight, length or height, head circumference and body mass index with percentiles and z from published LMS tables; the CDC tables of 2000 come with the program, others can be loaded with source and right to use; approval by a second doctor; corrected age for children born before 37 weeks; values of the vital signs in the same picture | I; reference and ages need the approval of the medical board |
 | MD80 | Free beds ahead: expected day of discharge with history and what it waits for, planned admissions, free beds per ward for 7, 14 or 28 days, counted from entries only | I |
 | MD81 | Ledger per hospital: accounts, balanced postings from bills, payments, pharmacy, purchases and salaries with only the difference when something changes, postings by hand with reversal, closed days, statement, balance sheet, comparison with the bills, Excel | I; the accountant decides about accounts and method |
+| MD82 | Drafts of notes: a language model on the hospital's own computer prepares lines for a progress note or the course in hospital from the record without names; rules compare every line with the entry it names and leave out foreign numbers, medicines and claims; the doctor marks lines, changes the text and saves it; what is missing from the draft is listed; use is recorded | I; switched off until the hospital approves it |
 
 ## 12. Nonfunctional requirements
 

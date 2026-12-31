@@ -131,6 +131,7 @@ namespace MedyxHMS.Data
         public DbSet<GrowthReference> GrowthReferences { get; set; }
         public DbSet<DischargeEstimate> DischargeEstimates { get; set; }
         public DbSet<PlannedAdmission> PlannedAdmissions { get; set; }
+        public DbSet<NoteDraft> NoteDrafts { get; set; }
         public DbSet<LedgerBook> LedgerBooks { get; set; }
         public DbSet<LedgerAccount> LedgerAccounts { get; set; }
         public DbSet<LedgerEntry> LedgerEntries { get; set; }
@@ -185,7 +186,7 @@ namespace MedyxHMS.Data
             typeof(WaitingListEntry), typeof(WaitingListOffer), typeof(WaitingListEvent), typeof(PatientSmsChoice), typeof(AppointmentSms),
             typeof(PatientConversation), typeof(PatientMessage), typeof(PortalAccess),
             typeof(GrowthMeasurement), typeof(GestationRecord), typeof(GrowthReference), typeof(DischargeEstimate), typeof(PlannedAdmission),
-            typeof(LedgerBook), typeof(LedgerAccount), typeof(LedgerEntry), typeof(LedgerLine)
+            typeof(LedgerBook), typeof(LedgerAccount), typeof(LedgerEntry), typeof(LedgerLine), typeof(NoteDraft)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -400,6 +401,9 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<DischargeEstimate>().HasQueryFilter(e => !HospitalFilterEnabled || e.IPDAdmission.HospitalId == HospitalFilterId);
             modelBuilder.Entity<PlannedAdmission>().HasIndex(a => new { a.Status, a.PlannedFor });
             ApplyHospitalFilter<PlannedAdmission>(modelBuilder);
+            ApplyHospitalFilter<NoteDraft>(modelBuilder);
+            modelBuilder.Entity<NoteDraft>().HasIndex(d => new { d.PatientId, d.SavedAs });
+            modelBuilder.Entity<NoteDraft>().HasIndex(d => new { d.ClearedAt, d.RequestedAt });
             // The books: one per hospital, every number once.
             ApplyHospitalFilter<LedgerBook>(modelBuilder);
             ApplyHospitalFilter<LedgerAccount>(modelBuilder);
