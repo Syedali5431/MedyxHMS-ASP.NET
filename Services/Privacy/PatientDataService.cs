@@ -47,7 +47,7 @@ namespace MedyxHMS.Services.Privacy
         };
         private static readonly (string Title, Type Type)[] HospitalPart =
         {
-            ("Problems", typeof(PatientProblem)), ("History", typeof(PatientHistoryEntry)), ("Vital signs", typeof(VitalSign)), ("Notes", typeof(ClinicalNote)),
+            ("Problems", typeof(PatientProblem)), ("History", typeof(PatientHistoryEntry)), ("Vital signs", typeof(VitalSign)), ("Growth", typeof(GrowthMeasurement)), ("Weeks at birth", typeof(GestationRecord)), ("Planned admissions", typeof(PlannedAdmission)), ("Notes", typeof(ClinicalNote)),
             ("Forms", typeof(ClinicalFormEntry)), ("Emergency visits", typeof(EmergencyVisit)), ("Orders", typeof(ClinicalOrder)), ("Order sets placed", typeof(OrderSetUse)), ("Waiting list", typeof(WaitingListEntry)), ("Conversations", typeof(PatientConversation)), ("Parents and carers", typeof(PortalAccess)), ("Choice about SMS", typeof(PatientSmsChoice)), ("SMS about appointments", typeof(AppointmentSms)), ("Medication orders", typeof(MedicationOrder)), ("Home medicines", typeof(HomeMedicine)), ("Controlled medicines", typeof(ControlledEntry)), ("Early warning scores", typeof(EarlyWarningScore)),
             ("Fluids", typeof(FluidRecord)), ("Care plans", typeof(NursingCarePlan)), ("Specialty", typeof(SpecialtyCase)), ("Insurance", typeof(PatientInsurance)),
             ("Blood group tests", typeof(BloodGroupTest)), ("Transfusions", typeof(BloodTransfusion)), ("Transfusion reactions", typeof(TransfusionReaction))

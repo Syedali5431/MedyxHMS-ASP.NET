@@ -126,6 +126,15 @@ namespace MedyxHMS.Data
         public DbSet<PatientConversation> PatientConversations { get; set; }
         public DbSet<PatientMessage> PatientMessages { get; set; }
         public DbSet<PortalAccess> PortalAccesses { get; set; }
+        public DbSet<GrowthMeasurement> GrowthMeasurements { get; set; }
+        public DbSet<GestationRecord> GestationRecords { get; set; }
+        public DbSet<GrowthReference> GrowthReferences { get; set; }
+        public DbSet<DischargeEstimate> DischargeEstimates { get; set; }
+        public DbSet<PlannedAdmission> PlannedAdmissions { get; set; }
+        public DbSet<LedgerBook> LedgerBooks { get; set; }
+        public DbSet<LedgerAccount> LedgerAccounts { get; set; }
+        public DbSet<LedgerEntry> LedgerEntries { get; set; }
+        public DbSet<LedgerLine> LedgerLines { get; set; }
         public DbSet<PatientSmsChoice> PatientSmsChoices { get; set; }
         public DbSet<AppointmentSms> AppointmentSms { get; set; }
 
@@ -174,7 +183,9 @@ namespace MedyxHMS.Data
             typeof(OrderSet), typeof(OrderSetVersion), typeof(OrderSetLine), typeof(OrderSetUse), typeof(OrderSetUseLine),
             typeof(MicroOrganism), typeof(Antibiotic), typeof(AntibioticMedicine), typeof(CultureAlertRule), typeof(CultureReport), typeof(CultureIsolate), typeof(CultureSensitivity), typeof(CultureRelease),
             typeof(WaitingListEntry), typeof(WaitingListOffer), typeof(WaitingListEvent), typeof(PatientSmsChoice), typeof(AppointmentSms),
-            typeof(PatientConversation), typeof(PatientMessage), typeof(PortalAccess)
+            typeof(PatientConversation), typeof(PatientMessage), typeof(PortalAccess),
+            typeof(GrowthMeasurement), typeof(GestationRecord), typeof(GrowthReference), typeof(DischargeEstimate), typeof(PlannedAdmission),
+            typeof(LedgerBook), typeof(LedgerAccount), typeof(LedgerEntry), typeof(LedgerLine)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -382,6 +393,23 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<PortalAccess>().HasIndex(a => new { a.CarerUserId, a.EndedAt });
             ApplyHospitalFilter<PatientConversation>(modelBuilder);
             modelBuilder.Entity<PatientMessage>().HasQueryFilter(m => !HospitalFilterEnabled || m.PatientConversation.HospitalId == HospitalFilterId);
+            // Growth belongs to the chart of the patient and is seen in the whole group.
+            modelBuilder.Entity<GrowthMeasurement>().HasIndex(m => new { m.PatientId, m.MeasuredOn });
+            // One estimate counts for an admission, also when two people enter one at the same moment.
+            modelBuilder.Entity<DischargeEstimate>().HasIndex(e => e.IPDAdmissionId).IsUnique().HasFilter("[IsCurrent] = 1").HasDatabaseName("UX_DischargeEstimates_Current");
+            modelBuilder.Entity<DischargeEstimate>().HasQueryFilter(e => !HospitalFilterEnabled || e.IPDAdmission.HospitalId == HospitalFilterId);
+            modelBuilder.Entity<PlannedAdmission>().HasIndex(a => new { a.Status, a.PlannedFor });
+            ApplyHospitalFilter<PlannedAdmission>(modelBuilder);
+            // The books: one per hospital, every number once.
+            ApplyHospitalFilter<LedgerBook>(modelBuilder);
+            ApplyHospitalFilter<LedgerAccount>(modelBuilder);
+            ApplyHospitalFilter<LedgerEntry>(modelBuilder);
+            modelBuilder.Entity<LedgerBook>().HasIndex(b => b.HospitalId).IsUnique();
+            modelBuilder.Entity<LedgerAccount>().HasIndex(a => new { a.HospitalId, a.Code }).IsUnique();
+            modelBuilder.Entity<LedgerEntry>().HasIndex(e => new { e.HospitalId, e.Number }).IsUnique();
+            modelBuilder.Entity<LedgerEntry>().HasIndex(e => new { e.Source, e.SourceId });
+            modelBuilder.Entity<LedgerEntry>().HasIndex(e => new { e.HospitalId, e.EntryDate });
+            modelBuilder.Entity<LedgerLine>().HasQueryFilter(l => !HospitalFilterEnabled || l.LedgerEntry.HospitalId == HospitalFilterId);
             ApplyHospitalFilter<MicroOrganism>(modelBuilder);
             ApplyHospitalFilter<Antibiotic>(modelBuilder);
             ApplyHospitalFilter<CultureAlertRule>(modelBuilder);

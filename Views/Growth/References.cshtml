@@ -1,0 +1,49 @@
+@model List<GrowthReference>
+@using MedyxHMS.Services.Clinical
+@{ ViewData["Title"] = "Growth References"; var doctor = User.IsInRole("Doctor"); var draft = Model.Any(r => r.Status == GrowthReference.Draft); }
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0">Growth references</h1><a class="btn btn-sm btn-outline-secondary" href="/Growth">Growth charts</a></div>
+    <p class="text-muted">The tables behind the percentile curves. A table is used only after a doctor who did not load it has approved it. Two references cannot be in use for the same age.</p>
+    @foreach (var r in Model)
+    {
+        <div class="card shadow-sm mb-3"><div class="card-header d-flex flex-wrap justify-content-between gap-2"><span class="fw-semibold">@r.Name, @r.FromMonths to @r.UntilMonths months</span>@ClinicalUi.Badge(r.Status == GrowthReference.Approved ? "Active" : r.Status)</div><div class="card-body">
+            <p class="small mb-1"><strong>Source:</strong> @r.Source</p><p class="small mb-1"><strong>Right to use:</strong> @r.RightToUse</p>
+            <p class="small text-muted">Loaded by @r.LoadedBy, @ClinicalUi.When(r.LoadedAt).@if (r.DecidedAt != null) { <text> @(r.Status == GrowthReference.Rejected ? "Rejected" : "Approved") by @r.DecidedBy, @ClinicalUi.When(r.DecidedAt.Value): @r.DecisionNote.</text> }@if (r.EndedAt != null) { <text> Out of use since @ClinicalUi.When(r.EndedAt.Value), @r.EndedBy.</text> }</p>
+            <details class="mb-2"><summary class="small">Tables and values to compare with the source</summary><div class="table-responsive"><table class="table table-sm small mb-0"><thead><tr><th>Measure</th><th>Sex</th><th>Ages in months</th><th>Rows</th><th>Age</th><th>5th</th><th>50th</th><th>95th</th></tr></thead><tbody>
+                @{ var tables = GrowthTables.Of(r.Data); }
+                @foreach (var t in tables.Content)
+                {
+                    var middle = Math.Round((t.From + t.Until) / 2); var at = tables.At(t.Measure, t.Sex, middle)!;
+                    <tr><td>@t.Measure</td><td>@(t.Sex == 'M' ? "Boys" : "Girls")</td><td>@t.From to @t.Until</td><td>@t.Rows</td><td>@middle</td><td>@at.Value(-1.644854).ToString("0.0")</td><td>@at.M.ToString("0.0")</td><td>@at.Value(1.644854).ToString("0.0")</td></tr>
+                }</tbody></table></div></details>
+            @if (doctor && r.Status == GrowthReference.Draft)
+            {
+                <form method="post" asp-action="Decide" class="row g-2"><input type="hidden" name="id" value="@r.Id" /><div class="col-md-6"><input name="note" required maxlength="500" class="form-control form-control-sm" placeholder="Approving authority, or reason for the rejection" aria-label="Approving authority or reason" /></div><div class="col-md-6 d-flex gap-2"><button class="btn btn-sm btn-success" type="submit" name="approve" value="true">Approve</button><button class="btn btn-sm btn-outline-danger" type="submit" name="approve" value="false">Reject</button></div></form>
+            }
+            @if (doctor && r.Status == GrowthReference.Approved)
+            {
+                <details><summary class="small">Take out of use</summary><form method="post" asp-action="End" class="d-flex gap-2 mt-1" style="max-width:560px"><input type="hidden" name="id" value="@r.Id" /><input name="reason" required maxlength="300" class="form-control form-control-sm" placeholder="Reason" aria-label="Reason" /><button class="btn btn-sm btn-outline-danger" type="submit">Take out of use</button></form></details>
+            }
+        </div></div>
+    }
+    @if (Model.Count == 0) { <div class="alert alert-warning">No reference has been loaded. Growth charts show the values of the child only.</div> }
+    @if (!draft)
+    {
+        <div class="row g-3">
+            <div class="col-lg-5"><div class="card shadow-sm h-100"><div class="card-header fw-semibold">Load the CDC growth charts</div><form method="post" asp-action="LoadCdc" class="card-body row g-2 align-content-start">
+                <p class="small text-muted mb-1">The tables of the United States from the year 2000 come with the program. Whether they, or those of the WHO, are used for your children and at which ages is for your hospital to decide.</p>
+                <div class="col-6"><label class="form-label small" for="c-from">From (months)</label><input id="c-from" type="number" name="from" value="0" min="0" max="239" required class="form-control" /></div>
+                <div class="col-6"><label class="form-label small" for="c-until">Until (months)</label><input id="c-until" type="number" name="until" value="240" min="1" max="240" required class="form-control" /></div>
+                <div class="col-12"><button class="btn btn-primary" type="submit">Load as a draft</button></div></form></div></div>
+            <div class="col-lg-7"><div class="card shadow-sm h-100"><div class="card-header fw-semibold">Load another table</div><form method="post" asp-action="Import" enctype="multipart/form-data" class="card-body row g-2">
+                <p class="small text-muted mb-1">A text file with the columns Measure, Sex, AgeMonths, L, M, S. Measures: @string.Join(", ", GrowthTables.Measures). Sex: M or F. The WHO allows commercial use of its tables only with its permission.</p>
+                <div class="col-md-6"><label class="form-label small" for="i-name">Name</label><input id="i-name" name="name" required maxlength="150" class="form-control" /></div>
+                <div class="col-md-6"><label class="form-label small" for="i-source">Source</label><input id="i-source" name="source" required maxlength="500" class="form-control" /></div>
+                <div class="col-md-6"><label class="form-label small" for="i-right">Why you may use it</label><input id="i-right" name="right" required maxlength="500" class="form-control" /></div>
+                <div class="col-3"><label class="form-label small" for="i-from">From (months)</label><input id="i-from" type="number" name="from" min="0" max="239" required class="form-control" /></div>
+                <div class="col-3"><label class="form-label small" for="i-until">Until (months)</label><input id="i-until" type="number" name="until" min="1" max="240" required class="form-control" /></div>
+                <div class="col-md-8"><label class="form-label small" for="i-file">File</label><input id="i-file" type="file" name="file" accept=".csv,.txt" required class="form-control" /></div>
+                <div class="col-md-4 d-flex align-items-end"><button class="btn btn-outline-primary" type="submit">Load as a draft</button></div></form></div></div>
+        </div>
+    }
+</div>

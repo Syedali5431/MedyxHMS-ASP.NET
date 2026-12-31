@@ -1,0 +1,17 @@
+@model List<LedgerAccount>
+@{ ViewData["Title"] = "Ledger Accounts"; }
+<div class="container-fluid mt-3">
+    <h1 class="h4">Accounts</h1>
+    <partial name="_Menu" />
+    <p class="text-muted">Number and name can be changed. Accounts marked "program" receive the postings of bills, payments, purchases and salaries.</p>
+    <div class="card shadow-sm table-responsive mb-3"><table class="table table-sm align-middle mb-0"><thead class="table-light"><tr><th>Account</th><th>Kind</th><th>Used by</th><th>Status</th><th>Change</th></tr></thead><tbody>
+        @foreach (var a in Model)
+        {
+            <tr><td><a href="/Ledger/Account/@a.Id">@a.Code</a> @a.Name</td><td>@a.Kind</td><td>@(a.UsedFor.Length > 0 ? "program" : "")</td><td>@(a.IsActive ? "In use" : "Out of use")</td>
+                <td><details><summary class="small">Change</summary><form method="post" asp-action="SaveAccount" class="d-flex flex-wrap gap-1 align-items-center"><input type="hidden" name="id" value="@a.Id" /><input name="code" value="@a.Code" required maxlength="10" inputmode="numeric" aria-label="Number" class="form-control form-control-sm" style="width:6rem" /><input name="name" value="@a.Name" required maxlength="120" aria-label="Name" class="form-control form-control-sm" style="width:16rem" />@if (a.UsedFor.Length > 0) { <input type="hidden" name="active" value="true" /> } else { <label class="small"><input type="checkbox" name="active" value="true" checked="@a.IsActive" /> in use</label> }<button class="btn btn-sm btn-outline-primary" type="submit">Save</button></form></details></td></tr>
+        }
+    </tbody></table></div>
+    <div class="card shadow-sm" style="max-width:760px"><div class="card-header fw-semibold">New account</div><form method="post" asp-action="SaveAccount" class="card-body row g-2 align-items-end"><input type="hidden" name="active" value="true" />
+        <div class="col-4 col-md-2"><label class="form-label small" for="n-code">Number</label><input id="n-code" name="code" required maxlength="10" pattern="[0-9]{3,10}" class="form-control" /></div><div class="col-8 col-md-5"><label class="form-label small" for="n-name">Name</label><input id="n-name" name="name" required maxlength="120" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label small" for="n-kind">Kind</label><select id="n-kind" name="kind" class="form-select">@foreach (var k in LedgerAccount.Kinds) { <option selected="@(k == LedgerAccount.Expense)">@k</option> }</select></div><div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Add</button></div></form></div>
+</div>

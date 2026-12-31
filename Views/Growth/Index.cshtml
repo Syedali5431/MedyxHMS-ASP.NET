@@ -1,0 +1,8 @@
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
+@{ ViewData["Title"] = "Growth Charts"; ViewData["PickerGo"] = "/Growth/Patient/"; }
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0"><i class="fas fa-child text-primary me-2"></i>Growth charts</h1>
+        @if (await Nav.CanAccessAsync("/Growth/References")) { <a class="btn btn-sm btn-outline-secondary" href="/Growth/References">References</a> }</div>
+    <p class="text-muted">Weight, length, head circumference and body mass index of a child from birth to 20 years, compared with the reference your hospital has approved.</p>
+    <div class="card shadow-sm"><div class="card-body" style="max-width:560px"><label class="form-label">Find a patient</label><partial name="_PatientPicker" model='"patientId"' /></div></div>
+</div>

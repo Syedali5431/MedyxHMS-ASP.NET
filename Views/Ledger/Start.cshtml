@@ -1,0 +1,14 @@
+@model bool
+@{ ViewData["Title"] = "Ledger"; }
+<div class="container-fluid mt-3">
+    <h1 class="h4"><i class="fas fa-book text-primary me-2"></i>Ledger</h1>
+    @if (!Model) { <div class="alert alert-info">Every hospital has its own books. Choose one hospital at the top of the page.</div> }
+    else
+    {
+        <div class="card shadow-sm" style="max-width:720px"><form method="post" asp-action="Open" class="card-body">
+            <p>The books of this hospital have not been opened yet. Choose the first day, for example the first day of the tax year. From that day on, bills, payments, purchases and salaries are posted one by one. What was still unpaid the evening before becomes one opening posting. Enter the money in cash and at the bank by hand afterwards.</p>
+            <label class="form-label" for="l-start">First day</label><input id="l-start" type="date" name="startsOn" required max="@DateTime.Today.ToString("yyyy-MM-dd")" value="@(new DateTime(DateTime.Today.Month >= 7 ? DateTime.Today.Year : DateTime.Today.Year - 1, 7, 1).ToString("yyyy-MM-dd"))" class="form-control mb-1" style="max-width:220px" />
+            <p class="small text-muted">The first day cannot be changed later.</p>
+            <button class="btn btn-primary" type="submit">Open the books</button></form></div>
+    }
+</div>

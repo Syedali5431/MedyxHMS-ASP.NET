@@ -1,0 +1,13 @@
+@model List<LedgerEntry>
+@{ ViewData["Title"] = "Ledger Postings"; }
+<div class="container-fluid mt-3">
+    <h1 class="h4">Postings</h1>
+    <partial name="_Menu" />
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-end mb-3 no-print"><div><label class="form-label small mb-0" for="e-source">From</label><select id="e-source" name="source" class="form-select form-select-sm"><option value="">All</option>@foreach (var s in new[] { LedgerEntry.Manual, LedgerEntry.Opening, LedgerEntry.Reversal, LedgerEntry.Bill, LedgerEntry.Payment, LedgerEntry.Pharmacy, LedgerEntry.Purchase, LedgerEntry.VendorPayment, LedgerEntry.Payroll, LedgerEntry.PayrollPaid }) { <option selected="@(s == (string?)ViewBag.Source)">@s</option> }</select></div>
+        <div><label class="form-label small mb-0" for="e-from">First day</label><input id="e-from" type="date" name="from" value="@(((DateTime?)ViewBag.From)?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" /></div><div><label class="form-label small mb-0" for="e-until">Last day</label><input id="e-until" type="date" name="until" value="@(((DateTime?)ViewBag.Until)?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" /></div><button class="btn btn-sm btn-primary" type="submit">Show</button></form>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Number</th><th>Day</th><th>Text</th><th>From</th><th><div class="d-flex"><span class="flex-grow-1">Accounts</span><span class="text-end" style="width:8rem">Debit</span><span class="text-end" style="width:8rem">Credit</span></div></th></tr></thead><tbody>
+        @foreach (var e in Model) { <tr><td><a href="/Ledger/Entry/@e.Id">@e.Label</a></td><td class="text-nowrap">@ClinicalUi.Day(e.EntryDate)</td><td>@e.Text</td><td>@e.Source</td><td><partial name="_Lines" model="e" /></td></tr> }
+        @if (Model.Count == 0) { <tr><td colspan="5" class="text-muted text-center py-4">No postings.</td></tr> }
+    </tbody></table></div>
+    <partial name="_Pager" model="(MedyxHMS.Extensions.PageInfo)ViewBag.Info" />
+</div>

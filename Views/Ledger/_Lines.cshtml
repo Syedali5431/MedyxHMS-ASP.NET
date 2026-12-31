@@ -1,0 +1,2 @@
+@model LedgerEntry
+<table class="table table-sm mb-0"><tbody>@foreach (var l in Model.Lines.OrderByDescending(l => l.Debit).ThenBy(l => l.Id)) { <tr><td class="@(l.Credit > 0 ? "ps-4" : "")"><a href="/Ledger/Account/@l.LedgerAccountId">@l.LedgerAccount.Code</a> @l.LedgerAccount.Name</td><td class="text-end" style="width:8rem">@(l.Debit > 0 ? l.Debit.ToString("N2") : "")</td><td class="text-end" style="width:8rem">@(l.Credit > 0 ? l.Credit.ToString("N2") : "")</td></tr> }</tbody></table>

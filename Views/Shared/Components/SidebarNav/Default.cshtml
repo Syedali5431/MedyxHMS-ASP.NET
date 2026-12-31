@@ -21,12 +21,12 @@
     @{
         var clinicalGroups = new (string Module, string Id, string Icon, string Title, (string Url, string Text)[] Links)[]
         {
-            ("ClinicalChart", "chart", "fa-notes-medical", "Patient Charts", new[] { ("/ClinicalChart", "Charts"), ("/Orders", "Orders"), ("/OrderSets", "Order Sets"), ("/MedicineReconciliation", "Medicine Comparison"), ("/Results", "Results to Review"), ("/DecisionSupport", "Clinical Alerts"), ("/DecisionSupport/Rules", "Alert Rules"), ("/MedicineReference", "Medicine Reference"), ("/ClinicalChart/AccessReview", "Emergency Access Review"), ("/Languages", "Languages") }),
+            ("ClinicalChart", "chart", "fa-notes-medical", "Patient Charts", new[] { ("/ClinicalChart", "Charts"), ("/Growth", "Growth Charts"), ("/Growth/References", "Growth References"), ("/Orders", "Orders"), ("/OrderSets", "Order Sets"), ("/MedicineReconciliation", "Medicine Comparison"), ("/Results", "Results to Review"), ("/DecisionSupport", "Clinical Alerts"), ("/DecisionSupport/Rules", "Alert Rules"), ("/MedicineReference", "Medicine Reference"), ("/ClinicalChart/AccessReview", "Emergency Access Review"), ("/Languages", "Languages") }),
             ("PatientPortal", "portal", "fa-comments", "Patient Portal", new[] { ("/PatientMessages", "Patient Messages"), ("/PortalAccess", "Parents and Carers") }),
             ("Emergency", "emergency", "fa-truck-medical", "Emergency", new[] { ("/Emergency", "Emergency Board"), ("/Emergency/Register", "Register Arrival"), ("/Emergency/Report", "Visits and Report"), ("/Emergency/Categories", "Triage Scale") }),
             ("Nursing", "nursing", "fa-user-nurse", "Nursing", new[] { ("/Nursing", "Ward Nursing"), ("/EarlyWarning", "Early Warning"), ("/Emar", "Medicine Round"), ("/EarlyWarning/Scales", "Warning Scales") }),
             ("Specialty", "specialty", "fa-hospital-user", "Specialist Services", new[] { ("/Specialty", "Specialist Services") }),
-            ("BedManagement", "bedflow", "fa-bed-pulse", "Bed Flow", new[] { ("/BedFlow", "Reservations and History") }),
+            ("BedManagement", "bedflow", "fa-bed-pulse", "Bed Flow", new[] { ("/BedFlow", "Reservations and History"), ("/BedFlow/Forecast", "Free Beds Ahead") }),
             ("Lab", "micro", "fa-bacterium", "Microbiology", new[] { ("/Microbiology", "Cultures"), ("/Microbiology/Resistance", "Resistance"), ("/Microbiology/Lists", "Organisms and Antibiotics") }),
             ("Lab", "labqc", "fa-vial-circle-check", "Laboratory Quality", new[] { ("/LabQuality", "Quality Control and Import"), ("/LabDevices", "Analysers") }),
             ("Radiology", "imaging", "fa-x-ray", "Imaging Worklist", new[] { ("/Imaging", "Imaging Worklist") }),
@@ -290,23 +290,24 @@
     }
 
     @* M2 · Billing *@
-    @if ((Model.ModuleOn("Billing")) && await Nav.CanAccessAnyAsync("/Billing", "/Billing/Create"))
+    @if ((Model.ModuleOn("Billing")) && await Nav.CanAccessAnyAsync("/Billing", "/Billing/Create", "/Ledger"))
     {
         <li class="nav-item">
             <a href="#sb-billing"
                data-bs-toggle="collapse"
-               class="staff-sidebar-link @(Model.IsActive("/Billing") ? "" : "collapsed")"
-               aria-expanded="@(Model.IsActive("/Billing") ? "true" : "false")">
+               class="staff-sidebar-link @(Model.IsActiveAny("/Billing", "/Ledger") ? "" : "collapsed")"
+               aria-expanded="@(Model.IsActiveAny("/Billing", "/Ledger") ? "true" : "false")">
                 <i class="fas fa-file-invoice-dollar staff-sidebar-icon"></i>
                 <span class="flex-grow-1">Billing</span>
                 <i class="fas fa-chevron-down staff-sidebar-chevron"></i>
             </a>
             <div id="sb-billing"
-                 class="collapse @(Model.IsActive("/Billing") ? "show" : "")">
+                 class="collapse @(Model.IsActiveAny("/Billing", "/Ledger") ? "show" : "")">
                 <ul class="nav flex-column ms-3">
                     @if (await Nav.CanAccessAsync("/Billing")) { <li><a href="/Billing" class="staff-sidebar-sublink">Bills</a></li> }
                     @if (await Nav.CanAccessAsync("/Billing/OnlinePayments")) { <li><a href="/Billing/OnlinePayments" class="staff-sidebar-sublink">Online Payments</a></li> }
                     @if (await Nav.CanAccessAsync("/Billing/Create")) { <li><a href="/Billing/Create" class="staff-sidebar-sublink">New Bill</a></li> }
+                    @if (await Nav.CanAccessAsync("/Ledger")) { <li><a href="/Ledger" class="staff-sidebar-sublink">Ledger</a></li> }
                 </ul>
             </div>
         </li>

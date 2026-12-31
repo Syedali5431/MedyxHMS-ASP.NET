@@ -1,0 +1,67 @@
+@model MedyxHMS.Services.Clinical.GrowthPage
+@using MedyxHMS.Services.Clinical
+@{
+    var p = Model.Patient;
+    ViewData["Title"] = $"Growth – {p.FirstName} {p.LastName}";
+    var clinician = User.IsInRole("Doctor") || User.IsInRole("Nurse");
+    var input = (GrowthInput)ViewBag.Input;
+    var problem = ViewBag.Problem as string;
+    var age = GrowthService.AgeMonths(p.DateOfBirth, DateTime.Today);
+    var early = Model.Gestation != null && Model.Gestation.Weeks < GrowthService.EarlyBeforeWeeks;
+    string Text(decimal? v) => v?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "";
+    string Age(double months) => months < 0 ? "before the due day" : months < 24 ? $"{months:0.0} months" : $"{Math.Floor(months / 12):0} years {Math.Floor(months % 12):0} months";
+}
+@functions {
+    static string Show(GrowthValue? v) => v == null ? "" : v.Value.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
+}
+<div class="container-fluid mt-3">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = p.Id })
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0">Growth</h1><div class="d-flex gap-2 no-print"><a class="btn btn-sm btn-outline-secondary" href="/ClinicalChart/Chart/@p.Id">Back to the chart</a><button type="button" class="btn btn-sm btn-outline-secondary" data-do="print">Print</button></div></div>
+    <p class="mb-2">Age today: <strong>@Age(age)</strong>@if (Model.Gestation != null) { <text>. Born after @Model.Gestation.Weeks weeks and @Model.Gestation.Days days</text> }@if (early && age < Model.CorrectUntil) { <text>. Corrected age: <strong>@Age(GrowthService.UsedAge(age, Model.Gestation, Model.CorrectUntil))</strong></text> }</p>
+    @if (Model.References.Count == 0) { <div class="alert alert-warning py-2">No growth reference is approved, so no percentiles are shown. A doctor approves one under Growth references.</div> }
+    else if (Model.Sex == null) { <div class="alert alert-info py-2">The references are published for boys and girls. The sex at birth of this patient is not recorded as one of them, so the values are shown without percentiles.</div> }
+    @if (early) { <div class="alert alert-info py-2">Until the age of @Model.CorrectUntil months, percentiles use the corrected age, counted from the day the child was due.</div> }
+
+    @if (clinician)
+    {
+        <details class="card shadow-sm mb-3 no-print" open="@(problem != null || Model.Rows.Count == 0)"><summary class="card-header fw-semibold">Record a measurement</summary><div class="card-body">
+            @if (problem != null) { <div class="alert alert-danger py-2" role="alert">@problem</div> }
+            <form method="post" asp-action="Add" class="row g-2 align-items-end"><input type="hidden" name="patientId" value="@p.Id" />
+                <div class="col-6 col-md-2"><label class="form-label small" for="g-on">Day</label><input id="g-on" type="date" name="measuredOn" required value="@input.MeasuredOn?.ToString("yyyy-MM-dd")" min="@p.DateOfBirth.ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" /></div>
+                <div class="col-6 col-md-2"><label class="form-label small" for="g-weight">Weight (kg)</label><input id="g-weight" type="number" step="0.01" min="0.2" max="300" name="weightKg" value="@Text(input.WeightKg)" class="form-control" /></div>
+                <div class="col-6 col-md-2"><label class="form-label small" for="g-length">Length or height (cm)</label><input id="g-length" type="number" step="0.1" min="20" max="230" name="lengthCm" value="@Text(input.LengthCm)" class="form-control" /></div>
+                <div class="col-6 col-md-2"><label class="form-label small" for="g-position">Measured</label><select id="g-position" name="position" class="form-select">@foreach (var x in new[] { "Lying", "Standing" }) { <option selected="@(x == (input.Position ?? (age < 24 ? "Lying" : "Standing")))">@x</option> }</select></div>
+                <div class="col-6 col-md-2"><label class="form-label small" for="g-head">Head circumference (cm)</label><input id="g-head" type="number" step="0.1" min="15" max="70" name="headCm" value="@Text(input.HeadCm)" class="form-control" /></div>
+                <div class="col-md-8"><label class="form-label small" for="g-notes">Note</label><input id="g-notes" name="notes" maxlength="500" value="@input.Notes" class="form-control" /></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Save</button></div>
+            </form>
+            <hr />
+            <form method="post" asp-action="Gestation" class="row g-2 align-items-end"><input type="hidden" name="patientId" value="@p.Id" />
+                <div class="col-6 col-md-2"><label class="form-label small" for="g-weeks">Weeks at birth</label><input id="g-weeks" type="number" name="weeks" min="21" max="43" required value="@Model.Gestation?.Weeks" class="form-control" /></div>
+                <div class="col-6 col-md-2"><label class="form-label small" for="g-days">Days</label><input id="g-days" type="number" name="days" min="0" max="6" required value="@(Model.Gestation?.Days ?? 0)" class="form-control" /></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-outline-primary w-100">Save weeks</button></div>
+                <div class="col-md-6 small text-muted">Needed for children born before 37 weeks.</div>
+            </form></div></details>
+    }
+
+    <div class="row g-3 mb-3">@foreach (var chart in Model.Charts) { <div class="col-xl-6"><partial name="_Chart" model="chart" /></div> }</div>
+
+    <div class="card shadow-sm table-responsive mb-3"><table class="table table-sm align-middle mb-0"><thead class="table-light"><tr><th>Day</th><th>Age</th><th>Weight kg</th><th>Percentile</th><th>Length or height cm</th><th>Percentile</th><th>Head cm</th><th>Percentile</th><th>BMI</th><th>Percentile</th><th>Recorded</th><th class="no-print"></th></tr></thead><tbody>
+        @foreach (var r in Model.Rows)
+        {
+            var groups = new[] { r.Of(GrowthTables.Weight), r.Of(GrowthTables.Length, GrowthTables.Height), r.Of(GrowthTables.Head), r.Of(GrowthTables.Bmi) };
+            <tr class="@(r.StruckOut ? "struck" : "")"><td>@ClinicalUi.Day(r.On)</td><td>@Age(r.AgeMonths)@if (r.Corrected) { <div class="small text-muted">corrected: @Age(r.UsedAge)</div> }</td>
+                @for (var i = 0; i < groups.Length; i++)
+                {
+                    var v = groups[i];
+                    <td>@Show(v)@(i == 1 && v != null ? r.Lying ? " lying" : " standing" : "")</td>
+                    <td>@v?.Place@if (v?.Unlikely == true && !r.StruckOut) { <span class="badge text-bg-warning">Check the value</span> }@if (v?.Z != null) { <div class="small text-muted">z @v.Z.Value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</div> }</td>
+                }
+                <td class="small">@r.RecordedBy<div class="text-muted">@(r.From == "Growth" ? r.Notes : r.From)</div>@if (r.StruckOut) { <div>Struck out: @r.StrikeOutReason</div> }</td>
+                <td class="no-print">@if (clinician && r.From == "Growth" && !r.StruckOut) { <details><summary class="small">Strike out</summary><form method="post" asp-action="StrikeOut" class="d-flex gap-1"><input type="hidden" name="id" value="@r.Id" /><input name="reason" required maxlength="300" placeholder="Reason" aria-label="Reason" class="form-control form-control-sm" /><button class="btn btn-sm btn-outline-danger" type="submit">Strike out</button></form></details> }</td></tr>
+        }
+        @if (Model.Rows.Count == 0) { <tr><td colspan="12" class="text-muted text-center py-4">Nothing has been measured yet.</td></tr> }
+    </tbody></table></div>
+    <p class="small text-muted">A percentile says how many of 100 children of the same age and sex in the reference are below the value. It is no diagnosis. Values from the vital signs count as measured lying below two years and standing from two years.</p>
+    @foreach (var r in Model.References) { <p class="small text-muted mb-1">Reference from @r.FromMonths to @r.UntilMonths months: @r.Name. @r.Source @r.RightToUse</p> }
+</div>

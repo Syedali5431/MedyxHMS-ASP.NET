@@ -1,0 +1,58 @@
+@model MedyxHMS.Services.Clinical.BedForecast
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
+@{
+    ViewData["Title"] = "Free Beds Ahead";
+    var clinician = User.IsInRole("Doctor") || User.IsInRole("Nurse");
+    int days = ViewBag.Days;
+    var total = Model.Wards.Count == 0 ? new() : Enumerable.Range(0, days).Select(i => (Free: Model.Wards.Sum(w => w.Days[i].Free), Leaving: Model.Wards.Sum(w => w.Days[i].Leaving), Arriving: Model.Wards.Sum(w => w.Days[i].Arriving))).ToList();
+    var ipd = await Nav.CanAccessAsync("/IPD");
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0"><i class="fas fa-calendar-day text-primary me-2"></i>Free beds ahead</h1>
+        <div class="d-flex gap-2 no-print"><div class="btn-group btn-group-sm" role="group" aria-label="Days">@foreach (var d in new[] { 7, 14, 28 }) { <a class="btn @(d == days ? "btn-primary" : "btn-outline-primary")" href="/BedFlow/Forecast?days=@d">@d days</a> }</div><a class="btn btn-sm btn-outline-secondary" href="/BedFlow">Reservations</a></div></div>
+    <p class="text-muted">Counted from the days entered below. A patient without an expected day, or whose day has passed, is counted as staying.</p>
+    <div class="card shadow-sm table-responsive mb-3"><table class="table table-sm align-middle text-center mb-0"><thead class="table-light"><tr><th class="text-start">Ward</th><th>Beds in use</th><th>No day entered</th><th>Day has passed</th>@for (var i = 0; i < days; i++) { <th>@(i == 0 ? "Tonight" : DateTime.Today.AddDays(i).ToString("ddd"))<div class="small fw-normal">@DateTime.Today.AddDays(i).ToString("dd MMM")</div></th> }</tr></thead><tbody>
+        @foreach (var w in Model.Wards)
+        {
+            <tr><th scope="row" class="text-start">@w.Name</th><td>@(w.Days[0].Beds)@if (w.OutOfUse > 0) { <div class="small text-muted">@w.OutOfUse out of use</div> }</td><td>@w.WithoutDate</td><td>@if (w.Late > 0) { <span class="badge text-bg-warning">@w.Late</span> } else { <text>0</text> }</td>
+                @foreach (var d in w.Days)
+                {
+                    <td class="@(d.Free < 0 ? "table-danger" : d.Free == 0 ? "table-warning" : "")"><strong>@d.Free</strong>@if (d.Free < 0) { <div class="small">too few</div> }@if (d.Leaving + d.Arriving > 0) { <div class="small text-muted">@(d.Leaving > 0 ? $"{d.Leaving} out" : "") @(d.Arriving > 0 ? $"{d.Arriving} in" : "")</div> }</td>
+                }</tr>
+        }
+        @if (Model.Wards.Count == 0) { <tr><td colspan="@(days + 4)" class="text-muted py-4">There are no wards.</td></tr> }
+        else { <tr class="table-light"><th scope="row" class="text-start">All wards</th><td>@Model.Wards.Sum(w => w.Days[0].Beds)</td><td>@Model.Wards.Sum(w => w.WithoutDate)</td><td>@Model.Wards.Sum(w => w.Late)</td>@foreach (var t in total) { <td><strong>@t.Free</strong></td> }</tr> }
+    </tbody></table></div>
+    @if (Model.WithoutBed > 0) { <div class="alert alert-info py-2">@Model.WithoutBed admitted patients have no bed yet. They are not in the table.</div> }
+
+    <div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold">Planned admissions</div>
+        @if (clinician)
+        {
+            <form method="post" asp-action="Plan" class="card-body row g-2 align-items-end border-bottom no-print">
+                <div class="col-md-3"><label class="form-label small">Patient</label><partial name="_PatientPicker" model='"patientId"' /></div>
+                <div class="col-6 col-md-2"><label class="form-label small" for="p-ward">Ward</label><select id="p-ward" name="wardId" required class="form-select"><option value="">Choose…</option>@foreach (var w in Model.Wards) { <option value="@w.WardId">@w.Name</option> }</select></div>
+                <div class="col-6 col-md-2"><label class="form-label small" for="p-on">Day</label><input id="p-on" type="date" name="plannedFor" required min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" /></div>
+                <div class="col-4 col-md-1"><label class="form-label small" for="p-nights">Nights</label><input id="p-nights" type="number" name="expectedNights" min="1" max="365" value="1" required class="form-control" /></div>
+                <div class="col-8 col-md-3"><label class="form-label small" for="p-reason">Reason</label><input id="p-reason" name="reason" required maxlength="300" class="form-control" /></div>
+                <div class="col-md-1"><button type="submit" class="btn btn-primary w-100">Plan</button></div></form>
+        }
+        <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead class="table-light"><tr><th>Day</th><th>Patient</th><th>Ward</th><th>Nights</th><th>Reason</th><th class="no-print"></th></tr></thead><tbody>
+            @foreach (var a in Model.Planned)
+            {
+                <tr><td>@ClinicalUi.Day(a.PlannedFor)@if (a.PlannedFor.Date < DateTime.Today) { <span class="badge text-bg-warning ms-1">Not arrived</span> }</td><td>@a.Patient.FirstName @a.Patient.LastName <span class="small text-muted">@a.Patient.PatientId</span></td><td>@a.Ward.Name</td><td>@a.ExpectedNights</td><td>@a.Reason</td>
+                    <td class="no-print">@if (clinician) { <div class="d-flex flex-wrap gap-2"><form method="post" asp-action="ClosePlan"><input type="hidden" name="id" value="@a.Id" /><input type="hidden" name="arrived" value="true" /><button class="btn btn-sm btn-outline-success" type="submit">Arrived</button></form><details><summary class="btn btn-sm btn-outline-danger">Cancel</summary><form method="post" asp-action="ClosePlan" class="d-flex gap-1 mt-1"><input type="hidden" name="id" value="@a.Id" /><input type="hidden" name="arrived" value="false" /><input name="reason" required maxlength="300" placeholder="Reason" aria-label="Reason" class="form-control form-control-sm" /><button class="btn btn-sm btn-danger" type="submit">Cancel admission</button></form></details></div> }</td></tr>
+            }
+            @if (Model.Planned.Count == 0) { <tr><td colspan="6" class="text-muted text-center py-3">No admissions are planned.</td></tr> }
+        </tbody></table></div></div>
+
+    <div class="card shadow-sm table-responsive"><div class="card-header bg-light fw-semibold">Patients in the hospital (@Model.Stays.Count)</div><table class="table table-sm align-middle mb-0"><thead class="table-light"><tr><th>Patient</th><th>Ward and bed</th><th>Doctor</th><th>Admitted</th><th>Expected to go home</th>@if (clinician) { <th class="no-print">Enter a day</th> }</tr></thead><tbody>
+        @foreach (var s in Model.Stays)
+        {
+            var a = s.Admission;
+            <tr><td>@if (ipd) { <a href="/IPD/Details/@a.Id">@a.Patient.FirstName @a.Patient.LastName</a> } else { <text>@a.Patient.FirstName @a.Patient.LastName</text> } <span class="small text-muted">@a.Patient.PatientId</span></td><td>@a.Bed?.Ward?.Name @a.Bed?.BedNumber</td><td>@a.Doctor?.Name</td><td>@ClinicalUi.Day(a.AdmissionDate)</td>
+                <td>@if (s.Estimate == null) { <span class="text-muted">not entered</span> } else { @ClinicalUi.Day(s.Estimate.ExpectedOn) if (s.Estimate.ExpectedOn.Date < DateTime.Today) { <span class="badge text-bg-warning ms-1">Passed</span> } <div class="small text-muted">@(s.Estimate.WaitsFor.Length > 0 ? $"Waits for: {s.Estimate.WaitsFor}. " : "")@s.Estimate.SetBy, @ClinicalUi.When(s.Estimate.SetAt)</div> }</td>
+                @if (clinician) { <td class="no-print"><form method="post" asp-action="Expected" class="d-flex gap-1"><input type="hidden" name="admissionId" value="@a.Id" /><input type="date" name="expectedOn" required min="@DateTime.Today.ToString("yyyy-MM-dd")" aria-label="Expected day for @a.Patient.FirstName @a.Patient.LastName" class="form-control form-control-sm" style="min-width:9rem" /><input name="waitsFor" maxlength="300" placeholder="Waits for" aria-label="What the discharge waits for" class="form-control form-control-sm" style="min-width:7rem" /><button class="btn btn-sm btn-outline-primary" type="submit">Save</button></form></td> }</tr>
+        }
+        @if (Model.Stays.Count == 0) { <tr><td colspan="6" class="text-muted text-center py-3">No patients are admitted.</td></tr> }
+    </tbody></table></div>
+</div>

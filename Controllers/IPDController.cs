@@ -187,6 +187,7 @@ namespace MedyxHMS.Controllers
                 RelatedBills = ipdBills.Select(b => MapToBillDto(b)).ToList(),
                 TotalCharges = (decimal)totalCharges
             };
+            ViewBag.Expected = await _context.DischargeEstimates.AsNoTracking().FirstOrDefaultAsync(e => e.IPDAdmissionId == id && e.IsCurrent);
 
             return View(viewModel);
         }

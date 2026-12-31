@@ -1,0 +1,36 @@
+@model MedyxHMS.Services.Clinical.GrowthChart
+@{
+    // Drawn on the server: the picture needs no script and prints as it is.
+    const double W = 760, H = 380, L = 52, R = 48, T = 12, B = 44;
+    double X(double age) => L + (age - Model.FromAge) / (Model.UntilAge - Model.FromAge) * (W - L - R);
+    double Y(double value) => T + (Model.High - value) / (Model.High - Model.Low) * (H - T - B);
+    string N(double v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+    var span = Model.High - Model.Low;
+    var step = new[] { 0.5, 1, 2, 5, 10, 20, 25, 50 }.First(s => span / s <= 9 || s == 50);
+    var years = Model.UntilAge > 24;
+    var tick = Model.UntilAge <= 24 ? 3 : Model.UntilAge <= 60 ? 6 : 24;
+}
+<figure class="card shadow-sm p-2 mb-0 h-100">
+    <figcaption class="fw-semibold mb-1">@Model.Title (@Model.Unit)</figcaption>
+    <svg viewBox="0 0 @N(W) @N(H)" role="img" aria-label="@Model.Title by age. The values are in the table below." style="width:100%;height:auto;color:var(--bs-body-color)">
+        @for (var v = Math.Ceiling(Model.Low / step) * step; v <= Model.High; v += step)
+        {
+            <g><line x1="@N(L)" x2="@N(W - R)" y1="@N(Y(v))" y2="@N(Y(v))" stroke="currentColor" stroke-opacity=".12" /><text x="@N(L - 6)" y="@N(Y(v) + 4)" text-anchor="end" font-size="12" fill="currentColor">@N(v)</text></g>
+        }
+        @for (var a = Model.FromAge; a <= Model.UntilAge + 0.01; a += tick)
+        {
+            <g><line x1="@N(X(a))" x2="@N(X(a))" y1="@N(T)" y2="@N(H - B)" stroke="currentColor" stroke-opacity=".12" /><text x="@N(X(a))" y="@N(H - B + 17)" text-anchor="middle" font-size="12" fill="currentColor">@(years ? N(a / 12) : N(a))</text></g>
+        }
+        <text x="@N((L + W - R) / 2)" y="@N(H - 6)" text-anchor="middle" font-size="12" fill="currentColor">Age in @(years ? "years" : "months")</text>
+        @foreach (var line in Model.Lines)
+        {
+            // Lying length and standing height are two tables; the line is broken where they meet.
+            var parts = line.Points.Aggregate(new List<List<string>>(), (all, p) => { if (all.Count == 0 || (Model.Title.StartsWith("Length") && p.Age >= 24 && all.Count == 1 && line.Points[0].Age < 24)) all.Add(new()); all[^1].Add($"{N(X(p.Age))},{N(Y(p.Value))}"); return all; });
+            foreach (var part in parts) { <polyline points="@string.Join(' ', part)" fill="none" stroke="#2471a3" stroke-width="@(line.Percent == 50 ? "2" : "1")" stroke-opacity="@(line.Percent == 50 ? "1" : ".65")" /> }
+            <g><text x="@N(W - R + 5)" y="@N(Y(line.Points[^1].Value) + 4)" font-size="11" fill="currentColor">@line.Percent</text></g>
+        }
+        <polyline points="@string.Join(' ', Model.Points.Select(p => $"{N(X(p.Age))},{N(Y(p.Value))}"))" fill="none" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3" />
+        @foreach (var p in Model.Points) { <circle cx="@N(X(p.Age))" cy="@N(Y(p.Value))" r="4.5" fill="#c0392b"><title>@p.Text</title></circle> }
+    </svg>
+    <div class="small text-muted">Red: this child.@(Model.Lines.Count > 0 ? " Blue: percentiles of the reference; the thick line is the middle (50)." : " No approved reference covers this measurement.")</div>
+</figure>

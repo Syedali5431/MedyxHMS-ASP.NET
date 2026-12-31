@@ -73,6 +73,15 @@
                                 <p><strong>Days Admitted:</strong> @Model.Admission.DaysAdmitted</p>
                             }
                             <p><strong>Bed/Ward:</strong> @(Model.Bed != null ? $"{Model.Bed.BedNumber} / {Model.Ward?.Name}" : "Not Assigned")</p>
+                            @if (Model.Admission.Status == "Admitted")
+                            {
+                                var expected = ViewBag.Expected as DischargeEstimate;
+                                <p><strong>Expected to go home:</strong> @(expected == null ? "not entered" : ClinicalUi.Day(expected.ExpectedOn) + (expected.WaitsFor.Length > 0 ? $", waits for: {expected.WaitsFor}" : ""))</p>
+                                @if (User.IsInRole("Doctor") || User.IsInRole("Nurse"))
+                                {
+                                    <form method="post" asp-controller="BedFlow" asp-action="Expected" class="d-flex flex-wrap gap-2 mb-3 no-print"><input type="hidden" name="admissionId" value="@Model.Admission.Id" /><input type="date" name="expectedOn" required min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@expected?.ExpectedOn.ToString("yyyy-MM-dd")" aria-label="Expected day" class="form-control form-control-sm w-auto" /><input name="waitsFor" maxlength="300" value="@expected?.WaitsFor" placeholder="Waits for" aria-label="What the discharge waits for" class="form-control form-control-sm w-auto" /><button class="btn btn-sm btn-outline-primary" type="submit">Save</button></form>
+                                }
+                            }
                             <p><strong>Daily Charges:</strong> @Model.Admission.DailyCharges.ToString("C")</p>
                         </div>
                     </div>
