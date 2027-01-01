@@ -63,6 +63,10 @@ if (-not $Keep) {
     $env:Hash = $hash   # sqlcmd reads it from there; as an argument it would stumble over the signs at the end
     try { $out = & sqlcmd -S $Server -E -C -I -b -d $Database -i (Join-Path $PSScriptRoot "DemoKit.sql") } finally { Remove-Item Env:Hash }
     if ($LASTEXITCODE -ne 0) { throw "DemoKit.sql: $out" }
+    # A SuperAdmin password of its own: Seeding:SuperAdminInitialPassword in appsettings.Production.json of the demo folder, never in git.
+    # The program sets it at its start when the account has no password.
+    $own = Join-Path $Folder "appsettings.Production.json"
+    if ((Test-Path $own) -and (Get-Content $own -Raw | ConvertFrom-Json).Seeding.SuperAdminInitialPassword) { Invoke-Sql "UPDATE AspNetUsers SET PasswordHash = NULL WHERE UserName = 'superadmin'" $Database | Out-Null }
     @("MedyxHMS demo - http://localhost:$Port", "Password for all: $password", "",
       "1  reception.main     Bilal Ahmed     Reception", "2  nurse.main         Sana Malik      Nurse", "3  doctor.main        Imran Qureshi   Doctor",
       "4  lab.main           Zainab Raza     Laboratory", "5  pathologist.main   Nadia Aslam     Pathologist", "6  accounts.main      Hina Javed      Accounts",
