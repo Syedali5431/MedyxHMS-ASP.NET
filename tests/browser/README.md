@@ -85,6 +85,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `everything.js` | Opens every page a role can reach, presses every button and sends every form once. `ROLES=doctor` for one role, `PAGES=700` for the limit, `AXE=1` checks each page with axe-core too. Changes many records of the copy |
 | `portal.js` | Patient portal |
 | `reports.js` | Scheduled reports and their archive |
+| `reports-all-dates.js` | Every report without a date: all records, the same as the widest period; PDF, Excel, one date, back to all |
 | `superadmin.js` | Pages of the SuperAdmin |
 | `assistant.js` | Questions of `tests/assistant/questions.json`, rights, safety |
 | `assistant-offline.js` | Assistant without the model (start with `Assistant__BaseUrl=http://localhost:9`). With `ONLINE=1`: Spanish and French |

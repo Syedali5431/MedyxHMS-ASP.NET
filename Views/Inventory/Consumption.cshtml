@@ -5,7 +5,8 @@
     ViewData["Title"] = "Consumption Report";
     var patients = ViewBag.Patients as Dictionary<int, string> ?? new Dictionary<int, string>();
     var departments = ViewBag.Departments as List<string> ?? new List<string>();
-    DateTime from = ViewBag.From, to = ViewBag.To;
+    DateTime? from = ViewBag.From, to = ViewBag.To;
+    var period = from == null && to == null ? "on all dates" : (from == null ? "" : "from " + from.Value.ToString("dd-MMM-yyyy") + " ") + (to == null ? "" : "to " + to.Value.ToString("dd-MMM-yyyy"));
     var canOpenBills = await Nav.CanAccessAsync("/Billing/Details/1");
     string M(decimal v) => v.ToString("N2", CultureInfo.InvariantCulture);
     var byDept = Model.GroupBy(t => string.IsNullOrEmpty(t.Department) ? "(not recorded)" : t.Department)
@@ -16,14 +17,14 @@
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
             <h4 class="mb-0"><i class="fas fa-chart-bar text-info me-2"></i>Consumption Report</h4>
-            <small class="text-muted">Stock issued (OUT) from @from.ToString("dd-MMM-yyyy") to @to.ToString("dd-MMM-yyyy"), valued at the item's unit cost.</small>
+            <small class="text-muted">Stock issued (OUT) @period.Trim(), valued at the item's unit cost.</small>
         </div>
         <a asp-action="Consume" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Record Consumption</a>
     </div>
 
     <form method="get" class="row g-2 mb-3">
-        <div class="col-sm-3"><input aria-label="From" name="from" type="date" value="@from.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
-        <div class="col-sm-3"><input aria-label="To" name="to" type="date" value="@to.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+        <div class="col-sm-3"><input aria-label="From" name="from" type="date" value="@from?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
+        <div class="col-sm-3"><input aria-label="To" name="to" type="date" value="@to?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" /></div>
         <div class="col-sm-4">
             <select aria-label="All departments" name="department" class="form-select form-select-sm">
                 <option value="">All departments</option>
@@ -57,7 +58,7 @@
                             @foreach (var t in Model)
                             {
                                 <tr>
-                                    <td class="small text-nowrap">@t.TransactionDate.ToString("dd-MMM HH:mm")</td>
+                                    <td class="small text-nowrap">@t.TransactionDate.ToString("dd-MMM-yyyy HH:mm")</td>
                                     <td class="small">@t.InventoryItem?.Name</td>
                                     <td class="small text-end">@t.Quantity.ToString("0.##", CultureInfo.InvariantCulture) @t.InventoryItem?.Unit</td>
                                     <td class="small">@t.Department</td>

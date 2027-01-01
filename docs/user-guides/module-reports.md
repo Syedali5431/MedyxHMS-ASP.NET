@@ -50,7 +50,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 ### How do I run a report?
 
 1. Open **Reports > Reports Workspace** and choose the report.
-2. Choose the period or filters and generate it.
+2. The report shows all records at first. Choose dates or filters and click **Generate** to narrow it; **All dates** shows everything again. The Occupancy Report always shows one day, at first today.
 3. Save it as PDF or Excel, or print it.
 
 You see only the reports your role may open.

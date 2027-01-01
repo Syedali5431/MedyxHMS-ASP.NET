@@ -1,3 +1,4 @@
+using MedyxHMS.Extensions;
 using MedyxHMS.Models;
 using MedyxHMS.Services.Clinical;
 using MedyxHMS.Services.Implementations;
@@ -117,10 +118,11 @@ namespace MedyxHMS.Controllers
         [HttpGet, Authorize(Roles = ClinicalRoles.Ward)]
         public async Task<IActionResult> Report(DateTime? from, DateTime? to)
         {
-            var start = (from ?? DateTime.Today.AddDays(-30)).Date;
-            var end = (to ?? DateTime.Today).Date;
-            ViewBag.From = start;
-            ViewBag.To = end;
+            // Without dates the report shows every visit.
+            var start = (from ?? DateRange.First).Date;
+            var end = (to ?? DateRange.Last).Date;
+            ViewBag.From = from;
+            ViewBag.To = to;
             return View(await Db.EmergencyVisits.AsNoTracking().Include(v => v.Patient).Include(v => v.TriageCategory).Where(v => v.ArrivedAt >= start && v.ArrivedAt < end.AddDays(1)).OrderByDescending(v => v.ArrivedAt).ToListAsync());
         }
     }

@@ -49,6 +49,43 @@ public class ReportFiguresTests
     }
 
     [Fact]
+    public async Task Without_a_date_a_report_shows_every_record_and_one_date_leaves_the_other_side_open()
+    {
+        await using var db = NewDb();
+        foreach (var (number, day) in new[] { ("B1", new DateTime(2019, 3, 4)), ("B2", new DateTime(2021, 5, 6)), ("B3", DateTime.Today.AddDays(40)) })
+            db.Bills.Add(new Bill { PatientId = 1, BillNumber = number, BillDate = day, TotalAmount = 100 });
+        await db.SaveChangesAsync();
+        async Task<(decimal, string)> BilledAsync(ReportParameters p) { var r = await ReportAsync(db, "R42", p); return (Figure(r, "Billed"), r.PeriodText); }
+
+        Assert.Equal((300, "All dates"), await BilledAsync(new ReportParameters()));
+        Assert.Equal((200, "From 06-May-2021"), await BilledAsync(new ReportParameters { StartDate = new DateTime(2021, 5, 6) }));
+        Assert.Equal((200, "Up to 06-May-2021"), await BilledAsync(new ReportParameters { EndDate = new DateTime(2021, 5, 6) }));
+        // The months begin with the first record, not with the first possible day.
+        var months = (await ReportAsync(db, "R42", new ReportParameters())).Sections.Single(s => s.Title == "By month");
+        Assert.Equal("Mar 2019", months.Rows[0][0]);
+        Assert.Equal(300m, months.TotalFor(1));
+    }
+
+    [Fact]
+    public async Task Without_a_month_the_salaries_of_all_months_say_which_month_they_are()
+    {
+        await using var db = NewDb();
+        db.Staff.Add(new Staff { Id = "s1", EmployeeId = "E1", FirstName = "Synthetic", LastName = "Person" });
+        foreach (var month in new[] { 1, 2 }) db.PayrollRecords.Add(new PayrollRecord { StaffId = "s1", PayrollMonth = new DateTime(2026, month, 1), BasicSalary = 10, NetSalary = 10, Status = "Paid" });
+        await db.SaveChangesAsync();
+
+        var all = await ReportAsync(db, "R28", new ReportParameters());
+        Assert.Equal(1, Figure(all, "Employees"));
+        Assert.Equal(20, Figure(all, "Net pay"));
+        Assert.Equal(new[] { "Jan 2026", "Feb 2026" }, all.Sections[0].Rows.Select(r => (string)r[0]!));
+        Assert.Equal(all.Sections[0].Columns.Count, all.Sections[0].Rows[0].Length);
+        Assert.Equal(20m, all.Sections[0].TotalFor(8));
+        var one = await ReportAsync(db, "R28", new ReportParameters { Month = new DateTime(2026, 2, 1) });
+        Assert.Equal("Employee ID", one.Sections[0].Columns[0].Header);
+        Assert.Single(one.Sections[0].Rows);
+    }
+
+    [Fact]
     public async Task A_bed_that_changes_its_patient_on_a_day_counts_once()
     {
         await using var db = NewDb();

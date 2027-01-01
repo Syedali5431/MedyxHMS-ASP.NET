@@ -310,3 +310,12 @@ Clinical approval, real partners, outside security test, acceptance by users. Th
 - **Also corrected:** `screenshots.js` opened the record of a child before it took the pictures of the patient's own settings, which are closed then.
 - **Database:** nothing changed.
 - **Tests:** on a copy, signed in as if from the internet: two-step sign-in was asked and set up, all 188 menu entries of the account opened, the licence page of the SuperAdmin was refused. The script refused a password file in the repository, an existing account and an account it had not made.
+
+## Reports show all records until a date is chosen (2 January 2027)
+
+- **Reports:** all 44 reports open without a date and show every record. One date alone leaves the other side open; **All dates** goes back. Before, they opened with the last month and looked empty when older records were wanted. The Payroll Month Report then shows all months with a column for the month. The Occupancy Report shows one day, so it still starts with today.
+- **Also:** the emergency report, the consumption report, the quality indicators and the download of own reports. The consumption report counted only the latest 1,000 lines; it now counts all.
+- **Unchanged:** scheduled reports keep their period. Work lists (charges for tests, online payments, audit log), the ledger, the registers of controlled medicines and the resistance overview keep their own periods.
+- **Demo:** a demo can keep a SuperAdmin password of its own, set outside git (`Start-Demo.ps1`).
+- **Database:** nothing changed.
+- **Tests:** two new rule tests; new browser suite `reports-all-dates.js` (6 checks); `figures.js`, `figures-reports.js`, `figures-rows.js` (one hospital), `records.js` and `staff.js` passed.

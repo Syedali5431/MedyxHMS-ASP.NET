@@ -21,7 +21,7 @@ namespace MedyxHMS.Services.Implementations
 
         private static readonly ReportDefinition[] All =
         {
-            new("R1", "Daily Transaction Report", "Finance", "Payments received and refunds on one day (bill payments and pharmacy sales).", ReportFilterKind.SingleDate),
+            new("R1", "Daily Transaction Report", "Finance", "Payments received and refunds of one day, or of all days (bill payments and pharmacy sales).", ReportFilterKind.SingleDate),
             new("R2", "All Transaction Report", "Finance", "All payments and refunds in the period with daily totals and payment methods.", ReportFilterKind.DateRange),
             new("R3", "Appointment Report", "Clinical", "Appointments in the period by status and doctor.", ReportFilterKind.DateRange),
             new("R4", "OPD Report", "Clinical", "Out-patient visits with consultation fees and payment status.", ReportFilterKind.DateRange),
@@ -31,7 +31,7 @@ namespace MedyxHMS.Services.Implementations
             new("R8", "OPD Discharged Patient Report", "Clinical", "Out-patients seen and sent home in the period, with diagnosis and treatment.", ReportFilterKind.DateRange),
             new("R9", "IPD Discharged Patient Report", "Clinical", "In-patients discharged in the period with length of stay.", ReportFilterKind.DateRange),
             new("R10", "Pharmacy Balance Report", "Pharmacy", "Pharmacy bills of the period that are not fully paid.", ReportFilterKind.DateRange),
-            new("R11", "Expiry Medicine Report", "Pharmacy", "Medicines expired or expiring by the chosen date, with stock value.", ReportFilterKind.ExpiryRange),
+            new("R11", "Expiry Medicine Report", "Pharmacy", "Medicines by expiry date, all or up to a chosen date, with stock value.", ReportFilterKind.ExpiryRange),
             new("R12", "Pathology Patient Report", "Diagnostics", "Laboratory tests ordered in the period with results and status.", ReportFilterKind.DateRange),
             new("R13", "Radiology Patient Report", "Diagnostics", "Radiology examinations ordered in the period with findings and status.", ReportFilterKind.DateRange),
             new("R14", "Operation Theatre (OT) Report", "Clinical", "Operations scheduled in the period by theatre, surgeon and status.", ReportFilterKind.DateRange),
@@ -48,7 +48,7 @@ namespace MedyxHMS.Services.Implementations
             new("R25", "Ambulance Report", "Services", "Ambulance trips in the period with distance and charges.", ReportFilterKind.DateRange),
             new("R26", "Birth Report", "Registers", "Births registered in the period.", ReportFilterKind.DateRange),
             new("R27", "Death Report", "Registers", "Deaths registered in the period.", ReportFilterKind.DateRange),
-            new("R28", "Payroll Month Report", "HR", "Salaries of one month per employee.", ReportFilterKind.Month),
+            new("R28", "Payroll Month Report", "HR", "Salaries per employee, of one month or of all months.", ReportFilterKind.Month),
             new("R29", "Payroll Report", "HR", "Payroll totals per month in the period.", ReportFilterKind.DateRange),
             new("R30", "Staff Attendance Report", "HR", "Attendance per employee in the period.", ReportFilterKind.DateRange),
             new("R31", "User Log Report", "System", "Sign-ins and sign-outs in the period.", ReportFilterKind.DateRange),
@@ -105,25 +105,31 @@ namespace MedyxHMS.Services.Implementations
             switch (def.Filter)
             {
                 case ReportFilterKind.DateRange:
-                    var start = (p.StartDate ?? today.AddMonths(-1)).Date;
-                    var end = (p.EndDate ?? today).Date;
+                    // Without a date the report shows every record; one date alone leaves the other side open.
+                    var (start, end) = (p.StartDate?.Date, p.EndDate?.Date);
                     if (end < start) (start, end) = (end, start);
                     doc.StartDate = start;
                     doc.EndDate = end;
-                    doc.PeriodText = start == end ? $"Date: {start:dd-MMM-yyyy}" : $"Period: {start.ToString("dd-MMM-yyyy", Inv)} to {end.ToString("dd-MMM-yyyy", Inv)}";
+                    doc.PeriodText = (start, end) switch
+                    {
+                        (null, null) => "All dates",
+                        ({ } s, null) => $"From {s.ToString("dd-MMM-yyyy", Inv)}",
+                        (null, { } e) => $"Up to {e.ToString("dd-MMM-yyyy", Inv)}",
+                        ({ } s, { } e) => s == e ? $"Date: {s.ToString("dd-MMM-yyyy", Inv)}" : $"Period: {s.ToString("dd-MMM-yyyy", Inv)} to {e.ToString("dd-MMM-yyyy", Inv)}"
+                    };
                     break;
                 case ReportFilterKind.SingleDate:
-                    doc.Date = (p.Date ?? p.EndDate ?? today).Date;
-                    doc.PeriodText = "Date: " + doc.Date.Value.ToString("dddd, dd-MMM-yyyy", Inv);
+                    // Occupancy is the situation on one day, so it starts with today. The transactions start with all days.
+                    doc.Date = (p.Date ?? p.EndDate ?? (def.Key == "R43" ? today : null))?.Date;
+                    doc.PeriodText = doc.Date == null ? "All dates" : "Date: " + doc.Date.Value.ToString("dddd, dd-MMM-yyyy", Inv);
                     break;
                 case ReportFilterKind.Month:
-                    var m = p.Month ?? p.Date ?? today;
-                    doc.Month = new DateTime(m.Year, m.Month, 1);
-                    doc.PeriodText = "Month: " + doc.Month.Value.ToString("MMMM yyyy", Inv);
+                    if ((p.Month ?? p.Date) is { } m) doc.Month = new DateTime(m.Year, m.Month, 1);
+                    doc.PeriodText = doc.Month == null ? "All months" : "Month: " + doc.Month.Value.ToString("MMMM yyyy", Inv);
                     break;
                 case ReportFilterKind.ExpiryRange:
-                    doc.EndDate = (p.EndDate ?? today.AddDays(90)).Date;
-                    doc.PeriodText = "Expired or expiring by " + doc.EndDate.Value.ToString("dd-MMM-yyyy", Inv);
+                    doc.EndDate = p.EndDate?.Date;
+                    doc.PeriodText = doc.EndDate == null ? "All expiry dates" : "Expired or expiring by " + doc.EndDate.Value.ToString("dd-MMM-yyyy", Inv);
                     break;
                 default:
                     doc.PeriodText = "As of " + DateTime.Now.ToString("dd-MMM-yyyy hh:mm tt", Inv);
@@ -133,11 +139,11 @@ namespace MedyxHMS.Services.Implementations
             doc.StaffId = string.IsNullOrWhiteSpace(p.StaffId) ? null : p.StaffId.Trim();
             _export.FillLetterhead(doc);
 
-            var from = doc.StartDate ?? today;
-            var to = DateRange.EndOfDay(doc.EndDate ?? today);
+            var from = doc.StartDate ?? DateRange.First;
+            var to = DateRange.EndOfDay(doc.EndDate ?? DateRange.Last);
             switch (def.Key)
             {
-                case "R1": await Transactions(doc, doc.Date!.Value, DateRange.EndOfDay(doc.Date.Value), daily: true); break;
+                case "R1": await Transactions(doc, doc.Date ?? from, DateRange.EndOfDay(doc.Date ?? to), daily: doc.Date != null); break;
                 case "R2": await Transactions(doc, from, to, daily: false); break;
                 case "R3": await Appointments(doc, from, to); break;
                 case "R4": await OpdVisits(doc, from, to, discharged: false); break;
@@ -164,7 +170,7 @@ namespace MedyxHMS.Services.Implementations
                 case "R25": await Ambulance(doc, from, to); break;
                 case "R26": await Births(doc, from, to); break;
                 case "R27": await Deaths(doc, from, to); break;
-                case "R28": await PayrollMonth(doc, doc.Month!.Value); break;
+                case "R28": await PayrollMonth(doc, doc.Month); break;
                 case "R29": await PayrollPeriod(doc, from, to); break;
                 case "R30": await Attendance(doc, from, to); break;
                 case "R31": await UserLog(doc, from, to); break;
@@ -239,7 +245,8 @@ namespace MedyxHMS.Services.Implementations
             if (!daily)
             {
                 var byDay = rows.GroupBy(r => r.Date.Date).OrderBy(g => g.Key).ToList();
-                doc.Charts.Add(new ReportChartData { Title = "Net received per day", IsMoney = true, Labels = byDay.Select(g => g.Key.ToString("dd-MMM", Inv)).ToList(), Values = byDay.Select(g => g.Sum(r => r.Amount)).ToList() });
+                var dayFormat = byDay.Count > 0 && byDay[0].Key.Year != byDay[^1].Key.Year ? "dd-MMM-yy" : "dd-MMM";
+                doc.Charts.Add(new ReportChartData { Title = "Net received per day", IsMoney = true, Labels = byDay.Select(g => g.Key.ToString(dayFormat, Inv)).ToList(), Values = byDay.Select(g => g.Sum(r => r.Amount)).ToList() });
             }
         }
 
@@ -486,7 +493,11 @@ namespace MedyxHMS.Services.Implementations
             });
 
             var months = new List<DateTime>();
-            for (var m = new DateTime(from.Year, from.Month, 1); m <= to; m = m.AddMonths(1)) months.Add(m);
+            // A side without a date begins or ends with the first or last month that has a record.
+            var dates = bills.Select(b => b.BillDate).Concat(pharmacyBills.Select(b => b.BillDate)).Concat(income.Select(r => r.Date)).Concat(expenses.Select(e => e.Date)).ToList();
+            var firstDay = doc.StartDate ?? (dates.Count > 0 ? dates.Min() : doc.EndDate ?? DateTime.Today);
+            var lastDay = doc.EndDate ?? (dates.Count > 0 ? dates.Max() : firstDay);
+            for (var m = new DateTime(firstDay.Year, firstDay.Month, 1); m <= lastDay; m = m.AddMonths(1)) months.Add(m);
             bool InMonth(DateTime d, DateTime m) => d.Year == m.Year && d.Month == m.Month;
             var monthly = months.Select(m => new object?[]
             {
@@ -779,7 +790,7 @@ namespace MedyxHMS.Services.Implementations
 
         private async Task ExpiringMedicines(ReportDocument doc)
         {
-            var by = doc.EndDate!.Value;
+            var by = doc.EndDate ?? DateRange.Last;
             var today = DateTime.Now.Date;
             var rows = await _db.Medicines.AsNoTracking()
                 .Where(m => m.IsActive && m.ExpiryDate <= by)
@@ -801,7 +812,7 @@ namespace MedyxHMS.Services.Implementations
                     return new object?[] { r.Name, r.GenericName, r.Strength, r.BatchNumber, r.ExpiryDate, days, r.StockQuantity, r.UnitPrice, r.StockQuantity * r.UnitPrice, days < 0 ? "Expired" : days <= 30 ? "Expires ≤ 30 days" : "Expiring" };
                 }).ToList(),
                 ShowTotals = true,
-                EmptyText = "No medicines expire by this date."
+                EmptyText = doc.EndDate == null ? "No medicines are recorded." : "No medicines expire by this date."
             });
         }
 
@@ -933,15 +944,15 @@ namespace MedyxHMS.Services.Implementations
 
         // ── HR ───────────────────────────────────────────────────
 
-        private async Task PayrollMonth(ReportDocument doc, DateTime month)
+        private async Task PayrollMonth(ReportDocument doc, DateTime? month)
         {
-            var next = month.AddMonths(1);
+            var (first, next) = month is { } m ? (m, m.AddMonths(1)) : (DateRange.First, DateRange.Last);
             var rows = await _db.PayrollRecords.AsNoTracking()
-                .Where(r => r.PayrollMonth >= month && r.PayrollMonth < next)
-                .OrderBy(r => r.Staff.Department).ThenBy(r => r.Staff.FirstName)
-                .Select(r => new { r.Staff.EmployeeId, r.Staff.FirstName, r.Staff.LastName, r.Staff.Department, r.Staff.Designation, r.BasicSalary, r.Allowances, r.Deductions, r.NetSalary, r.Status, r.PaymentDate })
+                .Where(r => r.PayrollMonth >= first && r.PayrollMonth < next)
+                .OrderBy(r => r.PayrollMonth).ThenBy(r => r.Staff.Department).ThenBy(r => r.Staff.FirstName)
+                .Select(r => new { r.PayrollMonth, r.StaffId, r.Staff.EmployeeId, r.Staff.FirstName, r.Staff.LastName, r.Staff.Department, r.Staff.Designation, r.BasicSalary, r.Allowances, r.Deductions, r.NetSalary, r.Status, r.PaymentDate })
                 .ToListAsync();
-            doc.Metrics.Add(new ReportMetric("Employees", rows.Count));
+            doc.Metrics.Add(new ReportMetric("Employees", rows.Select(r => r.StaffId).Distinct().Count()));
             doc.Metrics.Add(new ReportMetric("Gross pay", rows.Sum(r => r.BasicSalary + r.Allowances), K.Money, "info"));
             doc.Metrics.Add(new ReportMetric("Deductions", rows.Sum(r => r.Deductions), K.Money, "warning"));
             doc.Metrics.Add(new ReportMetric("Net pay", rows.Sum(r => r.NetSalary), K.Money, "success"));
@@ -952,8 +963,15 @@ namespace MedyxHMS.Services.Implementations
                 Columns = { new("Employee ID"), new("Name", width: 1.4f), new("Department", width: 1.2f), new("Designation", width: 1.1f), new("Basic", K.Money, 1, true), new("Allowances", K.Money, 1, true), new("Deductions", K.Money, 1, true), new("Net pay", K.Money, 1, true), new("Status", width: 0.8f), new("Paid on", K.Date) },
                 Rows = rows.Select(r => new object?[] { r.EmployeeId, $"{r.FirstName} {r.LastName}", r.Department, r.Designation, r.BasicSalary, r.Allowances, r.Deductions, r.NetSalary, r.Status, r.PaymentDate }).ToList(),
                 ShowTotals = true,
-                EmptyText = "No payroll generated for this month."
+                EmptyText = month == null ? "No payroll generated yet." : "No payroll generated for this month."
             });
+            if (month == null)
+            {
+                // Several months in one table: every line says which month it belongs to.
+                var salaries = doc.Sections[^1];
+                salaries.Columns.Insert(0, new("Month", width: 0.9f));
+                salaries.Rows = rows.Zip(salaries.Rows, (r, cells) => cells.Prepend(r.PayrollMonth.ToString("MMM yyyy", Inv)).ToArray()).ToList();
+            }
             doc.Charts.Add(Chart("Net pay by department", rows.GroupBy(r => r.Department), g => g.Sum(r => r.NetSalary), money: true));
         }
 
