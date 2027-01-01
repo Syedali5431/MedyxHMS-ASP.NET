@@ -26,6 +26,7 @@ Run these **in order** (SQL Server 2017 or later; `-b` stops at the first error)
 | 3 | `CreateIndexes.sql` | `sqlcmd -S <server> -E -b -d MedyxHMS -i CreateIndexes.sql` | Extra indexes for dashboards and reports (dates, business keys). Optional, recommended. |
 | 4 | `SeedDemoData.sql` | `sqlcmd -S <server> -E -b -d MedyxHMS -i SeedDemoData.sql` | Demo data (departments, doctors, patients, appointments, OPD/IPD, bills, pharmacy, lab, radiology, blood bank, front office, HR, OT, referrals), **three hospitals** (Main Hospital – Lahore, City General Hospital – Islamabad, Karachi Care Hospital – Karachi) with their own accounts, wards, beds and recent activity, **inventory** (vendors, stock items per hospital, stock movements, purchase bills), the currency **PKR** and the test account `tester` (every role except SuperAdmin, all three hospitals, no two-step login). Optional — demo / test databases only. |
 | 5 | `SeedDemoData-Clinical.sql` | `sqlcmd -S <server> -E -I -b -d MedyxHMS -i SeedDemoData-Clinical.sql` | Demo data for the newer modules, for the patients of step 4: chart (allergies, problems, vital signs, notes, forms, consents), emergency, orders and results, medication chart, nursing, theatre records, imaging, infection control, specialist services, laboratory quality, documents and audits, purchasing, roster, leave, insurance policies, messages. Runs once, in one transaction, and refuses a database without the demo patients. |
+| 6 | `SeedDemoData-Reports.sql` | `sqlcmd -S <server> -E -I -b -d MedyxHMS -i SeedDemoData-Reports.sql` | Fills the reports: in every hospital where a report has no records it adds a few invented ones (operations, blood issues, insurance claims, ambulance, births, deaths, referrals, discharge reports, open pharmacy bills, log of messages). Run it last. Safe to run again; what has records is left alone, no message is sent, and it refuses a database with other than the demo patients. `Create-Database.ps1 -DemoData` runs it. |
 
 **SuperAdmin sign-in** (database from `New-Database.sql`): `superadmin` with the initial default password
 (`Services/Implementations/DatabaseInitializer.cs`).
@@ -177,6 +178,7 @@ sqlcmd -S .\SQLEXPRESS -E -b -d MedyxHMS -i CreateIndexes.sql
 
 # 3. Demo data (optional)
 sqlcmd -S .\SQLEXPRESS -E -b -d MedyxHMS -i SeedDemoData.sql
+sqlcmd -S .\SQLEXPRESS -E -I -b -d MedyxHMS -i SeedDemoData-Reports.sql
 
 # 4. Validate the scripts (temporary database)
 .\Validate-DatabaseDeployment.ps1 -Full -AllScripts

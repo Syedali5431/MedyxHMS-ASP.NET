@@ -86,6 +86,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `portal.js` | Patient portal |
 | `reports.js` | Scheduled reports and their archive |
 | `reports-all-dates.js` | Every report without a date: all records, the same as the widest period; PDF, Excel, one date, back to all |
+| `reports-not-empty.js` | Every report in the three demo hospitals has records (database from `Create-Database.ps1 -DemoData`) |
 | `superadmin.js` | Pages of the SuperAdmin |
 | `assistant.js` | Questions of `tests/assistant/questions.json`, rights, safety |
 | `assistant-offline.js` | Assistant without the model (start with `Assistant__BaseUrl=http://localhost:9`). With `ONLINE=1`: Spanish and French |

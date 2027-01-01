@@ -319,3 +319,10 @@ Clinical approval, real partners, outside security test, acceptance by users. Th
 - **Demo:** a demo can keep a SuperAdmin password of its own, set outside git (`Start-Demo.ps1`).
 - **Database:** nothing changed.
 - **Tests:** two new rule tests; new browser suite `reports-all-dates.js` (6 checks); `figures.js`, `figures-reports.js`, `figures-rows.js` (one hospital), `records.js` and `staff.js` passed.
+
+## Demo data for every report (2 January 2027)
+
+- **Done:** `scripts/SeedDemoData-Reports.sql` adds a few invented records in each hospital where a report has none, so that none of the 44 reports is empty in a demo. `Create-Database.ps1 -DemoData` and the script validation run it.
+- **Limits:** for demo databases only; it refuses a database with other patients. The message log entries are marked as tests; nothing is sent.
+- **Database:** no change to the tables.
+- **Tests:** new suite `reports-not-empty.js` (every report in three hospitals); `figures-reports.js` 71 checks; script validation with all scripts run twice.
