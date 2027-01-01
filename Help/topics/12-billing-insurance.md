@@ -7,7 +7,7 @@
 3. Click **Add Item** for each charge and enter description, quantity and price.
 4. Click **Create Bill**.
 
-Some bills are made by the system: an admission, an operation, issued blood and charged stock items create or add to a bill.
+Some bills are made by the system: an admission, an operation, a laboratory test, an imaging examination, issued blood and charged stock items create or add to a bill.
 
 ## How do I take a payment?
 > url: /Billing/Pay | open: /Billing | keywords: pay bill, payment, receive money, cash, card, collect, settle bill
@@ -20,6 +20,23 @@ You can take part of the amount. The bill then shows what is still pending.
 ## How do I print a receipt or invoice?
 > url: /Billing/Details | open: /Billing | keywords: receipt, print bill, download invoice, pdf, thermal receipt
 Open **Billing > Bills** and open the bill. **Download Invoice** gives a PDF, **Thermal Receipt** prints on a receipt printer.
+
+## How do laboratory tests and imaging get on the bill?
+> url: /Billing/TestCharges | open: Billing > Charges for Tests | for: Accountant, Admin | keywords: lab test bill, charge for test, x-ray bill, imaging charge, automatic charge, test price, test not billed, test without price
+An ordered test goes on the patient's bill by itself, at the price of the list on that day. Tests of one day share a bill until money is paid on it. If the test is cancelled, it comes off. Do not add it under **New Bill** as well.
+
+**Billing > Charges for Tests** shows every test with its bill. **Needs a decision** lists tests that had no price: enter it and click **Put on the bill**, or give a reason and click **Do not charge**. To take a test off an unpaid bill, open **Do not charge** in its line.
+
+An administrator can switch this off there. Then tests are added by hand.
+
+## What if a paid test is cancelled?
+> url: /Billing/TestCharges | open: Billing > Charges for Tests | for: Accountant, Admin | keywords: cancelled test paid, refund test, money back for test, refund laboratory
+The bill stays as it is, and the office gets a message.
+1. Give the money back to the patient. MedyxHMS does not move money.
+2. Open **Billing > Charges for Tests**. Under **Needs a decision** choose how you gave it back and write the reason.
+3. Click **I have given the money back**. The refund is recorded and the test comes off the bill.
+
+Was it paid online? Record the refund under **Billing > Online Payments** first. Step 3 then only takes the test off the bill.
 
 ## Where can I see unpaid bills?
 > url: /Billing | keywords: pending bills, outstanding, unpaid, overdue, debt

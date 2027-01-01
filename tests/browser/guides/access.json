@@ -301,6 +301,10 @@
    "url": "/Billing/OnlinePayments"
   },
   {
+   "menu": "Billing > Charges for Tests",
+   "url": "/Billing/TestCharges"
+  },
+  {
    "menu": "Billing > New Bill",
    "url": "/Billing/Create"
   },
@@ -1165,6 +1169,10 @@
   {
    "menu": "Billing > Online Payments",
    "url": "/Billing/OnlinePayments"
+  },
+  {
+   "menu": "Billing > Charges for Tests",
+   "url": "/Billing/TestCharges"
   },
   {
    "menu": "Billing > New Bill",
@@ -2777,6 +2785,10 @@
   {
    "menu": "Billing > Online Payments",
    "url": "/Billing/OnlinePayments"
+  },
+  {
+   "menu": "Billing > Charges for Tests",
+   "url": "/Billing/TestCharges"
   },
   {
    "menu": "Billing > New Bill",

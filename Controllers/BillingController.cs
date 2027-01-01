@@ -726,6 +726,35 @@ namespace MedyxHMS.Controllers
             return View(nameof(OnlinePayments), lines);
         }
 
+        // ── Charges for laboratory tests and imaging ─────────────────────────────
+        [HttpGet, Authorize(Roles = TestChargeService.Office)]
+        public async Task<IActionResult> TestCharges(DateTime? from, DateTime? to, [FromServices] TestChargeService charges)
+        {
+            var (start, end) = ((from ?? DateTime.Today.AddDays(-7)).Date, (to ?? DateTime.Today).Date);
+            var list = await charges.ListAsync(start, end);
+            (ViewBag.From, ViewBag.To, ViewBag.On, ViewBag.Prices) = (start, end, await charges.IsOnAsync(), await charges.PricesTodayAsync(list));
+            return View(list);
+        }
+
+        private async Task<IActionResult> ChargeAsync(Func<Task> work, string done)
+        {
+            try { await work(); TempData["SuccessMessage"] = done; }
+            catch (ClinicalException ex) { TempData["ErrorMessage"] = ex.Message; }
+            return RedirectToAction(nameof(TestCharges));
+        }
+
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = TestChargeService.Office)]
+        public Task<IActionResult> PriceTest(int id, decimal amount, [FromServices] TestChargeService charges) => ChargeAsync(() => charges.PriceAsync(id, amount), "The test is on the bill.");
+
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = TestChargeService.Office)]
+        public Task<IActionResult> WaiveTest(int id, string? reason, [FromServices] TestChargeService charges) => ChargeAsync(() => charges.WaiveAsync(id, reason), "The test is not charged.");
+
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = TestChargeService.Office)]
+        public Task<IActionResult> SettleTest(int id, string? method, string? reason, [FromServices] TestChargeService charges) => ChargeAsync(() => charges.SettleAsync(id, method, reason), "The test is off the bill and the money given back is recorded.");
+
+        [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin,SuperAdmin")]
+        public Task<IActionResult> SwitchTestCharges(bool on, [FromServices] TestChargeService charges) => ChargeAsync(() => charges.SwitchAsync(on), on ? "Ordered tests go on the bill by themselves." : "Ordered tests are no longer put on a bill by themselves.");
+
         private async Task<string?> GetGwSetting(string key)
         {
             var s = await _db.Settings.AsNoTracking().FirstOrDefaultAsync(x => x.Key == key);

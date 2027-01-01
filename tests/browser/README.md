@@ -36,6 +36,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `growth.js` | Growth charts: loading and approving a reference by two doctors, the published CDC example, wrong units, corrected age, striking out, no percentiles without a sex |
 | `bed-forecast.js` | Free beds ahead: expected days, planned admissions, two nurses at once, the numbers of each day |
 | `ledger.js` | Ledger: opening, posting once, a real payment, changes and cancelling, balance against the bills, postings by hand, reversal, closed days, two hospitals, Excel. Removes the books of the test copy |
+| `test-charges.js` | Ordered tests on the bill: once, cancelled, paid and cancelled, without a price, eight orders at the same moment, rights, another hospital, the ledger, the switch. Needs a new database |
 | `drafts.js` | Drafts of notes with a stand-in for the language model: rights, switched off, lines left out and marked, nothing personal sent, taking over, saving, another doctor, failures, phone. Start the test copy with `Assistant__BaseUrl=http://127.0.0.1:5698` |
 | `double-records.js` | Warning at registration, list of double records, merge, old number, records saved late, taking a merge back. Searches every table of the database for the closed record |
 | `medication-safety.js` | Reference data, allergy verification, two people recording the same dose at once. Run `clinical.js` before it |

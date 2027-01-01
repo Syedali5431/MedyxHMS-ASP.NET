@@ -95,11 +95,9 @@ const press = async (page, text) => { const what = `button:has-text("${text}"), 
     const bill = one(`SELECT MAX(Id) FROM Bills WHERE PatientId = ${id}`); if (!+bill) throw new Error('no bill'); await visit(accountant, '/Billing/Details/' + bill); await shot(accountant, '8a-bill');
     await visit(accountant, '/Billing/Pay/' + bill); await Promise.all([accountant.waitForNavigation(), accountant.click('main button:has-text("Pay Now")')]); const s = one(`SELECT Status FROM Bills WHERE Id = ${bill}`); if (s !== 'Paid') throw new Error(s + ' ' + await message(accountant));
   });
-  await attempt('8. the blood count is billed by hand', async () => {
-    await menu(accountant, 'Billing', 'New Bill'); await accountant.selectOption('[name="Bill.PatientId"]', id).catch(async () => accountant.evaluate(v => { const s = document.querySelector('[name="Bill.PatientId"]'); s.add(new Option('x', v)); s.value = v; }, id));
-    if (!await accountant.locator('[name="LineItems[0].Description"]').count()) await accountant.click('main button:has-text("Add Item")');
-    for (const [k, v] of Object.entries({ Description: 'Complete Blood Count', Quantity: '1', UnitPrice: '350' })) await accountant.fill(`[name="LineItems[0].${k}"]`, v);
-    await Promise.all([accountant.waitForNavigation(), accountant.click('main button:has-text("Create Bill")')]); if (one(`SELECT COUNT(*) FROM Bills WHERE PatientId = ${id} AND TotalAmount = 350`) !== '1') throw new Error(await message(accountant));
+  await attempt('8. the blood count went on a bill by itself', async () => {
+    const line = one(`SELECT CONCAT(b.Id, '|', CAST(i.TotalPrice AS int), '|', b.BillType, '|', (SELECT COUNT(*) FROM TestCharges WHERE ResultId = ${labId} AND Source = 'Lab' AND Status = 'Charged')) FROM BillItems i JOIN Bills b ON b.Id = i.BillId WHERE b.PatientId = ${id} AND i.ItemType = 'Test'`).split('|');
+    if (line.slice(1).join('|') !== '350|Lab|1') throw new Error(line.join('|')); await visit(accountant, '/Billing/Details/' + line[0]); has(await accountant.locator('main').innerText(), 'Complete Blood Count'); await shot(accountant, '8d-blood-count');
   });
   await attempt('8. the manager sees the day and who did what', async () => {
     await visit(admin, '/Dashboard'); await shot(admin, '8b-dashboard'); await menu(admin, 'System Management', 'Audit Logs').catch(() => visit(admin, '/Audit')); has(await admin.locator('main').innerText(), 'Audit'); await shot(admin, '8c-audit');

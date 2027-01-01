@@ -29,14 +29,15 @@ const scenes = [
     ['<b>Patient Charts &gt; Results to Review</b>. Next to her blood count write <b>Seen, treatment continues</b>. <b>Reviewed</b>.', 'The result leaves the list.'],
     ['<b>IPD &gt; Discharge Reports</b>. In the row of <b>Sara Karim</b> click <b>Discharge Patient</b>. Check the name at the top: every patient has this button. <b>Prepare a draft</b>. Talk while it works: 11 to 27 seconds in our practice runs.', 'Each line shows the entry it came from. Below stands what the draft left out.'],
     ['Compare and tick some lines aloud. <b>Put the marked lines into the text</b>. Final diagnosis <b>Pneumonia</b>, condition, medicines, advice. <b>Discharge and complete report</b>, confirm.', 'The report is finished and can be printed or saved as PDF.']] },
-  { n: 8, title: 'Bill and overview', min: 1, who: 'Window 6: accounts.main, then window 7: admin.main', say: 'She has just left, and her stay is already billed.', steps: [
-    ['Window 6: <b>Billing &gt; Bills</b>, open the bill of Sara Karim, <b>Pay Bill</b>, <b>Pay Now</b>.', 'The bill is “Paid”.'],
+  { n: 8, title: 'Bill and overview', min: 1, who: 'Window 6: accounts.main, then window 7: admin.main', say: 'She has just left. Her stay and her blood test are already billed, and nobody typed a price.', steps: [
+    ['Window 6: <b>Billing &gt; Bills</b>, open the first bill of Sara Karim, <b>Pay Bill</b>, <b>Pay Now</b>.', 'The bill of the stay is “Paid”.'],
+    ['Back to <b>Bills</b>, open her second bill.', 'The blood count, put there when the doctor ordered it.'],
     ['Window 7: the dashboard, then <b>Reports &amp; Audit &gt; Audit Logs</b>.', 'The discharge and the payment of a minute ago, with name and time.']] }];
 const questions = [
   ['Which hospitals use it?', 'None yet. It has been tested with invented patients. That is why we propose a trial on one ward.'],
   ['Is it approved for medical use?', 'No. Your own doctors must approve the clinical content first; we bring a checklist. Which rules apply to such software in your country must be settled before real use.'],
   ['Is it secure?', 'It has two-step sign-in, rights by role, a log and checked backups, and we have tested it ourselves. An independent security test is still to be done and is part of the plan.'],
-  ['Does the bill contain everything?', 'The daily charge of the stay is billed by itself. Laboratory tests are added by the accounts department (<b>Billing &gt; New Bill</b>); that does not happen by itself today.'],
+  ['Does the bill contain everything?', 'The daily charge, laboratory tests and imaging are billed by themselves. A cancelled test comes off again. A test without a price, or one that was paid and then cancelled, waits under <b>Billing &gt; Charges for Tests</b> for a decision. Single services of doctors and nurses are still added by the accounts department (<b>Billing &gt; New Bill</b>).'],
   ['Does it check all interactions between medicines?', 'It checks recorded allergies, duplicate medicines and rules that your doctors have approved. It does not come with a complete interaction database.'],
   ['Does patient data go to an AI company?', 'No. The model for drafts runs on the hospital’s own computer and is off until your doctors allow it.'],
   ['Can we bring our old data?', 'Not shown today, and we have not agreed on a way yet. We need to see your present system first.'],

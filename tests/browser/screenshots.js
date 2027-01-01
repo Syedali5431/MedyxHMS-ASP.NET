@@ -132,6 +132,7 @@ const shots = [
   ['billing-details', 'accountant', `/Billing/Details/${latest('Bills')}`, 'A bill with items and payments'],
   ['billing-pay', 'accountant', `/Billing/Pay/${latest('Bills', "Status<>'Paid' AND TotalAmount>PaidAmount")}`, 'Taking a payment'],
   ['online-payments', 'accountant', '/Billing/OnlinePayments', 'Payments of patients in the portal'],
+  ['test-charges', 'accountant', '/Billing/TestCharges', 'Ordered tests and their bills'],
   ['financial-report', 'accountant', '/Report/FinancialReport', 'Financial report'],
   ['insurance-claims', 'accountant', '/Claims', 'Insurance claims by status'],
   ['insurance-claim-form', 'admin', '/Tpa/CreateClaim', 'Creating a claim', null, 'full'],

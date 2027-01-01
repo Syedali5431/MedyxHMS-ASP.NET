@@ -50,8 +50,11 @@ namespace MedyxHMS.Services.Clinical
         private readonly IRadiologyService _radiology;
         private readonly Data.ApplicationDbContext _db;
 
-        public OrderService(ClinicalStore store, ChartService chart, DecisionSupportService support, ILabService lab, IRadiologyService radiology)
+        private readonly TestChargeService? _charges;
+
+        public OrderService(ClinicalStore store, ChartService chart, DecisionSupportService support, ILabService lab, IRadiologyService radiology, TestChargeService? charges = null)
         {
+            _charges = charges;
             _store = store;
             _chart = chart;
             _support = support;
@@ -303,7 +306,13 @@ namespace MedyxHMS.Services.Clinical
                 if (result.Status != "Ordered") throw new ClinicalException("The examination has started. Ask radiology to cancel it.");
                 result.Status = "Cancelled";
             }
-            await CloseAsync(order, ClinicalOrder.Cancelled, text);
+            await _store.InTransactionAsync(async () =>
+            {
+                await CloseAsync(order, ClinicalOrder.Cancelled, text);
+                if (_charges == null) return;
+                if (order.LabResultId is { } lab) await _charges.FollowAsync(TestCharge.Laboratory, lab, cancelled: true);
+                if (order.RadiologyResultId is { } imaging) await _charges.FollowAsync(TestCharge.Imaging, imaging, cancelled: true);
+            });
         }
 
         private async Task CloseAsync(ClinicalOrder order, string status, string reason)

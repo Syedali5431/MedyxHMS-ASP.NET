@@ -8213,6 +8213,41 @@ GO
 EXEC #EnsureForeignKey N'NoteDrafts', N'FK_NoteDrafts_Hospitals_HospitalId', N'HospitalId', N'Hospitals', N'Id', N'FOREIGN KEY ([HospitalId]) REFERENCES [dbo].[Hospitals] ([Id])';
 EXEC #EnsureForeignKey N'NoteDrafts', N'FK_NoteDrafts_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
 GO
+IF OBJECT_ID(N'[dbo].[TestCharges]', N'U') IS NULL
+BEGIN
+    EXEC #ExecWithKeyTypes @Sql = N'CREATE TABLE [dbo].[TestCharges] (
+        [Id] int IDENTITY(1, 1) NOT NULL,
+        [HospitalId] int NULL,
+        [PatientId] int NOT NULL,
+        [Source] nvarchar(20) NOT NULL,
+        [ResultId] int NOT NULL,
+        [OrderNumber] nvarchar(60) NOT NULL,
+        [TestName] nvarchar(200) NOT NULL,
+        [TestId] int NOT NULL,
+        [Amount] decimal(18, 2) NOT NULL,
+        [Status] nvarchar(20) NOT NULL,
+        [BillId] int NULL,
+        [BillItemId] int NULL,
+        [CreatedAt] datetime2 NOT NULL,
+        [CreatedBy] nvarchar(200) NOT NULL,
+        [ChangedAt] datetime2 NULL,
+        [ChangedBy] nvarchar(200) NOT NULL,
+        [Note] nvarchar(500) NOT NULL,
+        CONSTRAINT [PK_TestCharges] PRIMARY KEY CLUSTERED ([Id])
+    );';
+    PRINT N'Created table TestCharges';
+END;
+GO
+
+EXEC #EnsureIndex N'TestCharges', N'IX_TestCharges_BillId', N'BillId', N'CREATE INDEX [IX_TestCharges_BillId] ON [dbo].[TestCharges] ([BillId]);', 0;
+EXEC #EnsureIndex N'TestCharges', N'IX_TestCharges_HospitalId', N'HospitalId', N'CREATE INDEX [IX_TestCharges_HospitalId] ON [dbo].[TestCharges] ([HospitalId]);', 0;
+EXEC #EnsureIndex N'TestCharges', N'IX_TestCharges_PatientId', N'PatientId', N'CREATE INDEX [IX_TestCharges_PatientId] ON [dbo].[TestCharges] ([PatientId]);', 0;
+EXEC #EnsureIndex N'TestCharges', N'IX_TestCharges_Source_ResultId', N'Source,ResultId', N'CREATE UNIQUE INDEX [IX_TestCharges_Source_ResultId] ON [dbo].[TestCharges] ([Source], [ResultId]);', 1;
+EXEC #EnsureIndex N'TestCharges', N'IX_TestCharges_Status_CreatedAt', N'Status,CreatedAt', N'CREATE INDEX [IX_TestCharges_Status_CreatedAt] ON [dbo].[TestCharges] ([Status], [CreatedAt]);', 0;
+GO
+EXEC #EnsureForeignKey N'TestCharges', N'FK_TestCharges_Bills_BillId', N'BillId', N'Bills', N'Id', N'FOREIGN KEY ([BillId]) REFERENCES [dbo].[Bills] ([Id])';
+EXEC #EnsureForeignKey N'TestCharges', N'FK_TestCharges_Patients_PatientId', N'PatientId', N'Patients', N'Id', N'FOREIGN KEY ([PatientId]) REFERENCES [dbo].[Patients] ([Id])';
+GO
 /* === End of the part made by Update-DatabaseScripts.ps1 === */
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetOperationalCounts]

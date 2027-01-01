@@ -194,6 +194,8 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I create an invoice? | [Billing and finance](module-billing.md) |
 | How do I take a payment? | [Billing and finance](module-billing.md) |
 | How do I print a receipt or invoice? | [Billing and finance](module-billing.md) |
+| How do laboratory tests and imaging get on the bill? | [Billing and finance](module-billing.md) |
+| What if a paid test is cancelled? | [Billing and finance](module-billing.md) |
 | Where can I see unpaid bills? | [Billing and finance](module-billing.md) |
 | How do I make an insurance claim? | [Insurance claims (TPA)](module-insurance.md) |
 | How do I follow up an insurance claim? | [Insurance claims (TPA)](module-insurance.md) |
