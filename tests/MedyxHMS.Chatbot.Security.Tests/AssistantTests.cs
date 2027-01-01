@@ -24,6 +24,15 @@ public class AssistantTests
     private static string[] List(JsonElement item, string name) => !item.TryGetProperty(name, out var v) ? Array.Empty<string>()
         : v.ValueKind == JsonValueKind.Array ? v.EnumerateArray().Select(x => x.GetString()!).ToArray() : new[] { v.GetString()! };
 
+    /// <summary>"open:" in a topic is the address behind "Open the page", never the words of the menu.</summary>
+    [Fact]
+    public void Every_help_topic_links_to_an_address()
+    {
+        var wrong = Directory.GetFiles(Path.Combine(Root, "Help", "topics"), "*.md").SelectMany(f => HelpIndex.Parse(File.ReadAllText(f)))
+            .Where(s => !s.IsGeneral && (!s.OpenUrl.StartsWith('/') || s.OpenUrl.Any(c => c is ' ' or '>'))).Select(s => $"{s.Title}: {s.OpenUrl}").ToList();
+        Assert.True(wrong.Count == 0, string.Join("; ", wrong));
+    }
+
     private static AssistantPerson Person(string role, params string[] closed) => new()
     {
         IsSignedIn = role != "Guest", IsPatient = role == "Patient", Role = role,

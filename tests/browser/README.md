@@ -24,6 +24,7 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | File | Checks |
 |---|---|
 | `clinical.js` | Registration to the ward: emergency, chart, orders, alerts, medicine round, handover. Creates the patient the others use |
+| `patient-stay.js` | One patient through every department: registration, bed, observations, notes of the doctor, medicine, blood count, X-ray, review, discharge report, discharge medicine, all invoices paid, and the reports. `MEDYX_SHOTS=<folder>` keeps a picture of each step (about one minute) |
 | `operations.js` | Laboratory, imaging, theatre, beds, roster, purchasing, claims, infection, specialist cases, and the discharge of that patient. Run `clinical.js` before it |
 | `blood-bank.js` | Bags, blood group by two people, cross-match, refusals, emergency release, bedside check, reaction, return |
 | `medicine-comparison.js` | Home medicines, comparison at admission, after a move and at discharge, order form, two doctors at once, list in the discharge report, end of the hospital orders |

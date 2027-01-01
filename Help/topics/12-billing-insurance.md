@@ -22,7 +22,7 @@ You can take part of the amount. The bill then shows what is still pending.
 Open **Billing > Bills** and open the bill. **Download Invoice** gives a PDF, **Thermal Receipt** prints on a receipt printer.
 
 ## How do laboratory tests and imaging get on the bill?
-> url: /Billing/TestCharges | open: Billing > Charges for Tests | for: Accountant, Admin | keywords: lab test bill, charge for test, x-ray bill, imaging charge, automatic charge, test price, test not billed, test without price
+> url: /Billing/TestCharges | for: Accountant, Admin | keywords: lab test bill, charge for test, x-ray bill, imaging charge, automatic charge, test price, test not billed, test without price
 An ordered test goes on the patient's bill by itself, at the price of the list on that day. Tests of one day share a bill until money is paid on it. If the test is cancelled, it comes off. Do not add it under **New Bill** as well.
 
 **Billing > Charges for Tests** shows every test with its bill. **Needs a decision** lists tests that had no price: enter it and click **Put on the bill**, or give a reason and click **Do not charge**. To take a test off an unpaid bill, open **Do not charge** in its line.
@@ -30,7 +30,7 @@ An ordered test goes on the patient's bill by itself, at the price of the list o
 An administrator can switch this off there. Then tests are added by hand.
 
 ## What if a paid test is cancelled?
-> url: /Billing/TestCharges | open: Billing > Charges for Tests | for: Accountant, Admin | keywords: cancelled test paid, refund test, money back for test, refund laboratory
+> url: /Billing/TestCharges | for: Accountant, Admin | keywords: cancelled test paid, refund test, money back for test, refund laboratory
 The bill stays as it is, and the office gets a message.
 1. Give the money back to the patient. MedyxHMS does not move money.
 2. Open **Billing > Charges for Tests**. Under **Needs a decision** choose how you gave it back and write the reason.
@@ -95,20 +95,20 @@ An administrator sets up the **File layout** of each insurer once.
 A settled claim is not put on the bill by itself: click **Put on the bill** under the open questions.
 
 ## How do I open the ledger of the hospital?
-> url: /Ledger | open: Billing > Ledger | for: Accountant, Admin | keywords: ledger, bookkeeping, open books, accounting, general ledger, start accounting
+> url: /Ledger | for: Accountant, Admin | keywords: ledger, bookkeeping, open books, accounting, general ledger, start accounting
 1. Choose one hospital at the top of the page. Every hospital has its own books.
 2. Open **Billing > Ledger**, enter the first day and click **Open the books**. The first day cannot be changed later.
 3. Click **Post bills and payments**.
 4. Enter the money in cash and at the bank with **New posting**: debit the cash or bank account, credit **Opening balances**.
 
 ## How do bills and payments get into the ledger?
-> url: /Ledger | open: Billing > Ledger | for: Accountant, Admin | keywords: post bills, collect payments, ledger update, books and bills differ, trial balance, balance sheet, income and expenses
+> url: /Ledger | for: Accountant, Admin | keywords: post bills, collect payments, ledger update, books and bills differ, trial balance, balance sheet, income and expenses
 Click **Post bills and payments** in the ledger. Bills, payments, pharmacy bills, supplier bills and salaries that are new are posted. If one was changed or cancelled, only the difference is posted. Pressing the button twice posts nothing twice.
 
 The page shows income and expenses, the balance sheet, all accounts, and whether the books agree with the bills. **Excel** saves the accounts and postings of the chosen days.
 
 ## How do I make a posting by hand?
-> url: /Ledger/Create | open: Billing > Ledger | for: Accountant, Admin | keywords: manual posting, journal entry, rent, electricity, bank deposit, debit credit, reverse posting
+> url: /Ledger/Create | for: Accountant, Admin | keywords: manual posting, journal entry, rent, electricity, bank deposit, debit credit, reverse posting
 1. Open **Billing > Ledger** and click **New posting**.
 2. Enter the day and the text. Choose the accounts and enter each amount in debit or credit.
 3. Click **Post**. Debit and credit must have the same sum.
@@ -116,7 +116,7 @@ The page shows income and expenses, the balance sheet, all accounts, and whether
 A posting cannot be changed. Open it under **Postings**, enter a reason and click **Reverse**. Postings of bills and payments are corrected at the bill or payment itself.
 
 ## How do I close a month in the ledger?
-> url: /Ledger | open: Billing > Ledger | for: Accountant, Admin | keywords: close month, close period, closed days, reopen month, year end
+> url: /Ledger | for: Accountant, Admin | keywords: close month, close period, closed days, reopen month, year end
 1. Click **Post bills and payments** first.
 2. Under **Closed days** enter the last day of the month and click **Close until this day**.
 

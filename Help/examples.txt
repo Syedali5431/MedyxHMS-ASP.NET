@@ -34,7 +34,7 @@ How do I move a patient to another bed?|other room|put the patient somewhere els
 How do I reserve a bed?|block a bed|a patient arrives later today|save a bed for tomorrow|hold a place on the ward
 How do I add beds or wards?|the ward gets more beds|new room|set up a station|extend the hospital|price of a bed per day
 A bed stays on Cleaning. How do I free it?|bed is clean but not available|housekeeping is done|bed cannot be selected|bed under maintenance|release a bed after cleaning
-How do I register an emergency patient?|accident victim|ambulance brings someone|patient without papers|person collapsed in the entrance|unknown person in the emergency room|arrival at casualty
+How do I register an emergency patient?|accident victim|ambulance brings someone|patient without papers|person collapsed in the entrance|unknown person in the emergency room|arrival at casualty|register a patient in casualty
 How do I triage an emergency patient?|how urgent is the case|who must be seen first|order of treatment in the emergency room|priority of a patient who has just arrived|patient got worse while waiting
 How do I admit, discharge or transfer an emergency patient?|emergency patient may go home|bring from the emergency room to the ward|patient left without being seen|send emergency patient to another hospital|finish the emergency visit
 What does the emergency board show?|who is waiting in the emergency room|overview of the emergency department|screen with all emergency patients|meaning of the red cards on the board
