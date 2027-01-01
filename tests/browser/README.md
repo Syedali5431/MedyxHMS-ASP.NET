@@ -66,6 +66,8 @@ Run with `node tests/browser/<file>`. Each writes `results/<name>.json`.
 | `lists.js` | Search, sorting, next page and exports of every list. `SHARD=1/3` for a part |
 | `screens.js` | The main pages on nine screens from 360 to 2560 px. `MEDYX_BROWSER=msedge` repeats it in Edge |
 | `trial.js` | Every step of the trial checklists with one patient, from sign-up to discharge and bill. The sheets are made by `guides/trial.js` |
+| `demo.js` | The demo of `docs/demo` with checks in the database and, with `MEDYX_DEMO_SHOTS`, a picture of each step |
+| `demo-clicks.js` | The same demo with visible clicks only, on a database just made by `scripts/Start-Demo.ps1`. The script is made by `guides/demo.js` |
 | `records.js` | Pages of single records, exports, all 44 reports as PDF, sign-up to first work |
 | `permissions.js` | An account that is switched off, or loses a right, is stopped at once. Run it alone |
 | `sso.js` | Single sign-on with a simulated identity provider |
