@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-367 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+368 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -254,6 +254,14 @@
 - **In the menu of:** opened from another page
 - **Fields:** Bill Number, Patient Name, Bill Amount, Pending Amount, Amount \*, Payment method \*, Notes
 - **Buttons:** Pay Now
+
+### Charges for Tests
+
+- **Address:** `/Billing/TestCharges`
+- **In the menu of:** SuperAdmin, Admin, Accountant
+- **Fields:** From, To, Price \*, Reason \*, How the money was given back
+- **Buttons:** Show, Switch off, Put on the bill, Do not charge, I have given the money back, Take off
+- **Table columns:** ORDERED, TEST, PATIENT, PRICE, STATUS, BILL
 
 ## Birth Death
 

@@ -1,5 +1,6 @@
 ﻿using MedyxHMS.Data;
 using MedyxHMS.Models;
+using MedyxHMS.Services.Clinical;
 using MedyxHMS.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,9 +11,19 @@ namespace MedyxHMS.Services.Implementations
     {
         private readonly ApplicationDbContext _context;
 
-        public RadiologyService(ApplicationDbContext context)
+        private readonly TestChargeService? _charges;
+
+        public RadiologyService(ApplicationDbContext context, TestChargeService? charges = null)
         {
             _context = context;
+            _charges = charges;
+        }
+
+        /// <summary>Saves the result; its charge on the bill follows in the same transaction.</summary>
+        private Task SaveAsync(Func<TestChargeService, Task> charge)
+        {
+            if (_charges == null) return _context.SaveChangesAsync();
+            return _charges.TogetherAsync(async () => { await _context.SaveChangesAsync(); await charge(_charges); });
         }
 
         public Task<bool> IsReportAuthorisedAsync(int radiologyResultId) =>
@@ -147,6 +158,13 @@ namespace MedyxHMS.Services.Implementations
             if (radiologyResult == null)
                 throw new ArgumentNullException(nameof(radiologyResult));
 
+            if (_charges == null) return await CreateCoreAsync(radiologyResult);
+            await _charges.OneAtATimeAsync(() => CreateCoreAsync(radiologyResult));
+            return radiologyResult;
+        }
+
+        private async Task<RadiologyResult> CreateCoreAsync(RadiologyResult radiologyResult)
+        {
             if (string.IsNullOrWhiteSpace(radiologyResult.OrderNumber))
             {
                 // Generated numbers have one-second resolution; add a suffix if that number is already taken.
@@ -165,7 +183,7 @@ namespace MedyxHMS.Services.Implementations
             radiologyResult.Status = "Ordered";
 
             _context.RadiologyResults.Add(radiologyResult);
-            await _context.SaveChangesAsync();
+            await SaveAsync(c => c.OrderedAsync(radiologyResult));
             return radiologyResult;
         }
 
@@ -191,7 +209,7 @@ namespace MedyxHMS.Services.Implementations
                 existingResult.ResultDate = radiologyResult.ResultDate;
 
             _context.RadiologyResults.Update(existingResult);
-            await _context.SaveChangesAsync();
+            await SaveAsync(c => c.FollowAsync(TestCharge.Imaging, existingResult.Id, existingResult.Status == "Cancelled"));
             return existingResult;
         }
 
@@ -203,7 +221,7 @@ namespace MedyxHMS.Services.Implementations
 
             await RequireOpenReportAsync(id);
             _context.RadiologyResults.Remove(radiologyResult);
-            await _context.SaveChangesAsync();
+            await SaveAsync(c => c.FollowAsync(TestCharge.Imaging, id, cancelled: true));
             return true;
         }
 
@@ -272,7 +290,7 @@ namespace MedyxHMS.Services.Implementations
                 radiologyResult.ResultDate = DateTime.Now;
 
             _context.RadiologyResults.Update(radiologyResult);
-            await _context.SaveChangesAsync();
+            await SaveAsync(c => c.FollowAsync(TestCharge.Imaging, radiologyResultId, status == "Cancelled"));
             return true;
         }
 

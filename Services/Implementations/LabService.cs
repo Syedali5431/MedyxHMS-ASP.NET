@@ -1,5 +1,6 @@
 ﻿using MedyxHMS.Data;
 using MedyxHMS.Models;
+using MedyxHMS.Services.Clinical;
 using MedyxHMS.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,11 +11,20 @@ namespace MedyxHMS.Services.Implementations
     {
         private readonly ApplicationDbContext _context;
         private readonly LabTraceabilityService _traceability;
+        private readonly TestChargeService? _charges;
 
-        public LabService(ApplicationDbContext context, LabTraceabilityService traceability)
+        public LabService(ApplicationDbContext context, LabTraceabilityService traceability, TestChargeService? charges = null)
         {
+            _charges = charges;
             _context = context;
             _traceability = traceability;
+        }
+
+        /// <summary>Saves the result; its charge on the bill follows in the same transaction.</summary>
+        private Task SaveAsync(Func<TestChargeService, Task> charge)
+        {
+            if (_charges == null) return _context.SaveChangesAsync();
+            return _charges.TogetherAsync(async () => { await _context.SaveChangesAsync(); await charge(_charges); });
         }
 
         // ======== Lab Test Catalog Methods ========
@@ -138,6 +148,13 @@ namespace MedyxHMS.Services.Implementations
             if (labResult == null)
                 throw new ArgumentNullException(nameof(labResult));
 
+            if (_charges == null) return await CreateCoreAsync(labResult);
+            await _charges.OneAtATimeAsync(() => CreateCoreAsync(labResult));
+            return labResult;
+        }
+
+        private async Task<LabResult> CreateCoreAsync(LabResult labResult)
+        {
             if (string.IsNullOrWhiteSpace(labResult.OrderNumber))
             {
                 // Generated numbers have one-second resolution; add a suffix if that number is already taken.
@@ -179,7 +196,7 @@ namespace MedyxHMS.Services.Implementations
 
             _context.LabResults.Add(labResult);
             _traceability.AddEvent(labResult, "Ordered", $"Order {labResult.OrderNumber}, accession {labResult.AccessionNumber}, sample {labResult.SampleType}");
-            await _context.SaveChangesAsync();
+            await SaveAsync(c => c.OrderedAsync(labResult));
             return labResult;
         }
 
@@ -225,7 +242,7 @@ namespace MedyxHMS.Services.Implementations
                 existingResult.ResultDate = labResult.ResultDate;
 
             _context.LabResults.Update(existingResult);
-            await _context.SaveChangesAsync();
+            await SaveAsync(c => c.FollowAsync(TestCharge.Laboratory, existingResult.Id, existingResult.Status == "Cancelled"));
             return existingResult;
         }
 
@@ -239,7 +256,7 @@ namespace MedyxHMS.Services.Implementations
                 throw new InvalidOperationException("This result has a culture and cannot be deleted.");
 
             _context.LabResults.Remove(labResult);
-            await _context.SaveChangesAsync();
+            await SaveAsync(c => c.FollowAsync(TestCharge.Laboratory, id, cancelled: true));
             return true;
         }
 
@@ -309,7 +326,7 @@ namespace MedyxHMS.Services.Implementations
                 labResult.ResultDate = DateTime.Now;
 
             _context.LabResults.Update(labResult);
-            await _context.SaveChangesAsync();
+            await SaveAsync(c => c.FollowAsync(TestCharge.Laboratory, labResultId, status == "Cancelled"));
             return true;
         }
 

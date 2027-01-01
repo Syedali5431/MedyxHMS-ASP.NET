@@ -1,0 +1,47 @@
+@model List<TestCharge>
+@{
+    ViewData["Title"] = "Charges for Tests"; DateTime from = ViewBag.From, to = ViewBag.To; bool on = ViewBag.On; var prices = (Dictionary<int, decimal>)ViewBag.Prices;
+    var open = Model.Where(c => c.Status is TestCharge.NoPrice or TestCharge.RefundDue).ToList();
+    string Who(TestCharge c) => $"{c.Patient?.FirstName} {c.Patient?.LastName}".Trim();
+    string Kind(TestCharge c) => c.Source == TestCharge.Laboratory ? "Laboratory" : "Imaging";
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex justify-content-between mb-3 flex-wrap gap-2"><h1 class="h4"><i class="fas fa-vials text-primary me-2"></i>Charges for tests</h1>
+        <form method="get" class="d-flex gap-2 align-items-end flex-wrap"><input type="date" name="from" aria-label="From" value="@from.ToString("yyyy-MM-dd")" class="form-control form-control-sm w-auto" /><input type="date" name="to" aria-label="To" value="@to.ToString("yyyy-MM-dd")" class="form-control form-control-sm w-auto" /><button class="btn btn-sm btn-outline-primary" type="submit">Show</button></form></div>
+    <div class="alert @(on ? "alert-info" : "alert-warning") d-flex justify-content-between align-items-center flex-wrap gap-2" id="charge-state">
+        <span>@(on ? "A laboratory test or imaging examination goes on the patient's bill when it is ordered, and comes off when it is cancelled. Do not add it by hand as well." : "Switched off: ordered tests must be put on a bill by hand.")</span>
+        @if (User.IsInRole("Admin") || User.IsInRole("SuperAdmin")) { <form method="post" asp-action="SwitchTestCharges"><input type="hidden" name="on" value="@(on ? "false" : "true")" /><button class="btn btn-sm btn-outline-secondary" type="submit">@(on ? "Switch off" : "Switch on")</button></form> }
+    </div>
+    @if (open.Count > 0)
+    {
+        <div class="card border-danger shadow-sm mb-3" id="charge-open"><div class="card-header text-danger fw-semibold">Needs a decision (@open.Count)</div><ul class="list-group list-group-flush">
+            @foreach (var c in open)
+            {
+                <li class="list-group-item" data-order="@c.OrderNumber">
+                    <div><strong>@c.TestName</strong>, @Who(c), order <code>@c.OrderNumber</code>. @(c.Status == TestCharge.NoPrice ? "It had no price in the price list and is not on a bill." : "It was cancelled after money was paid.") @if (c.BillId != null) { <a asp-action="Details" asp-route-id="@c.BillId">Bill @c.Bill?.BillNumber</a> }</div>
+                    <div class="d-flex gap-3 flex-wrap mt-2">
+                    @if (c.Status == TestCharge.NoPrice)
+                    {
+                        <form method="post" asp-action="PriceTest" class="d-flex gap-2"><input type="hidden" name="id" value="@c.Id" /><input type="number" name="amount" min="0.01" max="10000000" step="0.01" required aria-label="Price" placeholder="Price" value="@(prices.GetValueOrDefault(c.Id) is > 0 and var p ? p.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "")" class="form-control form-control-sm w-auto" /><button class="btn btn-sm btn-primary" type="submit">Put on the bill</button></form>
+                        <form method="post" asp-action="WaiveTest" class="d-flex gap-2"><input type="hidden" name="id" value="@c.Id" /><input name="reason" required maxlength="300" aria-label="Reason" placeholder="Reason" class="form-control form-control-sm w-auto" /><button class="btn btn-sm btn-outline-secondary" type="submit">Do not charge</button></form>
+                    }
+                    else
+                    {
+                        <form method="post" asp-action="SettleTest" class="d-flex gap-2 flex-wrap"><input type="hidden" name="id" value="@c.Id" /><select name="method" aria-label="How the money was given back" class="form-select form-select-sm w-auto"><option>Cash</option><option>Card</option><option>Bank Transfer</option></select><input name="reason" required maxlength="300" aria-label="Reason" placeholder="Reason" class="form-control form-control-sm w-auto" /><button class="btn btn-sm btn-primary" type="submit">I have given the money back</button></form>
+                    }
+                    </div>
+                </li>
+            }
+        </ul></div>
+    }
+    <div class="card shadow-sm table-responsive mb-4"><table class="table align-middle mb-0" id="charges"><thead class="table-light"><tr><th>Ordered</th><th>Test</th><th>Patient</th><th class="text-end">Price</th><th>Status</th><th>Bill</th><th></th></tr></thead><tbody>
+        @foreach (var c in Model)
+        {
+            <tr data-order="@c.OrderNumber"><td>@ClinicalUi.When(c.CreatedAt)<div class="small text-muted">@c.CreatedBy</div></td><td>@c.TestName<div class="small text-muted">@Kind(c), <code>@c.OrderNumber</code></div></td><td>@Who(c)</td><td class="text-end">@(c.Amount > 0 ? c.Amount.ToString("N2") : "–")</td>
+            <td><span class="badge @(c.Status switch { TestCharge.Charged => "bg-success", TestCharge.NoPrice or TestCharge.RefundDue => "bg-danger", _ => "bg-secondary" })">@c.Status</span><div class="small text-muted">@c.Note</div></td>
+            <td>@if (c.BillId != null) { <a asp-action="Details" asp-route-id="@c.BillId">@c.Bill?.BillNumber</a> }</td>
+            <td>@if (c.Status == TestCharge.Charged) { <details><summary class="small">Do not charge</summary><form method="post" asp-action="WaiveTest" class="mt-2 d-flex gap-2"><input type="hidden" name="id" value="@c.Id" /><input name="reason" required maxlength="300" aria-label="Reason" placeholder="Reason" class="form-control form-control-sm" /><button class="btn btn-sm btn-outline-secondary" type="submit">Take off</button></form></details> }</td></tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="7" class="text-center text-muted py-4">No tests were ordered in this period.</td></tr> }
+    </tbody></table></div>
+</div>

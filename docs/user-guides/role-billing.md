@@ -96,7 +96,7 @@ These pages are open to Accountant. Fewer pages appear when a module is switched
 | Staff Roster | Roster, My Shifts |
 | Purchasing | Requests and Orders, Expiry Dates, Stock Transfers |
 | Insurance Claims | Claims, Files for Insurers |
-| Billing | Bills, Online Payments, New Bill, Ledger |
+| Billing | Bills, Online Payments, Charges for Tests, New Bill, Ledger |
 | Patients | Patient List, Add Patient |
 | Birth / Death | Birth Records, Death Records, New Birth, New Death |
 | Human Resource | Payroll |

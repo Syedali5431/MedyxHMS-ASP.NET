@@ -57,6 +57,7 @@ namespace MedyxHMS.Data
         public DbSet<MobileSession> MobileSessions { get; set; }
         public DbSet<VideoVisit> VideoVisits { get; set; }
         public DbSet<PaymentOrder> PaymentOrders { get; set; }
+        public DbSet<TestCharge> TestCharges { get; set; }
         public DbSet<ClaimProfile> ClaimProfiles { get; set; }
         public DbSet<ClaimBatch> ClaimBatches { get; set; }
         public DbSet<ClaimBatchLine> ClaimBatchLines { get; set; }
@@ -186,7 +187,7 @@ namespace MedyxHMS.Data
             typeof(WaitingListEntry), typeof(WaitingListOffer), typeof(WaitingListEvent), typeof(PatientSmsChoice), typeof(AppointmentSms),
             typeof(PatientConversation), typeof(PatientMessage), typeof(PortalAccess),
             typeof(GrowthMeasurement), typeof(GestationRecord), typeof(GrowthReference), typeof(DischargeEstimate), typeof(PlannedAdmission),
-            typeof(LedgerBook), typeof(LedgerAccount), typeof(LedgerEntry), typeof(LedgerLine), typeof(NoteDraft)
+            typeof(LedgerBook), typeof(LedgerAccount), typeof(LedgerEntry), typeof(LedgerLine), typeof(NoteDraft), typeof(TestCharge)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -344,6 +345,9 @@ namespace MedyxHMS.Data
             ApplyHospitalFilter<LabQcRun>(modelBuilder);
             ApplyHospitalFilter<LabDevice>(modelBuilder);
             ApplyHospitalFilter<PaymentOrder>(modelBuilder);
+            ApplyHospitalFilter<TestCharge>(modelBuilder);
+            modelBuilder.Entity<TestCharge>().HasIndex(c => new { c.Source, c.ResultId }).IsUnique();
+            modelBuilder.Entity<TestCharge>().HasIndex(c => new { c.Status, c.CreatedAt });
             ApplyHospitalFilter<ClaimBatch>(modelBuilder);
             ApplyHospitalFilter<ClaimResponse>(modelBuilder);
             modelBuilder.Entity<MedicineLink>().HasQueryFilter(l => !HospitalFilterEnabled || l.Medicine.HospitalId == HospitalFilterId);

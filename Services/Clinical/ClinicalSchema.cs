@@ -80,6 +80,7 @@ namespace MedyxHMS.Services.Clinical
                 ("Clinical:EmergencyAccessMinutes", "60", "int", "Clinical", "How long emergency access to a confidential chart lasts."),
                 ("BloodBank:CrossMatchHours", "72", "int", "Clinical", "Hours after the sample was taken during which a cross-match allows the issue of a bag. To be approved by the transfusion lead."),
                 ("Emergency:VisitFee", "0", "decimal", "Clinical", "Emergency attendance charge added to the bill at disposition (0 = no charge)."),
+                (TestChargeService.Setting, "true", "bool", "Billing", "Laboratory tests and imaging examinations go on the patient's bill when they are ordered."),
                 ("Telemedicine:OpenMinutesBefore", "15", "int", "Clinical", "Minutes before a video consultation at which its room opens."),
                 ("Telemedicine:CloseMinutesAfter", "30", "int", "Clinical", "Minutes after the planned end at which the room closes."),
                 ("Telemedicine:StunUrl", "", "string", "Clinical", "STUN server for video consultations over the internet, for example stun:turn.example:3478"),

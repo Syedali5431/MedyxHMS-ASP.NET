@@ -207,6 +207,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 |---|---|---|
 | Bills | `/Billing` | SuperAdmin, Admin, Receptionist, Accountant |
 | Online Payments | `/Billing/OnlinePayments` | SuperAdmin, Admin, Accountant |
+| Charges for Tests | `/Billing/TestCharges` | SuperAdmin, Admin, Accountant |
 | New Bill | `/Billing/Create` | SuperAdmin, Admin, Receptionist, Accountant |
 | Ledger | `/Ledger` | SuperAdmin, Admin, Accountant |
 

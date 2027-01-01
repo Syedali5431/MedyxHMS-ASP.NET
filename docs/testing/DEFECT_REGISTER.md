@@ -96,12 +96,13 @@ Severity: **high** = danger for patients, money or privacy; **medium** = wrong o
 | V88 | The form that places an order set was sent without its security token, so the program refused it and no set could be placed. Nothing was saved | `order-sets.js` | new part (MD75) | High | Fixed before release | `order-sets.js` |
 | V89 | After a booking request of the public website was confirmed, the patient got no e-mail and no SMS: the format of the time caused an error, which was only written to the log. The line of the log that follows would also have held the name, phone number and e-mail address of the patient | Reading the code for the reminders | before 2.0 | Medium | Fixed: right format, and the log names the number of the request only | `WaitingListTests.ConfirmedPublicBooking_IsToldBySms` |
 | V90 | **An administrator could change the insurance claims of another hospital** with a forged request: a record that is saved took over a list of linked records sent with it, for example the claims of an insurer or the movements of a stock item. The page itself never sends that | `foreign-records.js` | before 2.0 | High | Fixed: no posted record brings linked records any more, neither one nor a list | `security.js` (posted record brings no list), `PostedRecordRulesTests.NoRecordBringsAListOfOtherRecords` |
+| V91 | Two test orders saved at the same moment could choose the same sample number. One was refused and had to be ordered again; the person saw a message | `test-charges.js`, 7 of 8 orders placed | before 2.0 | Medium | Fixed: orders choose their numbers one after the other | `test-charges.js` (eight orders at the same moment) |
 
 V66 was found on 26 December 2026 during the test with Firefox.
 
 V27 to V65 were found on 25 December 2026, after the release of 2.2; V42 to V65 in the first complete quality check. V42 to V47 were proven on the old program (8 of 9 cases failed) and pass on the repaired one. V54 and V59 to V61 were proven on the old program too.
 
-V67 to V79 were found on 26 and 27 December 2026 in the second complete check, V80 to V89 on 30 December 2026, V90 on 31 December 2026. V69, V71 to V73, V77, V78 and V90 were proven on the old program with the same tests that pass now.
+V67 to V79 were found on 26 and 27 December 2026 in the second complete check, V80 to V89 on 30 December 2026, V90 on 31 December 2026, V91 on 1 January 2027. V69, V71 to V73, V77, V78 and V90 were proven on the old program with the same tests that pass now.
 
 In the scale P0 to P3 of the quality brief: P0: V71 (private text shown) and V77 (loss of results), all other high ones = P1, medium = P2, low = P3. Steps to repeat a defect are the steps of the test named in the last column; the expected result is the name of the test case.
 

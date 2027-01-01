@@ -19,6 +19,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 | Billing Overview | Billing > Bills | SuperAdmin, Admin, Receptionist, Accountant |
 | Create Bill | Billing > New Bill | SuperAdmin, Admin, Receptionist, Accountant |
 | Online Payments | Billing > Online Payments | SuperAdmin, Admin, Accountant |
+| Charges for Tests | Billing > Charges for Tests | SuperAdmin, Admin, Accountant |
 | Financial Report | Finance | SuperAdmin, Admin, Accountant |
 
 ## 4. Required permissions
@@ -37,6 +38,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 ## 6. The main screen
 
 - **Bills** lists all bills with amount, paid and pending. Filter by status. **Previous** and **Next** at the bottom turn the pages.
+- **Charges for Tests** shows every ordered test with its bill, and the tests that need a decision.
 - **Online Payments** shows what patients paid in the portal and what needs a look.
 - A bill shows items, payments and the print buttons.
 
@@ -49,7 +51,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 3. Click **Add Item** for each charge and enter description, quantity and price.
 4. Click **Create Bill**.
 
-Some bills are made by the system: an admission, an operation, issued blood and charged stock items create or add to a bill.
+Some bills are made by the system: an admission, an operation, a laboratory test, an imaging examination, issued blood and charged stock items create or add to a bill.
 
 ### How do I take a payment?
 
@@ -62,6 +64,23 @@ You can take part of the amount. The bill then shows what is still pending.
 ### How do I print a receipt or invoice?
 
 Open **Billing > Bills** and open the bill. **Download Invoice** gives a PDF, **Thermal Receipt** prints on a receipt printer.
+
+### How do laboratory tests and imaging get on the bill?
+
+An ordered test goes on the patient's bill by itself, at the price of the list on that day. Tests of one day share a bill until money is paid on it. If the test is cancelled, it comes off. Do not add it under **New Bill** as well.
+
+**Billing > Charges for Tests** shows every test with its bill. **Needs a decision** lists tests that had no price: enter it and click **Put on the bill**, or give a reason and click **Do not charge**. To take a test off an unpaid bill, open **Do not charge** in its line.
+
+An administrator can switch this off there. Then tests are added by hand.
+
+### What if a paid test is cancelled?
+
+The bill stays as it is, and the office gets a message.
+1. Give the money back to the patient. MedyxHMS does not move money.
+2. Open **Billing > Charges for Tests**. Under **Needs a decision** choose how you gave it back and write the reason.
+3. Click **I have given the money back**. The refund is recorded and the test comes off the bill.
+
+Was it paid online? Record the refund under **Billing > Online Payments** first. Step 3 then only takes the test off the bill.
 
 ### Where can I see unpaid bills?
 
@@ -155,6 +174,16 @@ The page shows income and expenses, the balance sheet, all accounts, and whether
 | To | No | date |
 | Provider | No | choose from a list |
 
+**Charges for Tests**
+
+| Field | Required | Kind |
+|---|---|---|
+| Price | Yes | number |
+| Reason | Yes | text |
+| From | No | date |
+| To | No | date |
+| How the money was given back | No | choose from a list |
+
 ## 10. Example
 
 1. The accountant opens **New Bill**, chooses the patient and adds the items.
@@ -180,6 +209,10 @@ All pictures come from the running application with invented patients.
 ![Taking a payment](../screenshots/billing-pay.png)
 
 *Taking a payment. Page `/Billing/Pay/{id}`, signed in as Accountant.*
+
+![Ordered tests and their bills](../screenshots/test-charges.png)
+
+*Ordered tests and their bills. Page `/Billing/TestCharges`, signed in as Accountant.*
 
 ![Payments of patients in the portal](../screenshots/online-payments.png)
 
@@ -208,7 +241,7 @@ All pictures come from the running application with invented patients.
 
 **Why is there a bill I did not create?**
 
-Admissions, operations, blood and charged supplies create bills or items automatically.
+Admissions, operations, laboratory tests, imaging, blood and charged supplies create bills or items automatically.
 
 **Are card payments processed?**
 

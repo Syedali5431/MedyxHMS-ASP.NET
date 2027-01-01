@@ -188,6 +188,11 @@ Staff only: the patient-portal role must not reach this staff area (it exposes o
 | `DecidePayment` | POST | Office | Saves: decide payment |
 | `RefundPayment` | POST | Office | Saves: refund payment |
 | `ComparePayments` | POST | Office | Saves: compare payments |
+| `TestCharges` | GET | TestChargeService.Office | ── Charges for laboratory tests and imaging ───────────────────────────── |
+| `PriceTest` | POST | TestChargeService.Office | Saves: price test |
+| `WaiveTest` | POST | TestChargeService.Office | Saves: waive test |
+| `SettleTest` | POST | TestChargeService.Office | Saves: settle test |
+| `SwitchTestCharges` | POST | Admin, SuperAdmin | Saves: switch test charges |
 
 ### BirthDeathController
 
@@ -1951,6 +1956,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `SecondPersonCheck` | – | `Services/Clinical/SecondPersonCheck.cs` | The second person signs on the same screen with their own user name and password. |
 | `SupplyService` | – | `Services/Clinical/SupplyAndRosterService.cs` | Purchase requests and orders, stock transfers between hospitals, and the staff roster. |
 | `RosterService` | – | `Services/Clinical/SupplyAndRosterService.cs` | Purchase requests and orders, stock transfers between hospitals, and the staff roster. |
+| `TestChargeService` | – | `Services/Clinical/TestChargeService.cs` | Puts laboratory tests and imaging examinations on the patient's bill when they are ordered, and takes them off when they are cancelled. |
 | `TriageScaleService` | – | `Services/Clinical/TriageScaleService.cs` | The life of the triage scale: draft with its source, approval by a second doctor, review date, return to an earlier version. |
 | `WaitingListService` | – | `Services/Clinical/WaitingListService.cs` | Rules of the waiting list: who is next, who gets an offer, what an answer does. |
 | `ConfidentialChartFilter` | IAsyncActionFilter | `Services/Filters/ConfidentialChartFilter.cs` | A confidential chart stays confidential on the pages that existed before the chart did: the patient's details and documents, outpatient visits, ward stays, discharge reports and test results. |
@@ -2127,5 +2133,5 @@ Vendors / suppliers master shared by all hospitals of the group.
 | What | Count |
 |---|---|
 | Controllers | 108 |
-| Actions | 1049 |
-| Service classes | 242 |
+| Actions | 1054 |
+| Service classes | 243 |

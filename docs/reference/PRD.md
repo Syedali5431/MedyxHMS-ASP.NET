@@ -209,6 +209,7 @@ State: **I** implemented, **P** partly (see section 29), **E** implemented, but 
 | MD80 | Free beds ahead: expected day of discharge with history and what it waits for, planned admissions, free beds per ward for 7, 14 or 28 days, counted from entries only | I |
 | MD81 | Ledger per hospital: accounts, balanced postings from bills, payments, pharmacy, purchases and salaries with only the difference when something changes, postings by hand with reversal, closed days, statement, balance sheet, comparison with the bills, Excel | I; the accountant decides about accounts and method |
 | MD82 | Drafts of notes: a language model on the hospital's own computer prepares lines for a progress note or the course in hospital from the record without names; rules compare every line with the entry it names and leave out foreign numbers, medicines and claims; the doctor marks lines, changes the text and saves it; what is missing from the draft is listed; use is recorded | I; switched off until the hospital approves it |
+| MD83 | Charges for tests: an ordered laboratory test or imaging examination goes on a bill of the patient by itself, once, at the price of that day; off again when cancelled; tests without a price and tests cancelled after payment wait for a decision of the office; the refund is recorded; can be switched off | I; the hospital checks its price lists |
 
 ## 12. Nonfunctional requirements
 

@@ -135,7 +135,7 @@ These pages are open to Admin. Fewer pages appear when a module is switched off.
 | Staff Roster | Roster, My Shifts |
 | Purchasing | Requests and Orders, Expiry Dates, Stock Transfers |
 | Insurance Claims | Claims, Files for Insurers |
-| Billing | Bills, Online Payments, New Bill, Ledger |
+| Billing | Bills, Online Payments, Charges for Tests, New Bill, Ledger |
 | Front Office | Overview, Visitors, Complaints |
 | Referral | Referrals, Create Referral |
 | Patients | Patient List, Add Patient, Double Records |

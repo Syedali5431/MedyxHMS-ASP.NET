@@ -306,6 +306,7 @@
                 <ul class="nav flex-column ms-3">
                     @if (await Nav.CanAccessAsync("/Billing")) { <li><a href="/Billing" class="staff-sidebar-sublink">Bills</a></li> }
                     @if (await Nav.CanAccessAsync("/Billing/OnlinePayments")) { <li><a href="/Billing/OnlinePayments" class="staff-sidebar-sublink">Online Payments</a></li> }
+                    @if (await Nav.CanAccessAsync("/Billing/TestCharges")) { <li><a href="/Billing/TestCharges" class="staff-sidebar-sublink">Charges for Tests</a></li> }
                     @if (await Nav.CanAccessAsync("/Billing/Create")) { <li><a href="/Billing/Create" class="staff-sidebar-sublink">New Bill</a></li> }
                     @if (await Nav.CanAccessAsync("/Ledger")) { <li><a href="/Ledger" class="staff-sidebar-sublink">Ledger</a></li> }
                 </ul>
