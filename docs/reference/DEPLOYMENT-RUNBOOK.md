@@ -169,4 +169,11 @@ Tell the staff before the upgrade:
 3. **Doctors, nurses and general staff see only their own leave, attendance and salary.** Administrators keep all, accountants keep the salaries.
 4. The triage scale is changed by a draft and the approval of a second doctor. The scale in use stays in force.
 
+The additions up to 1 January 2027 bring 54 more tables: 240 tables and 318 foreign keys afterwards. What each one changes: [IMPLEMENTATION_PROGRESS.md](../IMPLEMENTATION_PROGRESS.md). Before the version with **charges for tests** (MD83):
+
+1. Check the prices of laboratory tests and imaging. Ordered tests go on the bill at these prices from the first order.
+2. Tell the billing staff to stop adding tests by hand, or patients are charged twice.
+3. If the prices are not ready, switch the charges off under **Billing > Charges for Tests** directly after the upgrade.
+4. Try the upgrade on a copy of the database first: start the new version twice, count the tables and compare the number of patients, users and bills.
+
 Then set up planned backups and test a restore: [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md).
