@@ -816,7 +816,7 @@
  },
  "connected-app-permission": {
   "caption": "A nurse decides whether an app may read a record",
-  "page": "/ConnectedApps/Authorize?response_type=code&client_id=medyx-picture&redirect_uri=https%3A%2F%2Fapp.example%2Fcallback&scope=launch%2Fpatient+patient%2F*.rs&state=picture&aud=http%3A%2F%2Flocalhost%3A5617%2Ffhir&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&patientId={id}",
+  "page": "/ConnectedApps/Authorize?response_type=code&client_id=medyx-picture&redirect_uri=https%3A%2F%2Fapp.example%2Fcallback&scope=launch%2Fpatient+patient%2F*.rs&state=picture&aud=http%3A%2F%2Flocalhost%3A5664%2Ffhir&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&patientId={id}",
   "role": "nurse"
  },
  "blood-bags": {

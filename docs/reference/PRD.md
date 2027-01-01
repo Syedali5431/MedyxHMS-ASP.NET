@@ -1,8 +1,8 @@
 # MedyxHMS: product requirements
 
-**Version:** 2.2 with repairs · **Date:** 2026-12-25 · **Platform:** ASP.NET Core 8 MVC, SQL Server
+**Version:** 2.2 with repairs · **Date:** 2027-01-01 · **Platform:** ASP.NET Core 8 MVC, SQL Server
 
-This document says what MedyxHMS must do and what it does today. A requirement counts as implemented only when it works in the running program and was tested ([COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md)). The codes MD1 to MD27 are those of version 1, MD28 to MD49 came with 2.0, MD50 to MD61 with 2.1, MD62 to MD67 with 2.2. Code, tables, tests and guide of each requirement: [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md).0; MD28 onwards are new.
+This document says what MedyxHMS must do and what it does today. A requirement counts as implemented only when it works in the running program and was tested ([COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md)). The codes MD1 to MD27 are those of version 1, MD28 to MD49 came with 2.0, MD50 to MD61 with 2.1, MD62 to MD68 with 2.2, MD69 to MD83 after it. Code, tables, tests and guide of each requirement: [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md).0; MD28 onwards are new.
 
 ## 1. Product overview
 
@@ -80,7 +80,7 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 
 ## 6. Database architecture
 
-- 229 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
+- 240 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
 - There are no EF Core migrations; version 1.0 said so wrongly.
 - Records that belong to a hospital carry its number. A filter in `ApplicationDbContext` limits every query to the hospital of the person. Patients are shared by the group.
 - Signed notes and clinical forms are not overwritten; a change makes a new version. Order, claim, bed and sample histories are separate tables.
@@ -96,6 +96,7 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 | Two-step sign-in with authenticator app and 8 recovery codes; can be required for administrators or for all staff | Implemented |
 | Passwords printed in the program's documents refused from outside the hospital network and changed at the first sign-in inside it | Implemented |
 | Test accounts excused from two-step sign-in only inside the hospital network | Implemented |
+| Account for people who try out the program: role Admin, never SuperAdmin, random password kept outside the repository, two-step sign-in required (`scripts/New-DemoAdmin.ps1`) | Implemented |
 | A session ends within a minute after the account is switched off, its password reset or its roles changed | Implemented |
 | Privacy policy, patient requests with deadline, copy of the own record, data-breach register | Implemented; text and contact must be approved by the hospital |
 | Change of the initial default password is forced | Implemented |
@@ -320,7 +321,7 @@ xUnit tests for the rules, and browser tests that work as each role against a co
 
 ## 24. Deployment
 
-Windows Server with IIS, or any system with .NET 8; SQL Server. Publish with `dotnet publish -c Release`, set connection and secrets by environment variables, use HTTPS. Steps, upgrade and way back: [DEPLOYMENT-RUNBOOK.md](DEPLOYMENT-RUNBOOK.md).
+Windows Server with IIS, or any system with .NET 8; SQL Server. Publish with `dotnet publish -c Release`, set connection and secrets by environment variables, use HTTPS. Steps, upgrade and way back: [DEPLOYMENT-RUNBOOK.md](DEPLOYMENT-RUNBOOK.md). A demo with its own database is started by `scripts/Start-Demo.ps1` ([script of the demo](../demo/DEMO_SCRIPT.html)).
 
 ## 25. Backup and recovery
 
@@ -336,7 +337,7 @@ Labels on fields, link to the content, use by keyboard, readable colours in all 
 
 ## 28. Implemented features
 
-Everything marked **I** in section 11, with guides and pictures in [user-guides](../user-guides/INDEX.md). New in 2.2: MD62 to MD68; the assistant (MD58) was improved and faults in billing and payroll repaired: [FINAL_IMPLEMENTATION_REPORT_V2_2.md](../FINAL_IMPLEMENTATION_REPORT_V2_2.md). New in 2.1: MD50 to MD61: [report](../FINAL_IMPLEMENTATION_REPORT_V2_1.md).
+Everything marked **I** in section 11, with guides and pictures in [user-guides](../user-guides/INDEX.md). New since 2.2: MD69 to MD83 ([progress](../IMPLEMENTATION_PROGRESS.md)), the last of them the charges for ordered laboratory tests and imaging. New in 2.2: MD62 to MD68; the assistant (MD58) was improved and faults in billing and payroll repaired: [FINAL_IMPLEMENTATION_REPORT_V2_2.md](../FINAL_IMPLEMENTATION_REPORT_V2_2.md). New in 2.1: MD50 to MD61: [report](../FINAL_IMPLEMENTATION_REPORT_V2_1.md).
 
 ## 29. Partially implemented
 

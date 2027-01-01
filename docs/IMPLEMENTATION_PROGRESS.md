@@ -302,3 +302,11 @@ Clinical approval, real partners, outside security test, acceptance by users. Th
 - **Limits:** one price per test, without prices per insurer or ward. Single services of doctors and nurses are still added by hand. A test with a sample that was rejected stays on the bill until it is cancelled.
 - **Open:** the hospital checks its price lists before it starts.
 - **Tests:** 1132 rule tests passed (980, 131 and 21), 17 of them new. 27 browser suites that touch orders, money, records and rights passed on synthetic copies, one of them new with 17 checks; the demo passed both ways (17 and 17). Both script validations passed. Suites for parts that did not change were not repeated: growth, beds, messages to patients by SMS, video, drafts, sign-in by other systems and the like. The automatic charges were not tried in a hospital.
+
+## Account for testers, and new pictures (1 January 2027)
+
+- **Account for testers:** `scripts/New-DemoAdmin.ps1` makes an account with the role Admin, never SuperAdmin, in all hospitals of a database. The random password is written only into a file outside the repository. Two-step sign-in stays required. `-Reset` gives a new password and lets two-step sign-in be set up again ([how to use it](reference/ADMIN-GUIDE.md#an-account-for-testers)).
+- **Pictures:** the pictures of the guides and the manual were taken again from the present version, because older ones did not show the newer menu entries.
+- **Also corrected:** `screenshots.js` opened the record of a child before it took the pictures of the patient's own settings, which are closed then.
+- **Database:** nothing changed.
+- **Tests:** on a copy, signed in as if from the internet: two-step sign-in was asked and set up, all 188 menu entries of the account opened, the licence page of the SuperAdmin was refused. The script refused a password file in the repository, an existing account and an account it had not made.

@@ -13,6 +13,17 @@ The step-by-step guide with pictures is [user-guides/role-administrator.md](../u
 - A backup was made **and restored** on another database.
 - Triage categories, alert rules and specialist forms are approved by qualified clinical staff.
 
+## An account for testers
+
+`scripts/New-DemoAdmin.ps1 -Database <name> -Card <file outside the repository>` makes `demo.admin`: role Admin in all hospitals, not SuperAdmin. Licence, modules and SuperAdmin accounts stay closed for it.
+
+1. Give the tester the address, the user name and the password from the file, not all in one message.
+2. At the first sign-in the program shows a code for an authenticator app. The tester scans it and keeps the recovery codes.
+3. For another tester, or after a lost phone, run the script with `-Reset`: new password, two-step sign-in set up again.
+4. After the tests switch the account off under **System Management > User Management**.
+
+An Admin sees and changes all records of the hospitals. Use the account only where the records are invented.
+
 ## Rules that always apply
 
 - Approving a request opens the account at once. Rejecting needs a reason. Both are in the audit log.
