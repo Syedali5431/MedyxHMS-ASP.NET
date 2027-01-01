@@ -252,17 +252,18 @@ namespace MedyxHMS.Controllers
         /// <summary>Consumption report: stock issued by department and patient, with cost value.</summary>
         public async Task<IActionResult> Consumption(DateTime? from, DateTime? to, string? department)
         {
-            var start = (from ?? DateTime.Today.AddDays(-30)).Date;
-            var end = (to ?? DateTime.Today).Date.AddDays(1);
+            // Without dates the report shows everything that was issued.
+            var start = (from ?? DateRange.First).Date;
+            var end = (to ?? DateRange.Last).Date.AddDays(1);
             var query = _context.InventoryTransactions.AsNoTracking().Include(t => t.InventoryItem)
                 .Where(t => t.TransactionType == "OUT" && t.TransactionDate >= start && t.TransactionDate < end);
             if (!string.IsNullOrWhiteSpace(department)) query = query.Where(t => t.Department == department);
-            var rows = await query.OrderByDescending(t => t.TransactionDate).Take(1000).ToListAsync();
+            var rows = await query.OrderByDescending(t => t.TransactionDate).ToListAsync();
             var patientIds = rows.Where(r => r.PatientId.HasValue).Select(r => r.PatientId!.Value).Distinct().ToList();
             ViewBag.Patients = await _context.Patients.AsNoTracking().Where(p => patientIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => $"{p.FirstName} {p.LastName} ({p.PatientId})");
             ViewBag.Departments = await _context.InventoryTransactions.AsNoTracking().Where(t => t.Department != "").Select(t => t.Department).Distinct().OrderBy(d => d).ToListAsync();
-            ViewBag.From = start;
-            ViewBag.To = end.AddDays(-1);
+            ViewBag.From = from;
+            ViewBag.To = to;
             ViewBag.Department = department;
             return View(rows);
         }

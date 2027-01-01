@@ -71,6 +71,7 @@
                     <div class="rpt-quick">
                         <label class="form-label">Quick</label>
                         <div class="btn-group btn-group-sm" role="group" aria-label="Quick periods">
+                            <button type="button" class="btn btn-outline-secondary" data-range="all">All dates</button>
                             <button type="button" class="btn btn-outline-secondary" data-range="today">Today</button>
                             <button type="button" class="btn btn-outline-secondary" data-range="7">7 days</button>
                             <button type="button" class="btn btn-outline-secondary" data-range="month">This month</button>
@@ -115,6 +116,10 @@
             {
                 <div class="align-self-end">
                     <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-sync-alt me-1"></i>Generate</button>
+                    @if ((doc.FilterKind == ReportFilterKind.SingleDate && doc.Date != null && doc.Key != "R43") || doc.Month != null || (doc.FilterKind == ReportFilterKind.ExpiryRange && doc.EndDate != null))
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" href="@(formAction + (inWorkspace ? "?reportKey=" + doc.Key : ""))">All dates</a>
+                    }
                 </div>
             }
             else
@@ -303,7 +308,7 @@
     .rpt-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 18px; }
     .rpt-kpi { border: 1px solid var(--rpt-line); border-left: 4px solid var(--rpt-tone); border-radius: .45rem; padding: 10px 12px; background: #f8fafd; }
     .rpt-kpi-label { font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--rpt-muted); }
-    .rpt-kpi-value { font-size: 1.25rem; font-weight: 700; color: var(--rpt-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rpt-kpi-value { font-size: 1.25rem; font-weight: 700; color: var(--rpt-navy); overflow-wrap: anywhere; }
     .rpt-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .rpt-chart { border: 1px solid var(--rpt-line); border-radius: .45rem; padding: 10px 12px; margin: 0; break-inside: avoid; }
     .rpt-chart figcaption { font-weight: 700; color: var(--rpt-navy); font-size: .88rem; margin-bottom: 6px; }
@@ -341,12 +346,13 @@
             btn.addEventListener('click', function () {
                 var now = new Date(), from = new Date(now), to = new Date(now);
                 switch (btn.dataset.range) {
+                    case 'all': from = to = null; break;
                     case '7': from.setDate(now.getDate() - 6); break;
                     case 'month': from = new Date(now.getFullYear(), now.getMonth(), 1); break;
                     case 'lastmonth': from = new Date(now.getFullYear(), now.getMonth() - 1, 1); to = new Date(now.getFullYear(), now.getMonth(), 0); break;
                     case 'year': from = new Date(now.getFullYear(), 0, 1); break;
                 }
-                function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+                function iso(d) { return !d ? '' : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
                 var form = btn.closest('form');
                 form.querySelector('[name="startDate"]').value = iso(from);
                 form.querySelector('[name="endDate"]').value = iso(to);

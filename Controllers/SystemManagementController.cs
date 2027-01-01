@@ -554,8 +554,6 @@ namespace MedyxHMS.Controllers
             var vm = new DownloadReportViewModel
             {
                 TemplateId = templateId ?? filtered.FirstOrDefault()?.Id,
-                StartDate = DateTime.Now.Date.AddMonths(-1),
-                EndDate = DateTime.Now.Date,
                 AvailableReports = filtered
                     .OrderBy(t => t.Name)
                     .Select(t => new ReportTemplateOptionViewModel

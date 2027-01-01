@@ -307,7 +307,8 @@ namespace MedyxHMS.Controllers
         [HttpGet, Authorize(Roles = AppRoles.Managers + ",Doctor")]
         public async Task<IActionResult> Indicators(DateTime? from, DateTime? to)
         {
-            var start = (from ?? DateTime.Today.AddDays(-30)).Date;
+            // Without dates the figures cover everything on record; the bed days then count from the first admission.
+            var start = (from ?? DateRange.First).Date;
             var end = (to ?? DateTime.Today).Date.AddDays(1);
             if (end <= start) throw new ClinicalException("The end date is before the start date.");
             var now = DateTime.Now < end ? DateTime.Now : end;
@@ -324,11 +325,12 @@ namespace MedyxHMS.Controllers
             var total = doses.Sum(d => d.Count);
             var missed = doses.Where(d => d.Key == "Missed").Sum(d => d.Count);
             var answered = critical.Where(c => c.AcknowledgedAt != null).Select(c => (c.AcknowledgedAt!.Value - c.CreatedAt).TotalMinutes).OrderBy(m => m).ToList();
-            var bedDays = beds * (now - start).TotalDays;
+            var bedStart = from?.Date ?? (stays.Count > 0 ? stays.Min(s => s.AdmissionDate).Date : now);
+            var bedDays = beds * (now - bedStart).TotalDays;
 
             static string Percent(double part, double whole) => whole <= 0 ? "–" : $"{part / whole * 100:0.#} %";
-            ViewBag.From = start;
-            ViewBag.To = end.AddDays(-1);
+            ViewBag.From = from;
+            ViewBag.To = to;
             ViewBag.Incidents = await Db.QualityIncidents.AsNoTracking().Where(i => i.OccurredAt >= start && i.OccurredAt < end).GroupBy(i => i.Severity).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count);
             return View(new List<(string Name, string Value, string Basis)>
             {

@@ -367,9 +367,9 @@ namespace MedyxHMS.Services.Implementations
             ReportTemplate template,
             Dictionary<string, object>? parameters)
         {
-            var now = DateTime.Now;
-            var startDate = ResolveDate(parameters, "startDate", now.AddMonths(-1));
-            var endDate = ResolveDate(parameters, "endDate", now);
+            // Without dates the report covers every record.
+            var startDate = ResolveDate(parameters, "startDate", MedyxHMS.Extensions.DateRange.First);
+            var endDate = ResolveDate(parameters, "endDate", MedyxHMS.Extensions.DateRange.Last);
 
             var procedure = template.ReportType.ToLowerInvariant() switch
             {
@@ -389,7 +389,7 @@ namespace MedyxHMS.Services.Implementations
             var sqlParameters = new List<SqlParameter>();
             if (procedure == "sp_GetOccupancyReport")
             {
-                sqlParameters.Add(new SqlParameter("@ReportDate", endDate));
+                sqlParameters.Add(new SqlParameter("@ReportDate", ResolveDate(parameters, "endDate", DateTime.Now)));
             }
             else
             {
