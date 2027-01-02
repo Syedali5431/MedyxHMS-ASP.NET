@@ -29,6 +29,6 @@ try {
     [IO.File]::WriteAllText($temporary, $text, (New-Object Text.UTF8Encoding($true)))
     Invoke-File $temporary "master"
 } finally { Remove-Item $temporary -ErrorAction SilentlyContinue }
-$rest = @("StoredProcedures_Reports.sql", "CreateIndexes.sql"); if ($DemoData) { $rest += "SeedDemoData.sql" }; if ($ClinicalDemo) { $rest += "SeedDemoData-Clinical.sql" }
+$rest = @("StoredProcedures_Reports.sql", "CreateIndexes.sql"); if ($DemoData) { $rest += "SeedDemoData.sql" }; if ($ClinicalDemo) { $rest += "SeedDemoData-Clinical.sql" }; if ($DemoData) { $rest += "SeedDemoData-Reports.sql" }
 foreach ($f in $rest) { Invoke-File (Join-Path $PSScriptRoot $f) $Database }
 "Database $Database is ready. Start a test copy with: .\Start-TestCopy.ps1 -Database $Database"

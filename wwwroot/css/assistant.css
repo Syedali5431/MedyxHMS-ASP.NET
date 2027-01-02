@@ -5,6 +5,8 @@
     --ma-main: var(--hms-btn-primary-bg, var(--hms-primary, #0b5ed7)); --ma-on: var(--hms-on-primary, #fff); --ma-link: var(--hms-primary-text, #0a55c2); --ma-bad: var(--hms-danger-text, #b02a37);
 }
 .ma-open { position: fixed; right: 1rem; bottom: 1rem; z-index: 1040; display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.1rem; border: 0; border-radius: 999px; background: var(--ma-main); color: var(--ma-on); font-weight: 600; box-shadow: 0 8px 24px rgba(15, 23, 42, .3); }
+/* Room below the page, so that the end of a list (Next, Save) can be scrolled clear of the button. */
+@media screen { body:has(.ma-open) { padding-bottom: 4.5rem; } }
 .ma-open[hidden], .ma-window[hidden], .ma-window [hidden] { display: none !important; }
 .ma-open:focus-visible, .ma-window :is(button, a, textarea, select, .ma-log):focus-visible { outline: 3px solid var(--ma-link); outline-offset: 2px; }
 

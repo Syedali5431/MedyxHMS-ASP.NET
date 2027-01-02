@@ -8,7 +8,7 @@
 <div class="container-fluid mt-3">
     @await Component.InvokeAsync("PatientBanner", new { patientId = Model.PatientId })
     <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0">@(going ? "Medicines for home" : Model.Stage == MedicineReconciliation.Admission ? "Medicines at admission" : "Medicines after a move")</h1>
-        <div class="d-flex flex-wrap gap-2 no-print"><a class="btn btn-sm btn-outline-secondary" href="/MedicineReconciliation/Patient/@Model.PatientId">Home medicines</a><a class="btn btn-sm btn-outline-secondary" href="/IPD/Details/@Model.IPDAdmissionId">Hospital stay</a>
+        <div class="d-flex flex-wrap gap-2 no-print"><a class="btn btn-sm btn-outline-secondary" href="/MedicineReconciliation/Patient/@Model.PatientId">Home medicines</a>@if (await Nav.CanAccessAsync("/IPD/Details")) { <a class="btn btn-sm btn-outline-secondary" href="/IPD/Details/@Model.IPDAdmissionId">Hospital stay</a> }
             @if (going && Model.IPDAdmission.Status == "Admitted" && await Nav.CanAccessAsync("/Discharge/Patient")) { <a class="btn btn-sm btn-success" href="/Discharge/Patient?admissionId=@Model.IPDAdmissionId">Discharge patient</a> }</div></div>
     <p class="text-muted">@ClinicalUi.When(Model.CompletedAt), @Model.CompletedBy@(Model.WardName == "" ? "" : ", " + Model.WardName)@(Model.CheckedWith == "" ? "" : ". Home list checked with: " + Model.CheckedWith)@(Model.Version > 1 ? $". Version {Model.Version}" : "")</p>
     @if (Model.NoHomeMedicines) { <div class="alert alert-light border py-2">The patient takes no medicines at home.</div> }

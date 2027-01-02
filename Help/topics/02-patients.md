@@ -67,7 +67,7 @@ The program checks the form of a number only. It does not ask the Healthcare Ide
 3. Click **Save Birth Record** or **Save Death Record**. Open the record to print it.
 
 ## How do I let a parent or carer use the portal for a patient?
-> url: /PortalAccess/Create | open: Patient Portal > Parents and Carers | for: Admin | keywords: parent access, carer, guardian, proxy, portal for child, family access, access for mother, power of attorney
+> url: /PortalAccess/Create | for: Admin | keywords: parent access, carer, guardian, proxy, portal for child, family access, access for mother, power of attorney
 1. The parent or carer needs an own account in the portal. Ask the person to register first.
 2. Open **Patient Portal > Parents and Carers** and click **Give access**.
 3. Choose the patient and the parent or carer.
@@ -78,7 +78,7 @@ The program checks the form of a number only. It does not ask the Healthcare Ide
 The access of parents ends by itself on the birthday that the hospital has set. Access to the record of an adult has a last day. If the chart is confidential, the access is paused and no new one can be given.
 
 ## How do I end the access of a parent or carer?
-> url: /PortalAccess | open: Patient Portal > Parents and Carers | keywords: end access, stop access, remove parent, separation, court order, carer changed, block family member
+> url: /PortalAccess | keywords: end access, stop access, remove parent, separation, court order, carer changed, block family member
 1. Open **Patient Portal > Parents and Carers**, or **Parents and carers** on the page of the patient.
 2. Open **End** in the row, enter the reason and click **End the access**.
 

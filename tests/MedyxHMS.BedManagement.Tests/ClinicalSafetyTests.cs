@@ -231,6 +231,22 @@ public class ClinicalSafetyTests
     }
 
     [Fact]
+    public async Task AStayOfSomebodyElse_IsRefused()
+    {
+        var w = new World("Doctor");
+        foreach (int? stay in new int?[] { null, 999 })
+        {
+            var order = Medicine(); order.EncounterType = EncounterTypes.Ipd; order.EncounterId = stay;
+            await Refused(() => w.Orders.PlaceAsync(order));
+            await Refused(() => w.Chart.AddNoteAsync(1, EncounterTypes.Ipd, stay, null, "Note", "Text"));
+            await Refused(() => w.Chart.AddVitalsAsync(new VitalSign { PatientId = 1, EncounterType = EncounterTypes.Emergency, EncounterId = stay, Pulse = 80 }));
+        }
+        Assert.Empty(w.Db.ClinicalOrders);
+        Assert.Empty(w.Db.ClinicalNotes);
+        Assert.Empty(w.Db.VitalSigns);
+    }
+
+    [Fact]
     public async Task OtherRoles_CannotOrder() => await Refused(() => new World("Receptionist").Orders.PlaceAsync(Medicine()));
 
     [Fact]

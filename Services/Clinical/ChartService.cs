@@ -52,6 +52,19 @@ namespace MedyxHMS.Services.Clinical
         }
 
         // ── Access ───────────────────────────────────────────────
+        /// <summary>A record of a hospital stay or an emergency visit names one, and it is one of this patient. Otherwise a medicine could be ordered where no ward sees it.</summary>
+        public async Task RequireEncounterAsync(int patientId, string encounterType, int? encounterId)
+        {
+            var fits = encounterType switch
+            {
+                EncounterTypes.Ipd => await _db.IPDAdmissions.AnyAsync(a => a.Id == encounterId && a.PatientId == patientId),
+                EncounterTypes.Emergency => await _db.EmergencyVisits.AnyAsync(e => e.Id == encounterId && e.PatientId == patientId),
+                EncounterTypes.Opd => encounterId == null || await _db.OPDVisits.AnyAsync(o => o.Id == encounterId && o.PatientId == patientId),
+                _ => true
+            };
+            if (!fits) throw new ClinicalException("The stay or visit does not belong to this patient. Open the page again from the patient's stay or chart.");
+        }
+
         /// <summary>Throws when the chart is confidential and the user neither treats the patient nor holds emergency access.</summary>
         public async Task RequireAccessAsync(int patientId)
         {
@@ -408,6 +421,7 @@ namespace MedyxHMS.Services.Clinical
             if (v.SystolicBp.HasValue != v.DiastolicBp.HasValue) throw new ClinicalException("Enter both blood pressure values.");
             if (v.SystolicBp < v.DiastolicBp) throw new ClinicalException("The systolic pressure must be higher than the diastolic pressure.");
             v.EncounterType = ClinicalStore.OneOf(v.EncounterType, "Encounter", EncounterTypes.All);
+            await RequireEncounterAsync(v.PatientId, v.EncounterType, v.EncounterId);
             v.Id = 0;
             v.Patient = null!;
             v.RecordedBy = User.Name;
@@ -437,10 +451,12 @@ namespace MedyxHMS.Services.Clinical
         {
             User.RequireClinician();
             await RequireAccessAsync(patientId);
+            encounterType = ClinicalStore.OneOf(encounterType, "Encounter", EncounterTypes.All);
+            await RequireEncounterAsync(patientId, encounterType, encounterId);
             var note = new ClinicalNote
             {
                 PatientId = patientId,
-                EncounterType = ClinicalStore.OneOf(encounterType, "Encounter", EncounterTypes.All),
+                EncounterType = encounterType,
                 EncounterId = encounterId,
                 NoteType = ClinicalStore.OneOf(noteType, "Note type", ClinicalNote.NoteTypes),
                 Title = ClinicalStore.Required(title, "Title", 200),
@@ -502,11 +518,13 @@ namespace MedyxHMS.Services.Clinical
             var form = ClinicalFormCatalog.Find(formKey) ?? throw new ClinicalException("The form does not exist.");
             if (!CanComplete(form)) throw new ClinicalException($"This form is completed by: {string.Join(", ", form.Roles)}.");
             await RequireAccessAsync(patientId);
+            encounterType = ClinicalStore.OneOf(encounterType, "Encounter", EncounterTypes.All);
+            if (!amendId.HasValue) await RequireEncounterAsync(patientId, encounterType, encounterId); // a correction keeps the stay of the first version
             var entry = new ClinicalFormEntry
             {
                 FormKey = form.Key,
                 PatientId = patientId,
-                EncounterType = ClinicalStore.OneOf(encounterType, "Encounter", EncounterTypes.All),
+                EncounterType = encounterType,
                 EncounterId = encounterId,
                 OTScheduleId = otScheduleId,
                 DataJson = JsonSerializer.Serialize(Validate(form, answers)),

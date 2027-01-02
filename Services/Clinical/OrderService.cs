@@ -90,10 +90,12 @@ namespace MedyxHMS.Services.Clinical
         /// <summary>Turns the request into an order. The caller has checked the role and the access to the chart.</summary>
         public async Task<Prepared> BuildAsync(OrderRequest request)
         {
+            var encounterType = ClinicalStore.OneOf(request.EncounterType, "Encounter", EncounterTypes.All);
+            await _chart.RequireEncounterAsync(request.PatientId, encounterType, request.EncounterId);
             var order = new ClinicalOrder
             {
                 PatientId = request.PatientId,
-                EncounterType = ClinicalStore.OneOf(request.EncounterType, "Encounter", EncounterTypes.All),
+                EncounterType = encounterType,
                 EncounterId = request.EncounterId,
                 OrderType = ClinicalStore.OneOf(request.OrderType, "Order type", ClinicalOrder.Types),
                 Priority = ClinicalStore.OneOf(request.Priority, "Priority", "Routine", "Urgent", "STAT"),

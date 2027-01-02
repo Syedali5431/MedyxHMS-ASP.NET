@@ -335,7 +335,7 @@ Key automation and deployment assets in [scripts](../../scripts):
 - [scripts/New-Database.sql](../../scripts/New-Database.sql): Database creation script (full schema + baseline seed data).
 - [scripts/New-Database-Empty.sql](../../scripts/New-Database-Empty.sql): Same schema, without baseline seed data.
 - [scripts/CreateIndexes.sql](../../scripts/CreateIndexes.sql): Supplemental indexes for dashboard/report date-range queries and point-lookup business keys.
-- [scripts/SeedDemoData.sql](../../scripts/SeedDemoData.sql): Demo/test data seeding.
+- [scripts/SeedDemoData.sql](../../scripts/SeedDemoData.sql): Demo/test data seeding. [SeedDemoData-Reports.sql](../../scripts/SeedDemoData-Reports.sql) then fills the reports that are still empty.
 - [scripts/StoredProcedures_Reports.sql](../../scripts/StoredProcedures_Reports.sql): Reporting stored procedures and related DB objects.
 - [scripts/Validate-DatabaseDeployment.ps1](../../scripts/Validate-DatabaseDeployment.ps1): Post-deployment validation automation.
 - [scripts/Invoke-UatSmoke.ps1](../../scripts/Invoke-UatSmoke.ps1): UAT smoke run automation.

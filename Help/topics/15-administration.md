@@ -105,7 +105,7 @@ From then on the words are shown on all pages in this language. When one word ch
 Other programs receive these numbers through FHIR only when **Also Australian details** was ticked for their access. **Also SNOMED CT codes for vital signs** adds the codes that the Australian standard AU Core demands. Tick it only when the hospital has a SNOMED CT licence.
 
 ## How do I switch on SMS reminders for appointments?
-> url: /Cms/NotificationSettings | open: Website CMS > Notification Settings | for: Admin | keywords: sms reminder, appointment sms, twilio, africa's talking, country code, sms text, waiting list sms, switch on sms
+> url: /Cms/NotificationSettings | for: Admin | keywords: sms reminder, appointment sms, twilio, africa's talking, country code, sms text, waiting list sms, switch on sms
 1. You need an account with one of the two SMS providers. Enter it on **Notification Settings**, switch on SMS and live sending and send a test SMS.
 2. At **SMS About Appointments** switch on **Send SMS about appointments to patients who agreed**.
 3. Enter the **Country code**, for example +61. Without it numbers that begin with 0 cannot be used.
