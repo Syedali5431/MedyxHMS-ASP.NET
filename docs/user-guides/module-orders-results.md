@@ -53,7 +53,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 A doctor's order goes straight to the laboratory, radiology or the ward. An order entered by a nurse waits until a doctor authorises it. If an alert appears, choose another medicine or, as a doctor, enter the reason why you continue.
 
-A medicine is also compared with the outpatient prescriptions whose days are not over. The alert then names the day of the prescription. Ask the patient whether the medicine is still taken.
+The checks also look at what the pharmacy gave the patient to take at home, until those days are over. The alert then names the day. Ask the patient whether the medicine is still taken.
 
 ### How do I compare home medicines with the hospital orders?
 
