@@ -117,7 +117,7 @@
 - A resuscitation decision is a doctor's, is never edited and never ends by itself. The newest open one counts; a late review, an earlier stay and different decisions after a merge are marked (`Services/Clinical/CareDecisionService.cs`). The banner shows it to everybody who may read charts, also for confidential charts; the front desk does not see it
 - Dose limits are data of the hospital: entered by a pharmacist or doctor, approved by another, replaced and not edited (`Services/Clinical/DoseLimitService.cs`). Without an approved limit nothing is checked, and the pages say so
 - A dose is read in full or not at all: number and unit, tablets with a strength, mL with a concentration, amounts for each kilogram. Anything else gives "Dose not checked" with the reason (`Services/Clinical/Dosing.cs`)
-- Compared are orders, order sets, the release of a nurse's order, and as-needed doses of the last 24 hours. Other active medicines with the same substance are added. A new weight, kidney value or chosen laboratory result checks the present medicines again. Outpatient prescriptions are not compared
+- Compared are orders, order sets, the release of a nurse's order, and as-needed doses of the last 24 hours. Other active medicines with the same substance are added. A new weight, kidney value or chosen laboratory result checks the present medicines again, but not prescriptions. Outpatient prescriptions are compared when they are written (section 9)
 - Diets belong to a stay; the last one that has started counts. Food allergies are read from the chart each time the kitchen list is opened (`Services/Clinical/DietService.cs`)
 
 ### Growth charts
@@ -256,11 +256,16 @@
 ---
 
 ## 9. Pharmacy & Prescriptions
-**Files:** `Controllers/PrescriptionController.cs`, `Services/Implementations/PrescriptionService.cs`
+**Files:** `Controllers/PrescriptionController.cs`, `Services/Implementations/PrescriptionService.cs`, `Services/Clinical/PrescriptionSafetyService.cs`
 
 ### Prescriptions
 - Create prescriptions linked to OPD/IPD visits
 - Medicine selection with dosage, frequency, duration
+- The checks of a chart order run before saving: allergies, the same medicine twice, interactions, resistance, reference data and dose limits. Compared are the open orders and the prescriptions whose days are not over, in all hospitals of the group
+- A critical alert or a double medicine stops the prescription; nothing is saved, not even an empty bill. Only a doctor continues, with a reason. The reason counts only for the alerts that were on the page
+- Every alert is kept in `ClinicalAlerts` with the source `Prescription` and is shown on the page of the prescription. Roles without access to charts see the kind of alert and not its text
+- Dosage and frequency are words. What is not understood in full, and a limit for one route (a prescription has none), gives "Dose not checked"
+- A confidential chart needs emergency access first, as for an order
 - Prescription list with filters
 
 ### Medicine Inventory

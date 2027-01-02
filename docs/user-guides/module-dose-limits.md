@@ -52,7 +52,7 @@ MedyxHMS brings no dose limits. Until one is approved, no dose is checked. An ap
 
 ### What does "Dose not checked" mean?
 
-There is a limit for the medicine, but the program could not compare the dose. The reason stands in the message: the dose is not a number with a unit, the strength of the tablet is missing, the medicine has two substances, or there is no recent weight or kidney value. Check the dose yourself. A medicine without a limit gets no message: the page **Dose Limits** lists these medicines.
+There is a limit for the medicine, but the program could not compare the dose. The reason stands in the message: the dose is not a number with a unit, the strength of the tablet is missing, the medicine has two substances, there is no recent weight or kidney value, or the frequency of a prescription does not say how often a day. A limit for one route is not compared with a prescription, because a prescription has no route. Check the dose yourself. A medicine without a limit gets no message: the page **Dose Limits** lists these medicines.
 
 ### How do I check the doses of a patient and enter a kidney value?
 
@@ -175,7 +175,7 @@ No. Only medicines with an approved limit. The page lists the others.
 
 **Are prescriptions of outpatients checked?**
 
-No. The comparison works for orders in the chart, order sets and as-needed doses on the medication chart.
+Yes, when they are written. A prescription has no route, so a limit for one route is shown as not checked.
 
 **Does the program calculate the kidney function?**
 

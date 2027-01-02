@@ -17,13 +17,17 @@ The **Expiry Medicine Report** in the Reports Workspace lists medicines that exp
 To change an existing medicine open it, click **Edit**, and then **Save Changes**.
 
 ## How do I create a prescription?
-> url: /Prescription/Create | keywords: prescribe, prescription, dispense, pharmacy bill, medicine for patient
+> url: /Prescription/Create | keywords: prescribe, prescription, dispense, pharmacy bill, medicine for patient, prescription stopped, alert on prescription, allergy prescription
 1. Open **Pharmacy > Prescriptions** and click **New Prescription**.
 2. Choose the pharmacy bill, or a new bill, and the patient.
-3. Choose the medicine and enter dosage, frequency, duration and quantity.
+3. Choose the medicine and enter dosage, frequency, duration and quantity. Write the dosage as a number and a unit, for example 500 mg or 1 tablet.
 4. Click **Create Prescription**.
 
-Doctors and administrators create prescriptions. Pharmacists open them to hand out the medicine and print the receipt.
+The program compares the medicine with the allergies, the open orders, the prescriptions whose days are not over, and the rules and dose limits of the hospital. If an alert needs a decision, nothing is saved yet. Choose another medicine or, as a doctor, enter the reason why you continue. Other people ask a doctor. All alerts and the reason stay on the page of the prescription.
+
+**Dose not checked** means that the program could not compare the dose, for example with the frequency *As needed*. Check the dose yourself. A medicine without a dose limit is not checked either; the message after saving says so.
+
+Doctors, general staff and administrators create prescriptions. Pharmacists open them to hand out the medicine and print the receipt.
 
 For a patient on a ward use **Orders** instead, so that the nurses see the medicine on the medication chart.
 

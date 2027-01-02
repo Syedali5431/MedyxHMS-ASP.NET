@@ -36,6 +36,7 @@ namespace MedyxHMS.Services.Clinical
             services.AddHostedService<DraftWorker>();
             services.AddScoped<OrderService>();
             services.AddScoped<OrderSetService>();
+            services.AddScoped<PrescriptionSafetyService>();
             services.AddScoped<MicrobiologyService>();
             services.AddScoped<PatientSmsService>();
             services.AddScoped<WaitingListService>();

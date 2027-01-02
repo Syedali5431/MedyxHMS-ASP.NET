@@ -37,8 +37,8 @@ namespace MedyxHMS.Services.Clinical
     public sealed class OverrideNeededException : ClinicalException
     {
         public IReadOnlyList<CheckFinding> Findings { get; }
-        public OverrideNeededException(IReadOnlyList<CheckFinding> findings)
-            : base("An alert needs your decision. Choose another medicine, or enter a reason to continue.") => Findings = findings;
+        public OverrideNeededException(IReadOnlyList<CheckFinding> findings, string? message = null)
+            : base(message ?? "An alert needs your decision. Choose another medicine, or enter a reason to continue.") => Findings = findings;
     }
 
     public class OrderService

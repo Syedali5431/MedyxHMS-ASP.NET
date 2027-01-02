@@ -27,6 +27,7 @@ These roles have the pages in their menu. Your hospital can give one person seve
 - The module is switched on for the hospital and for you, and is part of the licence.
 - Access to the hospital whose records you want to see.
 - Creating a prescription: Doctor, Staff, Admin or SuperAdmin. Pharmacists cannot create one.
+- Continuing in spite of an alert: doctors only. General staff see that there is an alert, not what it says about the patient.
 - Adding or changing medicines: Pharmacist, Admin or SuperAdmin.
 - Medicine reference: Pharmacist, Doctor, Admin or SuperAdmin. The person who imports a reference cannot approve it.
 
@@ -64,10 +65,14 @@ To change an existing medicine open it, click **Edit**, and then **Save Changes*
 
 1. Open **Pharmacy > Prescriptions** and click **New Prescription**.
 2. Choose the pharmacy bill, or a new bill, and the patient.
-3. Choose the medicine and enter dosage, frequency, duration and quantity.
+3. Choose the medicine and enter dosage, frequency, duration and quantity. Write the dosage as a number and a unit, for example 500 mg or 1 tablet.
 4. Click **Create Prescription**.
 
-Doctors and administrators create prescriptions. Pharmacists open them to hand out the medicine and print the receipt.
+The program compares the medicine with the allergies, the open orders, the prescriptions whose days are not over, and the rules and dose limits of the hospital. If an alert needs a decision, nothing is saved yet. Choose another medicine or, as a doctor, enter the reason why you continue. Other people ask a doctor. All alerts and the reason stay on the page of the prescription.
+
+**Dose not checked** means that the program could not compare the dose, for example with the frequency *As needed*. Check the dose yourself. A medicine without a dose limit is not checked either; the message after saving says so.
+
+Doctors, general staff and administrators create prescriptions. Pharmacists open them to hand out the medicine and print the receipt.
 
 For a patient on a ward use **Orders** instead, so that the nurses see the medicine on the medication chart.
 
@@ -264,6 +269,9 @@ All pictures come from the running application with invented patients.
 | Message or problem | What to do |
 |---|---|
 | "Not enough … in stock" | The quantity is higher than the stock. Check the batch or enter the delivery first. |
+| "An alert needs the decision of a doctor" | Nothing was saved. Choose another medicine, or ask a doctor to write the prescription. |
+| "The alerts are not the ones your reason was written for" | The medicine or the record changed. Read the alerts again and confirm the reason. |
+| "Dose not checked" | The reason stands in the message. Check the dose yourself. |
 
 ## 13. Troubleshooting
 

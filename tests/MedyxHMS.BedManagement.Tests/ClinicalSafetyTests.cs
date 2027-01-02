@@ -73,6 +73,7 @@ public class ClinicalSafetyTests
         public CareDecisionService Care { get; private set; } = null!;
         public DoseLimitService Limits { get; private set; } = null!;
         public DietService Diet { get; private set; } = null!;
+        public PrescriptionSafetyService Prescribing { get; private set; } = null!;
         public DraftService Drafts { get; private set; } = null!;
         public DraftTests.Writer Writer { get; } = new();
         public DraftQueue Queue { get; set; } = new();
@@ -112,6 +113,7 @@ public class ClinicalSafetyTests
             Care = new CareDecisionService(store, Chart);
             Limits = new DoseLimitService(store, Chart, Support);
             Diet = new DietService(store, Chart);
+            Prescribing = new PrescriptionSafetyService(store, Chart, Support, new MedyxHMS.Services.Implementations.PrescriptionService(Db));
             Drafts = new DraftService(store, Chart, Writer, Queue);
             return this;
         }

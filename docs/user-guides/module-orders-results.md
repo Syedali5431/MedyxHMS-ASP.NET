@@ -76,7 +76,7 @@ Only doctors can review results. A critical result that nobody reviews in time i
 
 ### What are clinical alerts?
 
-Alerts warn about recorded allergies, the same medicine ordered twice, and the rules your hospital has approved (interactions, duplicate therapy, limits for vital signs and laboratory values). They support the clinician and never decide. Open **Patient Charts > Clinical Alerts** to see open alerts and answer them.
+Alerts warn about recorded allergies, the same medicine ordered or prescribed twice, and the rules your hospital has approved (interactions, duplicate therapy, limits for vital signs and laboratory values). They support the clinician and never decide. Open **Patient Charts > Clinical Alerts** to see open alerts and answer them.
 
 ### How do I add a clinical alert rule?
 
