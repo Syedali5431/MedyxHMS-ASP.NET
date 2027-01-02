@@ -1,7 +1,13 @@
 @model MedyxHMS.Controllers.PrescriptionController.CreatePrescriptionViewModel
 
+@using MedyxHMS.Services.Clinical
 @{
     ViewData["Title"] = "Create Prescription";
+    var findings = ViewBag.Findings as IReadOnlyList<CheckFinding>;
+    var mayRead = ViewBag.MayRead == true;
+    var needsReason = findings != null && findings.Any(f => f.NeedsOverride) && User.IsInRole("Doctor");
+    var frequencies = new List<string> { "Once daily", "Twice daily", "Three times daily", "Four times daily", "Every 6 hours", "Every 8 hours", "Every 12 hours", "As needed" };
+    if (!string.IsNullOrWhiteSpace(Model.Prescription.Frequency) && !frequencies.Contains(Model.Prescription.Frequency)) { frequencies.Add(Model.Prescription.Frequency); }
 }
 
 <div class="container-fluid mt-4">
@@ -15,6 +21,22 @@
                     <form method="post">
                         @Html.AntiForgeryToken()
                         <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                        @if (ViewBag.Confidential is int chart && (User.IsInRole("Doctor") || User.IsInRole("Nurse")))
+                        {
+                            <p><a href="/ClinicalChart/EmergencyAccess/@chart">Open the confidential chart with a reason</a></p>
+                        }
+                        @if (findings != null)
+                        {
+                            <div class="alert alert-danger" role="alert" id="prescription-alerts">
+                                <ul class="mb-0">
+                                    @foreach (var f in findings)
+                                    {
+                                        <li>@ClinicalUi.Badge(f.Severity) <strong>@f.AlertType@(mayRead ? ":" : "")</strong> @(mayRead ? f.Message : "")</li>
+                                    }
+                                </ul>
+                                @if (!mayRead) { <p class="mb-0 mt-2">What the alerts say is shown only to people who may read the chart of the patient.</p> }
+                            </div>
+                        }
 
                         <div class="mb-3">
                             <label class="form-label" for="pharmacyBillSelect">Pharmacy Bill <span class="text-danger">*</span></label>
@@ -49,7 +71,7 @@
                                 <option value="">-- Select Medicine --</option>
                                 @foreach (var medicine in Model.Medicines)
                                 {
-                                    <option value="@medicine.Id" data-price="@medicine.UnitPrice">
+                                    <option value="@medicine.Id" data-price="@medicine.UnitPrice" selected="@(medicine.Id == Model.Prescription.MedicineId)">
                                         @medicine.Name - @medicine.DosageForm (@medicine.Strength)
                                     </option>
                                 }
@@ -59,39 +81,37 @@
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <label class="form-label" for="prescriptioncr-PrescriptionDosage-3">Dosage <span class="text-danger">*</span></label>
-                                <input id="prescriptioncr-PrescriptionDosage-3" type="text" name="Prescription.Dosage" class="form-control" placeholder="e.g., 500mg" required>
+                                <input id="prescriptioncr-PrescriptionDosage-3" type="text" name="Prescription.Dosage" class="form-control" value="@Model.Prescription.Dosage" maxlength="100" placeholder="e.g., 500 mg" aria-describedby="dose-check" required>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label" for="prescriptioncr-PrescriptionFrequency-4">Frequency <span class="text-danger">*</span></label>
                                 <select id="prescriptioncr-PrescriptionFrequency-4" name="Prescription.Frequency" class="form-select" required>
                                     <option value="">-- Select Frequency --</option>
-                                    <option value="Once daily">Once daily</option>
-                                    <option value="Twice daily">Twice daily</option>
-                                    <option value="Three times daily">Three times daily</option>
-                                    <option value="Four times daily">Four times daily</option>
-                                    <option value="Every 6 hours">Every 6 hours</option>
-                                    <option value="Every 8 hours">Every 8 hours</option>
-                                    <option value="Every 12 hours">Every 12 hours</option>
-                                    <option value="As needed">As needed</option>
+                                    @foreach (var f in frequencies)
+                                    {
+                                        <option value="@f" selected="@(f == Model.Prescription.Frequency)">@f</option>
+                                    }
                                 </select>
                             </div>
                         </div>
 
+                        <p class="small text-muted" id="dose-check">@((int)ViewBag.DoseLimits == 0 ? "Doses are not checked: the hospital has no dose limits in use." : $"Doses are compared with the limits of the hospital for {ViewBag.DoseLimits} substance(s). Other medicines are not checked for their dose.")</p>
+
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <label class="form-label" for="prescriptioncr-PrescriptionDuration-5">Duration (days) <span class="text-danger">*</span></label>
-                                <input id="prescriptioncr-PrescriptionDuration-5" type="number" name="Prescription.Duration" class="form-control" min="1" value="7" required>
+                                <input id="prescriptioncr-PrescriptionDuration-5" type="number" name="Prescription.Duration" class="form-control" min="1" value="@(Model.Prescription.Duration > 0 ? Model.Prescription.Duration : 7)" required>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label" for="prescriptioncr-PrescriptionQuantity-6">Quantity <span class="text-danger">*</span></label>
-                                <input id="prescriptioncr-PrescriptionQuantity-6" type="number" name="Prescription.Quantity" class="form-control" min="1" required data-call="calculateTotal" data-on="change">
+                                <input id="prescriptioncr-PrescriptionQuantity-6" type="number" name="Prescription.Quantity" class="form-control" min="1" value="@(Model.Prescription.Quantity > 0 ? Model.Prescription.Quantity.ToString() : "")" required data-call="calculateTotal" data-on="change">
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label" for="unitPrice">Unit Price <span class="text-danger">*</span></label>
                             <input type="number" name="Prescription.UnitPrice" id="unitPrice" class="form-control" 
-                                   step="0.01" required data-call="calculateTotal" data-on="change">
+                                   step="0.01" value="@(Model.Prescription.MedicineId > 0 ? Model.Prescription.UnitPrice.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "")" required data-call="calculateTotal" data-on="change">
                         </div>
 
                         <div class="alert alert-info">
@@ -101,8 +121,18 @@
                         <div class="mb-3">
                             <label class="form-label" for="prescriptioncr-PrescriptionInstructions-7">Instructions</label>
                             <textarea id="prescriptioncr-PrescriptionInstructions-7" name="Prescription.Instructions" class="form-control" rows="3" 
-                                      placeholder="Special instructions for patient..."></textarea>
+                                      placeholder="Special instructions for patient...">@Model.Prescription.Instructions</textarea>
                         </div>
+
+                        @if (needsReason)
+                        {
+                            <div class="mb-3">
+                                <input type="hidden" name="AlertsSeen" value="@PrescriptionSafetyService.Fingerprint(findings!)" />
+                                <label class="form-label text-danger" for="rx-override">Reason for continuing in spite of the alert</label>
+                                <input id="rx-override" name="OverrideReason" value="@Model.OverrideReason" maxlength="1000" class="form-control border-danger" />
+                                <div class="form-text">Only a doctor can continue. The reason is kept with the prescription.</div>
+                            </div>
+                        }
 
                         <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                             <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
@@ -134,5 +164,6 @@ function calculateTotal() {
             var sel = document.getElementById('pharmacyBillSelect'), box = document.getElementById('patientBox');
             function sync() { if (sel && box) box.style.display = sel.value === '0' ? '' : 'none'; }
             if (sel) { sel.addEventListener('change', sync); sync(); }
+            calculateTotal();
         })();
     </script>

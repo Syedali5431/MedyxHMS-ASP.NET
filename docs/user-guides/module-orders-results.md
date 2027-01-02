@@ -53,6 +53,8 @@ These roles have the pages in their menu. Your hospital can give one person seve
 
 A doctor's order goes straight to the laboratory, radiology or the ward. An order entered by a nurse waits until a doctor authorises it. If an alert appears, choose another medicine or, as a doctor, enter the reason why you continue.
 
+The checks also look at what the pharmacy gave the patient to take at home, until those days are over. The alert then names the day. Ask the patient whether the medicine is still taken.
+
 ### How do I compare home medicines with the hospital orders?
 
 1. As a doctor open **Patient Charts > Medicine Comparison** and click **Compare** in the row of the patient.
@@ -76,7 +78,7 @@ Only doctors can review results. A critical result that nobody reviews in time i
 
 ### What are clinical alerts?
 
-Alerts warn about recorded allergies, the same medicine ordered twice, and the rules your hospital has approved (interactions, duplicate therapy, limits for vital signs and laboratory values). They support the clinician and never decide. Open **Patient Charts > Clinical Alerts** to see open alerts and answer them.
+Alerts warn about recorded allergies, the same medicine ordered or prescribed twice, and the rules your hospital has approved (interactions, duplicate therapy, limits for vital signs and laboratory values). They support the clinician and never decide. Open **Patient Charts > Clinical Alerts** to see open alerts and answer them.
 
 ### How do I add a clinical alert rule?
 

@@ -102,6 +102,9 @@ namespace MedyxHMS.Services.Clinical
         public static bool IsFor(DoseLimit limit, string name, string? generic) =>
             DecisionSupportService.NamesMatch(limit.Substance, name) || DecisionSupportService.NamesMatch(limit.Substance, generic);
 
+        /// <summary>An outpatient prescription has no route (empty): then a limit for one route may concern it, and nobody can say so.</summary>
+        private static bool MayConcern(DoseLimit limit, string route) => limit.Route == "" || route == "" || limit.Route.Equals(route, StringComparison.OrdinalIgnoreCase);
+
         /// <summary>Who the limit is for, in words.</summary>
         public static string Who(DoseLimit l)
         {
@@ -120,7 +123,7 @@ namespace MedyxHMS.Services.Clinical
         {
             var findings = new List<CheckFinding>();
             void Cannot(string why) => findings.Add(new(NotChecked, "Warning", $"{medicine.Name}: {why} Check the dose yourself."));
-            foreach (var limit in inForce.Where(l => IsFor(l, medicine.Name, medicine.Generic) && (l.Route == "" || l.Route.Equals(medicine.Route, StringComparison.OrdinalIgnoreCase))))
+            foreach (var limit in inForce.Where(l => IsFor(l, medicine.Name, medicine.Generic) && MayConcern(l, medicine.Route)))
             {
                 if (limit.FromMonths != null || limit.UntilMonths != null)
                 {
@@ -132,6 +135,7 @@ namespace MedyxHMS.Services.Clinical
                     if (patient.Kidney == null) { Cannot("there is a limit for weak kidneys, and the patient has no recent kidney value."); continue; }
                     if (patient.Kidney >= limit.KidneyBelow) continue;
                 }
+                if (limit.Route != "" && medicine.Route == "") { Cannot($"the limit is for the route \"{limit.Route.ToLowerInvariant()}\", and the prescription does not say how the medicine is given."); continue; }
                 var end = $"{(limit.Advice == "" ? "" : " " + limit.Advice)} Limit for {Who(limit)}. Source: {limit.Source}";
                 if (limit.Avoid) { findings.Add(new(Exceeded, limit.Severity, $"{medicine.Name} should not be used for this patient.{end}")); continue; }
 
@@ -154,10 +158,10 @@ namespace MedyxHMS.Services.Clinical
 
                 var total = single.Value * medicine.PerDay.Value;
                 var with = new List<string>();
-                foreach (var other in (others ?? Array.Empty<DoseCase>()).Where(o => IsFor(limit, o.Name, o.Generic) && (limit.Route == "" || limit.Route.Equals(o.Route, StringComparison.OrdinalIgnoreCase))))
+                foreach (var other in (others ?? Array.Empty<DoseCase>()).Where(o => IsFor(limit, o.Name, o.Generic) && MayConcern(limit, o.Route)))
                 {
                     var (amount, _) = Read(other.Dose, other.Strength, other.Generic, wanted, patient.WeightKg);
-                    if (amount == null || other.PerDay == null) { Cannot($"the amount from {other.Name} ({other.Dose}), which contains the same substance, could not be added."); continue; }
+                    if (amount == null || other.PerDay == null || (limit.Route != "" && other.Route == "")) { Cannot($"the amount from {other.Name} ({other.Dose}), which contains the same substance, could not be added."); continue; }
                     total += amount.Value * other.PerDay.Value;
                     with.Add(other.Name);
                 }

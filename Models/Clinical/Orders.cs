@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 // Purpose: Clinical orders, inpatient medication orders with their administration record (eMAR),
 // decision-support rules, alerts and the review of results.
@@ -143,6 +144,10 @@ namespace MedyxHMS.Models
         public string StopReason { get; set; } = string.Empty;
         public ICollection<MedicationAdministration> Administrations { get; set; } = new List<MedicationAdministration>();
 
+        /// <summary>Where a medicine comes from that is compared like an order but is none, e.g. "prescription of 02-Jan-2027". Not saved.</summary>
+        [NotMapped]
+        public string Origin { get; set; } = string.Empty;
+
         /// <summary>Text printed as the barcode on the dose label; scanned at the bedside.</summary>
         public string Barcode => $"MO-{Id:D8}";
     }
@@ -248,7 +253,7 @@ namespace MedyxHMS.Models
         [StringLength(1500)]
         public string Message { get; set; } = string.Empty;
         public int? ClinicalRuleId { get; set; }
-        /// <summary>MedicationOrder, VitalSign, ResultReview or EmergencyVisit and its id.</summary>
+        /// <summary>MedicationOrder, Prescription, VitalSign, ResultReview or EmergencyVisit and its id.</summary>
         [StringLength(40)]
         public string SourceType { get; set; } = string.Empty;
         public int? SourceId { get; set; }

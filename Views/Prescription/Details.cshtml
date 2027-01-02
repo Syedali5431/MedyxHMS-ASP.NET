@@ -65,6 +65,23 @@
             </div>
         </div>
     </div>
+    @if (ViewBag.Alerts is List<ClinicalAlert> alerts && alerts.Count > 0)
+    {
+        var mayRead = ViewBag.MayRead == true;
+        <div class="card shadow-sm mt-3" id="prescription-alerts">
+            <div class="card-header"><h2 class="h5 mb-0"><i class="fas fa-bell me-2"></i>Alerts about this prescription</h2></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var a in alerts)
+                {
+                    <li class="list-group-item">
+                        @ClinicalUi.Badge(a.Severity) <strong>@a.AlertType@(mayRead ? ":" : "")</strong> @(mayRead ? a.Message : "")
+                        <div class="small text-muted">@a.Status, @a.AnsweredBy@(mayRead && a.AnswerNote != "" ? ": " + a.AnswerNote : "")</div>
+                    </li>
+                }
+            </ul>
+            @if (!mayRead) { <div class="card-body small">What the alerts say is shown only to people who may read the chart of the patient.</div> }
+        </div>
+    }
     @if (ViewBag.Bill is MedyxHMS.Models.PharmacyBill bill)
     {
         var owed = bill.TotalAmount - bill.PaidAmount;

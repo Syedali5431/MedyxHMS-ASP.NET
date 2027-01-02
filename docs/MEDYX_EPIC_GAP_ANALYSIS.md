@@ -22,7 +22,7 @@
 | Result review and escalation | None | NONE | FULL | Reading on a phone | None | Agree on waiting times | 1 | Laboratory, imaging | `operations.js` |
 | Resuscitation decisions, care plans | None | NONE | FULL | Signed forms, exchange with ambulance | None | Approval of the words and the legal form | 1 | Medical director, law | `patient-safety.js` |
 | Diets and kitchen list | None | NONE | FULL | Menus, ingredients | None | Approval by the dietitian | 2 | Dietitian, kitchen | `patient-safety.js` |
-| Decision support | None | NONE | PART | Licensed interaction and dose data (own dose limits can be entered); check of outpatient prescriptions | Same medicine twice was not noticed (repaired) | Buy medicine data | 1 | Supplier, clinicians | Unit tests, `clinical.js` |
+| Decision support | None | NONE | PART | Licensed interaction and dose data (own dose limits can be entered) | Same medicine twice was not noticed (repaired) | Buy medicine data | 1 | Supplier, clinicians | Unit tests, `clinical.js` |
 | Medicine rounds | None | NONE | FULL | Hand-held scanners tested on the ward | None | Trial with real scanners | 1 | Orders | `clinical.js` |
 | Emergency | None | NONE | PART | Official triage scale, approved by the hospital | None | Enter and approve the scale | 1 | Clinicians | `clinical.js` |
 | Nursing | Few pages | PART | FULL | Workload calculation | None | Trial on one ward | 1 | Admission | `clinical.js` |

@@ -2,6 +2,7 @@
 using MedyxHMS.Data;
 using MedyxHMS.DTOs;
 using MedyxHMS.Models;
+using MedyxHMS.Services.Clinical;
 using MedyxHMS.Services.Interfaces;
 using MedyxHMS.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -125,7 +126,7 @@ namespace MedyxHMS.Controllers
 
         // Get prescription details
         [HttpGet]
-        public async Task<IActionResult> Details(int id)
+        public async Task<IActionResult> Details(int id, [FromServices] PrescriptionSafetyService safety)
         {
             var prescription = await _prescriptionService.GetPrescriptionByIdAsync(id);
             if (prescription == null)
@@ -150,6 +151,9 @@ namespace MedyxHMS.Controllers
             };
 
             ViewBag.Bill = await _context.PharmacyBills.AsNoTracking().FirstOrDefaultAsync(b => b.Id == prescription.PharmacyBillId);
+            var alerts = await safety.AlertsAsync(id);
+            ViewBag.Alerts = alerts;
+            ViewBag.MayRead = alerts.Count > 0 && await safety.MayReadAsync(prescription.PharmacyBill.PatientId);
             return View(dto);
         }
 
@@ -212,6 +216,7 @@ namespace MedyxHMS.Controllers
                 SelectedPharmacyBillId = pharmacyBillId
             };
             ViewBag.Patients = await GetPatientOptionsAsync();
+            ViewBag.DoseLimits = await SubstancesWithLimitAsync();
 
             return View(viewModel);
         }
@@ -220,7 +225,7 @@ namespace MedyxHMS.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,SuperAdmin,Doctor,Staff")]
-        public async Task<IActionResult> Create(CreatePrescriptionViewModel model)
+        public async Task<IActionResult> Create(CreatePrescriptionViewModel model, [FromServices] PrescriptionSafetyService safety)
         {
             // A prescription goes onto a pharmacy bill: an existing one, or a new bill for the chosen patient.
             if (model.Prescription.PharmacyBillId <= 0)
@@ -235,46 +240,47 @@ namespace MedyxHMS.Controllers
 
             if (ModelState.IsValid)
             {
-                var pharmacyBillId = model.Prescription.PharmacyBillId > 0
-                    ? model.Prescription.PharmacyBillId
-                    : (await GetOrOpenPharmacyBillAsync(model.Prescription.PatientId!.Value)).Id;
-                var prescription = new Prescription
-                {
-                    PharmacyBillId = pharmacyBillId,
-                    MedicineId = model.Prescription.MedicineId,
-                    Dosage = model.Prescription.Dosage,
-                    Frequency = model.Prescription.Frequency,
-                    Duration = model.Prescription.Duration,
-                    Quantity = model.Prescription.Quantity,
-                    UnitPrice = model.Prescription.UnitPrice,
-                    TotalPrice = model.Prescription.Quantity * model.Prescription.UnitPrice,
-                    Instructions = model.Prescription.Instructions
-                };
-
                 try
                 {
-                    await _prescriptionService.CreatePrescriptionAsync(prescription);
+                    var saved = await safety.PrescribeAsync(new PrescriptionRequest
+                    {
+                        PharmacyBillId = model.Prescription.PharmacyBillId,
+                        PatientId = model.Prescription.PatientId,
+                        // The hospital whose pharmacy dispenses (matters when all hospitals are shown).
+                        HospitalId = await _context.HospitalForNewRecordsAsync(),
+                        MedicineId = model.Prescription.MedicineId,
+                        Dosage = model.Prescription.Dosage,
+                        Frequency = model.Prescription.Frequency,
+                        Duration = model.Prescription.Duration,
+                        Quantity = model.Prescription.Quantity,
+                        UnitPrice = model.Prescription.UnitPrice,
+                        Instructions = model.Prescription.Instructions,
+                        OverrideReason = model.OverrideReason,
+                        AlertsSeen = model.AlertsSeen
+                    });
+                    TempData["Success"] = $"Prescription added to pharmacy bill {saved.BillNumber}."
+                        + (saved.HasDoseLimit ? "" : " The dose was not checked: the hospital has no dose limit for this medicine.");
+                    // What the checks found is read on the page of the prescription.
+                    return saved.Findings.Count > 0 ? RedirectToAction(nameof(Details), new { id = saved.Prescription.Id }) : RedirectToAction(nameof(Index));
+                }
+                catch (ClinicalException ex)
+                {
+                    ModelState.AddModelError("", ex.ForUser());
+                    if (ex is ChartRestrictedException restricted) ViewBag.Confidential = restricted.PatientId;
                 }
                 catch (InvalidOperationException ex)
                 {
                     // Not enough stock, or a medicine of another hospital's pharmacy: show the reason on the form.
                     ModelState.AddModelError("Prescription.Quantity", ex.ForUser());
-                    return await CreateFormAgainAsync(model);
                 }
-
-                // Log activity
-                await _auditService.LogActivityAsync(
-                    User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value,
-                    "CREATE",
-                    "Prescription",
-                    prescription.Id.ToString(),
-                    null,
-                    $"Medicine: {prescription.MedicineId}, Dosage: {prescription.Dosage}, Quantity: {prescription.Quantity}"
-                );
-
-                var billNumber = await _context.PharmacyBills.Where(b => b.Id == pharmacyBillId).Select(b => b.BillNumber).FirstOrDefaultAsync();
-                TempData["Success"] = $"Prescription added to pharmacy bill {billNumber}.";
-                return RedirectToAction(nameof(Index));
+                if (safety.Findings.Count > 0)
+                {
+                    ViewBag.Findings = safety.Findings;
+                    var patientId = model.Prescription.PharmacyBillId > 0
+                        ? await _context.PharmacyBills.Where(b => b.Id == model.Prescription.PharmacyBillId).Select(b => b.PatientId).FirstOrDefaultAsync()
+                        : model.Prescription.PatientId ?? 0;
+                    ViewBag.MayRead = await safety.MayReadAsync(patientId);
+                }
             }
 
             return await CreateFormAgainAsync(model);
@@ -296,13 +302,13 @@ namespace MedyxHMS.Controllers
             }).ToList();
             model.PharmacyBills = await GetPharmacyBillOptionsAsync();
             ViewBag.Patients = await GetPatientOptionsAsync();
+            ViewBag.DoseLimits = await SubstancesWithLimitAsync();
 
             return View(model);
         }
 
-        /// <summary>The bill of the hospital whose pharmacy dispenses (matters when all hospitals are shown).</summary>
-        private async Task<PharmacyBill> GetOrOpenPharmacyBillAsync(int patientId) =>
-            await _prescriptionService.GetOrOpenPharmacyBillAsync(patientId, await _context.HospitalForNewRecordsAsync(), User.Identity?.Name ?? string.Empty);
+        private Task<int> SubstancesWithLimitAsync() =>
+            _context.DoseLimits.Where(l => l.Status == DoseLimit.Approved).Select(l => l.Substance).Distinct().CountAsync();
 
         private async Task<List<Patient>> GetPatientOptionsAsync() =>
             await HttpContext.PatientChoicesAsync();
@@ -654,6 +660,10 @@ namespace MedyxHMS.Controllers
             public List<MedicineDto> Medicines { get; set; } = new();
             public List<PharmacyBillOption> PharmacyBills { get; set; } = new();
             public int? SelectedPharmacyBillId { get; set; }
+            /// <summary>Reason of the doctor for continuing in spite of an alert.</summary>
+            public string? OverrideReason { get; set; }
+            /// <summary>Which alerts were on the page when the reason was written.</summary>
+            public string? AlertsSeen { get; set; }
         }
 
         public class PharmacyBillOption

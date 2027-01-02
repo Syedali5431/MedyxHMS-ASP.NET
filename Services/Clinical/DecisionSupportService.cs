@@ -46,8 +46,8 @@ namespace MedyxHMS.Services.Clinical
         private static string[] Members(ClinicalRule rule) =>
             rule.TermA.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-        /// <summary>The other medicine as the prescriber should read it. An order without an id is part of the same order set.</summary>
-        private static string Label(MedicationOrder o) => o.Id == 0 ? $"{o.MedicineName} (chosen in the same order set)" : o.MedicineName;
+        /// <summary>The other medicine as the prescriber should read it. Without an id it is part of the same order set, or an outpatient prescription.</summary>
+        private static string Label(MedicationOrder o) => o.Id != 0 ? o.MedicineName : $"{o.MedicineName} ({(o.Origin == "" ? "chosen in the same order set" : o.Origin)})";
 
         // ── Medicine checks ──────────────────────────────────────
         /// <param name="together">Medicines that are ordered in the same step and are not saved yet; they are compared like the current ones.</param>
@@ -81,13 +81,14 @@ namespace MedyxHMS.Services.Clinical
             var active = await _db.MedicationOrders.IgnoreQueryFilters().AsNoTracking()
                 .Where(o => o.PatientId == patientId && o.Id != ignoreOrderId && (o.Status == MedicationOrder.Active || o.Status == MedicationOrder.Pending))
                 .ToListAsync();
+            active.AddRange(await CurrentPrescriptionsAsync(patientId));
             if (together != null) active.AddRange(together);
             foreach (var order in active)
             {
                 bool Current(string? other) => NamesMatch(order.MedicineName, other) || NamesMatch(order.GenericName, other);
                 if (Is(order.MedicineName) || Is(order.GenericName))
                 {
-                    findings.Add(new("Duplicate medicine", "Warning", order.Id == 0 ? $"{order.MedicineName} is chosen in the same order set." : $"The patient already has an open order for {order.MedicineName} ({order.Dose}, {order.Frequency})."));
+                    findings.Add(new("Duplicate medicine", "Warning", order.Id == 0 ? order.Origin != "" ? $"The patient already has {order.MedicineName} ({order.Dose}, {order.Frequency}): {order.Origin}." : $"{order.MedicineName} is chosen in the same order set." : $"The patient already has an open order for {order.MedicineName} ({order.Dose}, {order.Frequency})."));
                     continue;
                 }
                 foreach (var rule in groups.Where(g => Members(g).Any(Current)))

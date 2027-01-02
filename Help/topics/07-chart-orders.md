@@ -47,6 +47,8 @@ A signed note cannot be changed. Corrections are added as a new version, and the
 
 A doctor's order goes straight to the laboratory, radiology or the ward. An order entered by a nurse waits until a doctor authorises it. If an alert appears, choose another medicine or, as a doctor, enter the reason why you continue.
 
+The checks also look at what the pharmacy gave the patient to take at home, until those days are over. The alert then names the day. Ask the patient whether the medicine is still taken.
+
 ## How do I record the medicines a patient takes at home?
 > url: /MedicineReconciliation/Patient | open: /MedicineReconciliation | keywords: home medicines, medicines at home, own medicines, medication history, medicine list, takes at home, current medication, regular medicines
 1. Open **Patient Charts > Medicine Comparison** and click the patient. **All patients in the hospital** also shows those with nothing to do. For other patients open the chart, tab **Medicines**, and click **Open list**.
@@ -86,7 +88,7 @@ Only doctors can review results. A critical result that nobody reviews in time i
 
 ## What are clinical alerts?
 > url: /DecisionSupport | keywords: decision support, alert, interaction, warning, critical alert, cds
-Alerts warn about recorded allergies, the same medicine ordered twice, and the rules your hospital has approved (interactions, duplicate therapy, limits for vital signs and laboratory values). They support the clinician and never decide. Open **Patient Charts > Clinical Alerts** to see open alerts and answer them.
+Alerts warn about recorded allergies, the same medicine ordered or prescribed twice, and the rules your hospital has approved (interactions, duplicate therapy, limits for vital signs and laboratory values). They support the clinician and never decide. Open **Patient Charts > Clinical Alerts** to see open alerts and answer them.
 
 ## How do I add a clinical alert rule?
 > url: /DecisionSupport/Rules | keywords: validate rule, medical rule, limit, alert rule, decision support rule, drug interaction rule, new rule, interaction, dose limit, approve rule, test rule, warn doctors, combined drugs
@@ -199,7 +201,7 @@ MedyxHMS brings no dose limits. Until one is approved, no dose is checked. An ap
 
 ## What does "Dose not checked" mean?
 > url: /DoseLimits | keywords: dose not checked, dose could not be read, no recent weight, no recent kidney value, dose not compared, dose warning missing
-There is a limit for the medicine, but the program could not compare the dose. The reason stands in the message: the dose is not a number with a unit, the strength of the tablet is missing, the medicine has two substances, or there is no recent weight or kidney value. Check the dose yourself. A medicine without a limit gets no message: the page **Dose Limits** lists these medicines.
+There is a limit for the medicine, but the program could not compare the dose. The reason stands in the message: the dose is not a number with a unit, the strength of the tablet is missing, the medicine has two substances, there is no recent weight or kidney value, or the frequency of a prescription does not say how often a day. A limit for one route is not compared with a prescription, because a prescription has no route. Check the dose yourself. A medicine without a limit gets no message: the page **Dose Limits** lists these medicines.
 
 ## How do I check the doses of a patient and enter a kidney value?
 > url: /DoseLimits/Patient | open: /ClinicalChart | for: Doctor, Nurse, Pharmacist | keywords: eGFR, creatinine clearance, kidney function, renal function, check doses, GFR, dose check

@@ -69,6 +69,7 @@ namespace MedyxHMS.Services.Clinical
             var now = DateTime.Now;
             var active = await _db.MedicationOrders.IgnoreQueryFilters().AsNoTracking()
                 .Where(o => o.PatientId == patientId && o.Id != order.Id && (o.Status == MedicationOrder.Active || o.Status == MedicationOrder.Pending) && (o.EndAt == null || o.EndAt > now)).ToListAsync();
+            active.AddRange(await CurrentPrescriptionsAsync(patientId));
             if (together != null) active.AddRange(together.Where(o => o != order));
             var mine = (await CasesAsync(new[] { order }))[0] with { Name = order.MedicineName };
             return Dosing.Check(limits, mine, await DosePatientAsync(patientId), await CasesAsync(active));
