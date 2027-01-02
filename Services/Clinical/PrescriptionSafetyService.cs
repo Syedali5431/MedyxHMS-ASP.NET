@@ -52,31 +52,6 @@ namespace MedyxHMS.Services.Clinical
         public static string Fingerprint(IEnumerable<CheckFinding> findings) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
             string.Join('\n', findings.Where(f => f.NeedsOverride).Select(f => $"{f.AlertType}|{f.Message}").Order(StringComparer.Ordinal)))), 0, 16);
 
-        /// <summary>
-        /// A prescription has words for the dose and the frequency, and no route. The words are only compared when they are
-        /// understood in full, and the empty route makes a limit for one route "not checked".
-        /// </summary>
-        private static MedicationOrder AsOrder(int patientId, Medicine medicine, string dosage, string frequency)
-        {
-            var order = OrderService.Named(medicine);
-            (order.PatientId, order.Dose, order.Frequency, order.Route, order.IsPrn) = (patientId, dosage, frequency, "", true);
-            return order;
-        }
-
-        /// <summary>The prescriptions whose days are not over, of every hospital of the group. They are compared like open orders.</summary>
-        public async Task<List<MedicationOrder>> CurrentAsync(int patientId)
-        {
-            var since = DateTime.Today.AddDays(-366);
-            var lines = await _db.Prescriptions.IgnoreQueryFilters().AsNoTracking().Include(p => p.Medicine)
-                .Where(p => p.PharmacyBill.PatientId == patientId && p.PharmacyBill.Status != "Cancelled" && p.CreatedDate >= since).ToListAsync();
-            return lines.Where(p => p.Medicine != null && p.CreatedDate.Date.AddDays(Math.Max(p.Duration, 1)) > DateTime.Today).Select(p =>
-            {
-                var order = AsOrder(patientId, p.Medicine, p.Dosage ?? "", p.Frequency ?? "");
-                order.Origin = $"prescription of {p.CreatedDate:dd-MMM-yyyy}";
-                return order;
-            }).ToList();
-        }
-
         public async Task<PrescriptionSaved> PrescribeAsync(PrescriptionRequest request)
         {
             Findings = Array.Empty<CheckFinding>();
@@ -90,10 +65,9 @@ namespace MedyxHMS.Services.Clinical
             var dosage = ClinicalStore.Required(request.Dosage, "The dosage", 100);
             var frequency = ClinicalStore.Required(request.Frequency, "The frequency", 100);
 
-            var order = AsOrder(patientId, medicine, dosage, frequency);
-            var current = await CurrentAsync(patientId);
-            var findings = await _support.CheckMedicineAsync(patientId, order.MedicineName, order.GenericName, null, medicine.Id, current);
-            findings.AddRange(await _support.CheckDoseAsync(patientId, order, current));
+            var order = DecisionSupportService.AsOrder(patientId, medicine, dosage, frequency);
+            var findings = await _support.CheckMedicineAsync(patientId, order.MedicineName, order.GenericName, null, medicine.Id);
+            findings.AddRange(await _support.CheckDoseAsync(patientId, order));
             Findings = findings;
             var hasLimit = (await _support.DoseLimitsInForceAsync()).Any(l => Dosing.IsFor(l, order.MedicineName, order.GenericName));
             var reason = Decide(findings, request);

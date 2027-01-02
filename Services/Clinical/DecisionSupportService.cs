@@ -50,7 +50,7 @@ namespace MedyxHMS.Services.Clinical
         private static string Label(MedicationOrder o) => o.Id != 0 ? o.MedicineName : $"{o.MedicineName} ({(o.Origin == "" ? "chosen in the same order set" : o.Origin)})";
 
         // ── Medicine checks ──────────────────────────────────────
-        /// <param name="together">Medicines that are ordered in the same step and are not saved yet, or current outpatient prescriptions; they are compared like the current ones.</param>
+        /// <param name="together">Medicines that are ordered in the same step and are not saved yet; they are compared like the current ones.</param>
         public async Task<List<CheckFinding>> CheckMedicineAsync(int patientId, string medicine, string? generic, int? ignoreOrderId = null, int? medicineId = null, IReadOnlyCollection<MedicationOrder>? together = null)
         {
             var findings = new List<CheckFinding>();
@@ -81,6 +81,7 @@ namespace MedyxHMS.Services.Clinical
             var active = await _db.MedicationOrders.IgnoreQueryFilters().AsNoTracking()
                 .Where(o => o.PatientId == patientId && o.Id != ignoreOrderId && (o.Status == MedicationOrder.Active || o.Status == MedicationOrder.Pending))
                 .ToListAsync();
+            active.AddRange(await CurrentPrescriptionsAsync(patientId));
             if (together != null) active.AddRange(together);
             foreach (var order in active)
             {

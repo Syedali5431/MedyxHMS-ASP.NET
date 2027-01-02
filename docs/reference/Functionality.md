@@ -907,6 +907,7 @@
 
 - Orders for laboratory, imaging, medicine and nursing; a nurse's order waits for a doctor
 - Every result is answered by a doctor; unanswered critical results are escalated
+- Orders, order sets and the release of a nurse's order are also compared with the outpatient prescriptions whose days are not over, in all hospitals of the group; the alert names the day of the prescription
 - Built-in checks: recorded allergy, same medicine twice. Everything else comes from rules the hospital enters with a source and a clinician approves
 - Continuing in spite of a critical alert needs a reason
 

@@ -47,6 +47,8 @@ A signed note cannot be changed. Corrections are added as a new version, and the
 
 A doctor's order goes straight to the laboratory, radiology or the ward. An order entered by a nurse waits until a doctor authorises it. If an alert appears, choose another medicine or, as a doctor, enter the reason why you continue.
 
+A medicine is also compared with the outpatient prescriptions whose days are not over. The alert then names the day of the prescription. Ask the patient whether the medicine is still taken.
+
 ## How do I record the medicines a patient takes at home?
 > url: /MedicineReconciliation/Patient | open: /MedicineReconciliation | keywords: home medicines, medicines at home, own medicines, medication history, medicine list, takes at home, current medication, regular medicines
 1. Open **Patient Charts > Medicine Comparison** and click the patient. **All patients in the hospital** also shows those with nothing to do. For other patients open the chart, tab **Medicines**, and click **Open list**.

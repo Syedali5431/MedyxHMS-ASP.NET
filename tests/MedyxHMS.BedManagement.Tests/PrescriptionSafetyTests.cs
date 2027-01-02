@@ -126,11 +126,53 @@ public class PrescriptionSafetyTests
             var bill = w.Db.PharmacyBills.Single(); bill.Status = status;
             w.Db.Prescriptions.Add(new Prescription { PharmacyBillId = bill.Id, MedicineId = 1, Dosage = "1 tablet", Frequency = "Twice daily", Duration = 5, Quantity = 10, Instructions = "", CreatedDate = DateTime.Today.AddDays(-daysAgo).AddHours(23) });
             w.Db.SaveChanges();
-            return (await w.Prescribing.CurrentAsync(1)).Count;
+            return (await w.Support.CurrentPrescriptionsAsync(1)).Count;
         }
         Assert.Equal(1, await Current(4));
         Assert.Equal(0, await Current(5));
         Assert.Equal(0, await Current(0, "Cancelled"));
+    }
+
+    // ── Orders on the chart look at the prescriptions too ──
+    private static OrderRequest Order(string dose = "250 mg", int medicine = 1, string? reason = null) => new() { PatientId = 1, OrderType = ClinicalOrder.Medication, MedicineId = medicine, Dose = dose, Route = "Oral", Frequency = "Twice a day", ScheduleTimes = "08:00,20:00", ClinicalReason = "Synthetic", OverrideReason = reason };
+
+    [Fact]
+    public async Task AnOrder_IsComparedWithTheCurrentPrescriptions_AndADoctorDecides()
+    {
+        var w = New();
+        await w.Prescribing.PrescribeAsync(Ask());
+        w.Act("Nurse");
+        await Assert.ThrowsAsync<OverrideNeededException>(() => w.Orders.PlaceAsync(Order()));
+        await Assert.ThrowsAsync<ClinicalException>(() => w.Orders.PlaceAsync(Order(reason: "A nurse cannot decide this")));
+        w.Act("Doctor");
+        Assert.Contains("prescription of", (await Assert.ThrowsAsync<OverrideNeededException>(() => w.Orders.PlaceAsync(Order()))).Findings.Single(f => f.AlertType == "Duplicate medicine").Message);
+        w.Rule(ClinicalRule.Interaction, "testamycin", "helpacid");
+        Assert.Contains("prescription of", (await Assert.ThrowsAsync<OverrideNeededException>(() => w.Orders.PlaceAsync(Order("10 mg", 2)))).Findings.Single(f => f.AlertType == "Interaction").Message);
+        Assert.Empty(w.Db.MedicationOrders);
+        await w.Orders.PlaceAsync(Order(reason: "The patient stops the tablets from home"));
+        Assert.Contains(w.Db.ClinicalAlerts, a => a.SourceType == "MedicationOrder" && a.Status == ClinicalAlert.Overridden && a.Message.Contains("prescription of"));
+    }
+
+    [Fact]
+    public async Task AnOrder_AddsTheAmountOfAPrescription_OrSaysThatItCouldNot()
+    {
+        var w = New(); Limit(w, daily: 900);
+        await w.Prescribing.PrescribeAsync(Ask("250 mg", "Twice daily"));
+        Assert.Contains((await Assert.ThrowsAsync<OverrideNeededException>(() => w.Orders.PlaceAsync(Order()))).Findings, f => f.AlertType == Dosing.Exceeded && f.Message.Contains("1000 mg in 24 hours"));
+        w.Db.Prescriptions.Single().Frequency = "As needed"; w.Db.SaveChanges();
+        var findings = (await Assert.ThrowsAsync<OverrideNeededException>(() => w.Orders.PlaceAsync(Order()))).Findings;
+        Assert.DoesNotContain(findings, f => f.AlertType == Dosing.Exceeded);
+        Assert.Contains(findings, f => f.AlertType == Dosing.NotChecked && f.Message.Contains("could not be added"));
+    }
+
+    [Fact]
+    public async Task APrescriptionWhoseDaysAreOver_DoesNotStopAnOrder()
+    {
+        var w = New();
+        w.Db.PharmacyBills.Add(new PharmacyBill { Id = 7, BillNumber = "RX-7", PatientId = 1, BillDate = DateTime.Now, Status = "Paid", PaymentMethod = "", Notes = "", CreatedBy = "test" });
+        w.Db.Prescriptions.Add(new Prescription { PharmacyBillId = 7, MedicineId = 1, Dosage = "1 tablet", Frequency = "Twice daily", Duration = 5, Quantity = 10, Instructions = "", CreatedDate = DateTime.Today.AddDays(-5) });
+        w.Db.SaveChanges();
+        Assert.Equal(ClinicalOrder.Authorised, (await w.Orders.PlaceAsync(Order())).Status);
     }
 
     [Fact]

@@ -7,7 +7,7 @@ const { open, signIn, attempt, finish, visit, send: press, has, sql } = require(
   const main = p => p.locator('main').innerText(), at = p => new URL(p.url()).pathname, hasNot = (t, part) => { if (t.includes(part)) throw new Error(`"${part}" is shown`); };
   // The answer of a form: the boxes, and the page with the messages above the form.
   const send = async (...a) => await press(...a) + ' | ' + await main(a[0]);
-  const tables = ['ClinicalAlerts', 'Prescriptions', 'PharmacyBills', 'DoseLimits', 'ClinicalRules', 'MedicationOrders', 'PatientAllergies', 'EmergencyAccessGrants', 'PatientRestrictions', 'Patients'];
+  const tables = ['ClinicalAlerts', 'Prescriptions', 'PharmacyBills', 'DoseLimits', 'ClinicalRules', 'ClinicalOrderEvents', 'ClinicalOrders', 'MedicationOrders', 'PatientAllergies', 'EmergencyAccessGrants', 'PatientRestrictions', 'Patients'];
   const before = Object.fromEntries(tables.map(t => [t, +one(`SELECT ISNULL(MAX(Id), 0) FROM ${t}`)]));
   const inUse = one("SELECT Id FROM DoseLimits WHERE Status = 'Approved'").split(/\s+/).filter(Boolean), sets = one("SELECT Id FROM MedicineReferenceSets WHERE Status = 'Active'").split(/\s+/).filter(Boolean);
   // A copy of an existing row with some columns changed: needs no list of the columns here.
@@ -26,7 +26,7 @@ const { open, signIn, attempt, finish, visit, send: press, has, sql } = require(
     await p.locator('[name="Prescription.Frequency"]').evaluate((e, v) => { if (![...e.options].some(o => o.value === v)) e.add(new Option(v, v)); e.value = v; }, Frequency);
     return send(p, 'main', P({ MedicineId: medicine, Dosage: '10 mg', Duration: 5, Quantity: 3, ...rest }));
   };
-  const wipe = () => { sql(`DELETE ClinicalAlerts WHERE Id > ${before.ClinicalAlerts}; DELETE Prescriptions WHERE Id > ${before.Prescriptions}; DELETE PharmacyBills WHERE Id > ${before.PharmacyBills}`); for (const [id, n] of Object.entries(stocks)) sql(`UPDATE Medicines SET StockQuantity = ${n} WHERE Id = ${id}`); };
+  const wipe = () => { sql(`DELETE ClinicalOrderEvents WHERE Id > ${before.ClinicalOrderEvents}; DELETE ClinicalOrders WHERE Id > ${before.ClinicalOrders}; DELETE MedicationOrders WHERE Id > ${before.MedicationOrders}; DELETE ClinicalAlerts WHERE Id > ${before.ClinicalAlerts}; DELETE Prescriptions WHERE Id > ${before.Prescriptions}; DELETE PharmacyBills WHERE Id > ${before.PharmacyBills}`); for (const [id, n] of Object.entries(stocks)) sql(`UPDATE Medicines SET StockQuantity = ${n} WHERE Id = ${id}`); };
   const untouched = () => { expect('prescriptions', count('Prescriptions'), 0); expect('bills', count('PharmacyBills'), 0); expect('alerts', count('ClinicalAlerts'), 0); expect('stock', stock(medicine), stocks[medicine]); };
   // Columns that are not named get an empty value of their kind.
   const insert = (table, c) => { const kind = Object.fromEntries(one(`SELECT CONCAT(c.name, ':', t.name) FROM sys.columns c JOIN sys.types t ON t.user_type_id = c.user_type_id WHERE c.object_id = OBJECT_ID('${table}') AND c.is_identity = 0 AND c.is_nullable = 0`).split(/\s+/).map(x => x.split(':'))), names = [...new Set([...Object.keys(kind), ...Object.keys(c)])];
@@ -66,6 +66,12 @@ const { open, signIn, attempt, finish, visit, send: press, has, sql } = require(
     await attempt('an interaction with an earlier prescription is found', async () => {
       wipe(); insert('ClinicalRules', { RuleType: 'Medicine interaction', Name: 'Browser rule', TermA: generic, TermB: otherGeneric, Severity: 'Critical', Message: 'Browser interaction.', SourceReference: 'Invented', IsActive: 1, ValidatedAt: new Date().toISOString().slice(0, 10) });
       await write(doctor, { MedicineId: other }); expect('first', count('Prescriptions'), 1); has(await write(doctor), 'needs your decision'); has(await main(doctor), 'Browser interaction.'); wipe(); sql(`DELETE ClinicalRules WHERE Id > ${before.ClinicalRules}`); });
+
+    await attempt('an order on the chart is compared with the prescription', async () => {
+      wipe(); await write(doctor); const url = `/Orders/Create?patientId=${patient}&orderType=Medication`, fields = { MedicineId: medicine, Dose: '10 mg', Frequency: 'Twice daily', ScheduleTimes: '08:00, 20:00', ClinicalReason: 'Browser test' };
+      await visit(nurse, url); const t = await send(nurse, 'main', fields, 'text=Place order'); has(t, 'Duplicate medicine'); has(t, 'prescription of');
+      await visit(doctor, url); has(await send(doctor, 'main', fields, 'text=Place order'), 'prescription of'); expect('orders', count('MedicationOrders'), 0);
+      await send(doctor, 'main', { OverrideReason: 'Browser: replaces the tablets from home' }, 'text=Place order'); has(at(doctor), '/Orders/Details/'); const d = await main(doctor); has(d, 'prescription of'); has(d, 'Browser: replaces the tablets from home'); expect('orders', count('MedicationOrders'), 1); wipe(); });
 
     limit({});
     await attempt('a dose above the limit stops it; within the limit it is saved', async () => {
