@@ -214,6 +214,7 @@ namespace MedyxHMS.Services.Clinical
         private async Task<List<CheckFinding>> FindingsAsync(int patientId, HomeMedicine? home, MedicationOrder? order)
         {
             var found = await _support.CheckMedicineAsync(patientId, home?.MedicineName ?? order!.MedicineName, home?.GenericName ?? order!.GenericName, order?.Id, home?.MedicineId ?? order?.MedicineId);
+            if (order != null) found.AddRange(await _support.CheckDoseAsync(patientId, order));
             return found.Where(f => f.AlertType != "Duplicate medicine").ToList();
         }
 

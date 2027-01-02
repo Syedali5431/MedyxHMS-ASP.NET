@@ -113,6 +113,13 @@
 - Parents and carers open the portal of a patient with an own account, for chosen parts and until a day; the access of parents ends at the age limit (`Services/Clinical/PortalAccessService.cs`)
 - Basis, papers, age, period, confidential chart and death record are checked at every request. Every page a carer opens is in the audit trail. Settings, password and profile stay with the own account
 
+### Patient safety
+- A resuscitation decision is a doctor's, is never edited and never ends by itself. The newest open one counts; a late review, an earlier stay and different decisions after a merge are marked (`Services/Clinical/CareDecisionService.cs`). The banner shows it to everybody who may read charts, also for confidential charts; the front desk does not see it
+- Dose limits are data of the hospital: entered by a pharmacist or doctor, approved by another, replaced and not edited (`Services/Clinical/DoseLimitService.cs`). Without an approved limit nothing is checked, and the pages say so
+- A dose is read in full or not at all: number and unit, tablets with a strength, mL with a concentration, amounts for each kilogram. Anything else gives "Dose not checked" with the reason (`Services/Clinical/Dosing.cs`)
+- Compared are orders, order sets, the release of a nurse's order, and as-needed doses of the last 24 hours. Other active medicines with the same substance are added. A new weight, kidney value or chosen laboratory result checks the present medicines again. Outpatient prescriptions are not compared
+- Diets belong to a stay; the last one that has started counts. Food allergies are read from the chart each time the kitchen list is opened (`Services/Clinical/DietService.cs`)
+
 ### Growth charts
 - Percentile and z from L, M and S, with the values between two rows in proportion and nothing beyond the ends of a table (`Services/Clinical/GrowthTables.cs`). The tests compare every row of the six CDC files with the percentiles the CDC printed in them
 - A reference is loaded as a draft, never changed, and approved by a different doctor; two cannot be in use for one age (`Services/Clinical/GrowthService.cs`)

@@ -21,6 +21,11 @@
         </div>
     </div>
     <div class="mt-2">
+        @if (Model.Care is { } care && (care.Current != null || Model.Admission != null))
+        {
+            <a class="care-strip @(care.Current == null ? "none" : care.Refused ? "refused" : "")" href="/CareDecisions/Patient/@p.Id">@(care.Current == null ? "No resuscitation decision recorded" : care.Refused ? "NOT FOR RESUSCITATION" : care.Current.Decision)@(care.Current == null ? "" : " · " + care.Current.Goal)@(care.NeedsDoctor ? $" – {care.Warning}: a doctor must check it" : "")</a>
+        }
+        @if (Model.Diet?.Kind == DietOrder.NilByMouth) { <span class="care-strip refused">NIL BY MOUTH since @ClinicalUi.When(Model.Diet.StartAt)</span> }
         <partial name="/Views/Shared/Components/PatientBanner/Allergies.cshtml" model="Model" />
         @if (Model.Admission != null) { <span class="ms-3 small text-muted">Admitted @ClinicalUi.Day(Model.Admission.AdmissionDate) · @(Model.Admission.Bed == null ? "no bed" : $"{Model.Admission.Bed.Ward?.Name}, bed {Model.Admission.Bed.BedNumber}") · Dr @Model.Admission.Doctor?.Name</span> }
     </div>

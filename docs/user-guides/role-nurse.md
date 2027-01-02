@@ -88,10 +88,10 @@ These pages are open to Nurse. Fewer pages appear when a module is switched off.
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Notifications |
-| Patient Charts | Charts, Growth Charts, Orders, Order Sets, Medicine Comparison, Results to Review, Clinical Alerts, Alert Rules |
+| Patient Charts | Charts, Care Decisions, Growth Charts, Orders, Order Sets, Medicine Comparison, Results to Review, Clinical Alerts, Alert Rules, Dose Limits |
 | Patient Portal | Patient Messages, Parents and Carers |
 | Emergency | Emergency Board, Register Arrival, Visits and Report |
-| Nursing | Ward Nursing, Early Warning, Medicine Round |
+| Nursing | Ward Nursing, Early Warning, Medicine Round, Diets and Kitchen List |
 | Specialist Services | Specialist Services |
 | Bed Flow | Reservations and History, Free Beds Ahead |
 | Theatre Records | Theatre Records |

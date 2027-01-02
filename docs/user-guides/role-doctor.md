@@ -102,10 +102,10 @@ These pages are open to Doctor. Fewer pages appear when a module is switched off
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Notifications |
-| Patient Charts | Charts, Growth Charts, Growth References, Drafts of Notes, Orders, Order Sets, Medicine Comparison, Results to Review, Clinical Alerts, Alert Rules, Medicine Reference, Languages |
+| Patient Charts | Charts, Care Decisions, Growth Charts, Growth References, Drafts of Notes, Orders, Order Sets, Medicine Comparison, Results to Review, Clinical Alerts, Alert Rules, Dose Limits, Medicine Reference, Languages |
 | Patient Portal | Patient Messages, Parents and Carers |
 | Emergency | Emergency Board, Register Arrival, Visits and Report, Triage Scale |
-| Nursing | Ward Nursing, Early Warning, Medicine Round, Warning Scales |
+| Nursing | Ward Nursing, Early Warning, Medicine Round, Diets and Kitchen List, Warning Scales |
 | Specialist Services | Specialist Services |
 | Bed Flow | Reservations and History, Free Beds Ahead |
 | Microbiology | Resistance, Organisms and Antibiotics |

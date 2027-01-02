@@ -724,3 +724,40 @@ BEGIN
     PRINT N'Demo notes for drafts added, drafts switched on.';
 END;
 GO
+-- Patient safety: decisions about care, a dose limit for the invented medicine, kidney values and diets. Nothing here is medical advice.
+IF OBJECT_ID(N'dbo.DietOrders') IS NOT NULL AND EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical') AND NOT EXISTS (SELECT 1 FROM Settings WHERE [Key] = N'SampleData:Clinical:Safety')
+BEGIN
+    SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    DECLARE @now datetime2 = SYSDATETIME(), @today datetime2 = CONVERT(date, SYSDATETIME()), @doctor nvarchar(450) = (SELECT Id FROM AspNetUsers WHERE UserName = N'doctor.main'), @pharmacist nvarchar(450) = (SELECT Id FROM AspNetUsers WHERE UserName = N'pharmacy.main');
+    DECLARE @stay table (Place int, Id int, PatientId int, HospitalId int, AdmittedAt datetime2);
+    INSERT @stay SELECT ROW_NUMBER() OVER (ORDER BY Id), Id, PatientId, HospitalId, AdmissionDate FROM IPDAdmissions WHERE Status = N'Admitted';
+
+    -- The review of the third decision is late, so the lists show how that looks.
+    INSERT ResuscitationDecisions (PatientId, Decision, Goal, Limits, Reason, DiscussedWith, Discussion, ReviewOn, DecidedByUserId, DecidedBy, DecidedAt, EndedBy, EndReason)
+    SELECT s.PatientId, v.Decision, v.Goal, v.Limits, v.Reason, v.Talk, v.Said, DATEADD(day, v.Days, @today), ISNULL(@doctor, N''), N'doctor.main', CASE WHEN s.AdmittedAt > DATEADD(hour, -20, @now) THEN s.AdmittedAt ELSE DATEADD(hour, -20, @now) END, N'', N''
+    FROM @stay s JOIN (VALUES (1, N'For resuscitation', N'Full treatment', N'', N'Demo: the patient wishes every treatment.', N'Patient', N'', 90),
+        (2, N'Not for resuscitation', N'Comfort care', N'Demo: medicines against pain and shortness of breath, no ventilation.', N'Demo: advanced illness, wish of the patient.', N'Patient and family', N'Demo: the daughter was there.', 7),
+        (4, N'For resuscitation', N'Ward treatment, no intensive care', N'', N'Demo: agreed with the patient.', N'Patient', N'', -2)) v(Place, Decision, Goal, Limits, Reason, Talk, Said, Days) ON v.Place = s.Place;
+    INSERT AdvanceCareDocuments (PatientId, Kind, PersonName, Relationship, Phone, Summary, SignedOn, WhereKept, RecordedBy, RecordedAt, EndedBy, EndReason)
+    SELECT s.PatientId, v.Kind, v.Person, v.Relation, v.Phone, v.Says, DATEADD(month, -8, @today), v.Kept, N'nurse.main', @now, N'', N''
+    FROM @stay s CROSS JOIN (VALUES (N'Substitute decision maker', N'Demo Person', N'Daughter', N'000-0000', N'', N''), (N'Advance care directive', N'', N'', N'', N'Demo: no ventilation when there is no hope of recovery.', N'Demo: copy in the paper file')) v(Kind, Person, Relation, Phone, Says, Kept) WHERE s.Place = 2;
+
+    INSERT DoseLimits (Substance, Route, Unit, MaxSingle, MaxDaily, KidneyBelow, Avoid, Severity, Advice, Source, Status, EnteredByUserId, EnteredBy, EnteredAt, DecidedBy, DecidedAt, DecisionNote, ReviewOn, EndedBy, EndReason)
+    VALUES (N'Demonstrol', N'', N'mg', 10, 30, NULL, 0, N'Critical', N'', N'Invented for the demo, not for patients', N'Approved', ISNULL(@pharmacist, N''), N'pharmacy.main', DATEADD(day, -3, @now), N'doctor.main', DATEADD(day, -2, @now), N'', DATEADD(year, 1, @today), N'', N''),
+        (N'Demonstrol', N'', N'mg', NULL, NULL, 30, 1, N'Critical', N'Demo: choose another medicine.', N'Invented for the demo, not for patients', N'Draft', ISNULL(@pharmacist, N''), N'pharmacy.main', DATEADD(day, -1, @now), N'', NULL, N'', NULL, N'', N'');
+    INSERT KidneyValues (PatientId, MeasuredOn, Value, Method, RecordedBy, RecordedAt, IsStruckOut, StrikeOutReason, StruckOutBy)
+    SELECT PatientId, DATEADD(day, -Place, @today), CASE Place WHEN 1 THEN 62 WHEN 2 THEN 24 ELSE 85 END, N'eGFR reported by a laboratory', N'nurse.main', @now, 0, N'', N'' FROM @stay WHERE Place <= 3;
+
+    INSERT PatientAllergies (PatientId, Substance, AllergyType, Reaction, Severity, Status, StatusReason, RecordedBy, RecordedAt, UpdatedBy)
+    SELECT PatientId, N'Peanuts', N'Food', N'Demo: swelling of the lips', N'Severe', N'Active', N'', N'nurse.main', DATEADD(day, -1, @now), N'' FROM @stay s WHERE Place = 5 AND NOT EXISTS (SELECT 1 FROM PatientAllergies a WHERE a.PatientId = s.PatientId AND a.Substance = N'Peanuts');
+    INSERT DietOrders (HospitalId, PatientId, IPDAdmissionId, Kind, SpecialNeeds, Texture, DrinkThickness, FluidLimitMl, NeedsHelp, Notes, StartAt, OrderedBy, OrderedAt, CancelledBy, CancelReason)
+    SELECT ISNULL(s.HospitalId, 1), s.PatientId, s.Id, v.Kind, v.Needs, v.Texture, v.Drinks, v.Fluid, v.Help, v.Notes, DATEADD(hour, v.Hours, @now), N'nurse.main', DATEADD(minute, -30, @now), N'', N''
+    FROM @stay s JOIN (VALUES (1, N'Food and drink', N'Diabetic, Low salt', N'Regular', N'Thin (0)', 1500, 0, N'', -12), (1, N'Nil by mouth', N'', N'Regular', N'Thin (0)', NULL, 0, N'Demo: operation tomorrow morning', 12),
+        (2, N'Food and drink', N'High energy', N'Pureed (4)', N'Mildly thick (2)', NULL, 1, N'Demo: small portions', -12), (4, N'Food and drink', N'Diabetic, Halal', N'Regular', N'Thin (0)', NULL, 0, N'', -12),
+        (5, N'Food and drink', N'Halal', N'Regular', N'Thin (0)', NULL, 0, N'Demo: no nuts in any form', -12), (6, N'Nil by mouth', N'', N'Regular', N'Thin (0)', NULL, 0, N'Demo: until the examination at noon', -3)) v(Place, Kind, Needs, Texture, Drinks, Fluid, Help, Notes, Hours) ON v.Place = s.Place;
+    INSERT Settings ([Key], [Value], [Type], Category, Description, IsSystem, CreatedDate, ModifiedBy, ModifiedDate) VALUES (N'SampleData:Clinical:Safety', CONVERT(nvarchar(16), @now, 120), N'string', N'SampleData', N'The demo decisions about care, dose limits, kidney values and diets were added.', 1, SYSDATETIME(), N'demo', SYSDATETIME());
+    COMMIT TRANSACTION;
+    PRINT N'Demo decisions about care, dose limit, kidney values and diets added.';
+END;
+GO

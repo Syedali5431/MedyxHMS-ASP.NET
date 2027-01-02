@@ -30,6 +30,8 @@ namespace MedyxHMS.Services.Clinical
         {
             var from = DateTime.Now.AddDays(-Math.Clamp(await _store.IntSettingAsync("Clinical:ResultReviewDays", 30), 1, 365));
             var count = 0;
+            var kidneyTest = await _store.IntSettingAsync(DecisionSupportService.KidneyTest, 0);
+            var newKidney = new HashSet<int>();
 
             var labs = await _db.LabResults.AsNoTracking().Where(r => r.Status == "Completed" && (r.ResultDate ?? r.OrderDate) >= from).ToListAsync();
             var labIds = labs.Select(r => (int?)r.Id).ToList();
@@ -40,8 +42,11 @@ namespace MedyxHMS.Services.Clinical
                 labReviews.TryGetValue(result.Id, out var review);
                 if (review?.ContentHash == hash) continue;
                 var (critical, reason) = await _support.CheckLabResultAsync(result);
+                if (result.LabTestId == kidneyTest) newKidney.Add(result.PatientId);
                 count += await SaveAsync(review, new ResultReview { LabResultId = result.Id, PatientId = result.PatientId, HospitalId = result.HospitalId, ContentHash = hash, IsCritical = critical, CriticalReason = reason });
             }
+
+            foreach (var patient in newKidney) await _support.RecheckDosesAsync(patient);
 
             var images = await _db.RadiologyResults.AsNoTracking().Where(r => r.Status == "Completed" && (r.ResultDate ?? r.OrderDate) >= from).ToListAsync();
             var imageIds = images.Select(r => (int?)r.Id).ToList();

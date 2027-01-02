@@ -1,0 +1,35 @@
+@model MedyxHMS.Services.Clinical.DosePage
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Dose Check"; var p = Model.Patient; var write = User.IsInRole("Doctor") || User.IsInRole("Nurse") || User.IsInRole("Pharmacist");
+    var oldWeight = Model.Weight != null && Model.Weight.On < DateTime.Today.AddDays(-Model.WeightDays); var oldKidney = Model.Kidney != null && Model.Kidney.On < DateTime.Today.AddDays(-Model.KidneyDays);
+}
+<div class="container-fluid mt-3">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = p.Id })
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h1 class="h4 mb-0">Dose check</h1><div class="d-flex gap-2"><a class="btn btn-sm btn-outline-secondary" href="/Emar/Chart/@p.Id">Medication chart</a><a class="btn btn-sm btn-outline-secondary" href="/DoseLimits">Dose limits</a></div></div>
+    @if (Model.LimitsInForce == 0) { <div class="alert alert-warning">No dose limit of the hospital is in use. Doses are not checked.</div> }
+    <div class="row g-3 mb-3">
+        <div class="col-md-6"><div class="stat-tile"><div class="value">@(Model.Weight == null ? "–" : Dosing.Show(Model.Weight.Value) + " kg")</div><div class="label">Weight@(Model.Weight == null ? ": none recorded" : $", {ClinicalUi.Day(Model.Weight.On)}, {Model.Weight.From}")</div>@if (oldWeight) { <span class="badge bg-warning text-dark">older than @Model.WeightDays days, not used</span> }</div></div>
+        <div class="col-md-6"><div class="stat-tile"><div class="value">@(Model.Kidney == null ? "–" : Dosing.Show(Model.Kidney.Value) + " mL/min")</div><div class="label">Kidney value@(Model.Kidney == null ? ": none recorded" : $", {ClinicalUi.Day(Model.Kidney.On)}, {Model.Kidney.From}")</div>@if (oldKidney) { <span class="badge bg-warning text-dark">older than @Model.KidneyDays days, not used</span> }</div></div>
+    </div>
+    <div class="card shadow-sm table-responsive mb-3"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Medicine</th><th>Dose</th><th>Compared with the limits</th></tr></thead><tbody>
+        @foreach (var (o, findings, has) in Model.Medicines)
+        {
+            <tr><td><strong>@o.MedicineName</strong></td><td>@o.Dose, @o.Route.ToLowerInvariant()<div class="small">@o.Frequency @o.ScheduleTimes</div></td>
+                <td>@if (!has) { <span class="text-muted">No limit in use for this medicine: not checked</span> } else if (findings.Count == 0) { <span>Within the limits</span> }
+                    @foreach (var f in findings) { <div>@ClinicalUi.Badge(f.Severity) @f.Message</div> }</td></tr>
+        }
+        @if (!Model.Medicines.Any()) { <tr><td colspan="3" class="text-center text-muted py-4">No medicines are ordered.</td></tr> }
+    </tbody></table></div>
+    <div class="card shadow-sm"><div class="card-header bg-light fw-semibold">Kidney values entered by hand</div>
+        @if (write) { <form method="post" asp-action="AddKidney" class="card-body row g-2 border-bottom"><input type="hidden" name="patientId" value="@p.Id" />
+            <div class="col-md-3"><label class="form-label" for="k-val">Value (mL/min)</label><input id="k-val" name="value" type="number" step="any" min="1" max="300" required class="form-control" /></div>
+            <div class="col-md-3"><label class="form-label" for="k-day">Day</label><input id="k-day" name="measuredOn" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" required class="form-control" /></div>
+            <div class="col-md-4"><label class="form-label" for="k-how">Method</label><select id="k-how" name="method" class="form-select">@foreach (var m in KidneyValue.Methods) { <option>@m</option> }</select></div>
+            <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit">Add</button></div></form> }
+        <table class="table mb-0"><tbody>
+            @foreach (var k in Model.Entered) { <tr class="@(k.IsStruckOut ? "struck" : "")"><td>@ClinicalUi.Day(k.MeasuredOn)</td><td>@Dosing.Show(k.Value) mL/min</td><td>@k.Method</td><td class="small text-muted">@k.RecordedBy @(k.IsStruckOut ? $"Struck out by {k.StruckOutBy}: {k.StrikeOutReason}" : "")</td>
+                <td>@if (write && !k.IsStruckOut) { <details><summary class="small text-primary">Strike out</summary><form method="post" asp-action="StrikeOut" class="d-flex gap-1"><input type="hidden" name="id" value="@k.Id" /><input name="reason" required maxlength="300" class="form-control form-control-sm" placeholder="Reason" aria-label="Reason" /><button class="btn btn-sm btn-outline-danger" type="submit">Save</button></form></details> }</td></tr> }
+            @if (!Model.Entered.Any()) { <tr><td class="text-muted">None.</td></tr> }
+        </tbody></table></div>
+</div>

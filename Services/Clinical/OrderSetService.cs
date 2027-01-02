@@ -420,7 +420,9 @@ namespace MedyxHMS.Services.Clinical
                 if (state.Blocked == "" && l.Medicine != null)
                 {
                     medicine = OrderService.Named(l.Medicine);
+                    (medicine.Dose, medicine.Route, medicine.Frequency, medicine.ScheduleTimes, medicine.IsPrn) = (l.Dose, l.Route, l.Frequency, l.ScheduleTimes, l.IsPrn);
                     state.Findings = await _support.CheckMedicineAsync(patientId, medicine.MedicineName, medicine.GenericName, null, l.MedicineId, chosen);
+                    state.Findings.AddRange(await _support.CheckDoseAsync(patientId, medicine, chosen));
                 }
                 var take = l.IsPreselected && state.Blocked == "" && !state.NeedsReason;
                 if (take && medicine != null) chosen.Add(medicine);

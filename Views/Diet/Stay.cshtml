@@ -1,0 +1,37 @@
+@model MedyxHMS.Services.Clinical.DietRow
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Diet Order"; var s = Model.Stay; var write = (User.IsInRole("Doctor") || User.IsInRole("Nurse")) && s.Status == "Admitted"; var problem = ViewBag.Problem as string; var orders = (List<DietOrder>)ViewBag.Orders;
+    var d = Model.Now; var i = ViewBag.Input as DietInput ?? new DietInput { Kind = d?.Kind, Needs = d?.SpecialNeeds.Split(", "), Texture = d?.Texture, DrinkThickness = d?.DrinkThickness, FluidLimitMl = d?.FluidLimitMl, NeedsHelp = d?.NeedsHelp ?? false, Notes = d?.Notes };
+}
+<div class="container-fluid mt-3">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = s.PatientId })
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h1 class="h4 mb-0">Diet</h1><div class="d-flex gap-2"><a class="btn btn-sm btn-outline-secondary" href="/Nursing/Patient/@s.Id">Nursing</a><a class="btn btn-sm btn-outline-secondary" href="/Diet">Kitchen list</a></div></div>
+    @if (problem != null) { <div class="alert alert-danger" role="alert">@problem</div> }
+    @if (Model.Allergies.Any) { <div class="alert alert-danger"><strong>Food allergies:</strong> @Model.Allergies.Text @if (Model.NewAllergy) { <div>An allergy was recorded after the present diet was ordered. Check the diet.</div> }</div> }
+    <div class="row g-3">
+        @if (write)
+        {
+            <div class="col-lg-7"><form method="post" asp-action="Order" class="card shadow-sm"><div class="card-header bg-light fw-semibold">@(d == null ? "Order a diet" : "Change the diet")</div><div class="card-body row g-3"><input type="hidden" name="admissionId" value="@s.Id" />
+                <div class="col-md-6"><label class="form-label" for="f-kind">Diet</label><select id="f-kind" name="kind" required class="form-select">@foreach (var x in DietOrder.Kinds) { <option selected="@(x == i.Kind)">@x</option> }</select></div>
+                <div class="col-md-6"><label class="form-label" for="f-start">From</label><input id="f-start" type="datetime-local" name="startAt" value="@ClinicalUi.Input(i.StartAt ?? DateTime.Now)" class="form-control" /></div>
+                <fieldset class="col-12"><legend class="form-label fs-6">Special diet</legend><div class="d-flex flex-wrap gap-3">@foreach (var x in DietOrder.Needs) { <label><input type="checkbox" name="needs" value="@x" checked="@(i.Needs?.Contains(x) == true)" /> @x</label> }</div></fieldset>
+                <div class="col-md-4"><label class="form-label" for="f-tex">Texture of the food</label><select id="f-tex" name="texture" class="form-select">@foreach (var x in DietOrder.Textures) { <option selected="@(x == i.Texture)">@x</option> }</select></div>
+                <div class="col-md-4"><label class="form-label" for="f-thick">Drinks</label><select id="f-thick" name="drinkThickness" class="form-select">@foreach (var x in DietOrder.Drinks) { <option selected="@(x == i.DrinkThickness)">@x</option> }</select></div>
+                <div class="col-md-4"><label class="form-label" for="f-limit">Fluid limit (mL a day)</label><input id="f-limit" type="number" min="100" max="10000" name="fluidLimitMl" value="@i.FluidLimitMl" class="form-control" /></div>
+                <div class="col-12"><label><input type="checkbox" name="needsHelp" value="true" checked="@i.NeedsHelp" /> Needs help with eating</label></div>
+                <div class="col-12"><label class="form-label" for="f-note">Note for the kitchen and the ward</label><input id="f-note" name="notes" maxlength="500" value="@i.Notes" class="form-control" /><div class="form-text">Nil by mouth: write why, and until when. The kitchen reads this note.</div></div>
+                @if (Model.Allergies.Any) { <div class="col-12"><label class="fw-semibold"><input type="checkbox" name="allergiesSeen" value="true" /> I have checked the diet against these allergies: @Model.Allergies.Text</label></div> }
+                <div class="col-12"><button class="btn btn-primary" type="submit">Order diet</button></div></div></form></div>
+        }
+        <div class="col-lg-5"><div class="card shadow-sm"><div class="card-header bg-light fw-semibold">Diets of this stay</div><ul class="list-group list-group-flush">
+            @foreach (var x in orders)
+            {
+                <li class="list-group-item @(x.CancelledAt == null ? "" : "struck")"><strong>@x.Kind</strong> @x.SpecialNeeds @if (x.Id == d?.Id) { @ClinicalUi.Badge("Active") }
+                    <div class="small">From @ClinicalUi.When(x.StartAt)@(x.Kind == DietOrder.NilByMouth ? "" : $" · {x.Texture} · drinks {x.DrinkThickness.ToLowerInvariant()}")@(x.FluidLimitMl == null ? "" : $" · at most {x.FluidLimitMl} mL a day")</div><div class="small">@x.Notes</div><div class="small text-muted">@x.OrderedBy, @ClinicalUi.When(x.OrderedAt)@(x.CancelledAt == null ? "" : $". Taken back by {x.CancelledBy}: {x.CancelReason}")</div>
+                    @if (write && x.CancelledAt == null && x.StartAt > DateTime.Now) { <form method="post" asp-action="Cancel" class="d-flex gap-2 mt-1"><input type="hidden" name="id" value="@x.Id" /><input name="reason" required maxlength="300" class="form-control form-control-sm" placeholder="Reason" aria-label="Reason for taking it back" /><button class="btn btn-sm btn-outline-danger" type="submit">Take back</button></form> }</li>
+            }
+            @if (!orders.Any()) { <li class="list-group-item text-muted">No diet was ordered.</li> }
+        </ul></div></div>
+    </div>
+</div>

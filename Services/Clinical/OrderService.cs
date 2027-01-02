@@ -133,7 +133,9 @@ namespace MedyxHMS.Services.Clinical
         /// <param name="together">Medicines that are ordered in the same step and are not saved yet.</param>
         public async Task CheckAsync(Prepared p, IReadOnlyCollection<MedicationOrder>? together = null)
         {
-            if (p.Medication is { } m) p.Findings = await _support.CheckMedicineAsync(p.Order.PatientId, m.MedicineName, m.GenericName, null, m.MedicineId, together);
+            if (p.Medication is not { } m) return;
+            p.Findings = await _support.CheckMedicineAsync(p.Order.PatientId, m.MedicineName, m.GenericName, null, m.MedicineId, together);
+            p.Findings.AddRange(await _support.CheckDoseAsync(p.Order.PatientId, m, together));
         }
 
         /// <summary>An alert that needs a decision stops the order until a doctor gives a reason.</summary>
@@ -162,7 +164,7 @@ namespace MedyxHMS.Services.Clinical
                 _db.ClinicalAlerts.Add(new ClinicalAlert
                 {
                     PatientId = order.PatientId, HospitalId = order.HospitalId, AlertType = f.AlertType, Severity = f.Severity,
-                    Message = ClinicalStore.Cut($"{medication!.MedicineName}: {f.Message}", 1500), ClinicalRuleId = f.RuleId,
+                    Message = ClinicalStore.Cut(f.Message.StartsWith(medication!.MedicineName, StringComparison.Ordinal) ? f.Message : $"{medication.MedicineName}: {f.Message}", 1500), ClinicalRuleId = f.RuleId,
                     SourceType = "MedicationOrder", SourceId = medication.Id,
                     Status = f.NeedsOverride ? ClinicalAlert.Overridden : ClinicalAlert.Acknowledged,
                     AnsweredBy = _store.User.Name, AnsweredAt = DateTime.Now,
@@ -269,6 +271,7 @@ namespace MedyxHMS.Services.Clinical
                 if (medication.PrescriberUserId != _store.User.Id)
                 {
                     var findings = await _support.CheckMedicineAsync(order.PatientId, medication.MedicineName, medication.GenericName, medication.Id, medication.MedicineId);
+                    findings.AddRange(await _support.CheckDoseAsync(order.PatientId, medication));
                     if (findings.Any(f => f.NeedsOverride)) throw new ClinicalException("An alert now applies: " + findings.First(f => f.NeedsOverride).Message + " Reject this order and write a new one.");
                     medication.PrescriberUserId = _store.User.Id;
                     medication.PrescriberName = _store.User.Name;

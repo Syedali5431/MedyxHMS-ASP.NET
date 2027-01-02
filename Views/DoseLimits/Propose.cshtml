@@ -1,0 +1,28 @@
+@model DoseLimit
+@using MedyxHMS.Services.Clinical
+@{ ViewData["Title"] = "New Dose Limit"; var problem = ViewBag.Problem as string; string N(decimal? v) => v == null ? "" : v.Value.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture); }
+<div class="container mt-3" style="max-width:900px">
+    <h1 class="h4">@(Model.ReplacesId == null ? "New dose limit" : "Change a dose limit")</h1>
+    <p class="text-muted">Take the numbers from the source your hospital has approved. Another pharmacist or doctor compares them with it before the limit is used.</p>
+    @if (Model.ReplacesId != null) { <div class="alert alert-info">This draft replaces limit @Model.ReplacesId when it is approved. Until then the present limit stays in use.</div> }
+    @if (problem != null) { <div class="alert alert-danger" role="alert">@problem</div> }
+    <form method="post" class="card shadow-sm"><div class="card-body row g-3"><input type="hidden" name="ReplacesId" value="@Model.ReplacesId" />
+        <div class="col-md-6"><label class="form-label" for="l-sub">Substance</label><input id="l-sub" name="Substance" value="@Model.Substance" required minlength="3" maxlength="200" class="form-control" /><div class="form-text">As in the pharmacy list, usually the generic name.</div></div>
+        <div class="col-md-3"><label class="form-label" for="l-route">Route</label><select id="l-route" name="Route" class="form-select"><option value="">Every route</option>@foreach (var r in MedicationOrder.Routes) { <option selected="@(r == Model.Route)">@r</option> }</select></div>
+        <div class="col-md-3"><label class="form-label" for="l-unit">Unit</label><select id="l-unit" name="Unit" class="form-select">@foreach (var u in Dosing.Units) { <option selected="@(u == Model.Unit)">@u</option> }</select></div>
+        <div class="col-12"><h2 class="h6 mb-0">For which patients</h2></div>
+        <div class="col-md-4"><label class="form-label" for="l-from">From age (months)</label><input id="l-from" type="number" min="0" max="1800" name="FromMonths" value="@Model.FromMonths" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label" for="l-until">Under age (months)</label><input id="l-until" type="number" min="1" max="1800" name="UntilMonths" value="@Model.UntilMonths" class="form-control" /><div class="form-text">18 years are 216 months.</div></div>
+        <div class="col-md-4"><label class="form-label" for="l-kid">Kidney value below (mL/min)</label><input id="l-kid" type="number" step="any" min="1" max="200" name="KidneyBelow" value="@N(Model.KidneyBelow)" class="form-control" /><div class="form-text">Empty: whatever the kidneys do.</div></div>
+        <div class="col-12"><h2 class="h6 mb-0">Highest doses</h2></div>
+        <div class="col-md-3"><label class="form-label" for="l-one">One dose</label><input id="l-one" type="number" step="any" min="0" name="MaxSingle" value="@N(Model.MaxSingle)" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label" for="l-day">In 24 hours</label><input id="l-day" type="number" step="any" min="0" name="MaxDaily" value="@N(Model.MaxDaily)" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label" for="l-onekg">One dose for each kg</label><input id="l-onekg" type="number" step="any" min="0" name="MaxSinglePerKg" value="@N(Model.MaxSinglePerKg)" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label" for="l-daykg">24 hours for each kg</label><input id="l-daykg" type="number" step="any" min="0" name="MaxDailyPerKg" value="@N(Model.MaxDailyPerKg)" class="form-control" /></div>
+        <div class="col-12"><label><input type="checkbox" name="Avoid" value="true" checked="@Model.Avoid" /> This medicine should not be used at all for these patients</label></div>
+        <div class="col-md-4"><label class="form-label" for="l-sev">Kind of alert</label><select id="l-sev" name="Severity" class="form-select"><option value="Critical" selected="@(Model.Severity == "Critical")">Critical: a doctor must give a reason</option><option value="Warning" selected="@(Model.Severity == "Warning")">Warning: it is only shown</option></select></div>
+        <div class="col-md-8"><label class="form-label" for="l-adv">Advice for the prescriber</label><input id="l-adv" name="Advice" value="@Model.Advice" maxlength="500" class="form-control" /></div>
+        <div class="col-12"><label class="form-label" for="l-src">Source with edition and page</label><input id="l-src" name="Source" value="@Model.Source" required maxlength="500" class="form-control" /></div>
+        <div class="col-12"><button class="btn btn-primary" type="submit">Save as draft</button> <a class="btn btn-outline-secondary" href="/DoseLimits">Cancel</a></div>
+    </div></form>
+</div>

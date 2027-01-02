@@ -128,6 +128,11 @@ namespace MedyxHMS.Data
         public DbSet<PatientMessage> PatientMessages { get; set; }
         public DbSet<PortalAccess> PortalAccesses { get; set; }
         public DbSet<GrowthMeasurement> GrowthMeasurements { get; set; }
+        public DbSet<ResuscitationDecision> ResuscitationDecisions { get; set; }
+        public DbSet<AdvanceCareDocument> AdvanceCareDocuments { get; set; }
+        public DbSet<DoseLimit> DoseLimits { get; set; }
+        public DbSet<KidneyValue> KidneyValues { get; set; }
+        public DbSet<DietOrder> DietOrders { get; set; }
         public DbSet<GestationRecord> GestationRecords { get; set; }
         public DbSet<GrowthReference> GrowthReferences { get; set; }
         public DbSet<DischargeEstimate> DischargeEstimates { get; set; }
@@ -187,7 +192,8 @@ namespace MedyxHMS.Data
             typeof(WaitingListEntry), typeof(WaitingListOffer), typeof(WaitingListEvent), typeof(PatientSmsChoice), typeof(AppointmentSms),
             typeof(PatientConversation), typeof(PatientMessage), typeof(PortalAccess),
             typeof(GrowthMeasurement), typeof(GestationRecord), typeof(GrowthReference), typeof(DischargeEstimate), typeof(PlannedAdmission),
-            typeof(LedgerBook), typeof(LedgerAccount), typeof(LedgerEntry), typeof(LedgerLine), typeof(NoteDraft), typeof(TestCharge)
+            typeof(LedgerBook), typeof(LedgerAccount), typeof(LedgerEntry), typeof(LedgerLine), typeof(NoteDraft), typeof(TestCharge),
+            typeof(ResuscitationDecision), typeof(AdvanceCareDocument), typeof(DoseLimit), typeof(KidneyValue), typeof(DietOrder)
         };
 
         /// <summary>Name written to the bed history; set once per request by HospitalContextMiddleware.</summary>
@@ -398,6 +404,13 @@ namespace MedyxHMS.Data
             modelBuilder.Entity<PortalAccess>().HasIndex(a => new { a.CarerUserId, a.EndedAt });
             ApplyHospitalFilter<PatientConversation>(modelBuilder);
             modelBuilder.Entity<PatientMessage>().HasQueryFilter(m => !HospitalFilterEnabled || m.PatientConversation.HospitalId == HospitalFilterId);
+            // Decisions about care, dose limits and kidney values count in the whole group; a diet belongs to a stay.
+            modelBuilder.Entity<ResuscitationDecision>().HasIndex(d => new { d.PatientId, d.EndedAt });
+            modelBuilder.Entity<AdvanceCareDocument>().HasIndex(d => d.PatientId);
+            modelBuilder.Entity<DoseLimit>().HasIndex(l => l.Status);
+            modelBuilder.Entity<KidneyValue>().HasIndex(k => new { k.PatientId, k.MeasuredOn });
+            ApplyHospitalFilter<DietOrder>(modelBuilder);
+            modelBuilder.Entity<DietOrder>().HasIndex(o => new { o.IPDAdmissionId, o.StartAt });
             // Growth belongs to the chart of the patient and is seen in the whole group.
             modelBuilder.Entity<GrowthMeasurement>().HasIndex(m => new { m.PatientId, m.MeasuredOn });
             // One estimate counts for an admission, also when two people enter one at the same moment.
@@ -459,7 +472,7 @@ namespace MedyxHMS.Data
                 foreach (var property in entity.GetProperties().Where(p => p.ClrType == typeof(decimal) || p.ClrType == typeof(decimal?)))
                 {
                     property.SetPrecision(18);
-                    property.SetScale(type == typeof(LabQcRun) || type == typeof(ClinicalRule) || type == typeof(ClinicalRuleVersion) || type == typeof(ClinicalRuleTest) ? 4 : 2);
+                    property.SetScale(type == typeof(LabQcRun) || type == typeof(ClinicalRule) || type == typeof(ClinicalRuleVersion) || type == typeof(ClinicalRuleTest) || type == typeof(DoseLimit) ? 4 : 2);
                 }
             }
         }

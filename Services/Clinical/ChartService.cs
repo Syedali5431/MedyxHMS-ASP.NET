@@ -431,7 +431,8 @@ namespace MedyxHMS.Services.Clinical
             await _db.SaveChangesAsync();
             await _store.AuditAsync("CREATE", "VitalSign", v.Id, $"Patient {v.PatientId}");
             await new EarlyWarningService(_store, _support).ScoreAsync(v);
-            return await _support.CheckVitalsAsync(v);
+            var alerts = await _support.CheckVitalsAsync(v);
+            return v.WeightKg == null ? alerts : alerts + await _support.RecheckDosesAsync(v.PatientId);
         }
 
         public async Task StrikeOutVitalsAsync(int id, string? reason)

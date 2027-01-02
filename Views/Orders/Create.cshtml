@@ -25,6 +25,7 @@
             <div class="col-md-4"><label class="form-label" for="en">End (empty: until stopped)</label><input id="en" type="datetime-local" name="EndAt" value="@Model.EndAt?.ToString("yyyy-MM-ddTHH:mm")" class="form-control" /></div>
             <div class="col-md-4"><label class="form-label" for="ins">Instructions</label><input id="ins" name="Instructions" value="@Model.Instructions" maxlength="500" class="form-control" /></div>
         </div></div>
+        <div class="col-12 small text-muted" data-when-order="Medication">@((int)ViewBag.DoseLimits == 0 ? "Doses are not checked: the hospital has no dose limits in use." : $"Doses are compared with the limits of the hospital for {ViewBag.DoseLimits} substance(s). Other medicines are not checked for their dose.")</div>
         <div class="col-12"><label class="form-label" for="cr">Reason for the order</label><input id="cr" name="ClinicalReason" value="@Model.ClinicalReason" required maxlength="500" class="form-control" /></div>
         @if (findings != null) { <div class="col-12"><label class="form-label text-danger" for="or">Reason for continuing in spite of the alert</label><input id="or" name="OverrideReason" value="@Model.OverrideReason" maxlength="500" class="form-control border-danger" /><div class="form-text">Only a doctor can continue. The reason is kept with the order.</div></div> }
         <div class="col-12"><button class="btn btn-primary" type="submit">Place order</button></div>

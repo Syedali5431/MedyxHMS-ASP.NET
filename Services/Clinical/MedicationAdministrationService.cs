@@ -19,6 +19,8 @@ namespace MedyxHMS.Services.Clinical
         public string? PatientCode { get; set; }
         /// <summary>Scanned or typed from the dose label.</summary>
         public string? DoseCode { get; set; }
+        /// <summary>As-needed doses: the prescriber agreed to more than the limit for 24 hours.</summary>
+        public bool AboveLimitAgreed { get; set; }
         /// <summary>The nurse confirms patient, medicine, dose, route and time were checked by hand.</summary>
         public bool ManualCheck { get; set; }
         public string? WitnessName { get; set; }
@@ -146,6 +148,10 @@ namespace MedyxHMS.Services.Clinical
                 if (allergy != null && !await _db.ClinicalAlerts.AnyAsync(a => a.SourceType == "MedicationOrder" && a.SourceId == order.Id && a.AlertType == "Allergy" && a.Status == ClinicalAlert.Overridden))
                     throw new ClinicalException($"Do not give this dose. {allergy.Message} Contact the prescriber.");
             }
+
+            // As-needed doses add up over the day, whatever the order says.
+            if (outcome == "Given" && order.IsPrn && !(request.AboveLimitAgreed && reason.Length > 0) && await _support.DayTotalAsync(order, string.IsNullOrWhiteSpace(request.DoseGiven) ? order.Dose : request.DoseGiven, now) is { } tooMuch)
+                throw new ClinicalException($"{tooMuch} Contact the prescriber. If the dose was agreed, tick that and write with whom and why.");
 
             // A controlled medicine leaves the cupboard with an entry in its register, signed by two people.
             var controlled = outcome == "Given" ? await _controlled.CheckDoseAsync(order, request, reason) : null;

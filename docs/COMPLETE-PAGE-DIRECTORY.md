@@ -2,7 +2,7 @@
 
 > Generated from the code with `node tests/browser/guides/reference.js`. Change the code or the generator, not this file.
 
-368 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
+376 pages, read from the running application while signed in as each role (`tests/browser/build-help-index.js`). Pages that only act, print or download are listed in [Function_List.md](reference/Function_List.md). Public pages start with `/Site` and the mobile interface with `/api/v1` and `/api/v2` (see [MOBILE-API-COMPATIBILITY.md](design/MOBILE-API-COMPATIBILITY.md)).
 
 ## Account
 
@@ -346,6 +346,23 @@
 - **Buttons:** Stock, Add bag, Discard
 - **Table columns:** BAG, GROUP, COMPONENT, USE BY, STATUS, RECEIVED, ACTIONS
 
+## Care Decisions
+
+### Care Decisions
+
+- **Address:** `/CareDecisions`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist
+- **Fields:** Find a patient, Ward
+- **Buttons:** Show
+- **Table columns:** BED, PATIENT, RESUSCITATION, TREATMENT, NEXT REVIEW, DOCTOR
+
+### Care Decisions of a Patient
+
+- **Address:** `/CareDecisions/Patient`
+- **In the menu of:** opened from another page
+- **Fields:** Reason for withdrawing \*, Resuscitation \*, Treatment \*, What is given and what is not, Reason \*, Discussed with \*, Next review, Who was there and what was said, Kind, Signed on, Name of the person, Relationship, Phone, What it says, Where the original is kept
+- **Buttons:** Chart, Ward list, Withdraw, Save decision, Save, Add to the plan
+
 ## Certificate
 
 ### Certificates and ID Cards
@@ -451,7 +468,7 @@
 - **Address:** `/ClinicalChart/Chart`
 - **In the menu of:** opened from another page
 - **Fields:** Substance \*, Type, Reaction, Responsible clinician, Severity, Category, Description \*, When, Vaccine \*, Dose, Given on \*, Batch, Next dose due, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Notes, Note type, Title \*, Note \*, Consent for, Decision, Given by, if not the patient, Details, Valid until
-- **Buttons:** Chart, Medication chart, Documents, Open to all clinical staff, Overview, History, Medicines, Vital signs, Notes and forms, Orders, Results, Visits and referrals, Consent, New order, Add to the list, Add, Add history, Save observations, Save note, Record consent, Growth, Prepare a draft
+- **Buttons:** Chart, Medication chart, Documents, Open to all clinical staff, Overview, History, Medicines, Vital signs, Notes and forms, Orders, Results, Visits and referrals, Consent, New order, Add to the list, Add, Add history, Save observations, Save note, Record consent, Growth, Prepare a draft, Care decisions, Dose check
 - **Table columns:** Vaccine, Dose, Given, Batch, Next due, Medicine, How often, From, Prescriber, Status, Instructions, Date, Bill, Time, Observations, Notes, Recorded by, Order, What, Priority, Ordered, Test, Result, Normal range, Comment
 
 ### Nursing admission assessment
@@ -696,6 +713,23 @@
 - **Buttons:** Save as draft
 - **Table columns:** RULE, CHECKS, SEVERITY, MESSAGE AND SOURCE, STATE
 
+## Diet
+
+### Diets and Kitchen List
+
+- **Address:** `/Diet`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
+- **Fields:** Ward
+- **Buttons:** Print, Show
+- **Table columns:** BED, PATIENT, DIET, FOOD ALLERGIES, TEXTURE AND DRINKS, NOTES
+
+### Diet Order
+
+- **Address:** `/Diet/Stay`
+- **In the menu of:** opened from another page
+- **Fields:** Diet \*, From, Diabetic, Low salt, Low fat, Kidney diet, High energy, High protein, Gluten free, Lactose free, Vegetarian, Vegan, Halal, Kosher, Texture of the food, Drinks, Fluid limit (mL a day), Needs help with eating, Note for the kitchen and the ward, Reason for taking it back \*
+- **Buttons:** Chart, Nursing, Kitchen list, Order diet, Take back
+
 ## Discharge
 
 ### Discharge Reports
@@ -726,6 +760,38 @@
 - **In the menu of:** opened from another page
 - **Fields:** Discharge date and time \*, Condition at discharge \*, Attending doctor, Reason for admission, Final diagnosis \*, Course in hospital and treatment given, Procedures / operations, Investigations and results, Medicines on discharge, Advice (diet, activity, wound care), Follow-up instructions, Follow-up date
 - **Buttons:** Back to admission, Cancel, Discharge and save draft, Discharge and complete report, Prepare a draft
+
+## Dose Limits
+
+### Dose Limits
+
+- **Address:** `/DoseLimits`
+- **In the menu of:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist
+- **Fields:** Laboratory test
+- **Buttons:** New limit, Save
+- **Table columns:** SUBSTANCE, FOR, ONE DOSE, ALERT, STATUS, NEXT REVIEW
+
+### Dose Limit
+
+- **Address:** `/DoseLimits/Limit`
+- **In the menu of:** opened from another page
+- **Fields:** Dose \*, Strength, Doses a day, Years, and months, Weight (kg), Kidney value, Reason for ending \*
+- **Buttons:** All limits, Try, Change this limit, End
+
+### Dose Check
+
+- **Address:** `/DoseLimits/Patient`
+- **In the menu of:** opened from another page
+- **Fields:** Value (mL/min) \*, Day \*, Method, Reason \*
+- **Buttons:** Chart, Medication chart, Dose limits, Add, Save
+- **Table columns:** MEDICINE, DOSE, COMPARED WITH THE LIMITS
+
+### New Dose Limit
+
+- **Address:** `/DoseLimits/Propose`
+- **In the menu of:** opened from another page
+- **Fields:** Substance \*, Route, Unit, From age (months), Under age (months), Kidney value below (mL/min), One dose, In 24 hours, One dose for each kg, 24 hours for each kg, This medicine should not be used at all for these patients, Kind of alert, Advice for the prescriber, Source with edition and page \*
+- **Buttons:** Save as draft, Cancel
 
 ## Download Center
 
@@ -1654,7 +1720,7 @@
 - **Address:** `/Nursing/Patient`
 - **In the menu of:** opened from another page
 - **Fields:** Task \*, Due \*, Priority, Time taken \*, Temperature (°C), Pulse (/min), Respirations (/min), Systolic BP, Diastolic BP, Oxygen saturation (%), On oxygen, Consciousness, Pain (0-10), Glucose (mmol/L), Weight (kg), Height (cm), Notes, Direction, Type \*, Volume in ml \*, Time \*, Problem \*, Goal \*, What will be done \*, Review on, Note type, Title \*, Note \*, For, Situation: what is happening now \*, Background: why the patient is here \*, Assessment: how the patient is doing \*, Recommendation: what must be done next \*
-- **Buttons:** Chart, Ward list, Medication chart, Tasks, Observations, Fluid balance, Care plans, Assessments and wound care, Notes, Handover, New order, Add, Save observations, Add plan, Complete form, Save note, Save handover
+- **Buttons:** Chart, Ward list, Medication chart, Tasks, Observations, Fluid balance, Care plans, Assessments and wound care, Notes, Handover, New order, Add, Save observations, Add plan, Complete form, Save note, Save handover, Diet
 - **Table columns:** TASK, DUE, STATUS, Time, Observations, Notes, Recorded by
 
 ## OPD
@@ -2526,13 +2592,6 @@
 - **Address:** `/Specialty`
 - **In the menu of:** SuperAdmin, Admin, Doctor, Nurse
 
-### Oncology
-
-- **Address:** `/Specialty/Case`
-- **In the menu of:** opened from another page
-- **Buttons:** Chart, All cases
-- **Table columns:** ORDER, WHAT, PRIORITY, STATUS, ORDERED
-
 ### Specialist Services: cardiology
 
 - **Address:** `/Specialty?service=cardiology`
@@ -2604,6 +2663,13 @@
 - **Fields:** Find a patient, Doctor, Reason \*, Next review
 - **Buttons:** Open case
 - **Table columns:** CASE, PATIENT, REASON, DOCTOR, NEXT REVIEW, STATUS
+
+### Oncology
+
+- **Address:** `/Specialty/Case`
+- **In the menu of:** opened from another page
+- **Buttons:** Chart, All cases
+- **Table columns:** ORDER, WHAT, PRIORITY, STATUS, ORDERED
 
 ## Staff
 
