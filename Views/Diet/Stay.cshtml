@@ -1,7 +1,7 @@
 @model MedyxHMS.Services.Clinical.DietRow
 @using MedyxHMS.Services.Clinical
 @{
-    ViewData["Title"] = "Diet of a Patient"; var s = Model.Stay; var write = (User.IsInRole("Doctor") || User.IsInRole("Nurse")) && s.Status == "Admitted"; var problem = ViewBag.Problem as string; var orders = (List<DietOrder>)ViewBag.Orders;
+    ViewData["Title"] = "Diet Order"; var s = Model.Stay; var write = (User.IsInRole("Doctor") || User.IsInRole("Nurse")) && s.Status == "Admitted"; var problem = ViewBag.Problem as string; var orders = (List<DietOrder>)ViewBag.Orders;
     var d = Model.Now; var i = ViewBag.Input as DietInput ?? new DietInput { Kind = d?.Kind, Needs = d?.SpecialNeeds.Split(", "), Texture = d?.Texture, DrinkThickness = d?.DrinkThickness, FluidLimitMl = d?.FluidLimitMl, NeedsHelp = d?.NeedsHelp ?? false, Notes = d?.Notes };
 }
 <div class="container-fluid mt-3">

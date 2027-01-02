@@ -49,7 +49,7 @@ These pages are open to Radiologist. Fewer pages appear when a module is switche
 | Menu | Pages |
 |---|---|
 | (top level) | Dashboard, Notifications |
-| Patient Charts | Charts, Growth Charts, Orders, Results to Review |
+| Patient Charts | Charts, Care Decisions, Growth Charts, Orders, Results to Review |
 | Imaging Worklist | Imaging Worklist |
 | Radiology | Tests, Results |
 | Ambulance | Vehicles, Dispatch Log, New Dispatch |

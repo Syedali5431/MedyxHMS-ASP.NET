@@ -37,7 +37,7 @@ namespace MedyxHMS.Services.Clinical
             "mg" or "milligram" or "milligrams" => ("mg", 1m),
             "g" or "gram" or "grams" => ("mg", 1000m),
             "mcg" or "ug" or "µg" or "μg" or "microgram" or "micrograms" => ("mg", 0.001m),
-            "unit" or "units" or "iu" => ("units", 1m),
+            "unit" or "units" or "iu" or "u" => ("units", 1m),
             "mmol" => ("mmol", 1m),
             "ml" or "milliliter" or "milliliters" or "millilitre" or "millilitres" => ("mL", 1m),
             _ => null

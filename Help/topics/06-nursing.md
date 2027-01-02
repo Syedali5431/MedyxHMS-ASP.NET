@@ -58,10 +58,30 @@ Open the patient under **Nursing > Ward Nursing** and choose the **Care plans** 
 Open the patient under **Nursing > Ward Nursing**, choose the **Assessments and wound care** tab and open the form you need. Fill it in and click **Save form**. Earlier forms stay listed there.
 
 ## How do I record that a medicine was given?
-> url: /Emar/Chart | open: /Emar | keywords: medicine round, give medicine, emar, mar, medication administration, dose, scan barcode, wristband
+> url: /Emar/Chart | open: /Emar | keywords: sign the medication chart, dose given, medicine round, give medicine, emar, mar, medication administration, dose, scan barcode, wristband
 1. Open **Nursing > Medicine Round** and click **Open chart** of the patient. Today's chart also shows doses of the last 24 hours that nobody has recorded, and doses shortly after midnight; these have their date below the time.
 2. Choose the dose that is due.
 3. Scan the patient's wristband and the medicine label. If you cannot scan, confirm by hand that you checked patient, medicine, dose, route and time, and give the reason.
 4. Record the dose as given. If it was not given, choose held, refused or missed and give the reason.
 
 A dose can be recorded once. A scan of the wrong patient or medicine is refused. Wristbands and dose labels are printed with **Labels**.
+
+## How do I order a diet or nil by mouth?
+> url: /Diet/Stay | open: /Diet | for: Doctor, Nurse | keywords: diet, nil by mouth, NBM, NPO, fasting, meal, food, diabetic diet, halal, vegetarian, pureed, thickened drinks, IDDSI, fluid restriction
+1. Open **Nursing > Diets and Kitchen List** and click the patient, or click **Diet** on the nursing page of the patient.
+2. Choose the diet, special needs, texture of the food and thickness of the drinks. For **Nil by mouth** write why and until when.
+3. For a change later, enter the time in **From**.
+4. If the patient has a food allergy, tick that you have checked the diet against it, and click **Order diet**.
+
+A new diet replaces the one before. A planned change can be taken back until it starts.
+
+## How do I print the list for the kitchen?
+> url: /Diet | for: Doctor, Nurse, Staff, Admin | keywords: kitchen list, meal list, food allergies list, catering, meals
+1. Open **Nursing > Diets and Kitchen List**. Choose a ward if you need only one.
+2. Click **Print**.
+
+The list shows bed, diet, food allergies, texture, drinks and notes, and no diagnosis. Print a new one before every meal. **No diet ordered** means: ask the ward, do not guess. An account with the role Staff sees this list and nothing of the charts.
+
+## Why can I not record an as-needed dose?
+> url: /Emar/Chart | open: /Emar | for: Nurse, Doctor | keywords: daily limit, above the limit in 24 hours, prn limit
+The doses of the last 24 hours together with this one are above the limit of your hospital. Call the prescriber. If the dose was agreed, tick that the prescriber agreed and write with whom and why.

@@ -176,4 +176,10 @@ The additions up to 1 January 2027 bring 54 more tables: 240 tables and 318 fore
 3. If the prices are not ready, switch the charges off under **Billing > Charges for Tests** directly after the upgrade.
 4. Try the upgrade on a copy of the database first: start the new version twice, count the tables and compare the number of patients, users and bills.
 
+The version with **resuscitation decisions, dose limits and diets** (MD84 to MD86) adds 5 tables and 6 foreign keys: 245 and 324 afterwards. They are created at the first start. Before it:
+
+1. Agree on the words and the reviews for resuscitation decisions, and tell all staff where the line stands. Until a decision is recorded in the program, the paper form counts. Enter the present decisions first.
+2. Dose limits are empty. Nothing is checked until two people have entered and approved a limit.
+3. Give the kitchen an account with the role Staff, or print the list on the ward.
+
 Then set up planned backups and test a restore: [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md).

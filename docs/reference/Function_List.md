@@ -729,6 +729,47 @@ The language list at the top of every page. Also works before the sign-in.
 | `End` | POST | – | Saves: end |
 | `Rules` | POST | PortalAccessService.Granting | Saves: rules |
 
+### CareDecisionsController
+
+**File:** `Controllers/Clinical/PatientSafetyControllers.cs` · **Roles:** SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Patient` | GET | – | Shows: patient |
+| `Decide` | POST | ClinicalRoles.Doctor | Saves: decide |
+| `Withdraw` | POST | ClinicalRoles.Doctor | Saves: withdraw |
+| `AddDocument` | POST | Doctor, Nurse | Saves: add document |
+| `EndDocument` | POST | Doctor, Nurse | Saves: end document |
+
+### DoseLimitsController
+
+**File:** `Controllers/Clinical/PatientSafetyControllers.cs` · **Roles:** Readers
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Propose` | GET | Experts | Shows: propose |
+| `Propose` | POST | Experts | Saves: propose |
+| `Limit` | GET | – | One limit, with a trial that runs the same comparison as a real order. |
+| `Decide` | POST | Experts | Saves: decide |
+| `End` | POST | Experts | Saves: end |
+| `KidneyTest` | POST | Experts | Saves: kidney test |
+| `Patient` | GET | – | Shows: patient |
+| `AddKidney` | POST | Doctor, Nurse, Pharmacist | Saves: add kidney |
+| `StrikeOut` | POST | Doctor, Nurse, Pharmacist | Saves: strike out |
+
+### DietController
+
+**File:** `Controllers/Clinical/PatientSafetyControllers.cs` · **Roles:** Readers
+
+| Action | Kind | Roles, if different | Purpose |
+|---|---|---|---|
+| `Index` | GET | – | Main page of this area |
+| `Stay` | GET | SuperAdmin, Admin, Doctor, Nurse | Shows: stay |
+| `Order` | POST | Doctor, Nurse | Saves: order |
+| `Cancel` | POST | Doctor, Nurse | Saves: cancel |
+
 ### WaitingListController
 
 **File:** `Controllers/Clinical/WaitingListController.cs` · **Roles:** WaitingListService.Users
@@ -1898,6 +1939,7 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `BedForecastService` | – | `Services/Clinical/BedForecastService.cs` | Free beds of the coming days, counted from what the staff entered. |
 | `BloodRules` | – | `Services/Clinical/BloodSafetyService.cs` | ABO and Rh D compatibility. |
 | `BloodSafetyService` | – | `Services/Clinical/BloodSafetyService.cs` | Blood bank safety. |
+| `CareDecisionService` | – | `Services/Clinical/CareDecisionService.cs` | Decisions about resuscitation and limits of treatment, and advance care documents. |
 | `PatientChart` | – | `Services/Clinical/ChartService.cs` | The longitudinal chart of a patient: safety information, history, observations, versioned notes and forms, consent, and confidential charts with emergency ("break-glass") access. |
 | `ChartService` | – | `Services/Clinical/ChartService.cs` | The longitudinal chart of a patient: safety information, history, observations, versioned notes and forms, consent, and confidential charts with emergency ("break-glass") access. |
 | `ClinicalRoles` | – | `Services/Clinical/ClinicalCommon.cs` | Shared building blocks of the clinical services: the acting user, role lists, number generation, settings, care-team notifications and errors that are safe to show to the user. |
@@ -1911,6 +1953,10 @@ Vendors / suppliers master shared by all hospitals of the group.
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.cs` | Clinical decision support. |
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.Cultures.cs` | Clinical decision support. |
 | `DecisionSupportService` | – | `Services/Clinical/DecisionSupportService.Reference.cs` | Clinical decision support. |
+| `DietService` | – | `Services/Clinical/DietService.cs` | Diets of the patients in the wards and the list for the kitchen. |
+| `DecisionSupportService` | – | `Services/Clinical/DoseLimitService.cs` | Clinical decision support. |
+| `DoseLimitService` | – | `Services/Clinical/DoseLimitService.cs` | Dose limits of the hospital (entered by one pharmacist or doctor, approved by another), kidney values, and the check of a patient's orders against them. |
+| `Dosing` | – | `Services/Clinical/Dosing.cs` | Reads a written dose and compares it with a limit of the hospital. |
 | `DraftChecker` | – | `Services/Clinical/DraftChecker.cs` | Compares every line the language model wrote with the entries of the record it names. |
 | `DraftQueue` | – | `Services/Clinical/DraftService.cs` | Drafts of a note or of the course in hospital, written by the language model on the hospital's own computer. |
 | `DraftService` | – | `Services/Clinical/DraftService.cs` | Drafts of a note or of the course in hospital, written by the language model on the hospital's own computer. |
@@ -2132,6 +2178,6 @@ Vendors / suppliers master shared by all hospitals of the group.
 
 | What | Count |
 |---|---|
-| Controllers | 108 |
-| Actions | 1054 |
-| Service classes | 243 |
+| Controllers | 111 |
+| Actions | 1074 |
+| Service classes | 248 |

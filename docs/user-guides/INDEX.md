@@ -49,6 +49,9 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | [Reports, messages and files](module-reports.md) | Get figures out of the system and reach colleagues inside it. |
 | [Patient messages, parents and carers](module-patient-messages.md) | Simple questions do not need a call, no question is forgotten, and a parent uses an own account instead of the password of somebody else. |
 | [Growth charts](module-growth.md) | A child who grows differently is seen in one picture, and the numbers behind the curves have a known source. |
+| [Resuscitation and care plans](module-care-decisions.md) | In an emergency everybody sees the same decision at the top of every page, with its doctor and its day. |
+| [Dose limits and kidney values](module-dose-limits.md) | A dose that is too high is noticed before it is given. |
+| [Diets and kitchen list](module-diets.md) | Nobody gets a meal that harms, and nobody who must fast gets one at all. |
 | [Drafts of notes](module-note-drafts.md) | Less typing of what is already in the record, without giving patient data to anybody outside. |
 | [Free beds ahead](module-bed-forecast.md) | The ward sees early when beds run out, and what the discharges wait for. |
 | [Ledger](module-ledger.md) | Bills, payments, purchases and salaries come together in one place, without typing them twice. |
@@ -129,6 +132,9 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I hand over my patients at the end of the shift? | [Nursing](module-nursing.md) |
 | How do I record a wound or another assessment? | [Nursing](module-nursing.md) |
 | How do I record that a medicine was given? | [Medication administration (eMAR)](module-medication-chart.md) |
+| How do I order a diet or nil by mouth? | [Diets and kitchen list](module-diets.md) |
+| How do I print the list for the kitchen? | [Diets and kitchen list](module-diets.md) |
+| Why can I not record an as-needed dose? | [Dose limits and kidney values](module-dose-limits.md) |
 | How do I open a patient's chart? | [Patient chart (electronic health record)](module-patient-chart.md) |
 | How do I record an allergy? | [Patient chart (electronic health record)](module-patient-chart.md) |
 | How do I record a diagnosis or problem? | [Patient chart (electronic health record)](module-patient-chart.md) |
@@ -152,6 +158,12 @@ New here? Read [Getting started](module-getting-started.md), then the guide of y
 | How do I get a draft of a note? | [Patient chart (electronic health record)](module-patient-chart.md) |
 | Why is a line left out of a draft, or no draft offered? | [Drafts of notes](module-note-drafts.md) |
 | How do I allow or stop drafts of notes? | [Patient chart (electronic health record)](module-patient-chart.md) |
+| How do I record a resuscitation decision? | [Resuscitation and care plans](module-care-decisions.md) |
+| Why does the page say that a doctor must check the resuscitation decision? | [Resuscitation and care plans](module-care-decisions.md) |
+| Where do I record an advance care directive or who decides for the patient? | [Resuscitation and care plans](module-care-decisions.md) |
+| How do I set the highest dose of a medicine? | [Dose limits and kidney values](module-dose-limits.md) |
+| What does "Dose not checked" mean? | [Dose limits and kidney values](module-dose-limits.md) |
+| How do I check the doses of a patient and enter a kidney value? | [Dose limits and kidney values](module-dose-limits.md) |
 | How do I check pharmacy stock? | [Pharmacy](module-pharmacy.md) |
 | How do I add a medicine or change its stock? | [Pharmacy](module-pharmacy.md) |
 | How do I create a prescription? | [Pharmacy](module-pharmacy.md) |

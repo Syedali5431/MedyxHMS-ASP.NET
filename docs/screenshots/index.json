@@ -1118,5 +1118,45 @@
   "caption": "Ordered tests and their bills",
   "page": "/Billing/TestCharges",
   "role": "accountant"
+ },
+ "care-list": {
+  "caption": "Care decisions of the patients in the wards",
+  "page": "/CareDecisions",
+  "role": "nurse"
+ },
+ "care-patient": {
+  "caption": "Resuscitation decision and advance care plan of a patient",
+  "page": "/CareDecisions/Patient/{id}",
+  "role": "doctor"
+ },
+ "dose-limits": {
+  "caption": "Dose limits of the hospital",
+  "page": "/DoseLimits",
+  "role": "pharmacist"
+ },
+ "dose-limit": {
+  "caption": "A dose limit with a trial",
+  "page": "/DoseLimits/Limit/{id}?dose=2%20tablets&strength=10%20mg&times=3",
+  "role": "doctor"
+ },
+ "dose-limit-new": {
+  "caption": "Entering a dose limit",
+  "page": "/DoseLimits/Propose",
+  "role": "pharmacist"
+ },
+ "dose-check": {
+  "caption": "Weight, kidney value and medicines of a patient",
+  "page": "/DoseLimits/Patient/{id}",
+  "role": "nurse"
+ },
+ "kitchen-list": {
+  "caption": "Diets of the wards, as the kitchen prints them",
+  "page": "/Diet",
+  "role": "nurse"
+ },
+ "diet-order": {
+  "caption": "Diets of a patient",
+  "page": "/Diet/Stay/{id}",
+  "role": "nurse"
  }
 }

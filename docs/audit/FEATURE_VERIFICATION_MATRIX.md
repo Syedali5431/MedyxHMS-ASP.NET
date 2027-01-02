@@ -6,10 +6,10 @@
 
 | State | 2.1 | 2.2 |
 |---|---:|---:|
-| VERIFIED COMPLETE | 42 | 52 |
+| VERIFIED COMPLETE | 43 | 55 |
 | IMPLEMENTED BUT BROKEN | 5 | 0 |
-| NOT IMPLEMENTED | 19 | 3 |
-| REQUIRES CLINICAL VALIDATION | 5 | 16 |
+| NOT IMPLEMENTED | 18 | 0 |
+| REQUIRES CLINICAL VALIDATION | 8 | 19 |
 | IMPLEMENTED, NOT FULLY TESTED | 5 | 5 |
 | PARTIALLY IMPLEMENTED | 2 | 1 |
 | BLOCKED BY EXTERNAL DEPENDENCY | 5 | 6 |
@@ -34,10 +34,13 @@
 | MD77 | Waiting list with urgency, free times offered to the next patient, answers at the desk and in the portal, reminders by SMS to patients who agreed | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | Real SMS were not sent: that needs an account with an SMS provider |
 | MD78 | Messages between patients and the hospital, answered by subject and reported when overdue; access of parents and carers to the portal, given and ended by the hospital, with an age limit | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The age limit, the subjects and the time for an answer need the approval of the hospital |
 | MD79 | Growth charts with an approved, published reference; corrected age for children born early | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | Which reference is used at which ages needs the approval of the medical board |
-| MD80 | Free beds of the coming days from expected discharges and planned admissions | NOT IMPLEMENTED | NOT IMPLEMENTED |  |
-| MD81 | Ledger of each hospital: accounts, postings from bills, payments, purchases and salaries, balance, closed days | NOT IMPLEMENTED | NOT IMPLEMENTED | The accounts and the way of posting need the agreement of the accountant |
+| MD80 | Free beds of the coming days from expected discharges and planned admissions | NOT IMPLEMENTED | VERIFIED COMPLETE |  |
+| MD81 | Ledger of each hospital: accounts, postings from bills, payments, purchases and salaries, balance, closed days | NOT IMPLEMENTED | VERIFIED COMPLETE | The accounts and the way of posting need the agreement of the accountant |
 | MD82 | Drafts of notes by a model on the own computer: every line compared with the record by rules, marked, changed and saved by the doctor | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | Switched off until the hospital approves it; the quality on real records needs a trial |
-| MD83 | Ordered laboratory tests and imaging on the bill by themselves: once, off again when cancelled, decision of the office for missing prices and paid tests | NOT IMPLEMENTED | NOT IMPLEMENTED | The hospital checks its price lists before it starts |
+| MD83 | Ordered laboratory tests and imaging on the bill by themselves: once, off again when cancelled, decision of the office for missing prices and paid tests | VERIFIED COMPLETE | VERIFIED COMPLETE | The hospital checks its price lists before it starts |
+| MD84 | Resuscitation decisions, limits of treatment and advance care plans, shown at the top of every page of the patient for those who may read charts | REQUIRES CLINICAL VALIDATION | REQUIRES CLINICAL VALIDATION | The words, the review and the legal form need the approval of the hospital |
+| MD85 | Dose limits by age, weight and kidney value, entered and approved by two people; comparison of orders, order sets and as-needed doses | REQUIRES CLINICAL VALIDATION | REQUIRES CLINICAL VALIDATION | No limits are supplied; prescriptions of outpatients are not compared |
+| MD86 | Diets with food allergies, nil by mouth, textures and drinks; list for the kitchen | REQUIRES CLINICAL VALIDATION | REQUIRES CLINICAL VALIDATION | The hospital approves the diets and the way to the kitchen |
 | MD71 | One patient, one record: warning at registration, list of double records, merge and way back | NOT IMPLEMENTED | VERIFIED COMPLETE |  |
 | MD70 | Blood bank safety: bags, tested groups, cross-match, bedside check, reactions | NOT IMPLEMENTED | REQUIRES CLINICAL VALIDATION | The transfusion lead approves the compatibility rules and the validity of the cross-match |
 | MD11 | Theatre schedule without double booking | VERIFIED COMPLETE | VERIFIED COMPLETE |  |

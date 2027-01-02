@@ -35,7 +35,7 @@ Somebody saved the same record while you had it open, so your entries were not s
 The database cannot be reached. Wait a minute and try again: you do not have to sign in again. Check whether your last entry was saved before you enter it again. If it lasts longer, follow the hospital's procedure for working without the system and tell your administrator the time and the number on the page.
 
 ## I was signed out suddenly. Why?
-> url: / | keywords: session expired, signed out, logged out, timeout, automatic logout
+> url: / | keywords: kicked out, session ended, session expired, signed out, logged out, timeout, automatic logout
 You are signed out after a time without activity, to protect patient data. An open page that nobody uses does not keep you signed in. Sign in again. You can also be signed out when the same account is used on too many devices, or when an administrator changes your account.
 
 ## I cannot find a record that I know exists.

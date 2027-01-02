@@ -9,6 +9,10 @@
    "url": "/ClinicalChart"
   },
   {
+   "menu": "Patient Charts > Care Decisions",
+   "url": "/CareDecisions"
+  },
+  {
    "menu": "Patient Charts > Growth Charts",
    "url": "/Growth"
   },
@@ -43,6 +47,10 @@
   {
    "menu": "Patient Charts > Alert Rules",
    "url": "/DecisionSupport/Rules"
+  },
+  {
+   "menu": "Patient Charts > Dose Limits",
+   "url": "/DoseLimits"
   },
   {
    "menu": "Patient Charts > Medicine Reference",
@@ -91,6 +99,10 @@
   {
    "menu": "Nursing > Medicine Round",
    "url": "/Emar"
+  },
+  {
+   "menu": "Nursing > Diets and Kitchen List",
+   "url": "/Diet"
   },
   {
    "menu": "Nursing > Warning Scales",
@@ -879,6 +891,10 @@
    "url": "/ClinicalChart"
   },
   {
+   "menu": "Patient Charts > Care Decisions",
+   "url": "/CareDecisions"
+  },
+  {
    "menu": "Patient Charts > Growth Charts",
    "url": "/Growth"
   },
@@ -913,6 +929,10 @@
   {
    "menu": "Patient Charts > Alert Rules",
    "url": "/DecisionSupport/Rules"
+  },
+  {
+   "menu": "Patient Charts > Dose Limits",
+   "url": "/DoseLimits"
   },
   {
    "menu": "Patient Charts > Medicine Reference",
@@ -961,6 +981,10 @@
   {
    "menu": "Nursing > Medicine Round",
    "url": "/Emar"
+  },
+  {
+   "menu": "Nursing > Diets and Kitchen List",
+   "url": "/Diet"
   },
   {
    "menu": "Nursing > Warning Scales",
@@ -1729,6 +1753,10 @@
    "url": "/ClinicalChart"
   },
   {
+   "menu": "Patient Charts > Care Decisions",
+   "url": "/CareDecisions"
+  },
+  {
    "menu": "Patient Charts > Growth Charts",
    "url": "/Growth"
   },
@@ -1763,6 +1791,10 @@
   {
    "menu": "Patient Charts > Alert Rules",
    "url": "/DecisionSupport/Rules"
+  },
+  {
+   "menu": "Patient Charts > Dose Limits",
+   "url": "/DoseLimits"
   },
   {
    "menu": "Patient Charts > Medicine Reference",
@@ -1807,6 +1839,10 @@
   {
    "menu": "Nursing > Medicine Round",
    "url": "/Emar"
+  },
+  {
+   "menu": "Nursing > Diets and Kitchen List",
+   "url": "/Diet"
   },
   {
    "menu": "Nursing > Warning Scales",
@@ -2155,6 +2191,10 @@
    "url": "/ClinicalChart"
   },
   {
+   "menu": "Patient Charts > Care Decisions",
+   "url": "/CareDecisions"
+  },
+  {
    "menu": "Patient Charts > Growth Charts",
    "url": "/Growth"
   },
@@ -2181,6 +2221,10 @@
   {
    "menu": "Patient Charts > Alert Rules",
    "url": "/DecisionSupport/Rules"
+  },
+  {
+   "menu": "Patient Charts > Dose Limits",
+   "url": "/DoseLimits"
   },
   {
    "menu": "Patient Portal > Patient Messages",
@@ -2213,6 +2257,10 @@
   {
    "menu": "Nursing > Medicine Round",
    "url": "/Emar"
+  },
+  {
+   "menu": "Nursing > Diets and Kitchen List",
+   "url": "/Diet"
   },
   {
    "menu": "Specialist Services > Specialist Services",
@@ -3097,6 +3145,10 @@
    "url": "/ClinicalChart"
   },
   {
+   "menu": "Patient Charts > Care Decisions",
+   "url": "/CareDecisions"
+  },
+  {
    "menu": "Patient Charts > Growth Charts",
    "url": "/Growth"
   },
@@ -3119,6 +3171,10 @@
   {
    "menu": "Patient Charts > Alert Rules",
    "url": "/DecisionSupport/Rules"
+  },
+  {
+   "menu": "Patient Charts > Dose Limits",
+   "url": "/DoseLimits"
   },
   {
    "menu": "Patient Charts > Medicine Reference",
@@ -3317,6 +3373,10 @@
   {
    "menu": "Patient Charts > Charts",
    "url": "/ClinicalChart"
+  },
+  {
+   "menu": "Patient Charts > Care Decisions",
+   "url": "/CareDecisions"
   },
   {
    "menu": "Patient Charts > Growth Charts",
@@ -3545,6 +3605,10 @@
    "url": "/ClinicalChart"
   },
   {
+   "menu": "Patient Charts > Care Decisions",
+   "url": "/CareDecisions"
+  },
+  {
    "menu": "Patient Charts > Growth Charts",
    "url": "/Growth"
   },
@@ -3753,6 +3817,10 @@
   {
    "menu": "Patient Charts > Charts",
    "url": "/ClinicalChart"
+  },
+  {
+   "menu": "Patient Charts > Care Decisions",
+   "url": "/CareDecisions"
   },
   {
    "menu": "Patient Charts > Growth Charts",

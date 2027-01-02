@@ -19,6 +19,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Entry | Address | Roles |
 |---|---|---|
 | Charts | `/ClinicalChart` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist |
+| Care Decisions | `/CareDecisions` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist |
 | Growth Charts | `/Growth` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist, LabTechnician, Pathologist, Radiologist |
 | Growth References | `/Growth/References` | SuperAdmin, Admin, Doctor |
 | Drafts of Notes | `/Drafts` | SuperAdmin, Admin, Doctor |
@@ -28,6 +29,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Results to Review | `/Results` | SuperAdmin, Admin, Doctor, Nurse, LabTechnician, Pathologist, Radiologist |
 | Clinical Alerts | `/DecisionSupport` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Alert Rules | `/DecisionSupport/Rules` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Dose Limits | `/DoseLimits` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
 | Medicine Reference | `/MedicineReference` | SuperAdmin, Admin, Doctor, Pharmacist |
 | Emergency Access Review | `/ClinicalChart/AccessReview` | SuperAdmin, Admin |
 | Languages | `/Languages` | SuperAdmin, Admin, Doctor |
@@ -55,6 +57,7 @@ The menu is drawn by `Components/SidebarNavViewComponent.cs` and `Views/Shared/C
 | Ward Nursing | `/Nursing` | SuperAdmin, Admin, Doctor, Nurse |
 | Early Warning | `/EarlyWarning` | SuperAdmin, Admin, Doctor, Nurse |
 | Medicine Round | `/Emar` | SuperAdmin, Admin, Doctor, Nurse, Pharmacist |
+| Diets and Kitchen List | `/Diet` | SuperAdmin, Admin, Doctor, Nurse |
 | Warning Scales | `/EarlyWarning/Scales` | SuperAdmin, Admin, Doctor |
 
 ## Specialist Services

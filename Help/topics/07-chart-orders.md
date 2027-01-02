@@ -166,3 +166,44 @@ The button is only there for doctors, when the hospital has switched drafts on a
 3. Click **Save**.
 
 The setting counts everywhere and every change is recorded. Drafts can only be switched on when a language model runs on the hospital's own computer.
+
+## How do I record a resuscitation decision?
+> url: /CareDecisions/Patient | open: /CareDecisions | for: Doctor | keywords: resuscitation, DNR, DNAR, do not resuscitate, not for resuscitation, goals of care, limits of treatment, comfort care, code status
+1. Open **Patient Charts > Care Decisions** and choose the patient, or click **Care decisions** in the chart.
+2. Choose the resuscitation and the treatment. Write the reason, what is given and what is not.
+3. Choose with whom it was discussed. If it was not discussed, write why.
+4. Enter the day of the next review and click **Save decision**.
+
+The decision stands at the top of every page of this patient. Only a doctor can record or withdraw it. A new decision replaces the one before, which stays readable. If nothing is recorded, the rules of your hospital apply.
+
+## Why does the page say that a doctor must check the resuscitation decision?
+> url: /CareDecisions | keywords: review is late, from before this stay, two different decisions, resuscitation review, old DNR
+The day of the review has passed, the decision was made before this stay, or two records of the patient were put together and their decisions differ. The newest decision still counts until a doctor records it again or changes it. A decision never ends by itself.
+
+## Where do I record an advance care directive or who decides for the patient?
+> url: /CareDecisions/Patient | open: /CareDecisions | for: Doctor, Nurse | keywords: advance directive, living will, substitute decision maker, power of attorney, next of kin decides, wishes of the patient, advance care plan
+1. Open **Patient Charts > Care Decisions** and choose the patient.
+2. Under **Advance care plan** choose the kind. For a decision maker enter the name and the phone number, for a directive what it says and where the original is kept.
+3. Click **Add to the plan**.
+
+If a document does not count any more, open **Does not count any more** and write why. It stays readable.
+
+## How do I set the highest dose of a medicine?
+> url: /DoseLimits | for: Doctor, Pharmacist | keywords: dose limit, maximum dose, highest dose, daily maximum, mg per kg, paediatric dose, child dose, overdose warning, renal dose, kidney dose, approve limit
+1. Open **Patient Charts > Dose Limits** and click **New limit**.
+2. Enter the substance, for which ages it is, and the highest dose at once and in 24 hours. Limits for each kilogram and for weak kidneys are possible. Enter the source with its page.
+3. Click **Save as draft**.
+4. Another pharmacist or doctor opens the limit, compares it with the source, tries it under **Try this limit** and clicks **Approve**.
+
+MedyxHMS brings no dose limits. Until one is approved, no dose is checked. An approved limit is not edited: **Change this limit** makes a new draft.
+
+## What does "Dose not checked" mean?
+> url: /DoseLimits | keywords: dose not checked, dose could not be read, no recent weight, no recent kidney value, dose not compared, dose warning missing
+There is a limit for the medicine, but the program could not compare the dose. The reason stands in the message: the dose is not a number with a unit, the strength of the tablet is missing, the medicine has two substances, or there is no recent weight or kidney value. Check the dose yourself. A medicine without a limit gets no message: the page **Dose Limits** lists these medicines.
+
+## How do I check the doses of a patient and enter a kidney value?
+> url: /DoseLimits/Patient | open: /ClinicalChart | for: Doctor, Nurse, Pharmacist | keywords: eGFR, creatinine clearance, kidney function, renal function, check doses, GFR, dose check
+1. Open the chart of the patient and click **Dose check**. It compares every present medicine with the limits.
+2. To add a kidney value enter it in mL/min with the day and the method, and click **Add**. Do not enter the creatinine.
+
+If a dose is above a limit with the new value, an alert appears in the chart. A pharmacist or a doctor can choose a laboratory test under **Dose Limits**, whose result is then used as the kidney value.

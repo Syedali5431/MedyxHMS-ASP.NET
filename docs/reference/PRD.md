@@ -2,7 +2,7 @@
 
 **Version:** 2.2 with repairs · **Date:** 2027-01-01 · **Platform:** ASP.NET Core 8 MVC, SQL Server
 
-This document says what MedyxHMS must do and what it does today. A requirement counts as implemented only when it works in the running program and was tested ([COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md)). The codes MD1 to MD27 are those of version 1, MD28 to MD49 came with 2.0, MD50 to MD61 with 2.1, MD62 to MD68 with 2.2, MD69 to MD83 after it. Code, tables, tests and guide of each requirement: [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md).0; MD28 onwards are new.
+This document says what MedyxHMS must do and what it does today. A requirement counts as implemented only when it works in the running program and was tested ([COMPLETE_TEST_REPORT.md](../COMPLETE_TEST_REPORT.md)). The codes MD1 to MD27 are those of version 1, MD28 to MD49 came with 2.0, MD50 to MD61 with 2.1, MD62 to MD68 with 2.2, MD69 to MD86 after it. Code, tables, tests and guide of each requirement: [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md).0; MD28 onwards are new.
 
 ## 1. Product overview
 
@@ -80,7 +80,7 @@ Corrected from version 1.0: Quartz.NET and the OpenAI service are not used.
 
 ## 6. Database architecture
 
-- 240 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
+- 245 tables. `scripts/New-Database.sql` creates all of them for a new installation. In an older database the program creates the missing clinical and integration tables at its start (`Services/Clinical/ClinicalSchema.cs`); both lead to the same structure. The program only adds missing tables and never changes or deletes data.
 - There are no EF Core migrations; version 1.0 said so wrongly.
 - Records that belong to a hospital carry its number. A filter in `ApplicationDbContext` limits every query to the hospital of the person. Patients are shared by the group.
 - Signed notes and clinical forms are not overwritten; a change makes a new version. Order, claim, bed and sample histories are separate tables.
@@ -211,6 +211,9 @@ State: **I** implemented, **P** partly (see section 29), **E** implemented, but 
 | MD81 | Ledger per hospital: accounts, balanced postings from bills, payments, pharmacy, purchases and salaries with only the difference when something changes, postings by hand with reversal, closed days, statement, balance sheet, comparison with the bills, Excel | I; the accountant decides about accounts and method |
 | MD82 | Drafts of notes: a language model on the hospital's own computer prepares lines for a progress note or the course in hospital from the record without names; rules compare every line with the entry it names and leave out foreign numbers, medicines and claims; the doctor marks lines, changes the text and saves it; what is missing from the draft is listed; use is recorded | I; switched off until the hospital approves it |
 | MD83 | Charges for tests: an ordered laboratory test or imaging examination goes on a bill of the patient by itself, once, at the price of that day; off again when cancelled; tests without a price and tests cancelled after payment wait for a decision of the office; the refund is recorded; can be switched off | I; the hospital checks its price lists |
+| MD84 | Resuscitation and care plans: decision for or against resuscitation with the goal of treatment, limits, reason, discussion and day of review; advance care directives and the person who decides; shown at the top of every page of the patient to those who may read charts; nothing ends by itself, late reviews and decisions of earlier stays are marked | I; the words and the legal form need the approval of the hospital |
+| MD85 | Dose limits by age, weight and kidney value, entered by a pharmacist or doctor and approved by another; orders, order sets and as-needed doses are compared, doses of the same substance are added; a dose that cannot be read is reported as not checked; no limits are supplied | I; each limit needs the approval of the hospital. Prescriptions of outpatients are not compared |
+| MD86 | Diets: food and drink, nil by mouth, special diets, textures, thickness of drinks and fluid limit, planned changes, food allergies that must be confirmed, list for the kitchen without diagnoses | I; needs the approval of the dietitian |
 
 ## 12. Nonfunctional requirements
 
@@ -337,7 +340,7 @@ Labels on fields, link to the content, use by keyboard, readable colours in all 
 
 ## 28. Implemented features
 
-Everything marked **I** in section 11, with guides and pictures in [user-guides](../user-guides/INDEX.md). New since 2.2: MD69 to MD83 ([progress](../IMPLEMENTATION_PROGRESS.md)), the last of them the charges for ordered laboratory tests and imaging. New in 2.2: MD62 to MD68; the assistant (MD58) was improved and faults in billing and payroll repaired: [FINAL_IMPLEMENTATION_REPORT_V2_2.md](../FINAL_IMPLEMENTATION_REPORT_V2_2.md). New in 2.1: MD50 to MD61: [report](../FINAL_IMPLEMENTATION_REPORT_V2_1.md).
+Everything marked **I** in section 11, with guides and pictures in [user-guides](../user-guides/INDEX.md). New since 2.2: MD69 to MD86 ([progress](../IMPLEMENTATION_PROGRESS.md)), the last of them resuscitation decisions, dose limits and diets. New in 2.2: MD62 to MD68; the assistant (MD58) was improved and faults in billing and payroll repaired: [FINAL_IMPLEMENTATION_REPORT_V2_2.md](../FINAL_IMPLEMENTATION_REPORT_V2_2.md). New in 2.1: MD50 to MD61: [report](../FINAL_IMPLEMENTATION_REPORT_V2_1.md).
 
 ## 29. Partially implemented
 

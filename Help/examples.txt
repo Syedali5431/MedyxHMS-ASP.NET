@@ -175,3 +175,12 @@ How do I change the language?|I do not read English well|can this be in Arabic|e
 How do I read the portal in another language?|my English is not good|portal in Spanish|en français|show it in Arabic
 How do I offer the pages in other languages?|staff want French menus|switch on Arabic for the hospital|which languages can we have|add Spanish for everybody
 How do I approve the clinical words of a language?|check the medical translation|dose is still in English|sign off the Arabic terms|translated words need a doctor
+How do I record a resuscitation decision?|patient does not want to be resuscitated|where do I enter a DNR|set the code status|comfort care only for a patient|limit the treatment of a patient
+Why does the page say that a doctor must check the resuscitation decision?|resuscitation review is late|decision is from before this stay|two different decisions are recorded
+Where do I record an advance care directive or who decides for the patient?|patient has a living will|who may decide when the patient cannot|power of attorney for health|write down the wishes of the patient
+How do I set the highest dose of a medicine?|maximum daily dose|warn when the dose is too high|limit for children by weight|approve a dose limit|lower dose with weak kidneys
+What does "Dose not checked" mean?|the dose could not be read|why is the dose not compared|no recent weight for the dose
+How do I check the doses of a patient and enter a kidney value?|enter the eGFR|creatinine clearance of a patient|are the doses right for the kidneys
+How do I order a diet or nil by mouth?|patient must fast before the operation|diabetic food for a patient|pureed food and thick drinks|restrict the fluids of a patient|halal meals
+How do I print the list for the kitchen?|which patients get which meal|kitchen needs the food allergies|print the meals of the ward
+Why can I not record an as-needed dose?|as needed dose is refused|above the limit in 24 hours|too much painkiller today
