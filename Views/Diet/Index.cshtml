@@ -1,0 +1,23 @@
+@model List<MedyxHMS.Services.Clinical.DietRow>
+@inject MedyxHMS.Services.Interfaces.INavAccessService Nav
+@{ ViewData["Title"] = "Diets and Kitchen List"; int? wardId = ViewBag.WardId; var open = await Nav.CanAccessAsync("/Diet/Stay"); }
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0"><i class="fas fa-utensils text-primary me-2"></i>Diets and kitchen list</h1><button class="btn btn-sm btn-primary no-print" data-do="print">Print</button></div>
+    <p class="text-muted">As of @ClinicalUi.When(DateTime.Now). Print a new list before every meal: diets and allergies can change at any time.</p>
+    <form class="d-flex gap-2 mb-3 no-print"><select name="wardId" class="form-select w-auto" aria-label="Ward"><option value="">All wards</option>@foreach (var w in (List<Ward>)ViewBag.Wards) { <option value="@w.Id" selected="@(w.Id == wardId)">@w.Name</option> }</select><button class="btn btn-primary">Show</button></form>
+    <div class="d-flex flex-wrap gap-2 mb-3">@foreach (var g in Model.GroupBy(r => r.Now?.Kind ?? "No diet ordered").OrderByDescending(g => g.Count())) { <span class="border rounded px-3 py-2"><strong>@g.Count()</strong> @g.Key</span> }</div>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Bed</th><th>Patient</th><th>Diet</th><th>Food allergies</th><th>Texture and drinks</th><th>Notes</th></tr></thead><tbody>
+        @foreach (var r in Model)
+        {
+            var d = r.Now;
+            <tr><td class="text-nowrap">@r.Stay.Bed?.Ward?.Name<br /><strong>@r.Stay.Bed?.BedNumber</strong></td>
+                <td>@if (open) { <a href="/Diet/Stay/@r.Stay.Id">@r.Stay.Patient.FirstName @r.Stay.Patient.LastName</a> } else { @($"{r.Stay.Patient.FirstName} {r.Stay.Patient.LastName}") }<div class="small text-muted">@r.Stay.Patient.PatientId</div></td>
+                <td>@if (d == null) { <strong>No diet ordered – ask the ward</strong> } else if (d.Kind == DietOrder.NilByMouth) { <span class="care-strip refused">NIL BY MOUTH</span> } else { <strong>@d.Kind</strong> <div>@d.SpecialNeeds</div> }
+                    @foreach (var x in r.Planned) { <div class="small"><strong>From @ClinicalUi.When(x.StartAt):</strong> @x.Kind @x.SpecialNeeds</div> }</td>
+                <td>@if (r.Allergies.Any) { <span class="allergy-strip">@r.Allergies.Text</span> } else { <span class="text-muted">None recorded</span> } @if (r.NewAllergy) { <div><span class="badge bg-warning text-dark">new since the diet was ordered</span></div> }</td>
+                <td>@if (d != null && d.Kind != DietOrder.NilByMouth) { <div>@d.Texture</div><div>Drinks: @d.DrinkThickness.ToLowerInvariant()</div> @if (d.FluidLimitMl != null) { <div>At most @d.FluidLimitMl mL a day</div> } }</td>
+                <td>@(d?.NeedsHelp == true ? "Needs help with eating. " : "")@d?.Notes</td></tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">No patients are admitted.</td></tr> }
+    </tbody></table></div>
+</div>

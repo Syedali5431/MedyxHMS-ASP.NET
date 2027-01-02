@@ -9,6 +9,7 @@
     <div class="col-6"><label class="form-label small" for="emar_doseform-DoseCode-4">Scan dose label</label><input id="emar_doseform-DoseCode-4" name="DoseCode" maxlength="50" autocomplete="off" class="form-control form-control-sm" /></div>
     <div class="col-12"><label class="small"><input type="checkbox" name="ManualCheck" value="true" /> No scanner: I checked patient, medicine, dose, route and time myself</label></div>
     <div class="col-6"><input name="Reason" maxlength="500" class="form-control form-control-sm" placeholder="Reason, if not given" aria-label="Reason" /></div>
+    @if (Model.Order.IsPrn) { <div class="col-12"><label class="small"><input type="checkbox" name="AboveLimitAgreed" value="true" /> Only if the daily limit is passed: the prescriber agreed to this dose (write with whom and why)</label></div> }
     @if (sources == null)
     {
         <div class="col-6"><input name="WitnessName" maxlength="256" class="form-control form-control-sm" placeholder="Witness, if needed" aria-label="Witness" /></div>

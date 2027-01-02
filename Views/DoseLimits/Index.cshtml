@@ -1,0 +1,26 @@
+@model List<DoseLimit>
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Dose Limits"; var expert = User.IsInRole("Doctor") || User.IsInRole("Pharmacist"); int inForce = ViewBag.InForce; var without = (List<string>)ViewBag.Without; bool all = ViewBag.All; int kidney = ViewBag.KidneyTest; var tests = (List<LabTest>)ViewBag.Tests;
+    string Most(decimal? v, decimal? kg, string unit) => string.Join(", ", new[] { v == null ? "" : $"{Dosing.Show(v.Value)} {unit}", kg == null ? "" : $"{Dosing.Show(kg.Value)} {unit} for each kg" }.Where(t => t != ""));
+}
+<div class="container-fluid mt-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-2"><h1 class="h4 mb-0"><i class="fas fa-scale-balanced text-primary me-2"></i>Dose limits</h1>@if (expert) { <a class="btn btn-sm btn-primary" href="/DoseLimits/Propose">New limit</a> }</div>
+    <p class="text-muted">The highest doses of your hospital by age, weight and kidney value. MedyxHMS brings none of its own. One pharmacist or doctor enters a limit, another one approves it, and from then on every new order is compared with it.</p>
+    @if (inForce == 0) { <div class="alert alert-warning">No limit is in use. Doses are not checked.</div> }
+    else { <div class="alert alert-info py-2">@inForce limit(s) in use. <strong>@without.Count of @ViewBag.Total</strong> medicines of the pharmacy list have no limit: their dose is not checked. @if (without.Count > 0) { <details><summary class="small">Show them</summary><span class="small">@string.Join(", ", without)</span></details> }</div> }
+    <div class="card shadow-sm table-responsive mb-3"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Substance</th><th>For</th><th>One dose</th><th>24 hours</th><th>Alert</th><th>Status</th><th>Next review</th></tr></thead><tbody>
+        @foreach (var l in Model)
+        {
+            <tr><td><a href="/DoseLimits/Limit/@l.Id">@l.Substance</a></td><td>@Dosing.Who(l)</td>@if (l.Avoid) { <td colspan="2"><strong>Should not be used</strong></td> } else { <td>@Most(l.MaxSingle, l.MaxSinglePerKg, l.Unit)</td><td>@Most(l.MaxDaily, l.MaxDailyPerKg, l.Unit)</td> }
+                <td>@ClinicalUi.Badge(l.Severity)</td><td>@ClinicalUi.Badge(l.Status == DoseLimit.Draft ? "Awaiting approval" : l.Status)</td><td>@(l.Status == DoseLimit.Approved ? ClinicalUi.Day(l.ReviewOn) : "") @if (l.Status == DoseLimit.Approved && l.ReviewOn < DateTime.Today) { <span class="badge bg-warning text-dark">late</span> }</td></tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted py-4">No limits.</td></tr> }
+    </tbody></table></div>
+    <p>@if (all) { <a href="/DoseLimits">Only drafts and limits in use</a> } else { <a href="/DoseLimits?all=true">Also show rejected and ended limits</a> }</p>
+    <div class="card shadow-sm"><div class="card-header bg-light fw-semibold">Where the kidney value comes from</div><div class="card-body">
+        <p>Limits for weak kidneys use the newest value in mL/min. It is entered on the page of the patient, or read from the laboratory test chosen here. Choose only a test that reports the eGFR, not the creatinine.</p>
+        @if (expert) { <form method="post" asp-action="KidneyTest" class="d-flex flex-wrap gap-2"><select name="testId" class="form-select w-auto" aria-label="Laboratory test"><option value="0">No laboratory test</option>@foreach (var t in tests) { <option value="@t.Id" selected="@(t.Id == kidney)">@t.TestName</option> }</select><button class="btn btn-outline-primary" type="submit">Save</button></form> }
+        else { <p class="mb-0">Laboratory test: <strong>@(tests.FirstOrDefault(t => t.Id == kidney)?.TestName ?? "none")</strong></p> }
+    </div></div>
+</div>

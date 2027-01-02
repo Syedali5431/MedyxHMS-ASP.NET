@@ -25,6 +25,9 @@ namespace MedyxHMS.Services.Clinical
             services.AddHttpClient("pacs").ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
             services.AddScoped<ChartService>();
             services.AddScoped<GrowthService>();
+            services.AddScoped<CareDecisionService>();
+            services.AddScoped<DoseLimitService>();
+            services.AddScoped<DietService>();
             services.AddScoped<BedForecastService>();
             services.AddScoped<LedgerService>();
             services.AddScoped<TestChargeService>();

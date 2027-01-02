@@ -70,6 +70,9 @@ public class ClinicalSafetyTests
         public PatientMessageService Letters { get; private set; } = null!;
         public GrowthService Growth { get; private set; } = null!;
         public BedForecastService Forecast { get; private set; } = null!;
+        public CareDecisionService Care { get; private set; } = null!;
+        public DoseLimitService Limits { get; private set; } = null!;
+        public DietService Diet { get; private set; } = null!;
         public DraftService Drafts { get; private set; } = null!;
         public DraftTests.Writer Writer { get; } = new();
         public DraftQueue Queue { get; set; } = new();
@@ -106,6 +109,9 @@ public class ClinicalSafetyTests
             Letters = new PatientMessageService(store, Chart, Access);
             Growth = new GrowthService(store, Chart);
             Forecast = new BedForecastService(store, Chart);
+            Care = new CareDecisionService(store, Chart);
+            Limits = new DoseLimitService(store, Chart, Support);
+            Diet = new DietService(store, Chart);
             Drafts = new DraftService(store, Chart, Writer, Queue);
             return this;
         }

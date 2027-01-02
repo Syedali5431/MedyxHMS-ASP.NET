@@ -1,0 +1,19 @@
+@model List<IPDAdmission>
+@using MedyxHMS.Services.Clinical
+@{ ViewData["Title"] = "Care Decisions"; ViewData["PickerGo"] = "/CareDecisions/Patient/"; var status = (Dictionary<int, ResuscitationStatus>)ViewBag.Status; int? wardId = ViewBag.WardId; }
+<div class="container-fluid mt-3">
+    <h1 class="h4 mb-0"><i class="fas fa-hand-holding-heart text-primary me-2"></i>Care decisions</h1>
+    <p class="text-muted">Resuscitation, limits of treatment and advance care plans of the patients in the wards. Without a recorded decision the rules of your hospital apply.</p>
+    <div class="row g-3 mb-3"><div class="col-lg-5"><label class="form-label">Find another patient</label><partial name="_PatientPicker" model='"patientId"' /></div>
+        <form class="col-lg-5 d-flex gap-2 align-items-end"><div><label class="form-label" for="c-ward">Ward</label><select id="c-ward" name="wardId" class="form-select"><option value="">All wards</option>@foreach (var w in (List<Ward>)ViewBag.Wards) { <option value="@w.Id" selected="@(w.Id == wardId)">@w.Name</option> }</select></div><button class="btn btn-primary">Show</button></form></div>
+    <div class="card shadow-sm table-responsive"><table class="table align-middle mb-0"><thead class="table-light"><tr><th>Bed</th><th>Patient</th><th>Resuscitation</th><th>Treatment</th><th>Next review</th><th>Doctor</th></tr></thead><tbody>
+        @foreach (var s in Model.OrderByDescending(s => status[s.PatientId].NeedsDoctor))
+        {
+            var c = status[s.PatientId];
+            <tr><td class="text-nowrap">@s.Bed?.Ward?.Name<br /><strong>@s.Bed?.BedNumber</strong></td><td><a href="/CareDecisions/Patient/@s.PatientId">@s.Patient.FirstName @s.Patient.LastName</a><div class="small text-muted">@s.Patient.PatientId</div></td>
+                <td>@if (c.Current == null) { <span class="text-muted">Nothing recorded</span> } else { <strong>@c.Current.Decision</strong> } @if (c.NeedsDoctor) { <div><span class="badge bg-warning text-dark">@c.Warning</span></div> }</td>
+                <td>@c.Current?.Goal<div class="small">@c.Current?.Limits</div></td><td>@(c.Current == null ? "" : ClinicalUi.Day(c.Current.ReviewOn))</td><td>@c.Current?.DecidedBy</td></tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">No patients are admitted.</td></tr> }
+    </tbody></table></div>
+</div>

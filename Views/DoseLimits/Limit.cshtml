@@ -1,0 +1,43 @@
+@model DoseLimit
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Dose Limit"; var expert = User.IsInRole("Doctor") || User.IsInRole("Pharmacist"); var own = Model.EnteredByUserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value; var trial = ViewBag.Trial as List<CheckFinding>; var q = Context.Request.Query;
+    string Amount(decimal? v, string more = "") => v == null ? "no limit" : $"{Dosing.Show(v.Value)} {Model.Unit}{more}";
+}
+<div class="container mt-3" style="max-width:1000px">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h1 class="h4 mb-0">@Model.Substance @ClinicalUi.Badge(Model.Status == DoseLimit.Draft ? "Awaiting approval" : Model.Status)</h1><a class="btn btn-sm btn-outline-secondary" href="/DoseLimits">All limits</a></div>
+    <div class="row g-3"><div class="col-lg-7"><div class="card shadow-sm mb-3"><div class="card-body"><dl class="row mb-0">
+        <dt class="col-5">For</dt><dd class="col-7">@Dosing.Who(Model)</dd>
+        @if (Model.Avoid) { <dt class="col-5">Dose</dt><dd class="col-7"><strong>Should not be used</strong></dd> }
+        else { <dt class="col-5">One dose</dt><dd class="col-7">@Amount(Model.MaxSingle)</dd><dt class="col-5">In 24 hours</dt><dd class="col-7">@Amount(Model.MaxDaily)</dd><dt class="col-5">One dose by weight</dt><dd class="col-7">@Amount(Model.MaxSinglePerKg, " for each kg")</dd><dt class="col-5">24 hours by weight</dt><dd class="col-7">@Amount(Model.MaxDailyPerKg, " for each kg")</dd> }
+        <dt class="col-5">Alert</dt><dd class="col-7">@ClinicalUi.Badge(Model.Severity)</dd><dt class="col-5">Advice</dt><dd class="col-7">@(Model.Advice == "" ? "–" : Model.Advice)</dd><dt class="col-5">Source</dt><dd class="col-7">@Model.Source</dd>
+        <dt class="col-5">Entered by</dt><dd class="col-7">@Model.EnteredBy, @ClinicalUi.When(Model.EnteredAt)@(Model.ReplacesId == null ? "" : $", replaces limit {Model.ReplacesId}")</dd>
+        @if (Model.DecidedAt != null) { <dt class="col-5">Decided by</dt><dd class="col-7">@Model.DecidedBy, @ClinicalUi.When(Model.DecidedAt) @Model.DecisionNote</dd> }
+        @if (Model.ReviewOn != null) { <dt class="col-5">Next review</dt><dd class="col-7">@ClinicalUi.Day(Model.ReviewOn)</dd> }
+        @if (Model.EndedAt != null) { <dt class="col-5">Ended by</dt><dd class="col-7">@Model.EndedBy, @ClinicalUi.When(Model.EndedAt): @Model.EndReason</dd> }
+    </dl></div></div>
+    <div class="card shadow-sm"><div class="card-header bg-light fw-semibold">Try this limit</div><form class="card-body row g-2">
+        <div class="col-md-4"><label class="form-label" for="t-dose">Dose</label><input id="t-dose" name="dose" required maxlength="100" value="@q["dose"]" placeholder="e.g. 500 mg" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label" for="t-str">Strength</label><input id="t-str" name="strength" maxlength="100" value="@q["strength"]" placeholder="e.g. 250 mg/5 mL" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label" for="t-times">Doses a day</label><input id="t-times" name="times" type="number" min="1" max="24" value="@q["times"]" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label" for="t-years">Years</label><input id="t-years" name="years" type="number" min="0" max="130" value="@q["years"]" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label" for="t-months">and months</label><input id="t-months" name="months" type="number" min="0" max="11" value="@q["months"]" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label" for="t-kg">Weight (kg)</label><input id="t-kg" name="weight" type="number" step="any" min="0" value="@q["weight"]" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label" for="t-kid">Kidney value</label><input id="t-kid" name="kidney" type="number" step="any" min="0" value="@q["kidney"]" class="form-control" /></div>
+        <div class="col-12"><button class="btn btn-outline-primary" type="submit">Try</button></div>
+        @if (trial != null) { <div class="col-12" id="trial">@if (trial.Count == 0) { <div class="alert alert-success mb-0">No alert.</div> } @foreach (var f in trial) { <div class="alert alert-@(f.Severity == "Critical" ? "danger" : "warning") mb-2">@f.Message</div> }</div> }
+    </form></div></div>
+    <div class="col-lg-5">@if (expert && Model.Status == DoseLimit.Draft)
+        {
+            <div class="card shadow-sm"><div class="card-header bg-light fw-semibold">Decision</div><form method="post" asp-action="Decide" class="card-body d-grid gap-2"><input type="hidden" name="id" value="@Model.Id" />
+                @if (own) { <p class="mb-0">You entered this limit. Another pharmacist or doctor approves it.</p> }
+                else { <p class="mb-0">Compare every number with the source, and try the limit first.</p><label class="form-label mb-0" for="x-rev">Next review</label><input id="x-rev" type="date" name="reviewOn" value="@DateTime.Today.AddYears(1).ToString("yyyy-MM-dd")" class="form-control" /> }
+                <label class="form-label mb-0" for="x-note">Note</label><input id="x-note" name="note" maxlength="500" class="form-control" />
+                @if (!own) { <button class="btn btn-success" type="submit" name="approve" value="true">Approve</button> }<button class="btn btn-outline-danger" type="submit" name="approve" value="false">Reject</button></form></div>
+        }
+        @if (expert && Model.Status == DoseLimit.Approved)
+        {
+            <div class="card shadow-sm"><div class="card-header bg-light fw-semibold">Change</div><div class="card-body d-grid gap-3"><a class="btn btn-outline-primary" href="/DoseLimits/Propose?from=@Model.Id">Change this limit</a>
+                <form method="post" asp-action="End" class="input-group"><input type="hidden" name="id" value="@Model.Id" /><input name="reason" required maxlength="500" class="form-control" placeholder="Reason" aria-label="Reason for ending" /><button class="btn btn-outline-danger" type="submit">End</button></form></div></div>
+        }</div></div>
+</div>

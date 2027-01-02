@@ -276,6 +276,7 @@ namespace MedyxHMS.Controllers
             ViewBag.RadiologyTests = await Db.RadiologyTests.AsNoTracking().Where(t => t.IsActive).OrderBy(t => t.TestName).ToListAsync();
             ViewBag.Medicines = await Db.Medicines.AsNoTracking().Where(m => m.IsActive).OrderBy(m => m.Name).ToListAsync();
             ViewBag.Findings = findings;
+            ViewBag.DoseLimits = await Db.DoseLimits.Where(l => l.Status == DoseLimit.Approved).Select(l => l.Substance).Distinct().CountAsync();
             return View("Create", request);
         }
 
@@ -306,6 +307,7 @@ namespace MedyxHMS.Controllers
             var order = await Db.ClinicalOrders.AsNoTracking().Include(o => o.Patient).Include(o => o.Events).Include(o => o.LabResult!).ThenInclude(r => r.LabTest).Include(o => o.RadiologyResult).Include(o => o.MedicationOrder).FirstOrDefaultAsync(o => o.Id == id);
             if (order == null) return NotFound();
             await _chart.RequireAccessAsync(order.PatientId);
+            ViewBag.Alerts = order.MedicationOrderId == null ? new List<ClinicalAlert>() : await Db.ClinicalAlerts.AsNoTracking().Where(a => a.SourceType == "MedicationOrder" && a.SourceId == order.MedicationOrderId).OrderBy(a => a.Id).ToListAsync();
             ViewBag.SetUse = await Db.OrderSetUseLines.AsNoTracking().Include(l => l.OrderSetUse).ThenInclude(u => u.OrderSetVersion).FirstOrDefaultAsync(l => l.ClinicalOrderId == id);
             return View(order);
         }

@@ -1,0 +1,63 @@
+@model List<ResuscitationDecision>
+@using MedyxHMS.Services.Clinical
+@{
+    ViewData["Title"] = "Care Decisions of a Patient"; int id = ViewBag.PatientId; var s = (ResuscitationStatus)ViewBag.Status; var documents = (List<AdvanceCareDocument>)ViewBag.Documents;
+    var doctor = User.IsInRole("Doctor"); var clinician = doctor || User.IsInRole("Nurse"); var problem = ViewBag.Problem as string;
+    var input = ViewBag.Input as ResuscitationInput ?? new ResuscitationInput { Decision = s.Current?.Decision, Goal = s.Current?.Goal, Limits = s.Current?.Limits, Reason = s.Current?.Reason, DiscussedWith = s.Current?.DiscussedWith, Discussion = s.Current?.Discussion };
+}
+<div class="container-fluid mt-3">
+    @await Component.InvokeAsync("PatientBanner", new { patientId = id })
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h1 class="h4 mb-0">Care decisions</h1><a class="btn btn-sm btn-outline-secondary" href="/CareDecisions">Ward list</a></div>
+    @if (problem != null) { <div class="alert alert-danger" role="alert">@problem</div> }
+    @if (s.NeedsDoctor) { <div class="alert alert-warning">A doctor must check this decision: @s.Warning. It still counts until then. To confirm it, record it again with a new day of review.</div> }
+    <div class="row g-3">
+        <div class="col-lg-6"><div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold">What counts now</div><div class="card-body">
+            @if (s.Current is { } c)
+            {
+                <p class="fs-5 mb-1"><strong>@c.Decision</strong></p><p class="mb-1">@c.Goal</p>
+                @if (c.Limits != "") { <p class="note-body mb-1">@c.Limits</p> }
+                <dl class="row small mb-0"><dt class="col-4">Reason</dt><dd class="col-8 note-body">@c.Reason</dd><dt class="col-4">Discussed with</dt><dd class="col-8 note-body">@c.DiscussedWith@(c.Discussion == "" ? "" : ": " + c.Discussion)</dd><dt class="col-4">Decided by</dt><dd class="col-8">@c.DecidedBy, @ClinicalUi.When(c.DecidedAt)</dd><dt class="col-4">Next review</dt><dd class="col-8">@ClinicalUi.Day(c.ReviewOn)</dd></dl>
+                @if (doctor) { <details class="mt-2"><summary class="btn btn-sm btn-outline-danger">Withdraw</summary><form method="post" asp-action="Withdraw" class="d-flex gap-2 mt-2"><input type="hidden" name="id" value="@c.Id" /><input name="reason" required maxlength="480" class="form-control form-control-sm" placeholder="Reason" aria-label="Reason for withdrawing" /><button class="btn btn-sm btn-danger" type="submit">Withdraw</button></form></details> }
+            }
+            else { <p class="text-muted mb-0">Nothing is recorded. The rules of your hospital apply.</p> }
+        </div></div>
+        @if (doctor)
+        {
+            <div class="card shadow-sm"><div class="card-header bg-light fw-semibold">@(s.Current == null ? "Record a decision" : "Confirm or change")</div><form method="post" asp-action="Decide" class="card-body row g-3"><input type="hidden" name="patientId" value="@id" />
+                <div class="col-md-6"><label class="form-label" for="d-decision">Resuscitation</label><select id="d-decision" name="decision" required class="form-select"><option value="">Choose…</option>@foreach (var x in ResuscitationDecision.Decisions) { <option selected="@(x == input.Decision)">@x</option> }</select></div>
+                <div class="col-md-6"><label class="form-label" for="d-goal">Treatment</label><select id="d-goal" name="goal" required class="form-select"><option value="">Choose…</option>@foreach (var x in ResuscitationDecision.Goals) { <option selected="@(x == input.Goal)">@x</option> }</select></div>
+                <div class="col-12"><label class="form-label" for="d-limits">What is given and what is not</label><textarea id="d-limits" name="limits" maxlength="1000" rows="2" class="form-control" placeholder="For example: antibiotics yes, ventilation no">@input.Limits</textarea></div>
+                <div class="col-12"><label class="form-label" for="d-reason">Reason</label><textarea id="d-reason" name="reason" required maxlength="1000" rows="2" class="form-control">@input.Reason</textarea></div>
+                <div class="col-md-6"><label class="form-label" for="d-with">Discussed with</label><select id="d-with" name="discussedWith" required class="form-select"><option value="">Choose…</option>@foreach (var x in ResuscitationDecision.Discussions) { <option selected="@(x == input.DiscussedWith)">@x</option> }</select></div>
+                <div class="col-md-6"><label class="form-label" for="d-review">Next review</label><input id="d-review" type="date" name="reviewOn" value="@input.ReviewOn?.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.AddYears(1).ToString("yyyy-MM-dd")" class="form-control" /></div>
+                <div class="col-12"><label class="form-label" for="d-talk">Who was there and what was said</label><textarea id="d-talk" name="discussion" maxlength="1000" rows="2" class="form-control">@input.Discussion</textarea></div>
+                <div class="col-12"><button class="btn btn-primary" type="submit">Save decision</button></div></form></div>
+        }</div>
+        <div class="col-lg-6"><div class="card shadow-sm mb-3"><div class="card-header bg-light fw-semibold">Advance care plan</div><ul class="list-group list-group-flush">
+            @foreach (var d in documents)
+            {
+                <li class="list-group-item @(d.EndedAt == null ? "" : "struck")"><strong>@d.Kind</strong>@(d.PersonName == "" ? "" : $": {d.PersonName}")@(d.Relationship == "" ? "" : $" ({d.Relationship})") @d.Phone
+                    @if (d.Summary != "") { <div class="note-body">@d.Summary</div> }
+                    <div class="small text-muted">@(d.SignedOn == null ? "" : $"Signed {ClinicalUi.Day(d.SignedOn)}. ")@(d.WhereKept == "" ? "" : $"Kept: {d.WhereKept}. ")Recorded by @d.RecordedBy, @ClinicalUi.When(d.RecordedAt)@(d.EndedAt == null ? "" : $". Ended {ClinicalUi.When(d.EndedAt)} by {d.EndedBy}: {d.EndReason}")</div>
+                    @if (clinician && d.EndedAt == null) { <details><summary class="small text-primary">Does not count any more</summary><form method="post" asp-action="EndDocument" class="d-flex gap-2 mt-1"><input type="hidden" name="id" value="@d.Id" /><input name="reason" required maxlength="500" class="form-control form-control-sm" placeholder="Reason" aria-label="Reason" /><button class="btn btn-sm btn-outline-danger" type="submit">Save</button></form></details> }</li>
+            }
+            @if (!documents.Any()) { <li class="list-group-item text-muted">No directive and no decision maker recorded. Ask the patient or the family.</li> }
+        </ul>
+        @if (clinician)
+        {
+            <form method="post" asp-action="AddDocument" class="card-body border-top row g-2"><input type="hidden" name="patientId" value="@id" />
+                <div class="col-md-6"><label class="form-label" for="a-kind">Kind</label><select id="a-kind" name="kind" class="form-select">@foreach (var x in AdvanceCareDocument.Kinds) { <option>@x</option> }</select></div>
+                <div class="col-md-6"><label class="form-label" for="a-signed">Signed on</label><input id="a-signed" type="date" name="signedOn" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" /></div>
+                <div class="col-md-5"><label class="form-label" for="a-name">Name of the person</label><input id="a-name" name="personName" maxlength="200" class="form-control" /></div>
+                <div class="col-md-4"><label class="form-label" for="a-rel">Relationship</label><input id="a-rel" name="relationship" maxlength="100" class="form-control" /></div>
+                <div class="col-md-3"><label class="form-label" for="a-phone">Phone</label><input id="a-phone" name="phone" maxlength="40" class="form-control" /></div>
+                <div class="col-12"><label class="form-label" for="a-sum">What it says</label><textarea id="a-sum" name="summary" maxlength="2000" rows="2" class="form-control"></textarea></div>
+                <div class="col-12"><label class="form-label" for="a-kept">Where the original is kept</label><input id="a-kept" name="whereKept" maxlength="300" class="form-control" /></div>
+                <div class="col-12"><button class="btn btn-outline-primary" type="submit">Add to the plan</button></div></form>
+        }</div>
+        <div class="card shadow-sm"><div class="card-header bg-light fw-semibold">Earlier decisions</div><ul class="list-group list-group-flush">
+            @foreach (var d in Model.Where(d => d.Id != s.Current?.Id)) { <li class="list-group-item"><strong>@d.Decision</strong>, @d.Goal <span class="small text-muted">@d.DecidedBy, @ClinicalUi.When(d.DecidedAt)</span><div class="small">@d.Limits @d.Reason</div><div class="small text-muted">@(d.EndedAt == null ? "Still open beside the newest decision" : $"{d.EndReason} {d.EndedBy}, {ClinicalUi.When(d.EndedAt)}")</div></li> }
+            @if (!Model.Any(d => d.Id != s.Current?.Id)) { <li class="list-group-item text-muted">None.</li> }
+        </ul></div></div>
+    </div>
+</div>
